@@ -1,0 +1,13 @@
+{
+  "editor.defaultFormatter": "sumneko.lua",
+  "editor.formatOnSave": true,
+  "files.insertFinalNewline": true,
+  "Lua.diagnostics.disable": [
+    "undefined-global",
+    "err-nonstandard-symbol",
+    "unknown-symbol"
+  ],
+  "[lua]": {
+    "editor.defaultFormatter": "sumneko.lua"
+  }
+}
