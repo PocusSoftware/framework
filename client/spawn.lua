@@ -34,7 +34,6 @@ function SpawnPlayer(cb)
         DoScreenFadeIn(500)
         while not IsScreenFadedIn() do Wait(0) end
     end
-    TriggerEvent('playerSpawned', coords)
     freezePlayer(false)
     spawnlock, diedAt = false, nil
     if cb then cb(coords) end
