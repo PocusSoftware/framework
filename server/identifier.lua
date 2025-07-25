@@ -1,0 +1,44 @@
+local players = {}
+
+AddEventHandler('playerJoining', function(source, _)
+    local license = GetPlayerIdentifierByType(source, 'license')
+    if license then
+        players[license] = source
+    end
+end)
+
+AddEventHandler('playerDropped', function(_, _, _)
+    local source = source
+    for license, player in pairs(players) do
+        if player == source then
+            players[license] = nil
+            break
+        end
+    end
+end)
+
+function GetPlayerByIdentifier(license)
+    return players[license] or false
+end
+
+lib.addCommand('id', {
+    help = 'Get your permanent id',
+}, function(source, args, rawCommand)
+    local id = GetPermanentId(source)
+    local srcid = GetPlayerByIdentifier(GetLicense(source))
+    lib.notify(source, {
+        title = 'Identifier',
+        description = ('[%s] Permanent id: %s\n\n Source from id: %s'):format(
+            source, id, srcid),
+        type = 'success',
+    })
+end)
+
+AddEventHandler('onResourceStart', function()
+    for _, player in pairs(GetPlayers()) do
+        local license = GetPlayerIdentifierByType(player, 'license')
+        if license then
+            players[license] = player
+        end
+    end
+end)

@@ -58,3 +58,58 @@ function GenerateUUID()
         return string.format('%x', v)
     end)
 end
+
+function GetLicense(source)
+    return GetPlayerIdentifierByType(source, 'license')
+end
+
+function CreatePermanentId(source)
+    local license = GetLicense(source)
+    if not license then return end
+    local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
+        {
+            license,
+        })
+    if not data[1] then
+        MySQL.insert('INSERT INTO users (license) VALUES (?)',
+            {
+                license,
+            })
+    end
+    return data[1].permanent_id
+end
+
+function GetPermanentId(source)
+    local id = GetLicense(source)
+    if not id then return end
+    local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
+        { id })
+    if not data[1] then
+        return CreatePermanentId(source)
+    end
+    print(json.encode(data, { indent = true }))
+    return data[1].permanent_id
+end
+
+function GetSourceFromPermanentId(id)
+    local data = MySQL.query.await('SELECT * FROM users WHERE permanent_id = ?',
+        { id })
+    if not data then return end
+    local source = GetPlayerByIdentifier(data.license)
+    return source
+end
+
+lib.callback.register('enty_framework:server:GetPlayers', function(source)
+    local players = {}
+    local allPlayers = GetPlayers()
+    for i = 1, #allPlayers do
+        local playerId = allPlayers[i]
+        local data = {
+            id = playerId,
+            ped = NetworkGetNetworkIdFromEntity(GetPlayerPed(playerId)),
+            permId = GetPermanentId(playerId),
+        }
+        players[#players + 1] = data
+    end
+    return players
+end)
