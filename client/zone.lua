@@ -11,15 +11,24 @@ local point = lib.points.new({
     distance = Config.Safezone.scale,
 })
 
+local function disablePvP(state)
+    if not state then return end
+    while true do
+        Wait(0)
+        DisablePlayerFiring(cache.ped, state)
+    end
+end
+
 function point:onEnter()
     TriggerServerEvent('enty:setBucket', true)
     SetEntityAlpha(cache.ped, 100, false)
+    disablePvP(true)
 end
 
 function point:onExit()
-    -- DisablePlayerFiring(cache.ped, false)
     SetEntityAlpha(cache.ped, 255, false)
     TriggerServerEvent('enty:setBucket', false)
+    disablePvP(false)
 end
 
 function point:nearby()
