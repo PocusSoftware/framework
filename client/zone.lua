@@ -11,24 +11,23 @@ local point = lib.points.new({
     distance = Config.Safezone.scale,
 })
 
-local function disablePvP(state)
-    if not state then return end
-    while true do
-        Wait(0)
-        DisablePlayerFiring(cache.ped, state)
-    end
+local function enablePvP(state)
+    SetCanAttackFriendly(cache.ped, state, false)
+    NetworkSetFriendlyFireOption(state)
 end
 
 function point:onEnter()
     TriggerServerEvent('enty:setBucket', true)
     SetEntityAlpha(cache.ped, 100, false)
-    disablePvP(true)
+    enablePvP(false)
+    GiveWeaponToPed(cache.ped, GetHashKey('weapon_gusenberg'), 255, false,
+        true)
 end
 
 function point:onExit()
-    SetEntityAlpha(cache.ped, 255, false)
     TriggerServerEvent('enty:setBucket', false)
-    disablePvP(false)
+    SetEntityAlpha(cache.ped, 255, false)
+    enablePvP(true)
 end
 
 function point:nearby()

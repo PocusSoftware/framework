@@ -1,0 +1,28 @@
+local function setupSQL()
+    while not MySQL do Wait(10) end
+    MySQL.rawExecute([[
+        CREATE TABLE IF NOT EXISTS users (
+            license VARCHAR(255) PRIMARY KEY,
+            permanent_id INT AUTO_INCREMENT UNIQUE
+        )
+    ]])
+    MySQL.rawExecute([[
+        CREATE TABLE IF NOT EXISTS `player_appearances` (
+        `id` int(11) NOT NULL AUTO_INCREMENT,
+        `identifier` varchar(50) NOT NULL,
+        `appearance_data` longtext NOT NULL,
+        `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (`id`),
+        UNIQUE KEY `identifier` (`identifier`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    ]])
+end
+
+
+AddEventHandler('onResourceStart', function(resource)
+    if resource == GetCurrentResourceName() then
+        setupSQL()
+    end
+end)

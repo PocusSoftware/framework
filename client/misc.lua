@@ -1,4 +1,4 @@
-SetIslandEnabled('HeistIsland', 1) -- unloads sometimes
+--SetIslandEnabled('HeistIsland', 1) -- unloads sometimes
 CreateThread(function()
     Wait(1000)
     StartAudioScene('DLC_MPHEIST_TRANSITION_TO_APT_FADE_IN_RADIO_SCENE')
@@ -32,8 +32,19 @@ RegisterCommand('die', function()
     SetEntityHealth(cache.ped, 0)
 end)
 
+lib.onCache('ped', function(ped)
+    SetPedCanLosePropsOnDamage(ped, false, 0)
+end)
+
+lib.onCache('weapon', function()
+    if cache.weapon ~= `WEAPON_UNARMED` and cache.weapon ~= 0 then
+        SetPedInfiniteAmmo(cache.ped, true, cache.weapon)
+    end
+end)
+
 CreateThread(function()
     Wait(1000)
+    SetPlayerStamina(cache.playerId, 100.0)
     ReplaceHudColourWithRgba(117, 255, 182, 193, 200) -- Pause menu
     ReplaceHudColourWithRgba(116, 255, 182, 193, 255) -- Pause menu
     ReplaceHudColourWithRgba(142, 255, 182, 193, 255) -- Waypoint

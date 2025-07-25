@@ -18,6 +18,6 @@ files { 'web/build/index.html', 'web/build/**/*' }
 -- ui_page 'http://localhost:3000/' -- (for local dev)
 ui_page 'web/build/index.html'
 
-server_scripts { 'server/**/*' }
+server_scripts { 'server/**/*', '@oxmysql/lib/MySQL.lua' }
 shared_script { '@ox_lib/init.lua', 'shared/**/*' }
-client_script { 'client/**/*' }
+client_script { 'client/functions.lua', 'client/**/*' }
