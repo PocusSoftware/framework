@@ -9,5 +9,8 @@
   ],
   "[lua]": {
     "editor.defaultFormatter": "sumneko.lua"
+  },
+  "[sql]": {
+    "editor.defaultFormatter": "adpyke.vscode-sql-formatter"
   }
 }

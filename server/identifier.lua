@@ -23,7 +23,7 @@ end
 
 lib.addCommand('id', {
     help = 'Get your permanent id',
-}, function(source, args, rawCommand)
+}, function(source)
     local id = GetPermanentId(source)
     local srcid = GetPlayerByIdentifier(GetLicense(source))
     lib.notify(source, {

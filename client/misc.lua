@@ -1,4 +1,3 @@
---SetIslandEnabled('HeistIsland', 1) -- unloads sometimes
 CreateThread(function()
     Wait(1000)
     StartAudioScene('DLC_MPHEIST_TRANSITION_TO_APT_FADE_IN_RADIO_SCENE')
@@ -30,7 +29,7 @@ end)
 
 RegisterCommand('die', function()
     SetEntityHealth(cache.ped, 0)
-end)
+end, false)
 
 lib.onCache('ped', function(ped)
     SetPedCanLosePropsOnDamage(ped, false, 0)

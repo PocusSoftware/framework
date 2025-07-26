@@ -18,8 +18,18 @@ local function setupSQL()
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
     ]])
+    MySQL.rawExecute([[
+        CREATE TABLE IF NOT EXISTS `stats` (
+        `id` int(11) NOT NULL AUTO_INCREMENT,
+        `identifier` varchar(50) NOT NULL,
+        `kills` int(11) NOT NULL DEFAULT 0,
+        `deaths` int(11) NOT NULL DEFAULT 0,
+        `money` int(11) NOT NULL DEFAULT 2000,
+        PRIMARY KEY (`id`),
+        UNIQUE KEY `identifier` (`identifier`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ]])
 end
-
 
 AddEventHandler('onResourceStart', function(resource)
     if resource == GetCurrentResourceName() then

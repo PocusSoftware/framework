@@ -87,7 +87,15 @@ function GetPermanentId(source)
     if not data[1] then
         return CreatePermanentId(source)
     end
-    print(json.encode(data, { indent = true }))
+    return data[1].permanent_id
+end
+
+function GetPermanentIdNoAutoInsert(source)
+    local id = GetLicense(source)
+    if not id then return end
+    local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
+        { id })
+    if not data[1] then return false end
     return data[1].permanent_id
 end
 

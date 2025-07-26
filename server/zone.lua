@@ -8,4 +8,5 @@ RegisterNetEvent('enty:setBucket', function(isEnteringZone)
     if (distance > Config.Safezone.scale) == isEnteringZone then return end
 
     SetPlayerRoutingBucket(source, bucket)
+    SetRoutingBucketEntityLockdownMode(bucket, 'strict') -- test
 end)

@@ -20,7 +20,7 @@ function point:onEnter()
     TriggerServerEvent('enty:setBucket', true)
     SetEntityAlpha(cache.ped, 100, false)
     enablePvP(false)
-    GiveWeaponToPed(cache.ped, GetHashKey('weapon_gusenberg'), 255, false,
+    GiveWeaponToPed(cache.ped, GetHashKey('weapon_appistol'), 255, false,
         true)
 end
 

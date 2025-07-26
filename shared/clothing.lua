@@ -31,8 +31,8 @@ Clothing.Variations = {
 
 function Clothing.GetDrawableCount(componentId)
     local count = 0
-    for i = 0, GetNumberOfPedDrawableVariations(PlayerPedId(), componentId), 1 do
-        if IsPedComponentVariationValid(PlayerPedId(), componentId, i) then
+    for i = 0, GetNumberOfPedDrawableVariations(cache.ped, componentId), 1 do
+        if IsPedComponentVariationValid(cache.ped, componentId, i, _) then
             count = count + 1
         end
     end
@@ -41,8 +41,8 @@ end
 
 function Clothing.GetTextureCount(componentId, drawableId)
     local count = 0
-    for i = 0, GetNumberOfPedDrawableVariations(PlayerPedId(), componentId), 1 do
-        if IsPedComponentVariationValid(PlayerPedId(), componentId, drawableId, i) then
+    for i = 0, GetNumberOfPedDrawableVariations(cache.ped, componentId), 1 do
+        if IsPedComponentVariationValid(cache.ped, componentId, drawableId, i) then
             count = count + 1
         end
     end
@@ -50,24 +50,24 @@ function Clothing.GetTextureCount(componentId, drawableId)
 end
 
 function Clothing.GetPropDrawableCount(propId)
-    return GetNumberOfPedPropDrawableVariations(PlayerPedId(), propId)
+    return GetNumberOfPedPropDrawableVariations(cache.ped, propId)
 end
 
 function Clothing.GetPropTextureCount(propId, drawableId)
-    return GetNumberOfPedPropTextureVariations(PlayerPedId(), propId, drawableId)
+    return GetNumberOfPedPropTextureVariations(cache.ped, propId, drawableId)
 end
 
 function Clothing.GetCurrentComponent(componentId)
     return {
-        drawable = GetPedDrawableVariation(PlayerPedId(), componentId),
-        texture = GetPedTextureVariation(PlayerPedId(), componentId),
-        palette = GetPedPaletteVariation(PlayerPedId(), componentId),
+        drawable = GetPedDrawableVariation(cache.ped, componentId),
+        texture = GetPedTextureVariation(cache.ped, componentId),
+        palette = GetPedPaletteVariation(cache.ped, componentId),
     }
 end
 
 function Clothing.GetCurrentProp(propId)
     return {
-        drawable = GetPedPropIndex(PlayerPedId(), propId),
-        texture = GetPedPropTextureIndex(PlayerPedId(), propId),
+        drawable = GetPedPropIndex(cache.ped, propId),
+        texture = GetPedPropTextureIndex(cache.ped, propId),
     }
 end
