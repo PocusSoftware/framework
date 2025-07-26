@@ -18,6 +18,7 @@ import { Code } from "@/components/ui/code";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { setClipboard } from "@/utils/setClipboard";
 import LibIcon from "@/components/LibIcon";
+import KillFeed from "@/components/KillFeed";
 
 // This will set the NUI to visible if we are developing in browser
 debugData([
@@ -106,6 +107,7 @@ const App: React.FC = () => {
 
   return (
     <div className="fixed inset-0 flex items-center justify-center">
+      <KillFeed visible={true} />
       <ScaleFade visible={visible}>
         <div className="w-full max-w-md">
           <Card className="border-border/40 bg-card/95 shadow-xl">
@@ -146,6 +148,37 @@ const App: React.FC = () => {
                 >
                   <LibIcon icon="database" className="mr-2 h-4 w-4" />
                   Fetch Coordinates Data
+                </Button>
+
+                <Button
+                  onClick={() => {
+                    const testKills = [
+                      { killer: "Player1", victim: "Player2", weapon: "AK-47" },
+                      {
+                        killer: "Sniper",
+                        victim: "Rookie",
+                        weapon: "Sniper Rifle",
+                      },
+                      { killer: "ProGamer", victim: "Noob", weapon: "Pistol" },
+                    ];
+                    testKills.forEach((kill, index) => {
+                      setTimeout(() => {
+                        window.dispatchEvent(
+                          new MessageEvent("message", {
+                            data: {
+                              action: "addKill",
+                              data: kill,
+                            },
+                          })
+                        );
+                      }, index * 1000);
+                    });
+                  }}
+                  className="w-full"
+                  variant="secondary"
+                >
+                  <LibIcon icon="skull" className="mr-2 h-4 w-4" />
+                  Test Kill Feed
                 </Button>
 
                 {clientData && <ReturnClientDataComp data={clientData} />}

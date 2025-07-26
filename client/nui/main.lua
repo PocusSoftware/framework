@@ -6,7 +6,7 @@ RegisterCommand('show-nui', function()
     toggleNuiFrame(true)
     SendReactMessage('showUi', true)
     DebugPrint('Show NUI frame')
-end)
+end, false)
 
 RegisterNUICallback('hideFrame', function(_, cb)
     toggleNuiFrame(false)

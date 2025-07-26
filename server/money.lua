@@ -1,0 +1,61 @@
+function GetPlayerMoney(source)
+    local license = GetLicense(source)
+    local money = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?',
+        {
+            license,
+        })
+
+    if not money or not money[1] then
+        return 0
+    end
+
+    return money[1].money
+end
+
+function AddPlayerMoney(source, amount)
+    local license = GetLicense(source)
+    local currentMoney = GetPlayerMoney(source)
+    local newAmount = currentMoney + amount
+
+    MySQL.update('UPDATE stats SET money = ? WHERE identifier = ?', {
+        newAmount,
+        license,
+    })
+    return true
+end
+
+function RemovePlayerMoney(source, amount)
+    local license = GetLicense(source)
+    local currentMoney = GetPlayerMoney(source)
+
+    if currentMoney < amount then
+        return false
+    end
+
+    local newAmount = currentMoney - amount
+    MySQL.update('UPDATE stats SET money = ? WHERE identifier = ?', {
+        newAmount,
+        license,
+    })
+    return true
+end
+
+function SetPlayerMoney(source, amount)
+    local license = GetLicense(source)
+    MySQL.update('UPDATE stats SET money = ? WHERE identifier = ?', {
+        amount,
+        license,
+    })
+    return true
+end
+
+lib.addCommand('money', {
+    help = 'View your money',
+}, function(source)
+    local money = GetPlayerMoney(source)
+    lib.notify(source, {
+        title = 'Money',
+        description = ('You have $%s'):format(money),
+        type = 'success',
+    })
+end)

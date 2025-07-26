@@ -154,7 +154,7 @@ RegisterCommand('hair', function()
     ShowMenu(hairStylesMenu(), function()
         print('test')
     end)
-end)
+end, false)
 
 -- Initialize when resource starts
 CreateThread(function()

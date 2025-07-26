@@ -13,7 +13,7 @@ function SpawnPlayer(cb)
     if spawnlock then return end
     spawnlock = true
     freezePlayer(true)
-    local coords, model = vec4(1586.3179, -1691.9401, 88.1234, 193.8143),
+    local coords, model = vec4(963.8196, -3076.0552, 340.2901, 76.3636),
         `mp_m_freemode_01`
     RequestModel(model)
     while not HasModelLoaded(model) do Wait(0) end
@@ -35,6 +35,7 @@ function SpawnPlayer(cb)
         while not IsScreenFadedIn() do Wait(0) end
     end
     freezePlayer(false)
+    TriggerServerEvent('enty:setBucket', true)
     spawnlock, diedAt = false, nil
     if cb then cb(coords) end
 end
