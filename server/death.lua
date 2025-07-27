@@ -1,8 +1,7 @@
 RegisterNetEvent('enty_framework:server:PlayerDead',
     function(
         killer,
-        victim,
-        weapon)
+        victim)
         if GetEntityHealth(GetPlayerPed(victim)) > 0 then return end
         local killerPed = GetPlayerPed(killer)
         local victimPed = GetPlayerPed(victim)
@@ -13,10 +12,9 @@ RegisterNetEvent('enty_framework:server:PlayerDead',
         AddPlayerMoney(killer, math.random(100, 500))
         AddPlayerKill(killer)
         AddPlayerDeath(victim)
+        AddPlayerXP(killer, math.random(10, 30))
         local killerName = GetPlayerName(killer)
         local victimName = GetPlayerName(victim)
-        -- Send kill feed to all clients
         TriggerClientEvent('enty_framework:client:KillFeed', -1, victimName,
-            killerName,
-            weapon)
+            killerName)
     end)

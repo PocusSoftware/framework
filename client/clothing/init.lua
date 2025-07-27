@@ -1,9 +1,13 @@
-local currentAppearance = {}
-local isMenuOpen = false
+local currentMenu = nil
+function ShowMenu(menuData, cb)
+    lib.registerMenu(menuData, cb)
+    lib.showMenu(menuData.id)
+    currentMenu = menuData.id
+end
 
 local function initializeAppearance()
     local playerPed = PlayerPedId()
-    currentAppearance = {
+    local currentAppearance = {
         face = {
             shape = GetPedHeadBlendData(playerPed),
             features = {},
@@ -33,12 +37,17 @@ local function initializeAppearance()
             bracelets = GetPedPropIndex(playerPed, 7),
         },
     }
+    return currentAppearance
 end
 
 local function applyAppearance(appearance)
     local playerPed = PlayerPedId()
+    print('Applying appearance to player:', playerPed)
+    print('Appearance structure:', json.encode(appearance))
 
     if appearance.hair then
+        print('Applying hair:', appearance.hair.style, appearance.hair.color,
+            appearance.hair.highlights)
         SetPedHeadBlendData(playerPed, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
         SetPedComponentVariation(playerPed, 2, appearance.hair.style, 0, 0)
         SetPedHairColor(playerPed, appearance.hair.color,
@@ -46,6 +55,7 @@ local function applyAppearance(appearance)
     end
 
     if appearance.body then
+        print('Applying body components...')
         SetPedComponentVariation(playerPed, 3, appearance.body.torso, 0, 0)
         SetPedComponentVariation(playerPed, 4, appearance.body.legs, 0, 0)
         SetPedComponentVariation(playerPed, 5, appearance.body.bags, 0, 0)
@@ -58,6 +68,7 @@ local function applyAppearance(appearance)
     end
 
     if appearance.props then
+        print('Applying props...')
         if appearance.props.hats >= 0 then
             SetPedPropIndex(playerPed, 0, appearance.props.hats, 0, true)
         else
@@ -88,80 +99,23 @@ local function applyAppearance(appearance)
             ClearPedProp(playerPed, 7)
         end
     end
+
+    print('Appearance application complete')
 end
-
-local function ShowMenu(menuData, cb)
-    lib.registerMenu(menuData, cb)
-    lib.showMenu(menuData.id)
-end
-
-local function hairStylesMenu()
-    local hairstyle = {}
-    for i = 1, Clothing.GetDrawableCount(Clothing.Components.HAIR), 1 do
-        table.insert(hairstyle, {
-            label = i,
-            value = i,
-        })
-    end
-    local hairColors = {}
-    for t = 0, GetNumHairColors() - 1 do
-        table.insert(hairColors, {
-            label = 'Color ' .. t,
-            value = t,
-        })
-    end
-    local data = {
-        id = 'hair_menu',
-        title = 'Hair Styling',
-        position = 'top-left',
-        onSideScroll = function(selected, scrollIndex, args)
-            local currentHair = Clothing.GetCurrentComponent(Clothing.Components
-                .HAIR)
-
-            if selected == 2 then
-                SetPedComponentVariation(PlayerPedId(), Clothing.Components.HAIR,
-                    scrollIndex, currentHair.texture, currentHair.palette)
-            elseif selected == 3 then
-                SetPedHeadBlendData(PlayerPedId(), 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                    e)
-                SetPedHairColor(PlayerPedId(),
-                    hairColors[scrollIndex or 1].value,
-                    GetPedHairHighlightColor(ped))
-            end
-        end,
-        options = {
-            {
-                label = 'Go Back',
-                description = 'Go back to the main page',
-            },
-            {
-                label = 'Hair Style',
-                values = hairstyle,
-                defaultIndex = Clothing.GetCurrentComponent(Clothing.Components
-                    .HAIR).drawable,
-            },
-            {
-                label = 'Hair Color',
-                values = hairColors,
-                defaultIndex = GetPedHairColor(cache.ped) > 0 or 1,
-            },
-        },
-    }
-    return data
-end
-
-RegisterCommand('hair', function()
-    ShowMenu(hairStylesMenu(), function()
-        print('test')
-    end)
-end, false)
-
--- Initialize when resource starts
 CreateThread(function()
     Wait(1000)
     local appearance = lib.callback.await('enty_framework:server:getAppearance')
     if not appearance then
-        initializeAppearance()
+        local currentAppearance = initializeAppearance()
+    else
+        applyAppearance(appearance)
+    end
+end)
+
+RegisterNetEvent('enty_framework:playerDead', function()
+    local appearance = lib.callback.await('enty_framework:server:getAppearance')
+    if not appearance then
+        local currentAppearance = initializeAppearance()
     else
         applyAppearance(appearance)
     end

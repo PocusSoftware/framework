@@ -36,6 +36,7 @@ function SpawnPlayer(cb)
     end
     freezePlayer(false)
     TriggerServerEvent('enty:setBucket', true)
+    TriggerEvent('enty_framework:playerDead')
     spawnlock, diedAt = false, nil
     if cb then cb(coords) end
 end

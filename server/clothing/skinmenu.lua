@@ -1,5 +1,5 @@
 local function savePlayerAppearance(source, appearanceData)
-    local identifier = GetPlayerIdentifier(source, 0)
+    local identifier = GetLicense(source)
 
     if not identifier then
         return false, 'Could not get player identifier'
@@ -31,23 +31,29 @@ local function savePlayerAppearance(source, appearanceData)
 end
 
 
-local function loadPlayerAppearance(source)
-    local identifier = GetPlayerIdentifier(source, 0)
+local function loadPlayerAppearance(source, isLicense)
+    local identifier = source
+    if not isLicense then
+        identifier = GetLicense(source)
+        if not identifier then
+            -- Try alternative identifier methods
+            identifier = GetPlayerIdentifier(source, 0)
 
-    if not identifier then
-        return false, 'Could not get player identifier'
+            if not identifier then
+                return false, 'Could not get player identifier'
+            end
+        end
     end
 
-    MySQL.single(
-        'SELECT appearance_data FROM player_appearances WHERE identifier = ?',
-        {
+    local result = MySQL.single.await(
+        'SELECT appearance_data FROM player_appearances WHERE identifier = ?', {
             identifier,
-        }, function(
-            result)
-            if result and result.appearance_data then
-                return result.appearance_data
-            end
-        end)
+        })
+
+    if result and result.appearance_data then
+        local decoded = json.decode(result.appearance_data)
+        return decoded
+    end
 
     return false
 end
@@ -58,6 +64,20 @@ RegisterNetEvent('enty_framework:saveAppearance', function(appearanceData)
     savePlayerAppearance(source, appearanceData)
 end)
 
-lib.callback.register('enty_framework:server:getAppearance', function(source)
-    return loadPlayerAppearance(source)
+lib.callback.register('enty_framework:server:getAppearance',
+    function(source)
+        local result = loadPlayerAppearance(source, false)
+        return result
+    end)
+
+lib.callback.register('enty_framework:server:requestAppearance',
+    function(
+        source,
+        license)
+        return loadPlayerAppearance(license, true)
+    end)
+
+RegisterNetEvent('enty_framework:server:setBucket', function(bucket)
+    local src = source
+    SetPlayerRoutingBucket(src, bucket)
 end)
