@@ -5,8 +5,10 @@ function AddPlayerDeath(source)
     })
 
     if not data or not data[1] then
-        MySQL.insert('INSERT INTO stats (identifier, deaths) VALUES (?, ?)', {
+        MySQL.insert(
+        'INSERT INTO stats (identifier, name, deaths) VALUES (?, ?, ?)', {
             license,
+            GetPlayerName(source),
             1,
         })
         return
@@ -25,8 +27,10 @@ function AddPlayerKill(source)
     })
 
     if not data or not data[1] then
-        MySQL.insert('INSERT INTO stats (identifier, kills) VALUES (?, ?)', {
+        MySQL.insert(
+        'INSERT INTO stats (identifier, name, kills) VALUES (?, ?, ?)', {
             license,
+            GetPlayerName(source),
             1,
         })
         return

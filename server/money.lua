@@ -49,6 +49,10 @@ function SetPlayerMoney(source, amount)
     return true
 end
 
+lib.callback.register('enty_framework:getPlayerMoney', function(source)
+    return GetPlayerMoney(source)
+end)
+
 lib.addCommand('money', {
     help = 'View your money',
 }, function(source)
@@ -56,6 +60,18 @@ lib.addCommand('money', {
     lib.notify(source, {
         title = 'Money',
         description = ('You have $%s'):format(money),
+        type = 'success',
+    })
+end)
+
+lib.addCommand('givemoney', {
+    help = 'Give yourself money for testing',
+}, function(source)
+    AddPlayerMoney(source, 10000)
+    local money = GetPlayerMoney(source)
+    lib.notify(source, {
+        title = 'Money Added',
+        description = ('You now have $%s'):format(money),
         type = 'success',
     })
 end)

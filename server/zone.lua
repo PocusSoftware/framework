@@ -8,5 +8,12 @@ RegisterNetEvent('enty:setBucket', function(isEnteringZone)
     if (distance > Config.Safezone.scale) == isEnteringZone then return end
 
     SetPlayerRoutingBucket(source, bucket)
-    SetRoutingBucketEntityLockdownMode(bucket, 'strict') -- test
+    SetRoutingBucketEntityLockdownMode(bucket, 'strict')
+end)
+
+RegisterNetEvent('enty:playerLeftSafezone', function()
+    local source = source
+    local playerPed = GetPlayerPed(source)
+    local netId = NetworkGetNetworkIdFromEntity(playerPed)
+    TriggerClientEvent('enty:startInvulnerabilityFlash', -1, netId)
 end)
