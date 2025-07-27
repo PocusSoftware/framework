@@ -20,6 +20,7 @@ local leaderboardConfig = {
 }
 
 local leaderboardPeds = {}
+local leaderboardInvisiblePeds = {}
 
 local function createLeaderboardPed(coords, heading, model, animDict, animName)
     local ped = CreatePed(4, model, coords.x, coords.y, coords.z - 1.0, heading,
@@ -46,26 +47,38 @@ local function createLeaderboardPed(coords, heading, model, animDict, animName)
             false)
     end
 
-    return ped
+    -- Create invisible ped for gamer tag positioning
+    local invisiblePed = CreatePed(4, model, coords.x, coords.y, coords.z - 2.0,
+        ing,
+        false,
+        true)
+    SetEntityInvincible(invisiblePed, true)
+    SetEntityCanBeDamaged(invisiblePed, false)
+    SetPedCanRagdoll(invisiblePed, false)
+    SetPedCanBeTargetted(invisiblePed, false)
+    SetPedCanBeDraggedOut(invisiblePed, false)
+    SetPedFleeAttributes(invisiblePed, 0, false)
+    SetPedCombatAttributes(invisiblePed, 17, true)
+    SetPedCombatAttributes(invisiblePed, 46, true)
+    SetPedCombatAttributes(invisiblePed, 5, true)
+    FreezeEntityPosition(invisiblePed, true)
+    SetBlockingOfNonTemporaryEvents(invisiblePed, true)
+    SetEntityAlpha(invisiblePed, 0, false)
+    SetEntityCollision(invisiblePed, false, false)
+
+    return ped, invisiblePed
 end
 
-local function drawPlayerName(coords, name, count, color)
-    local onScreen, screenX, screenY = GetScreenCoordFromWorldCoord(coords.x,
-        coords.y, coords.z)
+local leaderboardGamerTags = {}
 
-    if onScreen then
-        SetTextScale(0.3, 0.3)
-        SetTextFont(4)
-        SetTextProportional(true)
-        SetTextColour(color.r, color.g, color.b, color.a)
-        SetTextDropshadow(0, 0, 0, 0, 255)
-        SetTextEdge(1, 0, 0, 0, 150)
-        SetTextDropShadow()
-        SetTextOutline()
-        SetTextCentre(true)
-        SetTextEntry('STRING')
-        AddTextComponentString(name .. '\n' .. count)
-        DrawText(screenX, screenY)
+local function createGamerTag(ped, name, count, type)
+    if ped and DoesEntityExist(ped) then
+        leaderboardGamerTags[type] = CreateFakeMpGamerTag(
+            ped,
+            name .. '\n' .. count,
+            false, false, '', 0
+        )
+        SetMpGamerTagsVisibleDistance(20)
     end
 end
 
@@ -84,6 +97,20 @@ local function cleanupLeaderboard()
         end
     end
     leaderboardPeds = {}
+
+    for type, invisiblePed in pairs(leaderboardInvisiblePeds) do
+        if DoesEntityExist(invisiblePed) then
+            DeleteEntity(invisiblePed)
+        end
+    end
+    leaderboardInvisiblePeds = {}
+
+    for type, gamerTag in pairs(leaderboardGamerTags) do
+        if gamerTag then
+            RemoveMpGamerTag(gamerTag)
+        end
+    end
+    leaderboardGamerTags = {}
 end
 
 local function applyAppearanceToPed(appearance, ped)
@@ -156,11 +183,12 @@ local function createLeaderboard()
             print('Creating leaderboard for', type, 'player:', playerData.name,
                 'license:', playerData.license)
             local appearanceData = lib.callback.await(
-            'enty_framework:server:requestAppearance', false, playerData.license)
+                'enty_framework:server:requestAppearance', false,
+                playerData.license)
             print('Appearance data received for', playerData.name, ':',
                 appearanceData)
 
-            local ped = createLeaderboardPed(
+            local ped, invisiblePed = createLeaderboardPed(
                 config.coords,
                 config.heading,
                 `mp_m_freemode_01`,
@@ -175,27 +203,16 @@ local function createLeaderboard()
             end
 
             leaderboardPeds[type] = ped
+            leaderboardInvisiblePeds[type] = invisiblePed
+
+            createGamerTag(invisiblePed, playerData.name,
+                type == 'kills' and playerData.kills .. ' KILLS' or
+                playerData.deaths .. ' DEATHS', type)
         end
     end
 end
 
-CreateThread(function()
-    while true do
-        if InZone then
-            for type, config in pairs(leaderboardConfig) do
-                local playerData = leaderboardData[type][1]
-                if playerData and leaderboardPeds[type] then
-                    drawPlayerName(config.coords, playerData.name,
-                        type == 'kills' and playerData.kills .. ' KILLS' or
-                        playerData.deaths .. ' DEATHS', config.color)
-                end
-            end
-            Wait(0)
-        else
-            Wait(2000)
-        end
-    end
-end)
+
 
 CreateThread(function()
     Wait(1000)
