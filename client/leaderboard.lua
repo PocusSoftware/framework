@@ -212,8 +212,6 @@ local function createLeaderboard()
     end
 end
 
-
-
 CreateThread(function()
     Wait(1000)
     updateLeaderboards()
