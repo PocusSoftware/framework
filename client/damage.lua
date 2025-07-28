@@ -4,7 +4,7 @@ AddEventHandler('gameEventTriggered', function(name, args)
     if name == 'CEventNetworkEntityDamage' then
         local victim = args[1]
         local attacker = args[2]
-        if attacker == PlayerPedId() then
+        if attacker == cache.ped then
             if victim ~= 0 then
                 local maxHealth = GetEntityMaxHealth(victim)
 
