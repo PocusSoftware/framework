@@ -24,27 +24,28 @@ end
 local function openTimeSelectionMenu()
     local options = {}
 
-    for _, time in ipairs(timeOptions) do
-        local isCurrent = currentTime.hour == time.value.hour and
-            currentTime.minute == time.value.minute
+    for i = 1, #timeOptions do
+        local time = timeOptions[i]
+        local isCurrent = currentTime['hour'] == time['value']['hour'] and
+            currentTime['minute'] == time['value']['minute']
         table.insert(options, {
-            title = time.label,
-            description = isCurrent and 'Currently selected' or
+            ['title'] = time['label'],
+            ['description'] = isCurrent and 'Currently selected' or
                 'Select this time',
-            onSelect = function()
-                setTime(time.value.hour, time.value.minute)
+            ['onSelect'] = function()
+                setTime(time['value']['hour'], time['value']['minute'])
                 openTimeSelectionMenu()
             end,
         })
     end
 
-    table.insert(options, {
-        title = 'Back',
-        description = 'Return to main menu',
-        onSelect = function()
+    options[#options + 1] = {
+        ['title'] = 'Back',
+        ['description'] = 'Return to main menu',
+        ['onSelect'] = function()
             openTimeMenu()
         end,
-    })
+    }
 
     lib.registerContext({
         id = 'time_selection_menu',

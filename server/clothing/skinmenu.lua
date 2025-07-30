@@ -36,7 +36,6 @@ local function loadPlayerAppearance(source, isLicense)
     if not isLicense then
         identifier = GetLicense(source)
         if not identifier then
-            -- Try alternative identifier methods
             identifier = GetPlayerIdentifier(source, 0)
 
             if not identifier then
