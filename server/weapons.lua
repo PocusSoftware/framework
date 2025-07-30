@@ -6,7 +6,16 @@ function GetPlayerWeapons(source)
         })
 
     if result and result.weapons_data then
-        return json.decode(result.weapons_data)
+        local weapons = json.decode(result.weapons_data)
+
+        -- Ensure all weapons have ownedAttachments structure (for backwards compatibility)
+        for i = 1, #weapons do
+            if not weapons[i].ownedAttachments then
+                weapons[i].ownedAttachments = {}
+            end
+        end
+
+        return weapons
     end
 
     return {}
@@ -50,6 +59,7 @@ function GivePlayerWeapon(source, weaponHash, ammo, attachments)
             hash = weaponHash,
             ammo = ammo or 255,
             attachments = attachments or {},
+            ownedAttachments = {}, -- Initialize owned attachments tracking
             owned = true,
         })
     end
@@ -62,8 +72,8 @@ end
 function RemovePlayerWeapon(source, weaponHash)
     local weapons = GetPlayerWeapons(source)
 
-    for i, weapon in pairs(weapons) do
-        if weapon.hash == weaponHash then
+    for i = 1, #weapons do
+        if weapons[i].hash == weaponHash then
             table.remove(weapons, i)
             break
         end
@@ -76,7 +86,8 @@ end
 function UpdateWeaponAttachments(source, weaponHash, attachments)
     local weapons = GetPlayerWeapons(source)
 
-    for _, weapon in pairs(weapons) do
+    for i = 1, #weapons do
+        local weapon = weapons[i]
         if weapon.hash == weaponHash then
             weapon.attachments = attachments
             break
@@ -84,17 +95,28 @@ function UpdateWeaponAttachments(source, weaponHash, attachments)
     end
 
     SavePlayerWeapons(source, weapons)
+
+    -- Find the weapon data to send owned attachments too
+    local weaponData = nil
+    for i = 1, #weapons do
+        if weapons[i].hash == weaponHash then
+            weaponData = weapons[i]
+            break
+        end
+    end
+
     TriggerClientEvent('enty_framework:client:weaponAttachmentsUpdated', source,
-        weaponHash, attachments)
+        weaponHash, attachments, weaponData and weaponData.ownedAttachments or {
+        })
 end
 
 function PurchaseWeapon(source, weaponHash)
     local license = GetLicense(source)
 
     local weapon = nil
-    for _, w in pairs(Config.WeaponShop.weapons) do
-        if w.hash == weaponHash then
-            weapon = w
+    for i = 1, #Config.WeaponShop.weapons do
+        if Config.WeaponShop.weapons[i].hash == weaponHash then
+            weapon = Config.WeaponShop.weapons[i]
             break
         end
     end
@@ -149,12 +171,13 @@ lib.callback.register('enty_framework:getWeaponShop', function(source)
     local weapons = GetPlayerWeapons(source)
     local ownedWeapons = {}
 
-    for _, weapon in pairs(weapons) do
-        ownedWeapons[weapon.hash] = true
+    for i = 1, #weapons do
+        ownedWeapons[weapons[i].hash] = true
     end
 
     local shopWeapons = {}
-    for _, weapon in pairs(Config.WeaponShop.weapons) do
+    for i = 1, #Config.WeaponShop.weapons do
+        local weapon = Config.WeaponShop.weapons[i]
         local shopWeapon = {
             name = weapon.name,
             hash = weapon.hash,
@@ -201,7 +224,8 @@ lib.callback.register('enty_framework:purchaseAttachment',
         local weapons = GetPlayerWeapons(source)
         local ownsWeapon = false
         local weaponData = nil
-        for _, weapon in pairs(weapons) do
+        for i = 1, #weapons do
+            local weapon = weapons[i]
             if weapon.hash == weaponHash then
                 ownsWeapon = true
                 weaponData = weapon
@@ -213,6 +237,18 @@ lib.callback.register('enty_framework:purchaseAttachment',
             lib.notify(source, {
                 title = 'Weapon Attachments',
                 description = 'You must own the weapon to purchase attachments',
+                type = 'error',
+            })
+            return false
+        end
+
+        -- Check if attachment is already owned
+        if weaponData and weaponData.ownedAttachments and
+            weaponData.ownedAttachments[attachmentType] and
+            weaponData.ownedAttachments[attachmentType][tostring(attachmentHash)] then
+            lib.notify(source, {
+                title = 'Weapon Attachments',
+                description = 'You already own this attachment',
                 type = 'error',
             })
             return false
@@ -230,17 +266,31 @@ lib.callback.register('enty_framework:purchaseAttachment',
 
         if RemovePlayerMoney(source, price) then
             -- Update the weapon's attachments
-            if not weaponData.attachments then
+            if weaponData and not weaponData.attachments then
                 weaponData.attachments = {}
             end
-            weaponData.attachments[attachmentType] = attachmentHash
+            if weaponData and not weaponData.ownedAttachments then
+                weaponData.ownedAttachments = {}
+            end
+            if weaponData and weaponData.attachments then
+                weaponData.attachments[attachmentType] = attachmentHash
+            end
+            -- Track owned attachments separately so they don't need to be repurchased
+            if weaponData and weaponData.ownedAttachments then
+                if not weaponData.ownedAttachments[attachmentType] then
+                    weaponData.ownedAttachments[attachmentType] = {}
+                end
+                weaponData.ownedAttachments[attachmentType][tostring(attachmentHash)] = true
+            end
 
             -- Save the updated weapon data
             SavePlayerWeapons(source, weapons)
 
-            -- Notify client of the attachment update
+            -- Notify client of the attachment update with complete weapon data
             TriggerClientEvent('enty_framework:client:weaponAttachmentsUpdated',
-                source, weaponHash, weaponData.attachments)
+                source, weaponHash, weaponData and weaponData.attachments or {},
+                weaponData and weaponData.ownedAttachments or {
+                })
 
             return true
         end

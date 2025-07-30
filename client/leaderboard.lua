@@ -47,7 +47,6 @@ local function createLeaderboardPed(coords, heading, model, animDict, animName)
             false)
     end
 
-    -- Create invisible ped for gamer tag positioning
     local invisiblePed = CreatePed(4, model, coords.x, coords.y, coords.z - 2.0,
         ing,
         false,

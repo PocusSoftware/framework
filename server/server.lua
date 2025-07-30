@@ -21,6 +21,5 @@ AddEventHandler('explosionEvent', function(sender, ev)
 end)
 
 AddEventHandler('startProjectileEvent', function(sender, data)
-    if data.projectileHash == 1742569970 then
-    end
+    if data.projectileHash == 1742569970 then return end
 end)

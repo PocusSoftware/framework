@@ -33,10 +33,6 @@ local function enablePvP(state)
     NetworkSetFriendlyFireOption(state)
 end
 
-local function giveSafezoneWeapon()
-    GiveWeaponToPed(cache.ped, GetHashKey('weapon_appistol'), 255, false, true)
-end
-
 local function setPlayerAlpha(alpha)
     SetEntityAlpha(cache.ped, alpha, false)
 end
@@ -91,7 +87,6 @@ local point = createSafezonePoint()
 function point:onEnter()
     setBucket(true)
     enablePvP(false)
-    giveSafezoneWeapon()
     InZone = true
     TriggerEvent('enty_framework:client:zoneEntered')
     if invulnTimer then
