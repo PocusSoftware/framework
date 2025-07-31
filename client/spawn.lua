@@ -18,7 +18,6 @@ function SpawnPlayer(cb)
     RequestModel(model)
     while not HasModelLoaded(model) do Wait(0) end
     SetPlayerModel(cache.playerId, model)
-    cache.ped = PlayerPedId()
     SetModelAsNoLongerNeeded(model)
     RequestCollisionAtCoord(coords.x, coords.y, coords.z)
     NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, coords.w, 100,
@@ -41,10 +40,9 @@ function SpawnPlayer(cb)
     if cb then cb(coords) end
 end
 
-AddEventHandler('onClientResourceStart', function(res)
-    if res == GetCurrentResourceName() then
-        SpawnPlayer()
-    end
+AddEventHandler('onClientResourceStart', function(resourceName)
+    if resourceName ~= GetCurrentResourceName() then return end
+    SpawnPlayer()
 end)
 
 CreateThread(function()

@@ -15,7 +15,6 @@ RegisterNUICallback('hideFrame', function(_, cb)
 end)
 
 RegisterNUICallback('getClientData', function(data, cb)
-    local retData <const> = { x = 100, y = 100, z = 100 }
     DebugPrint('Data sent by React', json.encode(data))
 
     local curCoords = GetEntityCoords(PlayerPedId())
