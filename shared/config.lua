@@ -4,10 +4,6 @@ Config.WeaponWheelColor = { r = 200, g = 180, b = 60, a = 255 }
 Config.ActioncooldownTime = 5000
 Config.ActionProgressDuration = 2000
 
-Config.Afk_MaxTime = 10000
-Config.Afk_text =
-'You have been AFK for too long. Please reconnect when you are back on your PC again.'
-
 Config.WeaponShop = {
     weapons = {
         {

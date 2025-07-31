@@ -6,7 +6,7 @@ function CreatePlayerSkills(source)
     })
 end
 
-AddEventHandler('playerJoining', function(source, oldId)
+AddEventHandler('playerJoining', function(source, _)
     if not GetPermanentIdNoAutoInsert(source) then
         CreatePermanentId(source)
         CreatePlayerSkills(source)
@@ -16,10 +16,10 @@ AddEventHandler('playerJoining', function(source, oldId)
     end
 end)
 
-AddEventHandler('explosionEvent', function(sender, ev)
+AddEventHandler('explosionEvent', function(_, _)
     CancelEvent()
 end)
 
-AddEventHandler('startProjectileEvent', function(sender, data)
+AddEventHandler('startProjectileEvent', function(_, data)
     if data.projectileHash == 1742569970 then return end
 end)

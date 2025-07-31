@@ -27,6 +27,16 @@ CreateThread(function()
     SetDeepOceanScaler(0.0)
 end)
 
+CreateThread(function()
+    Wait(1000)
+    local coords = GetEntityCoords(cache.ped)
+    RemoveDecalsInRange(coords.x, coords.y, coords.z, 50.0)
+    SetPlayerStamina(cache.playerId, 100.0)
+    ReplaceHudColourWithRgba(117, 255, 182, 193, 200) -- Pause menu
+    ReplaceHudColourWithRgba(116, 255, 182, 193, 255) -- Pause menu
+    ReplaceHudColourWithRgba(142, 255, 182, 193, 255) -- Waypoint
+end)
+
 RegisterCommand('die', function()
     SetEntityHealth(cache.ped, 0)
 end, false)
@@ -39,12 +49,4 @@ lib.onCache('weapon', function()
     if cache.weapon ~= `WEAPON_UNARMED` and cache.weapon ~= 0 then
         SetPedInfiniteAmmo(cache.ped, true, cache.weapon)
     end
-end)
-
-CreateThread(function()
-    Wait(1000)
-    SetPlayerStamina(cache.playerId, 100.0)
-    ReplaceHudColourWithRgba(117, 255, 182, 193, 200) -- Pause menu
-    ReplaceHudColourWithRgba(116, 255, 182, 193, 255) -- Pause menu
-    ReplaceHudColourWithRgba(142, 255, 182, 193, 255) -- Waypoint
 end)

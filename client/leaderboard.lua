@@ -238,7 +238,6 @@ RegisterNetEvent('enty_framework:client:zoneExited', function()
 end)
 
 AddEventHandler('onResourceStop', function(resourceName)
-    if GetCurrentResourceName() == resourceName then
-        cleanupLeaderboard()
-    end
+    if GetCurrentResourceName() ~= resourceName then return end
+    cleanupLeaderboard()
 end)

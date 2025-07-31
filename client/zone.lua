@@ -16,7 +16,7 @@ local function createSafezonePoint()
 end
 
 local function killPlayerInZone()
-    SetEntityHealth(PlayerPedId(), 0)
+    SetEntityHealth(cache.ped, 0)
 end
 
 lib.zones.box({
@@ -54,13 +54,11 @@ local function createSafezoneBlip()
     EndTextCommandSetBlipName(blip)
 end
 
-local invulnTimer = nil
-local invulnFlashThread = nil
+local invulnTimer, invulnFlashThread = nil, nil
 local function startInvulnerability(duration)
     if invulnTimer then return end
     enablePvP(false)
-    invulnTimer = true
-    invulnFlashThread = true
+    invulnTimer, invulnFlashThread = true, true
     CreateThread(function()
         local flash = false
         local endTime = GetGameTimer() + duration
@@ -71,8 +69,7 @@ local function startInvulnerability(duration)
         end
         setPlayerAlpha(255)
         enablePvP(true)
-        invulnTimer = nil
-        invulnFlashThread = nil
+        invulnTimer, invulnFlashThread = nil, nil
     end)
 end
 
