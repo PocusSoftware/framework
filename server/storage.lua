@@ -45,7 +45,6 @@ local function setupSQL()
 end
 
 AddEventHandler('onResourceStart', function(resource)
-    if resource == GetCurrentResourceName() then
-        setupSQL()
-    end
+    if resource ~= GetCurrentResourceName() then return end
+    setupSQL()
 end)
