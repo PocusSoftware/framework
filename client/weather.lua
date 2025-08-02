@@ -72,10 +72,6 @@ local function openTimeMenu()
     lib.showContext('time_menu')
 end
 
-
-
-
-
 RegisterCommand('ctime', function()
     openTimeMenu()
 end, false)
@@ -92,6 +88,6 @@ CreateThread(function()
         currentTime.hour = tonumber(savedHour)
         currentTime.minute = tonumber(savedMinute)
     end
-
     setTime(currentTime.hour, currentTime.minute)
+    NetworkOverrideClockTime(hour, minute, 0)
 end)

@@ -107,6 +107,7 @@ CreateThread(function()
     local appearance = lib.callback.await('enty_framework:server:getAppearance')
     if not appearance then
         local currentAppearance = initializeAppearance()
+        applyAppearance(currentAppearance)
     else
         applyAppearance(appearance)
     end
@@ -116,6 +117,7 @@ RegisterNetEvent('enty_framework:playerDead', function()
     local appearance = lib.callback.await('enty_framework:server:getAppearance')
     if not appearance then
         local currentAppearance = initializeAppearance()
+        applyAppearance(currentAppearance)
     else
         applyAppearance(appearance)
     end
