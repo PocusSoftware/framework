@@ -8,12 +8,12 @@
     "unknown-symbol"
   ],
   "[lua]": {
-    "editor.defaultFormatter": "sumneko.lua"
+    "editor.defaultFormatter": "overextended.cfxlua-vscode"
   },
   "[sql]": {
-    "editor.defaultFormatter": "adpyke.vscode-sql-formatter"
+    "editor.defaultFormatter": "overextended.cfxlua-vscode"
   },
-  "[xml]": {
-    "editor.defaultFormatter": "PrateekMahendrakar.prettyxml"
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
   }
 }
