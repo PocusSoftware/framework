@@ -1,4 +1,4 @@
-local diedAt, spawnlock = nil, false
+local diedAt, coords, model = nil, Config.Safezone.coords, `mp_m_freemode_01`
 
 local function freezePlayer(freeze)
     SetPlayerControl(cache.playerId, not freeze, 1)
@@ -9,19 +9,15 @@ local function freezePlayer(freeze)
     if freeze then ClearPedTasksImmediately(cache.ped) end
 end
 
-function SpawnPlayer(cb)
-    if spawnlock then return end
-    spawnlock = true
+local function SpawnPlayer(cb)
     freezePlayer(true)
-    local coords, model = vec4(963.8196, -3076.0552, 340.2901, 76.3636),
-        `mp_m_freemode_01`
     RequestModel(model)
     while not HasModelLoaded(model) do Wait(0) end
     SetPlayerModel(cache.playerId, model)
     SetModelAsNoLongerNeeded(model)
     RequestCollisionAtCoord(coords.x, coords.y, coords.z)
     NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, coords.w, 100,
-        false)
+        e)
     ClearPedTasksImmediately(cache.ped)
     SetPedDefaultComponentVariation(cache.ped)
     local t = GetGameTimer()
@@ -36,7 +32,7 @@ function SpawnPlayer(cb)
     freezePlayer(false)
     TriggerServerEvent('enty:setBucket', true)
     TriggerEvent('enty_framework:playerDead')
-    spawnlock, diedAt = false, nil
+    diedAt = nil
     if cb then cb(coords) end
 end
 
@@ -48,7 +44,10 @@ end)
 CreateThread(function()
     local checkInterval = 250
     while true do
-        if IsEntityDead(cache.ped) and not spawnlock then
+        if not IsEntityDead(cache.ped) then
+            diedAt = nil
+            Wait(checkInterval)
+        else
             diedAt = diedAt or GetGameTimer()
             if GetTimeDifference(GetGameTimer(), diedAt) > 3000 then
                 SpawnPlayer()
@@ -57,9 +56,6 @@ CreateThread(function()
             else
                 Wait(checkInterval)
             end
-        else
-            diedAt = nil
-            Wait(1000)
         end
     end
 end)

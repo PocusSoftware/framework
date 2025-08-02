@@ -75,7 +75,8 @@ RegisterCommand('weaponshop', openWeaponShop, false)
 RegisterKeyMapping('weaponshop', 'Open Weapon Shop', 'keyboard', 'F6')
 
 function OpenWeaponAttachments(weapon)
-    local wData = getWeaponByHash(weapon.hash); if not wData then return end
+    local wData = getWeaponByHash(weapon.hash)
+    if not wData then return end
     local opts = {
         {
             title = 'Go Back',
@@ -170,7 +171,8 @@ function OpenAttachmentSelector(weaponHash, attType, values, curVal)
 end
 
 function UpdateWeaponAttachment(weaponHash, attType, attHash)
-    local wData = getWeaponByHash(weaponHash); if not wData then return end
+    local wData = getWeaponByHash(weaponHash)
+    if not wData then return end
     wData.attachments[attType] = attHash
     lib.callback('enty_framework:updateWeaponAttachments', false,
         function(
@@ -335,7 +337,9 @@ RegisterNetEvent('enty_framework:client:weaponRemoved', function(hash)
     for i = 1, #playerWeapons do
         local w = playerWeapons[i]
         if w.hash == hash then
-            table.remove(playerWeapons, i); RemoveWeaponFromPlayer(hash); break
+            table.remove(playerWeapons, i)
+            RemoveWeaponFromPlayer(hash)
+            break
         end
     end
 end)
@@ -372,12 +376,15 @@ end)
 
 AddEventHandler('onResourceStart', function(res)
     if res == GetCurrentResourceName() then
-        Wait(1000); LoadPlayerWeapons()
+        Wait(1000)
+        LoadPlayerWeapons()
     end
 end)
 
 CreateThread(function()
-    Wait(1000); LoadPlayerWeapons(); LoadAllWeapons()
+    Wait(1000)
+    LoadPlayerWeapons()
+    LoadAllWeapons()
 end)
 RegisterNetEvent('enty_framework:playerDead', function() LoadAllWeapons() end)
 
@@ -386,7 +393,8 @@ lib.onCache('weapon', function(val)
     for i = 1, #playerWeapons do
         local w = playerWeapons[i]
         if math.floor(joaat(w.hash)) == val then
-            ApplyAttachmentsOnEquip(w.hash); break
+            ApplyAttachmentsOnEquip(w.hash)
+            break
         end
     end
 end)

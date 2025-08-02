@@ -70,11 +70,12 @@ function CreatePermanentId(source)
         {
             license,
         })
-    if not data[1] then
+    if not data or not data[1] then
         MySQL.insert('INSERT INTO users (license) VALUES (?)',
             {
                 license,
             })
+        return nil
     end
     return data[1].permanent_id
 
@@ -88,7 +89,7 @@ function GetPermanentId(source)
     if not id then return end
     local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
         { id })
-    if not data[1] then
+    if not data or not data[1] then
         return CreatePermanentId(source)
     end
     return data[1].permanent_id
@@ -99,7 +100,7 @@ function GetPermanentIdNoAutoInsert(source)
     if not id then return end
     local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
         { id })
-    if not data[1] then return false end
+    if not data or not data[1] then return false end
     return data[1].permanent_id
 end
 
