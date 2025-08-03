@@ -30,14 +30,14 @@ local function SpawnPlayer(cb)
         while not IsScreenFadedIn() do Wait(0) end
     end
     freezePlayer(false)
-    TriggerServerEvent('enty:setBucket', true)
+    TriggerServerEvent('enty_framework:setBucket', true)
     TriggerEvent('enty_framework:playerDead')
     diedAt = nil
     if cb then cb(coords) end
 end
 
 AddEventHandler('onClientResourceStart', function(resourceName)
-    if resourceName ~= GetCurrentResourceName() then return end
+    if resourceName ~= cache.resource then return end
     SpawnPlayer()
 end)
 

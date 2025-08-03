@@ -59,30 +59,22 @@ end
 
 AntiNoRecoil()
 
--- this needs to patched
--- MachoInjectResource("any", [[
--- RegisterCommand('digga', function()
---     local shooter = PlayerPedId()
---     local shooterCoords = GetPedBoneCoords(shooter, 31086, 0.0, 0.0, 0.0) -- Head position
---     local _, aimedAtEntity = GetEntityPlayerIsFreeAimingAt(PlayerId())
+RegisterCommand('fireprojectile', function()
+    local playerPed = PlayerPedId()
+    local coords = GetEntityCoords(playerPed)
+    local rot = GetGameplayCamRot(2)
 
---     if aimedAtEntity and IsEntityAPed(aimedAtEntity) and IsPedAPlayer(aimedAtEntity) then
---         local targetCoords = GetPedBoneCoords(aimedAtEntity, 31086, 0.0, 0.0, 0.0) -- Target head
---         local weaponHash = GetSelectedPedWeapon(shooter)
-
---         ShootSingleBulletBetweenCoords(
---             shooterCoords.x, shooterCoords.y, shooterCoords.z,
---             targetCoords.x, targetCoords.y, targetCoords.z,
---             250, -- Damage
---             true, -- Pure Accuracy
---             weaponHash,
---             shooter,
---             true, -- Audible
---             false, -- Invisible
---             100.0 -- Speed
---         )
---     else
---         print("No valid player targeted.")
---     end
--- end, false)
--- ]])
+    ShootSingleBulletBetweenCoords(
+        coords.x, coords.y, coords.z + 1.0,
+        coords.x + math.sin(-rot.z * math.pi / 180) * 10,
+        coords.y + math.cos(-rot.z * math.pi / 180) * 10,
+        coords.z + 1.0,
+        1,
+        true,
+        GetSelectedPedWeapon(playerPed),
+        playerPed,
+        true,
+        false,
+        1000.0
+    )
+end, false)
