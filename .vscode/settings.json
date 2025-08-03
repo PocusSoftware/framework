@@ -8,7 +8,7 @@
     "unknown-symbol"
   ],
   "[lua]": {
-    "editor.defaultFormatter": "overextended.cfxlua-vscode"
+    "editor.defaultFormatter": "sumneko.lua"
   },
   "[sql]": {
     "editor.defaultFormatter": "overextended.cfxlua-vscode"
