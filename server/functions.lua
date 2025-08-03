@@ -78,10 +78,6 @@ function CreatePermanentId(source)
         return nil
     end
     return data[1].permanent_id
-
-    --     [script:enty_framewor] SCRIPT ERROR: @enty_framework/server/functions.lua:79: attempt to index a nil value (field 'integer index')
-    -- [script:enty_framewor] > rawQuery (@oxmysql/dist/build.js:26512)
-    -- [script:enty_framewor] > processTicksAndRejections (node:internal/process/task_queues:96)
 end
 
 function GetPermanentId(source)
