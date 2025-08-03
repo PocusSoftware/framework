@@ -38,7 +38,7 @@ local function setPlayerAlpha(alpha)
 end
 
 local function setBucket(inSafezone)
-    TriggerServerEvent('enty:setBucket', inSafezone)
+    TriggerServerEvent('enty_framework:setBucket', inSafezone)
 end
 
 local function createSafezoneBlip()
@@ -98,11 +98,11 @@ function point:onExit()
     setBucket(false)
     InZone = false
     TriggerEvent('enty_framework:client:zoneExited')
-    TriggerServerEvent('enty:playerLeftSafezone')
+    TriggerServerEvent('enty_framework:playerLeftSafezone')
     startInvulnerability(2000)
 end
 
-RegisterNetEvent('enty:startInvulnerabilityFlash', function(netId)
+RegisterNetEvent('enty_framework:startInvulnerabilityFlash', function(netId)
     Wait(1000)
     local targetPed = NetToPed(netId)
     if not DoesEntityExist(targetPed) or targetPed == cache.ped then return end
