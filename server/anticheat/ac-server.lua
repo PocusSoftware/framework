@@ -2,17 +2,20 @@ AddEventHandler('explosionEvent', function(_, _)
     CancelEvent()
 end)
 
-AddEventHandler('startProjectileEvent', function(_, data)
+AddEventHandler('startProjectileEvent', function(sender, data)
     if data.projectileHash == 1742569970 then return end
-end)
 
-AddEventHandler('startProjectileEvent', function(ev)
+    lib.print.info('data:', data)
+
     print('melm')
-    lib.print.info(ev)
-    if ev.commandFireSingleBullet then
+    lib.print.info(data)
+    if data.commandFireSingleBullet then
         print('Player ' ..
             sender .. ' attempted to fire a single bullet projectile.')
-        local _s = sender
-        DropPlayer(_s, 'merp')
+        DropPlayer(sender, 'merp')
     end
+end)
+
+AddEventHandler('gameEventTriggered', function(name, args)
+    print('game event ' .. name .. ' (' .. json.encode(args) .. ')')
 end)
