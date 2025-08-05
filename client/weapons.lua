@@ -296,10 +296,10 @@ function ApplyWeaponAttachments(weaponHash, attachments)
 end
 
 function ApplyAttachmentsOnEquip(weaponHash)
-    local wData = getWeaponByHash(weaponHash)
-    if wData and wData.attachments then
+    local weaponData = getWeaponByHash(weaponHash)
+    if weaponData and weaponData.attachments then
         SetTimeout(50,
-            function() ApplyWeaponAttachments(weaponHash, wData.attachments) end)
+            function() ApplyWeaponAttachments(weaponHash, weaponData.attachments) end)
     end
 end
 
@@ -307,20 +307,20 @@ function HandleWeaponStorageChange(weaponHash)
     local ped, curW, wHashNum = cache.ped,
         GetSelectedPedWeapon(cache.ped), math.floor(joaat(weaponHash))
     if curW == wHashNum then
-        local wData = getWeaponByHash(weaponHash)
-        if wData then
+        local weaponData = getWeaponByHash(weaponHash)
+        if weaponData then
             RemoveWeaponFromPed(ped, weaponHash)
-            GiveWeaponToPed(ped, wHashNum, wData.ammo or 255, false, true)
+            GiveWeaponToPed(ped, wHashNum, weaponData.ammo or 255, false, true)
             ApplyAttachmentsOnEquip(weaponHash)
         end
     end
 end
 
 RegisterNetEvent('enty_framework:client:weaponAdded', function(hash, ammo, atts)
-    local w = getWeaponByHash(hash)
-    if w then
-        w.ammo = ammo
-        if atts then w.attachments = atts end
+    local weapon = getWeaponByHash(hash)
+    if weapon then
+        weapon.ammo = ammo
+        if atts then weapon.attachments = atts end
     else
         playerWeapons[#playerWeapons + 1] = {
             hash = hash,
@@ -335,8 +335,8 @@ end)
 
 RegisterNetEvent('enty_framework:client:weaponRemoved', function(hash)
     for i = 1, #playerWeapons do
-        local w = playerWeapons[i]
-        if w.hash == hash then
+        local weapon = playerWeapons[i]
+        if weapon.hash == hash then
             table.remove(playerWeapons, i)
             RemoveWeaponFromPlayer(hash)
             break
@@ -350,11 +350,11 @@ RegisterNetEvent('enty_framework:client:weaponAttachmentsUpdated',
         atts,
         ownedAtts)
         for i = 1, #playerWeapons do
-            local w = playerWeapons[i]
-            if w.hash == hash then
-                w.attachments = atts
+            local weapon = playerWeapons[i]
+            if weapon.hash == hash then
+                weapon.attachments = atts
                 if ownedAtts then
-                    w.ownedAttachments = ownedAtts
+                    weapon.ownedAttachments = ownedAtts
                 end
                 HandleWeaponStorageChange(hash)
                 break
@@ -374,8 +374,8 @@ RegisterNetEvent('enty_framework:client:receiveWeapons', function(weapons)
     LoadAllWeapons()
 end)
 
-AddEventHandler('onResourceStart', function(res)
-    if res == GetCurrentResourceName() then
+AddEventHandler('onResourceStart', function(resourceName)
+    if resourceName == cache.resource then
         Wait(1000)
         LoadPlayerWeapons()
     end
@@ -388,12 +388,12 @@ CreateThread(function()
 end)
 RegisterNetEvent('enty_framework:playerDead', function() LoadAllWeapons() end)
 
-lib.onCache('weapon', function(val)
-    if not val then return end
+lib.onCache('weapon', function(weaponHash)
+    if not weaponHash then return end
     for i = 1, #playerWeapons do
-        local w = playerWeapons[i]
-        if math.floor(joaat(w.hash)) == val then
-            ApplyAttachmentsOnEquip(w.hash)
+        local weapon = playerWeapons[i]
+        if math.floor(joaat(weapon.hash)) == weaponHash then
+            ApplyAttachmentsOnEquip(weapon.hash)
             break
         end
     end
