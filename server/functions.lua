@@ -8,7 +8,7 @@ function SetCooldown(src, name, duration)
             {
                 type = 'error',
                 description = 'You must wait ' ..
-                    duration .. ' seconds before doing that again.',
+                  duration .. ' seconds before doing that again.',
             })
         return false
     end
@@ -101,24 +101,18 @@ function GetPermanentIdNoAutoInsert(source)
 end
 
 function GetSourceFromPermanentId(id)
-    local data = MySQL.query.await('SELECT * FROM users WHERE permanent_id = ?',
-        { id })
+    local data = MySQL.single.await('SELECT license FROM users WHERE permanent_id = ?', { id })
     if not data then return end
-    local source = GetPlayerByIdentifier(data.license)
-    return source
+    return GetPlayerByIdentifier(data.license)
 end
 
-lib.callback.register('enty_framework:server:GetPlayers', function(source)
+lib.callback.register('enty_framework:server:GetPlayers', function(source, playerIds)
     local players = {}
-    local allPlayers = GetPlayers()
+    local allPlayers = playerIds or GetPlayers()
     for i = 1, #allPlayers do
         local playerId = allPlayers[i]
-        local data = {
-            id = playerId,
-            ped = NetworkGetNetworkIdFromEntity(GetPlayerPed(playerId)),
-            permId = GetPermanentId(playerId),
-        }
-        players[#players + 1] = data
+
+        players[playerId] = GetPermanentId(playerId)
     end
     return players
 end)
