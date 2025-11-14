@@ -4,21 +4,6 @@ local leaderboardData = {
     deaths = {},
 }
 
-local leaderboardConfig = {
-    kills = {
-        coords = vec3(954.9576, -3076.6150, 340.4130),
-        heading = 276.3727,
-        title = 'TOP KILLS',
-        color = { r = 255, g = 215, b = 0, a = 255 },
-    },
-    deaths = {
-        coords = vec3(957.0828, -3069.3525, 340.4130),
-        heading = 228.8048,
-        title = 'TOP DEATHS',
-        color = { r = 255, g = 0, b = 0, a = 255 },
-    },
-}
-
 local leaderboardPeds = {}
 local leaderboardInvisiblePeds = {}
 
@@ -176,7 +161,7 @@ end
 local function createLeaderboard()
     cleanupLeaderboard()
     if not InZone then return end
-    for type, config in pairs(leaderboardConfig) do
+    for type, config in pairs(Config.Leaderboard) do
         local playerData = leaderboardData[type][1]
         if playerData then
             print('Creating leaderboard for', type, 'player:', playerData.name,
@@ -189,7 +174,7 @@ local function createLeaderboard()
 
             local ped, invisiblePed = createLeaderboardPed(
                 config.coords,
-                config.heading,
+                config.coords.w,
                 `mp_m_freemode_01`,
                 'amb@world_human_cheering@male_a',
                 'base'
