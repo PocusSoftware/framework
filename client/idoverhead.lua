@@ -1,14 +1,42 @@
-local NetToPed = NetToPed
+local tags = {}
+
+local function registerTags(players)
+    local missing = {}
+
+    for i = 1, #players do
+        local player = players[i]
+
+        if player ~= PlayerId() and not tags[player] or tags[player].ped ~= ped or not IsMpGamerTagActive(tags[player].tag) then
+            missing[#missing + 1] = GetPlayerServerId(player)
+        end
+    end
+
+    local serverPlayers = lib.callback.await('enty_framework:server:GetPlayers', false, missing)
+
+    for netId, permId in pairs(serverPlayers) do
+        local player = GetPlayerFromServerId(netId)
+        local ped = GetPlayerPed(player)
+
+        if tags[player] then
+            RemoveMpGamerTag(tags[player].tag)
+        end
+
+        tags[player] = {
+            tag = CreateFakeMpGamerTag(ped, tostring(permId), false, false,
+                '', 0),
+            ped = ped,
+        }
+    end
+end
 
 CreateThread(function()
+    SetMpGamerTagsVisibleDistance(20)
+
     while true do
-        local players = lib.callback.await('enty_framework:server:GetPlayers')
-        for i = 1, #players do
-            local player = players[i]
-            if DoesEntityExist(NetToPed(player.ped)) then
-                CreateFakeMpGamerTag(NetToPed(player.ped),
-                    tostring(player.permId), false, false, '', 0)
-                SetMpGamerTagsVisibleDistance(20)
+        registerTags(GetActivePlayers())
+        for player in pairs(tags) do
+            if GetPlayerServerId(player) == -1 then
+                tags[player] = nil
             end
         end
         Wait(5000)
