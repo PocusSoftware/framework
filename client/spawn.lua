@@ -1,61 +1,74 @@
-local diedAt, coords, model = nil, Config.Safezone.coords, `mp_m_freemode_01`
+local DEATH_RESPAWN_DELAY, COLLISION_TIMEOUT, FADE_DURATION, CHECK_INTERVAL, MODEL_TIMEOUT = 3000, 5000, 500, 1000, 5000
+local coords, model, diedAt, isSpawning = Config.Safezone.coords, `mp_m_freemode_01`, nil, false
 
 local function freezePlayer(freeze)
-    SetPlayerControl(cache.playerId, not freeze, 1)
-    SetEntityVisible(cache.ped, not freeze, false)
-    SetEntityCollision(cache.ped, not freeze, not freeze)
-    FreezeEntityPosition(cache.ped, freeze)
-    SetPlayerInvincible(cache.playerId, freeze)
-    if freeze then ClearPedTasksImmediately(cache.ped) end
+    local playerId, ped = cache.playerId, cache.ped
+    SetPlayerControl(playerId, not freeze, 1)
+    SetEntityVisible(ped, not freeze, false)
+    SetEntityCollision(ped, not freeze, not freeze)
+    FreezeEntityPosition(ped, freeze)
+    SetPlayerInvincible(playerId, freeze)
+    if freeze then ClearPedTasksImmediately(ped) end
 end
 
 local function SpawnPlayer(cb)
+    if isSpawning then return end
+    isSpawning = true
     freezePlayer(true)
+
     RequestModel(model)
-    while not HasModelLoaded(model) do Wait(0) end
+    local timeout = GetGameTimer() + MODEL_TIMEOUT
+    while not HasModelLoaded(model) and GetGameTimer() < timeout do Wait(50) end
+
+    if not HasModelLoaded(model) then
+        freezePlayer(false)
+        isSpawning = false
+        return
+    end
+
     SetPlayerModel(cache.playerId, model)
     SetModelAsNoLongerNeeded(model)
     RequestCollisionAtCoord(coords.x, coords.y, coords.z)
-    NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, coords.w, 100,
-        e)
+    NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, coords.w or 0.0, 100, false)
     ClearPedTasksImmediately(cache.ped)
     SetPedDefaultComponentVariation(cache.ped)
-    local t = GetGameTimer()
-    while not HasCollisionLoadedAroundEntity(cache.ped) and (GetGameTimer() - t < 5000) do
-        Wait(0)
-    end
+
+    timeout = GetGameTimer() + COLLISION_TIMEOUT
+    while not HasCollisionLoadedAroundEntity(cache.ped) and GetGameTimer() < timeout do Wait(100) end
+
     ShutdownLoadingScreen()
     if IsScreenFadedOut() then
-        DoScreenFadeIn(500)
-        while not IsScreenFadedIn() do Wait(0) end
+        DoScreenFadeIn(FADE_DURATION)
+        timeout = GetGameTimer() + FADE_DURATION * 2
+        while not IsScreenFadedIn() and GetGameTimer() < timeout do Wait(50) end
     end
+
     freezePlayer(false)
     TriggerServerEvent('enty_framework:setBucket', true)
     TriggerEvent('enty_framework:playerDead')
-    diedAt = nil
+
+    diedAt, isSpawning = nil, false
     if cb then cb(coords) end
 end
 
 AddEventHandler('onClientResourceStart', function(resourceName)
-    if resourceName ~= cache.resource then return end
-    SpawnPlayer()
+    if resourceName == cache.resource then SpawnPlayer() end
 end)
 
 CreateThread(function()
-    local checkInterval = 250
     while true do
-        if not IsEntityDead(cache.ped) then
-            diedAt = nil
-            Wait(checkInterval)
-        else
+        if IsEntityDead(cache.ped) then
             diedAt = diedAt or GetGameTimer()
-            if GetTimeDifference(GetGameTimer(), diedAt) > 3000 then
+            local timeDead = GetTimeDifference(GetGameTimer(), diedAt)
+            if timeDead >= DEATH_RESPAWN_DELAY then
                 SpawnPlayer()
                 Wait(1000)
-                diedAt = nil
             else
-                Wait(checkInterval)
+                Wait(math.max(100, DEATH_RESPAWN_DELAY - timeDead))
             end
+        else
+            diedAt = nil
+            Wait(CHECK_INTERVAL)
         end
     end
 end)
