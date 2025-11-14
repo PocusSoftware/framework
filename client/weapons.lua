@@ -90,8 +90,8 @@ function OpenWeaponAttachments(weapon)
         for i = 1, #attData do
             local att = attData[i]
             local isOwned = wData.ownedAttachments and
-                wData.ownedAttachments[attType] and
-                wData.ownedAttachments[attType][tostring(att.hash)]
+              wData.ownedAttachments[attType] and
+              wData.ownedAttachments[attType][tostring(att.hash)]
 
             values[#values + 1] = {
                 label = att.label,
@@ -176,7 +176,7 @@ function UpdateWeaponAttachment(weaponHash, attType, attHash)
     wData.attachments[attType] = attHash
     lib.callback('enty_framework:updateWeaponAttachments', false,
         function(
-            success)
+          success)
             if success then
                 HandleWeaponStorageChange(weaponHash)
                 notify('Weapon Attachments', 'Attachment updated successfully',
@@ -258,7 +258,7 @@ function ApplyWeaponAttachments(weaponHash, attachments)
     for attachmentType, attachmentData in pairs(weaponAttachments) do
         for _, attachment in pairs(attachmentData) do
             local componentHash = attachment
-                .hash
+              .hash
             if HasPedGotWeaponComponent(ped, weaponHashNum, componentHash) then
                 RemoveWeaponComponentFromPed(ped, weaponHashNum, componentHash)
                 print('Removed existing component:', attachment.label, 'hash:',
@@ -305,7 +305,7 @@ end
 
 function HandleWeaponStorageChange(weaponHash)
     local ped, curW, wHashNum = cache.ped,
-        GetSelectedPedWeapon(cache.ped), math.floor(joaat(weaponHash))
+      GetSelectedPedWeapon(cache.ped), math.floor(joaat(weaponHash))
     if curW == wHashNum then
         local weaponData = getWeaponByHash(weaponHash)
         if weaponData then
@@ -346,9 +346,9 @@ end)
 
 RegisterNetEvent('enty_framework:client:weaponAttachmentsUpdated',
     function(
-        hash,
-        atts,
-        ownedAtts)
+      hash,
+      atts,
+      ownedAtts)
         for i = 1, #playerWeapons do
             local weapon = playerWeapons[i]
             if weapon.hash == hash then
