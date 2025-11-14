@@ -1,6 +1,5 @@
 local isInClothingMenu = false
 local originalPosition = nil
-local originalBucket = nil
 local clothingCamera = nil
 
 local hairStylesMenu = require('client.clothing.hair')
@@ -65,33 +64,27 @@ end
 local function enterClothingMode()
     local playerPed = PlayerPedId()
     originalPosition = vec3(963.8196, -3076.0552, 340.2901 - 1)
-    originalBucket = 0
     TriggerServerEvent('enty_framework:server:setBucket',
         cache.serverId + 10)
     SetEntityCoords(playerPed, 963.8196, -3076.0552, 340.2901 - 1, false, false,
         false, true)
     SetEntityHeading(playerPed, 180.0)
 
-    -- Set player alpha to 255 and freeze movement
     SetEntityAlpha(playerPed, 255, false)
     FreezeEntityPosition(playerPed, true)
     SetPlayerControl(PlayerId(), false, 0)
 
-    createClothingCamera(0.5) -- Default height for main menu
+    createClothingCamera(0.5)
     isInClothingMenu = true
 end
 
 local function exitClothingMode()
     local playerPed = PlayerPedId()
-
     destroyClothingCamera()
-
-    -- Restore player movement and alpha
     SetEntityAlpha(playerPed, 255, false)
     FreezeEntityPosition(playerPed, false)
     SetPlayerControl(PlayerId(), true, 0)
 
-    -- Return to original position
     if originalPosition then
         SetEntityCoords(playerPed, originalPosition.x, originalPosition.y,
             originalPosition.z, false, false, false, true)
@@ -100,7 +93,6 @@ local function exitClothingMode()
     TriggerServerEvent('enty_framework:server:setBucket', 1)
     isInClothingMenu = false
     originalPosition = nil
-    originalBucket = nil
 end
 
 local function saveAppearance()
