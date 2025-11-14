@@ -40,11 +40,7 @@ local function updateCameraPosition(heightOffset)
 
     local playerPed = PlayerPedId()
     local coords = GetEntityCoords(playerPed)
-
-    -- Default height offset if not specified
     heightOffset = heightOffset or 0.5
-
-    -- Get position in front of the player with custom height
     local camCoords = GetOffsetFromEntityInWorldCoords(playerPed, 0.0, 2.0,
         heightOffset)
 
