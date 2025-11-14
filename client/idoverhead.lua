@@ -5,8 +5,9 @@ local function registerTags(players)
 
     for i = 1, #players do
         local player = players[i]
+        local ped = GetPlayerPed(player)
 
-        if player ~= PlayerId() and not tags[player] or tags[player].ped ~= ped or not IsMpGamerTagActive(tags[player].tag) then
+        if player ~= PlayerId() and (not tags[player] or tags[player].ped ~= ped or not IsMpGamerTagActive(tags[player].tag)) then
             missing[#missing + 1] = GetPlayerServerId(player)
         end
     end
