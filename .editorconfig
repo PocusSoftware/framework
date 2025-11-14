@@ -15,10 +15,10 @@ indent_size = 4
 # [basic]
 quote_style = single
 table_separator_style = comma
-max_line_length = 80
+max_line_length = 200
 trailing_table_separator = smart
 call_arg_parentheses = keep
-continuation_indent = 4
+continuation_indent = 2
 
 # [space]
 space_around_table_field_list = true
