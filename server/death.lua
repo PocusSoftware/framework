@@ -1,8 +1,9 @@
 RegisterNetEvent('enty_framework:server:PlayerDead',
     function(
-        killer,
-        victim)
+      killer,
+      victim)
         if GetEntityHealth(GetPlayerPed(victim)) > 0 then return end
+        if not killer then return end
         local killerPed = GetPlayerPed(killer)
         local victimPed = GetPlayerPed(victim)
         local killerCoords = GetEntityCoords(killerPed)
