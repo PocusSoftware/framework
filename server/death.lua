@@ -2,8 +2,7 @@ RegisterNetEvent('enty_framework:server:PlayerDead',
     function(
       killer,
       victim)
-        print(killer, victim)
-        if not killer or not victim then return end
+        if killer == 0 or victim == 0 then return end
         local killerPed = GetPlayerPed(killer)
         local victimPed = GetPlayerPed(victim)
         if not killerPed or not victimPed or killerPed == 0 or victimPed == 0 then return end
