@@ -33,26 +33,26 @@ local function setHealth()
     actionInProgress.health = true
 
     if lib.progressBar({
-            duration = Config.ActionProgressDuration,
-            label = 'Using Medkit',
-            useWhileDead = false,
-            canCancel = true,
-            disable = {
-                car = true,
-                combat = true,
-                move = true,
-                sprint = true,
-            },
-            anim = {
-                dict = 'anim@heists@narcotics@funding@gang_idle',
-                clip = 'gang_chatting_idle01',
-            },
-            prop = {
-                model = `prop_ld_health_pack`,
-                pos = vec3(0.03, 0.03, 0.02),
-                rot = vec3(0.0, 0.0, -1.5),
-            },
-        }) then
+          duration = Config.ActionProgressDuration,
+          label = 'Using Medkit',
+          useWhileDead = false,
+          canCancel = true,
+          disable = {
+              car = true,
+              combat = true,
+              move = true,
+              sprint = true,
+          },
+          anim = {
+              dict = 'anim@heists@narcotics@funding@gang_idle',
+              clip = 'gang_chatting_idle01',
+          },
+          prop = {
+              model = `prop_ld_health_pack`,
+              pos = vec3(0.03, 0.03, 0.02),
+              rot = vec3(0.0, 0.0, -1.5),
+          },
+      }) then
         lastUse.health = currentTime
         local maxHealth = GetEntityMaxHealth(cache.ped)
         SetEntityHealth(cache.ped, maxHealth)
@@ -92,26 +92,26 @@ local function setArmour()
     actionInProgress.armor = true
 
     if lib.progressBar({
-            duration = Config.ActionProgressDuration,
-            label = 'Putting on armour',
-            useWhileDead = false,
-            canCancel = true,
-            disable = {
-                car = true,
-                combat = true,
-                move = true,
-                sprint = true,
-            },
-            anim = {
-                dict = 'oddjobs@basejump@ig_15',
-                clip = 'puton_parachute',
-            },
-            prop = {
-                model = `prop_bodyarmour_03`,
-                pos = vec3(0.03, 0.03, 0.02),
-                rot = vec3(0.0, 0.0, -1.5),
-            },
-        }) then
+          duration = Config.ActionProgressDuration,
+          label = 'Putting on armour',
+          useWhileDead = false,
+          canCancel = true,
+          disable = {
+              car = true,
+              combat = true,
+              move = true,
+              sprint = true,
+          },
+          anim = {
+              dict = 'oddjobs@basejump@ig_15',
+              clip = 'puton_parachute',
+          },
+          prop = {
+              model = `prop_bodyarmour_03`,
+              pos = vec3(0.03, 0.03, 0.02),
+              rot = vec3(0.0, 0.0, -1.5),
+          },
+      }) then
         lastUse.armor = currentTime
         local maxArmour = GetPlayerMaxArmour(PlayerId())
         SetPedArmour(cache.ped, maxArmour)
