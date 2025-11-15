@@ -3,33 +3,40 @@ local function AntiNoclip()
     CreateThread(function()
         while true do
             Wait(1000)
+
             local playerPed = PlayerPedId()
             local playerCoords = GetEntityCoords(playerPed, true)
-            local _, groundZ = GetGroundZFor_3dCoord(playerCoords.x,
-                playerCoords.y, playerCoords.z, false)
-            heightAboveGround = playerCoords.z -
-              groundZ
-            local pspeed = GetEntitySpeed(playerPed)
-            local Vehicle = GetVehiclePedIsIn(playerPed, false)
-            local inveh = IsPedInVehicle(playerPed, Vehicle, false)
-            local inwater = IsPedSwimming(playerPed)
-            local parachutstate = GetPedParachuteState(playerPed)
-            local falling = IsPedFalling(playerPed)
-            if parachutstate == -1 and inveh == false and inwater == false and heightAboveGround > 10 and falling == false then
-                print('1')
-                print('Noclip(1)', 'Noclipbypass(1)', 'BypassClient')
-            end
-            if parachutstate == -1 and inveh == false and inwater == false and heightAboveGround < 0 and falling == false then
-                print('2')
-                print('Noclip(2)', 'Noclipbypass(2)', 'BypassClient')
-            end
-            if parachutstate == -1 and inveh == false and pspeed > 20 and inwater == false and heightAboveGround < 0 and falling == false then
-                print('3')
-                print('Noclip(3)', 'Noclipbypass(3)', 'BypassClient')
-            end
-            if parachutstate == -1 and inveh == false and pspeed < 0 and inwater == false and heightAboveGround < 0 and falling == false then
-                print('4')
-                print('Noclip(4)', 'Noclipbypass(4)', 'BypassClient')
+            local _, groundZ = GetGroundZFor_3dCoord(playerCoords.x, playerCoords.y, playerCoords.z, false)
+
+            heightAboveGround = playerCoords.z - groundZ
+            local playerSpeed = GetEntitySpeed(playerPed)
+            local vehicle = GetVehiclePedIsIn(playerPed, false)
+            local isInVehicle = IsPedInVehicle(playerPed, vehicle, false)
+            local isInWater = IsPedSwimming(playerPed)
+            local parachuteState = GetPedParachuteState(playerPed)
+            local isFalling = IsPedFalling(playerPed)
+
+            local hasParachute = parachuteState ~= -1
+
+            if not hasParachute and not isInVehicle and not isInWater and not isFalling then
+                local noclipType = nil
+
+                if heightAboveGround > 10 then
+                    noclipType = 1
+                elseif heightAboveGround < 0 then
+                    if playerSpeed > 20 then
+                        noclipType = 3
+                    elseif playerSpeed < 0 then
+                        noclipType = 4
+                    else
+                        noclipType = 2
+                    end
+                end
+
+                if noclipType then
+                    print(tostring(noclipType))
+                    print(('Noclip(%d)'):format(noclipType), ('Noclipbypass(%d)'):format(noclipType), 'BypassClient')
+                end
             end
         end
     end)
