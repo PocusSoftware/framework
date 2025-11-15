@@ -57,18 +57,16 @@ end)
 
 CreateThread(function()
     while true do
+        Wait(diedAt and math.max(100, DEATH_RESPAWN_DELAY - GetTimeDifference(GetGameTimer(), diedAt)) or CHECK_INTERVAL)
+
         if IsEntityDead(cache.ped) then
             diedAt = diedAt or GetGameTimer()
-            local timeDead = GetTimeDifference(GetGameTimer(), diedAt)
-            if timeDead >= DEATH_RESPAWN_DELAY then
+            if GetTimeDifference(GetGameTimer(), diedAt) >= DEATH_RESPAWN_DELAY then
                 SpawnPlayer()
                 Wait(1000)
-            else
-                Wait(math.max(100, DEATH_RESPAWN_DELAY - timeDead))
             end
         else
             diedAt = nil
-            Wait(CHECK_INTERVAL)
         end
     end
 end)
