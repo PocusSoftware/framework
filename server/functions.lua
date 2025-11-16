@@ -106,7 +106,7 @@ function GetSourceFromPermanentId(id)
     return GetPlayerByIdentifier(data.license)
 end
 
-lib.callback.register('enty_framework:server:GetPlayers', function(source, playerIds)
+lib.callback.register('enty_framework:server:GetPlayers', function(_, playerIds)
     local players = {}
     local allPlayers = playerIds or GetPlayers()
     for i = 1, #allPlayers do
