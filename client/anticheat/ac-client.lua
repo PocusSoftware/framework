@@ -4,6 +4,14 @@ AddEventHandler('onClientResourceStop', function(resourceName)
     end
 end)
 
+AddEventHandler('gameEventTriggered', function(name, args)
+    if name == 'CEventOnFire' then
+        print('Fire event triggered by entity: ' .. tostring(args[1]))
+        print('Event details: ' .. json.encode(args))
+        CancelEvent()
+    end
+end)
+
 local function AntiNoclip()
     local heightAboveGround
     CreateThread(function()
