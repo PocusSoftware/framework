@@ -43,7 +43,10 @@ end, false)
 
 lib.onCache('ped', function(ped)
     SetPedCanLosePropsOnDamage(ped, false, 0)
-    SetPedDiesInWater(ped, true)
+    if IsEntityInWater(ped) then
+        print('You are in water, killing player...')
+        SetEntityHealth(ped, 0)
+    end
 end)
 
 lib.onCache('weapon', function()
