@@ -1,6 +1,7 @@
 local isInClothingMenu = false
 local originalPosition = nil
 local clothingCamera = nil
+local InZone = false
 
 local hairStylesMenu = require('client.clothing.hair')
 local torsoClothingMenu = require('client.clothing.torso')
@@ -389,3 +390,11 @@ RegisterCommand('clothing', function()
 end, false)
 
 RegisterKeyMapping('clothing', 'Open Clothing Menu', 'keyboard', 'F7')
+
+RegisterNetEvent('enty_framework:client:zoneEntered', function()
+    InZone = true
+end)
+
+RegisterNetEvent('enty_framework:client:zoneExited', function()
+    InZone = false
+end)

@@ -20,12 +20,14 @@ function point:onEnter()
     TriggerServerEvent('enty:setBucket', true)
     SetEntityAlpha(cache.ped, 100, false)
     enablePvP(false)
+    TriggerEvent('enty_framework:client:zoneEntered')
 end
 
 function point:onExit()
     TriggerServerEvent('enty:setBucket', false)
     SetEntityAlpha(cache.ped, 255, false)
     enablePvP(true)
+    TriggerEvent('enty_framework:client:zoneExited')
 end
 
 function point:nearby()
