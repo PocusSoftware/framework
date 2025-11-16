@@ -43,6 +43,7 @@ end, false)
 
 lib.onCache('ped', function(ped)
     SetPedCanLosePropsOnDamage(ped, false, 0)
+    SetPedDiesInWater(ped, true)
 end)
 
 lib.onCache('weapon', function()
