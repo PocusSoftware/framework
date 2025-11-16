@@ -44,7 +44,7 @@ end
 
 lib.addCommand('stats', {
     help = 'View your stats',
-}, function(source, args, rawCommand)
+}, function(source, _, _)
     local license = GetLicense(source)
     local data = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?', {
         license,
