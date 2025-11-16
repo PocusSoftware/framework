@@ -71,8 +71,8 @@ lib.callback.register('enty_framework:server:getAppearance',
 
 lib.callback.register('enty_framework:server:requestAppearance',
     function(
-        source,
-        license)
+      source,
+      license)
         return loadPlayerAppearance(license, true)
     end)
 
