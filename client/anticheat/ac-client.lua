@@ -1,3 +1,9 @@
+AddEventHandler('onClientResourceStop', function(resourceName)
+    if resourceName == cache.resource then
+        CancelEvent()
+    end
+end)
+
 local function AntiNoclip()
     local heightAboveGround
     CreateThread(function()
