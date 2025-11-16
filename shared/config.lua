@@ -404,12 +404,12 @@ Config.Safezone = {
 
 Config.Leaderboard = {
     kills = {
-        coords = vec4(954.9576, -3076.6150, 340.4130, 276.3727),
+        coords = vec4(954.9576, -3076.6150, 341.4130, 276.3727),
         title = 'TOP KILLS',
         color = { r = 255, g = 215, b = 0, a = 255 },
     },
     deaths = {
-        coords = vec4(957.0828, -3069.3525, 340.4130, 228.8048),
+        coords = vec4(957.0828, -3069.3525, 341.4130, 228.8048),
         title = 'TOP DEATHS',
         color = { r = 255, g = 0, b = 0, a = 255 },
     },
