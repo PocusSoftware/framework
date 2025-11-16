@@ -45,16 +45,6 @@ lib.onCache('ped', function(ped)
     SetPedCanLosePropsOnDamage(ped, false, 0)
 end)
 
-CreateThread(function()
-    while true do
-        Wait(1000)
-        if IsEntityInWater(ped) then
-            print('You are in water, killing player...')
-            SetEntityHealth(ped, 0)
-        end
-    end
-end)
-
 lib.onCache('weapon', function()
     if cache.weapon ~= `WEAPON_UNARMED` and cache.weapon ~= 0 then
         SetPedInfiniteAmmo(cache.ped, true, cache.weapon)
