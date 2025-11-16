@@ -1,6 +1,6 @@
 AddEventHandler('onClientResourceStop', function(resourceName)
     if resourceName == cache.resource then
-        CancelEvent()
+        print('Resource stopping.')
     end
 end)
 
