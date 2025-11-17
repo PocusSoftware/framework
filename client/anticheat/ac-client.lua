@@ -4,11 +4,15 @@ AddEventHandler('onClientResourceStop', function(resourceName)
     end
 end)
 
+RegisterCommand('fire', function()
+    StartEntityFire(PlayerPedId())
+end, false)
+
 AddEventHandler('gameEventTriggered', function(name, args)
     if name == 'CEventOnFire' then
         print('Fire event triggered by entity: ' .. tostring(args[1]))
         print('Event details: ' .. json.encode(args))
-        CancelEvent()
+        --CancelEvent()
     end
 end)
 
@@ -83,12 +87,5 @@ AntiNoRecoil()
 local oTriggerEvent = TriggerEvent
 TriggerEvent = function(event, ...)
     print(('Triggering an event %s'):format(event))
-
-    local debugInfo = debug.getinfo(2)
-    if debugInfo.currentline < 0 then
-        print(("Caught someone trying to trigger '%s' through macho's hooking system!"):format(event))
-        return
-    end
-
     oTriggerEvent(event, ...)
 end
