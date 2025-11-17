@@ -60,11 +60,10 @@ end
 
 local function enterClothingMode()
     local playerPed = PlayerPedId()
-    originalPosition = vec3(963.8196, -3076.0552, 340.2901 - 1)
-    TriggerServerEvent('enty_framework:server:setBucket',
-        cache.serverId + 10)
-    SetEntityCoords(playerPed, 963.8196, -3076.0552, 340.2901 - 1, false, false,
-        false, true)
+    originalPosition = GetEntityCoords(playerPed)
+
+    TriggerServerEvent('enty_framework:server:setBucket', cache.serverId + 10)
+    SetEntityCoords(playerPed, 963.8196, -3076.0552, 340.2901, false, false, false, true)
     SetEntityHeading(playerPed, 180.0)
 
     SetEntityAlpha(playerPed, 255, false)
@@ -74,6 +73,7 @@ local function enterClothingMode()
     createClothingCamera(0.5)
     isInClothingMenu = true
 end
+
 
 local function exitClothingMode()
     local playerPed = PlayerPedId()
