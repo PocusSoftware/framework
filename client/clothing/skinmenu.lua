@@ -63,8 +63,8 @@ local function enterClothingMode()
     originalPosition = GetEntityCoords(playerPed)
 
     TriggerServerEvent('enty_framework:server:setBucket', cache.serverId + 10)
-    SetEntityCoords(playerPed, 963.8196, -3076.0552, 340.2901, false, false, false, true)
-    SetEntityHeading(playerPed, 180.0)
+    SetEntityCoords(playerPed, Config.ClothingMenu.coords.x, Config.ClothingMenu.coords.y, Config.ClothingMenu.coords.z, false, false, false, true)
+    SetEntityHeading(playerPed, Config.ClothingMenu.coords.w)
 
     SetEntityAlpha(playerPed, 255, false)
     FreezeEntityPosition(playerPed, true)
