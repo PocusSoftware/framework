@@ -9,10 +9,26 @@ RegisterCommand('fire', function()
 end, false)
 
 AddEventHandler('gameEventTriggered', function(name, args)
-    if name == 'CEventOnFire' then
-        print('Fire event triggered by entity: ' .. tostring(args[1]))
-        print('Event details: ' .. json.encode(args))
-        --CancelEvent()
+    if name == 'CEventNetworkEntityDamage' then
+        local victim = args[1]
+        local weaponHash = args[7]
+        if weaponHash == -842959696 then
+            print('Fire damage detected')
+            print('FireDamage', 'FireDamage', 'BypassClient')
+            StopEntityFire(victim)
+        end
+    end
+end)
+
+CreateThread(function()
+    while true do
+        if IsPedInAnyVehicle(PlayerPedId(), false) or IsPedFalling(PlayerPedId()) then
+            SetPedCanRagdoll(PlayerPedId(), true)
+            Wait(10000)
+        else
+            SetPedCanRagdoll(PlayerPedId(), false)
+        end
+        Wait(100)
     end
 end)
 
