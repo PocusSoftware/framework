@@ -7,9 +7,10 @@ end)
 AddEventHandler('gameEventTriggered', function(name, args)
     if name == 'CEventNetworkEntityDamage' then
         local victim = args[1]
+        local attacker = args[2]
         local weaponHash = args[7]
         if weaponHash == -842959696 or weaponHash == -1569615261 then
-            print('Fire damage detected')
+            print('attacker:', attacker, 'victim:', victim, 'weaponHash:', weaponHash)
             print('FireDamage', 'FireDamage', 'BypassClient')
             StopEntityFire(victim)
         end
@@ -73,28 +74,6 @@ local function AntiNoclip()
 end
 
 AntiNoclip()
-
-local function AntiNoRecoil()
-    CreateThread(function()
-        while true do
-            Wait(2500)
-
-            local playerPed = PlayerPedId()
-            local weaponHash = GetSelectedPedWeapon(playerPed)
-
-            if playerPed and weaponHash then
-                local recoil = GetWeaponRecoilShakeAmplitude(weaponHash)
-
-                if recoil <= 0.150 then
-                    print(('No Recoil detected, recoil: %s'):format(recoil))
-                    print('NoRecoil', 'NoRecoil', 'BypassClient')
-                end
-            end
-        end
-    end)
-end
-
-AntiNoRecoil()
 
 local _TriggerEvent = TriggerEvent
 TriggerEvent = function(event, ...)
