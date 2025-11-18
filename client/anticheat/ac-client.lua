@@ -96,8 +96,8 @@ end
 
 AntiNoRecoil()
 
-local oTriggerEvent = TriggerEvent
+local _TriggerEvent = TriggerEvent
 TriggerEvent = function(event, ...)
     print(('Triggering an event %s'):format(event))
-    oTriggerEvent(event, ...)
+    _TriggerEvent(event, ...)
 end
