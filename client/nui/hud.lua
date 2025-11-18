@@ -12,7 +12,9 @@ end)
 
 AddEventHandler('playerSpawned', function()
     local money = lib.callback.await('enty_framework:getPlayerMoney', false)
+    printn('Player spawned with money: ' .. tostring(money))
     if money then
+        printn('Updating money display on spawn.')
         UpdateMoneyDisplay(money)
     end
 end)
