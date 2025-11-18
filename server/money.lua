@@ -21,6 +21,8 @@ function AddPlayerMoney(source, amount)
         newAmount,
         license,
     })
+
+    lib.callback.await('enty_framework:updateMoney', source, false, newAmount)
     return true
 end
 
@@ -37,6 +39,8 @@ function RemovePlayerMoney(source, amount)
         newAmount,
         license,
     })
+
+    lib.callback.await('enty_framework:updateMoney', source, false, newAmount)
     return true
 end
 
@@ -46,6 +50,8 @@ function SetPlayerMoney(source, amount)
         amount,
         license,
     })
+
+    lib.callback.await('enty_framework:updateMoney', source, false, amount)
     return true
 end
 

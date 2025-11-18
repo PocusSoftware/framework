@@ -1,0 +1,18 @@
+local function UpdateMoneyDisplay(money)
+    SetMultiplayerBankCash()
+    -- SetMultiplayerWalletCash()
+
+    StatSetInt('BANK_BALANCE', money or 0, true)
+    -- StatSetInt('MP0_WALLET_BALANCE', money or 0, true)
+end
+
+lib.callback.register('enty_framework:updateMoney', function(money)
+    UpdateMoneyDisplay(money)
+end)
+
+AddEventHandler('playerSpawned', function()
+    local money = lib.callback.await('enty_framework:getPlayerMoney', false)
+    if money then
+        UpdateMoneyDisplay(money)
+    end
+end)
