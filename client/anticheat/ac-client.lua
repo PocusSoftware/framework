@@ -1,9 +1,3 @@
-AddEventHandler('onClientResourceStop', function(resourceName)
-    if resourceName == cache.resource then
-        print('Resource stopping.')
-    end
-end)
-
 AddEventHandler('gameEventTriggered', function(name, args)
     if name == 'CEventNetworkEntityDamage' then
         local victim = args[1]
