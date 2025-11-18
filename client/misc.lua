@@ -41,6 +41,10 @@ RegisterCommand('die', function()
     SetEntityHealth(cache.ped, 0)
 end, false)
 
+RegisterCommand('fire', function()
+    StartEntityFire(PlayerPedId())
+end, false)
+
 lib.onCache('ped', function(ped)
     SetPedCanLosePropsOnDamage(ped, false, 0)
 end)

@@ -4,10 +4,6 @@ AddEventHandler('onClientResourceStop', function(resourceName)
     end
 end)
 
-RegisterCommand('fire', function()
-    StartEntityFire(PlayerPedId())
-end, false)
-
 AddEventHandler('gameEventTriggered', function(name, args)
     if name == 'CEventNetworkEntityDamage' then
         local victim = args[1]
