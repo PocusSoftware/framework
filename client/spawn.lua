@@ -57,7 +57,13 @@ end)
 
 CreateThread(function()
     while true do
-        Wait(diedAt and math.max(100, DEATH_RESPAWN_DELAY - GetTimeDifference(GetGameTimer(), diedAt)) or CHECK_INTERVAL)
+        local waitTime = CHECK_INTERVAL
+        if diedAt then
+            local timeSinceDeath = GetTimeDifference(GetGameTimer(), diedAt)
+            waitTime = DEATH_RESPAWN_DELAY - timeSinceDeath
+            if waitTime < 100 then waitTime = 100 end
+        end
+        Wait(waitTime)
 
         if IsEntityDead(cache.ped) then
             diedAt = diedAt or GetGameTimer()
