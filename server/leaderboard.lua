@@ -1,8 +1,10 @@
 local dbLeaderboard = lib.require('server.database.leaderboard')
 
-lib.callback.register('enty_framework:server:getLeaderboards', function()
-    return {
+RegisterNetEvent('enty_framework:server:requestLeaderboards', function()
+    local source = source
+    local data = {
         kills = dbLeaderboard.GetTopKills(),
         deaths = dbLeaderboard.GetTopDeaths(),
     }
+    TriggerClientEvent('enty_framework:client:receiveLeaderboards', source, data)
 end)
