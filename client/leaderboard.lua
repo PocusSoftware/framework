@@ -70,15 +70,6 @@ local function updateLeaderboards()
     TriggerServerEvent('enty_framework:server:requestLeaderboards')
 end
 
-RegisterNetEvent('enty_framework:client:receiveLeaderboards', function(data)
-    if data then
-        leaderboardData = data
-        if InZone then
-            createLeaderboard()
-        end
-    end
-end)
-
 local function cleanupLeaderboard()
     for type, ped in pairs(leaderboardPeds) do
         if DoesEntityExist(ped) then
@@ -200,6 +191,15 @@ local function createLeaderboard()
         end
     end
 end
+
+RegisterNetEvent('enty_framework:client:receiveLeaderboards', function(data)
+    if data then
+        leaderboardData = data
+        if InZone then
+            createLeaderboard()
+        end
+    end
+end)
 
 CreateThread(function()
     updateLeaderboards()
