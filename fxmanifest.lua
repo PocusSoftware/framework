@@ -2,7 +2,7 @@ fx_version 'cerulean'
 use_experimental_fxv2_oal 'yes'
 lua54 'yes'
 node_version '22'
-games 'gta5'
+game 'gta5'
 
 name 'enty_framework'
 author 'Entytaiment25'
