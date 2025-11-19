@@ -27,11 +27,11 @@ local function openTimeSelectionMenu()
     for i = 1, #timeOptions do
         local time = timeOptions[i]
         local isCurrent = currentTime['hour'] == time['value']['hour'] and
-            currentTime['minute'] == time['value']['minute']
+          currentTime['minute'] == time['value']['minute']
         table.insert(options, {
             ['title'] = time['label'],
             ['description'] = isCurrent and 'Currently selected' or
-                'Select this time',
+              'Select this time',
             ['onSelect'] = function()
                 setTime(time['value']['hour'], time['value']['minute'])
                 openTimeSelectionMenu()
