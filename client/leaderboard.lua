@@ -195,9 +195,6 @@ end
 RegisterNetEvent('enty_framework:client:receiveLeaderboards', function(data)
     if data then
         leaderboardData = data
-        if InZone then
-            createLeaderboard()
-        end
     end
 end)
 
