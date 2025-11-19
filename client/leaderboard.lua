@@ -188,6 +188,8 @@ local function createLeaderboard()
             createGamerTag(invisiblePed, playerData.name,
                 type == 'kills' and playerData.kills .. ' KILLS' or
                 playerData.deaths .. ' DEATHS', type)
+
+            Wait(100)
         end
     end
 end
