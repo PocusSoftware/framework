@@ -72,6 +72,7 @@ end)
 
 lib.addCommand('givemoney', {
     help = 'Give yourself money for testing',
+    restricted = 'group.admin',
 }, function(source)
     AddPlayerMoney(source, 10000)
     local money = GetPlayerMoney(source)
