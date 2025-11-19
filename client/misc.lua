@@ -3,6 +3,7 @@ CreateThread(function()
     StartAudioScene('END_CREDITS_SCENE')
     SetRandomEventFlag(false)
     SetDeepOceanScaler(0.0)
+    SetPlayerRockstarEditorDisabled(true)
 end)
 
 CreateThread(function()
