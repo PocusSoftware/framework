@@ -1,4 +1,5 @@
 local players = {}
+local dbFunctions = lib.require('server.database.functions')
 
 AddEventHandler('playerJoining', function(source, _)
     local license = GetPlayerIdentifierByType(source, 'license')
@@ -24,7 +25,7 @@ end
 lib.addCommand('id', {
     help = 'Get your permanent id',
 }, function(source)
-    local id = GetPermanentId(source)
+    local id = dbFunctions.GetPermanentId(source)
     local srcid = GetPlayerByIdentifier(GetLicense(source))
     lib.notify(source, {
         title = 'Identifier',

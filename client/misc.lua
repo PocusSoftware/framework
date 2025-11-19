@@ -1,5 +1,4 @@
 CreateThread(function()
-    Wait(1000)
     StartAudioScene('DLC_MPHEIST_TRANSITION_TO_APT_FADE_IN_RADIO_SCENE')
     SetStaticEmitterEnabled('LOS_SANTOS_VANILLA_UNICORN_01_STAGE', false)
     SetStaticEmitterEnabled('LOS_SANTOS_VANILLA_UNICORN_02_MAIN_ROOM', false)
@@ -28,7 +27,6 @@ CreateThread(function()
 end)
 
 CreateThread(function()
-    Wait(1000)
     local coords = GetEntityCoords(cache.ped)
     RemoveDecalsInRange(coords.x, coords.y, coords.z, 50.0)
     SetPlayerStamina(cache.playerId, 100.0)

@@ -1,4 +1,5 @@
 local lastTime = {}
+local dbFunctions = lib.require('server.database.functions')
 
 function SetCooldown(src, name, duration)
     local currentTime = os.time()
@@ -63,56 +64,13 @@ function GetLicense(source)
     return GetPlayerIdentifierByType(source, 'license')
 end
 
-function CreatePermanentId(source)
-    local license = GetLicense(source)
-    if not license then return end
-    local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
-        {
-            license,
-        })
-    if not data or not data[1] then
-        MySQL.insert('INSERT INTO users (license) VALUES (?)',
-            {
-                license,
-            })
-        return nil
-    end
-    return data[1].permanent_id
-end
-
-function GetPermanentId(source)
-    local id = GetLicense(source)
-    if not id then return end
-    local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
-        { id })
-    if not data or not data[1] then
-        return CreatePermanentId(source)
-    end
-    return data[1].permanent_id
-end
-
-function GetPermanentIdNoAutoInsert(source)
-    local id = GetLicense(source)
-    if not id then return end
-    local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
-        { id })
-    if not data or not data[1] then return false end
-    return data[1].permanent_id
-end
-
-function GetSourceFromPermanentId(id)
-    local data = MySQL.single.await('SELECT license FROM users WHERE permanent_id = ?', { id })
-    if not data then return end
-    return GetPlayerByIdentifier(data.license)
-end
-
 lib.callback.register('enty_framework:server:GetPlayers', function(_, playerIds)
     local players = {}
     local allPlayers = playerIds or GetPlayers()
     for i = 1, #allPlayers do
         local playerId = allPlayers[i]
 
-        players[playerId] = GetPermanentId(playerId)
+        players[playerId] = dbFunctions.GetPermanentId(playerId)
     end
     return players
 end)
