@@ -1,5 +1,13 @@
-local DEATH_RESPAWN_DELAY, COLLISION_TIMEOUT, FADE_DURATION, CHECK_INTERVAL, MODEL_TIMEOUT = 3000, 5000, 500, 1000, 5000
-local coords, model, diedAt, isSpawning = Config.Safezone.coords, `mp_m_freemode_01`, nil, false
+local DEATH_RESPAWN_DELAY = 3000
+local COLLISION_TIMEOUT = 5000
+local FADE_DURATION = 500
+local CHECK_INTERVAL = 1000
+local MODEL_TIMEOUT = 5000
+
+local coords = Config.Safezone.coords
+local model = `mp_m_freemode_01`
+local diedAt = nil
+local isSpawning = false
 
 local function freezePlayer(freeze)
     local playerId, ped = cache.playerId, cache.ped
