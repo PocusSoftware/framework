@@ -5,7 +5,6 @@ AddEventHandler('gameEventTriggered', function(name, args)
         local weaponHash = args[7]
         if weaponHash == -842959696 or weaponHash == -1569615261 then
             print('attacker:', attacker, 'victim:', victim, 'weaponHash:', weaponHash)
-            print('FireDamage', 'FireDamage', 'BypassClient')
             StopEntityFire(victim)
         end
     end

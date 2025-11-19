@@ -103,7 +103,6 @@ local function applyAppearance(appearance)
     print('Appearance application complete')
 end
 CreateThread(function()
-    Wait(1000)
     local appearance = lib.callback.await('enty_framework:server:getAppearance')
     if not appearance then
         local currentAppearance = initializeAppearance()

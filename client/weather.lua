@@ -79,8 +79,6 @@ end, false)
 RegisterKeyMapping('ctime', 'Open Time Menu', 'keyboard', 'F5')
 
 CreateThread(function()
-    Wait(1000)
-
     local savedHour = GetResourceKvpString('time_hour')
     local savedMinute = GetResourceKvpString('time_minute')
 

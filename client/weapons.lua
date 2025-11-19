@@ -18,10 +18,6 @@ local function getWeaponAttachments(hash)
     return Config.WeaponAttachments[hash] or {}
 end
 
-local function getComponentName(hash)
-    return WeaponComponentHashNames[hash] or tostring(hash)
-end
-
 local function notify(title, desc, type)
     lib.notify({ title = title, description = desc, type = type })
 end
@@ -382,7 +378,6 @@ AddEventHandler('onResourceStart', function(resourceName)
 end)
 
 CreateThread(function()
-    Wait(1000)
     LoadPlayerWeapons()
     LoadAllWeapons()
 end)
