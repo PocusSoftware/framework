@@ -67,12 +67,17 @@ local function createGamerTag(ped, name, count, type)
 end
 
 local function updateLeaderboards()
-    local data = lib.callback.await('enty_framework:server:getLeaderboards',
-        false)
+    TriggerServerEvent('enty_framework:server:requestLeaderboards')
+end
+
+RegisterNetEvent('enty_framework:client:receiveLeaderboards', function(data)
     if data then
         leaderboardData = data
+        if InZone then
+            createLeaderboard()
+        end
     end
-end
+end)
 
 local function cleanupLeaderboard()
     for type, ped in pairs(leaderboardPeds) do
