@@ -10,6 +10,10 @@ AddEventHandler('gameEventTriggered', function(name, args)
     end
 end)
 
+-- AddEventHandler('fireEvent', function(sender, data)
+--     CancelEvent()
+-- end)
+
 CreateThread(function()
     while true do
         if IsPedInAnyVehicle(PlayerPedId(), false) or IsPedFalling(PlayerPedId()) then

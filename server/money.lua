@@ -17,7 +17,7 @@ end)
 
 lib.addCommand('givemoney', {
     help = 'Give yourself money for testing',
-    -- restricted = 'group.admin',
+    restricted = 'group.admin',
 }, function(source)
     dbMoney.AddPlayerMoney(source, 10000)
     local money = dbMoney.GetPlayerMoney(source)
