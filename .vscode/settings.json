@@ -11,7 +11,7 @@
     "editor.defaultFormatter": "sumneko.lua"
   },
   "[sql]": {
-    "editor.defaultFormatter": "overextended.cfxlua-vscode"
+    "editor.defaultFormatter": "inferrinizzard.prettier-sql-vscode"
   },
   "[jsonc]": {
     "editor.defaultFormatter": "vscode.json-language-features"
