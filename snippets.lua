@@ -43,6 +43,8 @@ If you want to use glsl shader version checkout https://github.com/gtasnail/five
 
 -- This flag is used to disable ragdoll upon vehicle impact
 -- https://discord.com/channels/192358910387159041/1219992387833561119/1247350334028779562
+DontActivateRagdollFromAnyPedImpact = 89
+DisableHelmetArmor = 438
 SetPedConfigFlag(PlayerPedId(), 106, true)
 
 -- https://discord.com/channels/192358910387159041/1219992387833561119/1228128780313170022
