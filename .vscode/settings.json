@@ -15,5 +15,6 @@
   },
   "[jsonc]": {
     "editor.defaultFormatter": "vscode.json-language-features"
-  }
+  },
+  "stylua.targetReleaseVersion": "latest"
 }
