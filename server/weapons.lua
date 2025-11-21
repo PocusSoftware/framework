@@ -1,3 +1,5 @@
+local dbMoney = lib.require('server.database.money')
+
 function GetPlayerWeapons(source)
     local license = GetLicense(source)
     local result = MySQL.single.await(
@@ -143,7 +145,7 @@ function PurchaseWeapon(source, weaponHash)
         end
     end
 
-    local currentMoney = GetPlayerMoney(source)
+    local currentMoney = dbMoney.GetPlayerMoney(source)
     if currentMoney < weapon.price then
         lib.notify(source, {
             title = 'Weapon Shop',
@@ -153,7 +155,7 @@ function PurchaseWeapon(source, weaponHash)
         return false
     end
 
-    if RemovePlayerMoney(source, weapon.price) then
+    if dbMoney.RemovePlayerMoney(source, weapon.price) then
         GivePlayerWeapon(source, weaponHash, 255, {})
         lib.notify(source, {
             title = 'Weapon Shop',
@@ -197,27 +199,27 @@ end)
 
 lib.callback.register('enty_framework:purchaseWeapon',
     function(
-        source,
-        weaponHash)
+      source,
+      weaponHash)
         return PurchaseWeapon(source, weaponHash)
     end)
 
 lib.callback.register('enty_framework:updateWeaponAttachments',
     function(
-        source,
-        weaponHash,
-        attachments)
+      source,
+      weaponHash,
+      attachments)
         UpdateWeaponAttachments(source, weaponHash, attachments)
         return true
     end)
 
 lib.callback.register('enty_framework:purchaseAttachment',
     function(
-        source,
-        weaponHash,
-        attachmentType,
-        attachmentHash,
-        price)
+      source,
+      weaponHash,
+      attachmentType,
+      attachmentHash,
+      price)
         local license = GetLicense(source)
 
         -- Check if player owns the weapon
@@ -244,8 +246,8 @@ lib.callback.register('enty_framework:purchaseAttachment',
 
         -- Check if attachment is already owned
         if weaponData and weaponData.ownedAttachments and
-            weaponData.ownedAttachments[attachmentType] and
-            weaponData.ownedAttachments[attachmentType][tostring(attachmentHash)] then
+          weaponData.ownedAttachments[attachmentType] and
+          weaponData.ownedAttachments[attachmentType][tostring(attachmentHash)] then
             lib.notify(source, {
                 title = 'Weapon Attachments',
                 description = 'You already own this attachment',
@@ -264,7 +266,7 @@ lib.callback.register('enty_framework:purchaseAttachment',
             return false
         end
 
-        if RemovePlayerMoney(source, price) then
+        if dbMoney.RemovePlayerMoney(source, price) then
             -- Update the weapon's attachments
             if weaponData and not weaponData.attachments then
                 weaponData.attachments = {}
