@@ -3,8 +3,16 @@ CreateThread(function()
     StartAudioScene('END_CREDITS_SCENE')
     SetRandomEventFlag(false)
     SetDeepOceanScaler(0.0)
-    SetPlayerRockstarEditorDisabled(true)
 end)
+
+local function ConfigFlags()
+    SetPedConfigFlag(cache.ped, DontActivateRagdollFromAnyPedImpact, true)
+    SetPedConfigFlag(cache.ped, DisableHelmetArmor, true)
+    SetPedResetFlag(cache.ped, 166, 1) -- remove head
+    SetPedResetFlag(cache.ped, 95, 1) -- more range for weapon
+    SetPlayerRockstarEditorDisabled(true)
+end
+ConfigFlags()
 
 CreateThread(function()
     local coords = GetEntityCoords(cache.ped)
@@ -24,10 +32,6 @@ CreateThread(function()
     ReplaceHudColourWithRgba(117, 255, 182, 193, 200) -- Pause menu
     ReplaceHudColourWithRgba(116, 255, 182, 193, 255) -- Pause menu
     ReplaceHudColourWithRgba(142, 255, 182, 193, 255) -- Waypoint
-    SetPedConfigFlag(cache.ped, DontActivateRagdollFromAnyPedImpact, true)
-    SetPedConfigFlag(cache.ped, DisableHelmetArmor, true)
-    SetPedResetFlag(cache.ped, 166, 1) -- remove head
-    SetPedResetFlag(cache.ped, 95, 1) -- more range for weapon
     for i = 1, #stealthKills do
         local hash = GetHashKey(stealthKills[i])
         RemoveStealthKill(hash, false)
