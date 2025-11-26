@@ -2,6 +2,19 @@ AddEventHandler('explosionEvent', function(_, _)
     CancelEvent()
 end)
 
+AddEventHandler('fireEvent', function(_, _)
+    CancelEvent()
+end)
+
+AddEventHandler('ptFxEvent', function(_, _)
+    CancelEvent()
+end)
+
+AddEventHandler('giveWeaponEvent', function(sender, data)
+    CancelEvent()
+    print('Player ' .. sender .. ' attempted to give themselves weapon ' .. data.weaponHash)
+end)
+
 AddEventHandler('startProjectileEvent', function(sender, data)
     print('startProjectileEvent triggered by ' .. sender)
 
