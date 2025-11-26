@@ -5,19 +5,18 @@ CreateThread(function()
     SetDeepOceanScaler(0.0)
 end)
 
-local function ConfigFlags()
-    SetPedConfigFlag(cache.ped, DontActivateRagdollFromAnyPedImpact, true)
-    SetPedConfigFlag(cache.ped, DisableHelmetArmor, true)
-    SetPedResetFlag(cache.ped, 166, 1) -- remove head
-    SetPedResetFlag(cache.ped, 95, 1) -- more range for weapon
-    SetPlayerRockstarEditorDisabled(true)
-end
-ConfigFlags()
-
-CreateThread(function()
-    local coords = GetEntityCoords(cache.ped)
+lib.onCache('ped', function()
     local DontActivateRagdollFromAnyPedImpact = 89
     local DisableHelmetArmor = 438
+    SetPedConfigFlag(cache.ped, DontActivateRagdollFromAnyPedImpact, true)
+    SetPedConfigFlag(cache.ped, DisableHelmetArmor, true)
+    SetPedResetFlag(cache.ped, 166, true) -- remove head
+    SetPedResetFlag(cache.ped, 95, true) -- more range for weapon
+end)
+
+CreateThread(function()
+    SetPlayerRockstarEditorDisabled(true)
+    local coords = GetEntityCoords(cache.ped)
     local stealthKills = {
         'ACT_stealth_kill_a',
         'ACT_stealth_kill_weapon',
