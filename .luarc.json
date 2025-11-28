@@ -1,7 +1,33 @@
 {
   "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
   "diagnostics": {
-    "enable": true
+    "enable": true,
+    "globals": [],
+    "severity": {
+      "unused-local": "Error",
+      "unused-function": "Error",
+      "unused-vararg": "Error",
+      "undefined-global": "Error",
+      "redundant-parameter": "Error",
+      "redundant-value": "Error",
+      "redundant-return": "Warning",
+      "trailing-space": "Warning",
+      "unreachable-code": "Warning",
+      "empty-block": "Warning",
+      "duplicate-set-field": "Warning",
+      "missing-parameter": "Warning",
+      "missing-return": "Warning",
+      "missing-return-value": "Warning",
+      "unbalanced-assignments": "Warning",
+      "deprecated": "Warning",
+      "different-requires": "Warning",
+      "lowercase-global": "Warning",
+      "newline-call": "Warning",
+      "newfield-call": "Warning"
+    },
+    "neededFileStatus": {
+      "codestyle-check": "Any"
+    }
   },
   "format": {
     "enable": true
