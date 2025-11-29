@@ -40,7 +40,7 @@ local function hatsClothingMenu()
                 label = 'Hats',
                 values = hatsOptions,
                 defaultIndex = Clothing.GetCurrentProp(Clothing.Props.HATS)
-                    .drawable,
+                  .drawable,
             },
         },
     }
