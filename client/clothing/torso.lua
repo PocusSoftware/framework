@@ -12,10 +12,10 @@ local function torsoClothingMenu()
         title = 'Torso Clothing',
         position = 'top-left',
 
-        onSelected = function(selected, scrollIndex, args)
+        onSelected = function(selected)
             print(('Torso menu selected: %s'):format(selected))
         end,
-        onSideScroll = function(selected, scrollIndex, args)
+        onSideScroll = function(_, scrollIndex)
             local currentComponent = Clothing.GetCurrentComponent(Clothing
                 .Components.TORSO)
             SetPedComponentVariation(PlayerPedId(), Clothing.Components.TORSO,

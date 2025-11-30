@@ -19,10 +19,10 @@ local function hatsClothingMenu()
         title = 'Hats',
         position = 'top-left',
 
-        onSelected = function(selected, scrollIndex, args)
+        onSelected = function(selected)
             print(('Hats menu selected: %s'):format(selected))
         end,
-        onSideScroll = function(selected, scrollIndex, args)
+        onSideScroll = function(_, scrollIndex)
             local selectedValue = hatsOptions[scrollIndex + 1].value
             if selectedValue >= 0 then
                 SetPedPropIndex(PlayerPedId(), Clothing.Props.HATS, selectedValue,

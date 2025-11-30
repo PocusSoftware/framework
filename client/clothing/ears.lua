@@ -19,10 +19,10 @@ local function earsClothingMenu()
         title = 'Ears',
         position = 'top-left',
 
-        onSelected = function(selected, scrollIndex, args)
+        onSelected = function(selected)
             print(('Ears menu selected: %s'):format(selected))
         end,
-        onSideScroll = function(selected, scrollIndex, args)
+        onSideScroll = function(_, scrollIndex)
             local selectedValue = earsOptions[scrollIndex + 1].value
             if selectedValue >= 0 then
                 SetPedPropIndex(PlayerPedId(), Clothing.Props.EARS, selectedValue,

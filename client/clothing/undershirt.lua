@@ -12,10 +12,10 @@ local function undershirtClothingMenu()
         title = 'Undershirt',
         position = 'top-left',
 
-        onSelected = function(selected, scrollIndex, args)
+        onSelected = function(selected)
             print(('Undershirt menu selected: %s'):format(selected))
         end,
-        onSideScroll = function(selected, scrollIndex, args)
+        onSideScroll = function(_, scrollIndex)
             local currentComponent = Clothing.GetCurrentComponent(Clothing
                 .Components.UNDERSHIRT)
             SetPedComponentVariation(PlayerPedId(),

@@ -18,10 +18,10 @@ local function hairStylesMenu()
         title = 'Hair Styling',
         position = 'top-left',
 
-        onSelected = function(selected, scrollIndex, args)
+        onSelected = function(selected)
             print(('Hair menu selected: %s'):format(selected))
         end,
-        onSideScroll = function(selected, scrollIndex, args)
+        onSideScroll = function(selected, scrollIndex)
             local currentHair = Clothing.GetCurrentComponent(Clothing.Components
                 .HAIR)
 

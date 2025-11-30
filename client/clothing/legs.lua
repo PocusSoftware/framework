@@ -12,10 +12,10 @@ local function legsClothingMenu()
         title = 'Legs Clothing',
         position = 'top-left',
 
-        onSelected = function(selected, scrollIndex, args)
+        onSelected = function(selected)
             print(('Legs menu selected: %s'):format(selected))
         end,
-        onSideScroll = function(selected, scrollIndex, args)
+        onSideScroll = function(_, scrollIndex)
             local currentComponent = Clothing.GetCurrentComponent(Clothing
                 .Components.LEGS)
             SetPedComponentVariation(PlayerPedId(), Clothing.Components.LEGS,
