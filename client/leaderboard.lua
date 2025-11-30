@@ -71,21 +71,21 @@ local function updateLeaderboards()
 end
 
 local function cleanupLeaderboard()
-    for type, ped in pairs(leaderboardPeds) do
+    for _, ped in pairs(leaderboardPeds) do
         if DoesEntityExist(ped) then
             DeleteEntity(ped)
         end
     end
     leaderboardPeds = {}
 
-    for type, invisiblePed in pairs(leaderboardInvisiblePeds) do
+    for _, invisiblePed in pairs(leaderboardInvisiblePeds) do
         if DoesEntityExist(invisiblePed) then
             DeleteEntity(invisiblePed)
         end
     end
     leaderboardInvisiblePeds = {}
 
-    for type, gamerTag in pairs(leaderboardGamerTags) do
+    for _, gamerTag in pairs(leaderboardGamerTags) do
         if gamerTag then
             RemoveMpGamerTag(gamerTag)
         end

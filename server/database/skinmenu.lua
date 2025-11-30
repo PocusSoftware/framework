@@ -31,11 +31,12 @@ local function savePlayerAppearance(source, appearanceData)
 end
 
 local function loadPlayerAppearance(source, isLicense)
+    local src = source
     local identifier = source
     if not isLicense then
-        identifier = GetLicense(source)
+        identifier = GetLicense(src)
         if not identifier then
-            identifier = GetPlayerIdentifier(source, 0)
+            identifier = GetPlayerIdentifier(src, 0)
 
             if not identifier then
                 return false, 'Could not get player identifier'

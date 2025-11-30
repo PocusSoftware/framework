@@ -40,7 +40,7 @@ local function braceletsClothingMenu()
                 label = 'Bracelets',
                 values = braceletsOptions,
                 defaultIndex = Clothing.GetCurrentProp(Clothing.Props.BRACELETS)
-                    .drawable,
+                  .drawable,
             },
         },
     }

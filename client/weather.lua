@@ -19,8 +19,6 @@ local function setTime(hour, minute)
     SetResourceKvp('time_minute', tostring(minute))
 end
 
-
-
 local function openTimeSelectionMenu()
     local options = {}
 
@@ -28,7 +26,7 @@ local function openTimeSelectionMenu()
         local time = timeOptions[i]
         local isCurrent = currentTime['hour'] == time['value']['hour'] and
           currentTime['minute'] == time['value']['minute']
-        table.insert(options, {
+        options[#options + 1] = {
             ['title'] = time['label'],
             ['description'] = isCurrent and 'Currently selected' or
               'Select this time',
@@ -36,7 +34,7 @@ local function openTimeSelectionMenu()
                 setTime(time['value']['hour'], time['value']['minute'])
                 openTimeSelectionMenu()
             end,
-        })
+        }
     end
 
     options[#options + 1] = {
