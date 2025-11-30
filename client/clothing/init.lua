@@ -1,8 +1,6 @@
-local currentMenu = nil
 function ShowMenu(menuData, cb)
     lib.registerMenu(menuData, cb)
     lib.showMenu(menuData.id)
-    currentMenu = menuData.id
 end
 
 local function initializeAppearance()

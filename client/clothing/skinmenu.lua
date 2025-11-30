@@ -141,7 +141,7 @@ local function mainClothingMenu()
             end
             exitClothingMode()
         end,
-        onSelected = function(selected, scrollIndex, args)
+        onSelected = function(selected)
             print(('Main clothing menu selected: %s'):format(selected))
         end,
         options = {
