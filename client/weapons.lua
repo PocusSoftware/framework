@@ -251,7 +251,7 @@ function ApplyWeaponAttachments(weaponHash, attachments)
     print('Attachments data:', json.encode(attachments))
 
     local weaponAttachments = getWeaponAttachments(weaponHash)
-    for attachmentType, attachmentData in pairs(weaponAttachments) do
+    for _, attachmentData in pairs(weaponAttachments) do
         for _, attachment in pairs(attachmentData) do
             local componentHash = attachment
               .hash

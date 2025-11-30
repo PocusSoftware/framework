@@ -10,13 +10,14 @@ local function GetTopKills()
     if not result then return {} end
 
     local formatted = {}
-    for i, data in ipairs(result) do
-        table.insert(formatted, {
+    for i = 1, #result do
+        local data = result[i]
+        formatted[#formatted + 1] = {
             rank = i,
             name = data.name or 'Unknown',
             kills = data.kills or 0,
             license = data.identifier,
-        })
+        }
     end
 
     return formatted
@@ -34,13 +35,14 @@ local function GetTopDeaths()
     if not result then return {} end
 
     local formatted = {}
-    for i, data in ipairs(result) do
-        table.insert(formatted, {
+    for i = 1, #result do
+        local data = result[i]
+        formatted[#formatted + 1] = {
             rank = i,
             name = data.name or 'Unknown',
             deaths = data.deaths or 0,
             license = data.identifier,
-        })
+        }
     end
 
     return formatted

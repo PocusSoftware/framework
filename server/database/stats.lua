@@ -1,5 +1,6 @@
 local function AddPlayerDeath(source)
-    local license = GetLicense(source)
+    local src = source
+    local license = GetLicense(src)
     local data = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?', {
         license,
     })
@@ -8,7 +9,7 @@ local function AddPlayerDeath(source)
         MySQL.insert(
             'INSERT INTO stats (identifier, name, deaths) VALUES (?, ?, ?)', {
                 license,
-                GetPlayerName(source),
+                GetPlayerName(src),
                 1,
             })
         return
@@ -21,7 +22,8 @@ local function AddPlayerDeath(source)
 end
 
 local function AddPlayerKill(source)
-    local license = GetLicense(source)
+    local src = source
+    local license = GetLicense(src)
     local data = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?', {
         license,
     })
@@ -30,7 +32,7 @@ local function AddPlayerKill(source)
         MySQL.insert(
             'INSERT INTO stats (identifier, name, kills) VALUES (?, ?, ?)', {
                 license,
-                GetPlayerName(source),
+                GetPlayerName(src),
                 1,
             })
         return
@@ -43,7 +45,8 @@ local function AddPlayerKill(source)
 end
 
 local function GetPlayerStats(source)
-    local license = GetLicense(source)
+    local src = source
+    local license = GetLicense(src)
     local data = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?', {
         license,
     })

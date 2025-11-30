@@ -2,7 +2,7 @@ local dbStats = lib.require('server.database.stats')
 
 lib.addCommand('stats', {
     help = 'View your stats',
-}, function(source, _, _)
+}, function(source)
     local stats = dbStats.GetPlayerStats(source)
 
     if not stats then

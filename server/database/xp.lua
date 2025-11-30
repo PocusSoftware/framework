@@ -1,5 +1,6 @@
 local function GetPlayerXP(source)
-    local license = GetLicense(source)
+    local src = source
+    local license = GetLicense(src)
     local data = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?',
         {
             license,
@@ -13,8 +14,9 @@ local function GetPlayerXP(source)
 end
 
 local function AddPlayerXP(source, amount)
-    local license = GetLicense(source)
-    local currentXP = GetPlayerXP(source)
+    local src = source
+    local license = GetLicense(src)
+    local currentXP = GetPlayerXP(src)
     local newAmount = currentXP + amount
 
     MySQL.update('UPDATE stats SET xp = ? WHERE identifier = ?', {
@@ -25,8 +27,9 @@ local function AddPlayerXP(source, amount)
 end
 
 local function RemovePlayerXP(source, amount)
-    local license = GetLicense(source)
-    local currentXP = GetPlayerXP(source)
+    local src = source
+    local license = GetLicense(src)
+    local currentXP = GetPlayerXP(src)
 
     if currentXP < amount then
         return false
@@ -41,7 +44,8 @@ local function RemovePlayerXP(source, amount)
 end
 
 local function SetPlayerXP(source, amount)
-    local license = GetLicense(source)
+    local src = source
+    local license = GetLicense(src)
     MySQL.update('UPDATE stats SET xp = ? WHERE identifier = ?', {
         amount,
         license,

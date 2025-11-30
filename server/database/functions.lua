@@ -1,5 +1,6 @@
 local function CreatePermanentId(source)
-    local license = GetLicense(source)
+    local src = source
+    local license = GetLicense(src)
     if not license then return end
     local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
         {
@@ -16,18 +17,20 @@ local function CreatePermanentId(source)
 end
 
 local function GetPermanentId(source)
-    local id = GetLicense(source)
+    local src = source
+    local id = GetLicense(src)
     if not id then return end
     local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
         { id })
     if not data or not data[1] then
-        return CreatePermanentId(source)
+        return CreatePermanentId(src)
     end
     return data[1].permanent_id
 end
 
 local function GetPermanentIdNoAutoInsert(source)
-    local id = GetLicense(source)
+    local src = source
+    local id = GetLicense(src)
     if not id then return end
     local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
         { id })

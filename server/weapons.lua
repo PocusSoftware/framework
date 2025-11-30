@@ -37,7 +37,6 @@ function SavePlayerWeapons(source, weaponsData)
 end
 
 function GivePlayerWeapon(source, weaponHash, ammo, attachments)
-    local license = GetLicense(source)
     local weapons = GetPlayerWeapons(source)
 
     -- Check if player already owns this weapon
@@ -113,8 +112,6 @@ function UpdateWeaponAttachments(source, weaponHash, attachments)
 end
 
 function PurchaseWeapon(source, weaponHash)
-    local license = GetLicense(source)
-
     local weapon = nil
     for i = 1, #Config.WeaponShop.weapons do
         if Config.WeaponShop.weapons[i].hash == weaponHash then
@@ -220,8 +217,6 @@ lib.callback.register('enty_framework:purchaseAttachment',
       attachmentType,
       attachmentHash,
       price)
-        local license = GetLicense(source)
-
         -- Check if player owns the weapon
         local weapons = GetPlayerWeapons(source)
         local ownsWeapon = false

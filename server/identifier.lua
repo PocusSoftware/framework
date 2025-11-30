@@ -1,17 +1,18 @@
 local players = {}
 local dbFunctions = lib.require('server.database.functions')
 
-AddEventHandler('playerJoining', function(source, _)
-    local license = GetPlayerIdentifierByType(source, 'license')
+AddEventHandler('playerJoining', function(source)
+    local src = source
+    local license = GetPlayerIdentifierByType(src, 'license')
     if license then
-        players[license] = source
+        players[license] = src
     end
 end)
 
-AddEventHandler('playerDropped', function(_, _, _)
-    local source = source
+AddEventHandler('playerDropped', function(source)
+    local src = source
     for license, player in pairs(players) do
-        if player == source then
+        if player == src then
             players[license] = nil
             break
         end

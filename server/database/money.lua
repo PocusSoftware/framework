@@ -1,5 +1,6 @@
 local function GetPlayerMoney(source)
-    local license = GetLicense(source)
+    local src = source
+    local license = GetLicense(src)
     local money = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?',
         {
             license,
@@ -13,8 +14,9 @@ local function GetPlayerMoney(source)
 end
 
 local function AddPlayerMoney(source, amount)
-    local license = GetLicense(source)
-    local currentMoney = GetPlayerMoney(source)
+    local src = source
+    local license = GetLicense(src)
+    local currentMoney = GetPlayerMoney(src)
     local newAmount = currentMoney + amount
 
     MySQL.update('UPDATE stats SET money = ? WHERE identifier = ?', {
@@ -27,8 +29,9 @@ local function AddPlayerMoney(source, amount)
 end
 
 local function RemovePlayerMoney(source, amount)
-    local license = GetLicense(source)
-    local currentMoney = GetPlayerMoney(source)
+    local src = source
+    local license = GetLicense(src)
+    local currentMoney = GetPlayerMoney(src)
 
     if currentMoney < amount then
         return false
@@ -40,18 +43,19 @@ local function RemovePlayerMoney(source, amount)
         license,
     })
 
-    lib.callback.await('enty_framework:updateMoney', source, false, newAmount)
+    lib.callback.await('enty_framework:updateMoney', src, false, newAmount)
     return true
 end
 
 local function SetPlayerMoney(source, amount)
-    local license = GetLicense(source)
+    local src = source
+    local license = GetLicense(src)
     MySQL.update('UPDATE stats SET money = ? WHERE identifier = ?', {
         amount,
         license,
     })
 
-    lib.callback.await('enty_framework:updateMoney', source, false, amount)
+    lib.callback.await('enty_framework:updateMoney', src, false, amount)
     return true
 end
 

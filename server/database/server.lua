@@ -1,8 +1,9 @@
 local function CreatePlayerSkills(source)
-    local license = GetLicense(source)
+    local src = source
+    local license = GetLicense(src)
     MySQL.insert('INSERT INTO stats (identifier, name) VALUES (?, ?)', {
         license,
-        GetPlayerName(source),
+        GetPlayerName(src),
     })
 end
 

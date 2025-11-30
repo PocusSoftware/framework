@@ -40,7 +40,7 @@ local function glassesClothingMenu()
                 label = 'Glasses',
                 values = glassesOptions,
                 defaultIndex = Clothing.GetCurrentProp(Clothing.Props.GLASSES)
-                    .drawable,
+                  .drawable,
             },
         },
     }

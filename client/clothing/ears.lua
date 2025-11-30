@@ -40,7 +40,7 @@ local function earsClothingMenu()
                 label = 'Ears',
                 values = earsOptions,
                 defaultIndex = Clothing.GetCurrentProp(Clothing.Props.EARS)
-                    .drawable,
+                  .drawable,
             },
         },
     }

@@ -4,6 +4,13 @@ Config.WeaponWheelColor = { r = 200, g = 180, b = 60, a = 255 }
 Config.ActioncooldownTime = 5000
 Config.ActionProgressDuration = 2000
 
+Config.Rewards = {
+    kill = {
+        money = { min = 100, max = 500 },
+        xp = { min = 10, max = 30 },
+    },
+}
+
 Config.WeaponShop = {
     weapons = {
         {
