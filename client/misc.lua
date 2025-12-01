@@ -53,10 +53,6 @@ RegisterCommand('die', function()
     SetEntityHealth(cache.ped, 0)
 end, false)
 
-RegisterCommand('fire', function()
-    StartEntityFire(cache.ped)
-end, false)
-
 lib.onCache('weapon', function()
     if cache.weapon ~= `WEAPON_UNARMED` and cache.weapon ~= 0 then
         SetPedInfiniteAmmo(cache.ped, true, cache.weapon)
