@@ -110,7 +110,7 @@ CreateThread(function()
     end
 end)
 
-RegisterNetEvent('enty_framework:playerDead', function()
+RegisterNetEvent('enty_framework:client:playerSpawned', function()
     local appearance = lib.callback.await('enty_framework:server:getAppearance')
     if not appearance then
         local currentAppearance = initializeAppearance()
