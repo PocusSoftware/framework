@@ -35,6 +35,7 @@ end)
 
 CreateThread(function()
     SetPlayerRockstarEditorDisabled(true)
+    NetworkSetLocalPlayerSyncLookAt(true)
     local coords = GetEntityCoords(cache.ped)
 
     RemoveDecalsInRange(coords.x, coords.y, coords.z, 50.0)
