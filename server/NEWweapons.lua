@@ -45,3 +45,26 @@ function PurchaseWeapon(source, weaponHash)
     })
     return true
 end
+
+lib.addCommand('giveweapon', {
+    help = 'Give yourself a weapon',
+    params = {
+        {
+            name = 'target',
+            type = 'playerId',
+            help = 'Target player\'s server id',
+        },
+        {
+            name = 'weapon',
+            type = 'string',
+            help = 'Weapon to give',
+        },
+    },
+    restricted = 'group.admin',
+}, function(_, args)
+    local target = args.target
+    local weapon = args.weapon
+    if not target or not weapon then return end
+
+    GiveWeapon(target, weapon)
+end)
