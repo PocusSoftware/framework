@@ -381,7 +381,7 @@ CreateThread(function()
     LoadPlayerWeapons()
     LoadAllWeapons()
 end)
-RegisterNetEvent('enty_framework:playerDead', function() LoadAllWeapons() end)
+RegisterNetEvent('enty_framework:client:playerSpawned', function() LoadAllWeapons() end)
 
 lib.onCache('weapon', function(weaponHash)
     if not weaponHash then return end
