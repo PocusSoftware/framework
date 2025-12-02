@@ -1,4 +1,4 @@
-RegisterNetEvent('enty_framework:setBucket', function(isEnteringZone)
+RegisterNetEvent('enty_framework:server:setBucket', function(isEnteringZone)
     local src = source
     local bucket = isEnteringZone and 1 or 0
     local playerPed = GetPlayerPed(src)
@@ -9,11 +9,4 @@ RegisterNetEvent('enty_framework:setBucket', function(isEnteringZone)
 
     SetPlayerRoutingBucket(source, bucket)
     SetRoutingBucketEntityLockdownMode(bucket, 'strict')
-end)
-
-RegisterNetEvent('enty_framework:playerLeftSafezone', function()
-    local source = source
-    local playerPed = GetPlayerPed(source)
-    local netId = NetworkGetNetworkIdFromEntity(playerPed)
-    TriggerClientEvent('enty_framework:startInvulnerabilityFlash', -1, netId)
 end)

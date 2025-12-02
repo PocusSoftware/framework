@@ -125,7 +125,7 @@ local function saveAppearance()
         },
     }
 
-    TriggerServerEvent('enty_framework:saveAppearance', appearance)
+    TriggerServerEvent('enty_framework:server:saveAppearance', appearance)
 end
 
 local function mainClothingMenu()
