@@ -24,7 +24,7 @@ local function AddPlayerMoney(source, amount)
         license,
     })
 
-    lib.callback.await('enty_framework:updateMoney', source, false, newAmount)
+    lib.callback.await('enty_framework:client:updateMoney', source, false, newAmount)
     return true
 end
 
@@ -43,7 +43,7 @@ local function RemovePlayerMoney(source, amount)
         license,
     })
 
-    lib.callback.await('enty_framework:updateMoney', src, false, newAmount)
+    lib.callback.await('enty_framework:client:updateMoney', src, false, newAmount)
     return true
 end
 
@@ -55,7 +55,7 @@ local function SetPlayerMoney(source, amount)
         license,
     })
 
-    lib.callback.await('enty_framework:updateMoney', src, false, amount)
+    lib.callback.await('enty_framework:client:updateMoney', src, false, amount)
     return true
 end
 

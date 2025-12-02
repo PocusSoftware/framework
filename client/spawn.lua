@@ -52,8 +52,8 @@ local function SpawnPlayer(cb)
     end
 
     freezePlayer(false)
-    TriggerServerEvent('enty_framework:setBucket', true)
-    TriggerEvent('enty_framework:playerDead')
+    TriggerServerEvent('enty_framework:server:setBucket', true)
+    TriggerEvent('enty_framework:server:playerDead')
 
     diedAt, isSpawning = nil, false
     if cb then cb(coords) end

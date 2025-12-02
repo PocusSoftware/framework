@@ -17,40 +17,6 @@ function SetCooldown(src, name, duration)
     return true
 end
 
-function RemoveChars(string, charset)
-    if not charset or charset == '' then charset = '!@#$%^&*()_+=-~<>' end
-    local result = ''
-    for i = 1, #string do
-        local char = string:sub(i, i)
-        local found = false
-        for j = 1, #charset do
-            if char == charset:sub(j, j) then
-                found = true
-                break
-            end
-        end
-        if not found then
-            result = result .. char
-        end
-    end
-    return result
-end
-
-function SanitizeString(inputString, charset)
-    if not charset or charset == '' then
-        charset =
-        'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
-    end
-    local result = ''
-    for i = 1, #inputString do
-        local char = inputString:sub(i, i)
-        if string.find(charset, char, 1, true) then
-            result = result .. char
-        end
-    end
-    return result
-end
-
 function GetLicense(source)
     return GetPlayerIdentifierByType(source, 'license')
 end

@@ -1,6 +1,6 @@
 local dbSkinmenu = lib.require('server.database.skinmenu')
 
-RegisterNetEvent('enty_framework:saveAppearance', function(appearanceData)
+RegisterNetEvent('enty_framework:server:saveAppearance', function(appearanceData)
     local source = source
     dbSkinmenu.savePlayerAppearance(source, appearanceData)
 end)

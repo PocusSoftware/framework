@@ -17,14 +17,14 @@ local function enablePvP(state)
 end
 
 function point:onEnter()
-    TriggerServerEvent('enty:setBucket', true)
+    TriggerServerEvent('enty_framework:server:setBucket', true)
     SetEntityAlpha(cache.ped, 100, false)
     enablePvP(false)
     TriggerEvent('enty_framework:client:zoneEntered')
 end
 
 function point:onExit()
-    TriggerServerEvent('enty:setBucket', false)
+    TriggerServerEvent('enty_framework:server:setBucket', false)
     SetEntityAlpha(cache.ped, 255, false)
     enablePvP(true)
     TriggerEvent('enty_framework:client:zoneExited')
