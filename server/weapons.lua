@@ -184,8 +184,7 @@ lib.addCommand('giveweapon', {
     GiveWeapon(target, weapon)
 end)
 
--- player joined
-AddEventHandler('playerJoining', function(source)
+AddEventHandler('playerJoining', function()
     LoadPlayerWeapons(source)
 end)
 
