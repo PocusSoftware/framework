@@ -257,9 +257,21 @@ RegisterNetEvent('enty_framework:client:weaponAttachmentsUpdated',
 
 RegisterNetEvent('enty_framework:client:receiveWeapons', function(weapons)
     playerWeapons = weapons or {}
-    for _, weapon in pairs(playerWeapons) do
+
+    for weaponHash, weapon in pairs(playerWeapons) do
         if not weapon.ownedAttachments then
             weapon.ownedAttachments = {}
+        end
+
+        local weaponHashNum = math.floor(joaat(weaponHash))
+        if not HasPedGotWeapon(cache.ped, weaponHashNum, false) then
+            GiveWeaponToPed(cache.ped, weaponHashNum, 255, false, false)
+        end
+
+        if weapon.attachments then
+            SetTimeout(100, function()
+                applyWeaponAttachments(weaponHash, weapon.attachments)
+            end)
         end
     end
 end)
