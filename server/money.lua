@@ -35,6 +35,15 @@ lib.addCommand('givemoney', {
     local target = args.target
     local amount = args.amount or 10000
 
+    if not target or not GetPlayerName(target) then
+        lib.notify(source, {
+            title = 'Error',
+            description = 'Invalid player ID',
+            type = 'error',
+        })
+        return
+    end
+
     dbMoney.AddPlayerMoney(target, amount)
     local money = dbMoney.GetPlayerMoney(target)
 
