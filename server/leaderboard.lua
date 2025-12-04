@@ -1,6 +1,6 @@
 local dbLeaderboard = lib.require('server.database.leaderboard')
 
-RegisterNetEvent('enty_framework:server:requestLeaderboards', function(source)
+RegisterNetEvent('enty_framework:server:requestLeaderboards', function()
     local src = source
     local data = {
         kills = dbLeaderboard.GetTopKills(),
