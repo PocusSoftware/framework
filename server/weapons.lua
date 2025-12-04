@@ -132,6 +132,7 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
 end
 
 local function LoadPlayerWeapons(source)
+    print('Loading weapons for player:', source)
     local src = source
     if not src or src == 0 then return end
 
@@ -140,6 +141,7 @@ local function LoadPlayerWeapons(source)
 
     for weaponHash in pairs(playerWeapons) do
         if WeaponData[weaponHash] then
+            print('Giving weapon to player:', src, weaponHash)
             GiveWeaponToPed(ped, weaponHash, 255, false, false)
         end
     end
@@ -182,8 +184,16 @@ lib.addCommand('giveweapon', {
     GiveWeapon(target, weapon)
 end)
 
-AddEventHandler('playerJoining', function(source)
-    LoadPlayerWeapons(source)
+AddEventHandler('onResourceStart', function(resourceName)
+    if GetCurrentResourceName() ~= resourceName then return end
+
+    local players = GetPlayers()
+    for i = 1, #players do
+        local playerId = tonumber(players[i])
+        if playerId then
+            LoadPlayerWeapons(playerId)
+        end
+    end
 end)
 
 return {
