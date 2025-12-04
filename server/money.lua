@@ -16,14 +16,37 @@ lib.addCommand('money', {
 end)
 
 lib.addCommand('givemoney', {
-    help = 'Give yourself money for testing',
+    help = 'Give money to a player',
     restricted = 'group.admin',
-}, function(source)
-    dbMoney.AddPlayerMoney(source, 10000)
-    local money = dbMoney.GetPlayerMoney(source)
+    params = {
+        {
+            name = 'target',
+            type = 'playerId',
+            help = 'Target player ID',
+        },
+        {
+            name = 'amount',
+            type = 'number',
+            help = 'Amount of money to give',
+            optional = true,
+        },
+    },
+}, function(source, args)
+    local target = args.target
+    local amount = args.amount or 10000
+
+    dbMoney.AddPlayerMoney(target, amount)
+    local money = dbMoney.GetPlayerMoney(target)
+
     lib.notify(source, {
-        title = 'Money Added',
-        description = ('You now have $%s'):format(money),
+        title = 'Money Given',
+        description = ('Gave $%s to player %s (now has $%s)'):format(amount, target, money),
+        type = 'success',
+    })
+
+    lib.notify(target, {
+        title = 'Money Received',
+        description = ('You received $%s (now have $%s)'):format(amount, money),
         type = 'success',
     })
 end)
