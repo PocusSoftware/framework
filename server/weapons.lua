@@ -36,6 +36,16 @@ local function PurchaseWeapon(source, weaponHash)
     local weaponInfo = WeaponData[weaponHash]
     if not weaponInfo then return false end
 
+    local playerWeapons = dbWeapons.GetPlayerWeapons(src)
+    if playerWeapons[weaponHash] then
+        lib.notify(src, {
+            title = 'Weapon Shop',
+            description = 'You already own this weapon',
+            type = 'error',
+        })
+        return false
+    end
+
     local currentMoney = dbMoney.GetPlayerMoney(src)
     if not currentMoney then return false end
 
@@ -121,6 +131,22 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
     return true
 end
 
+local function LoadPlayerWeapons(source)
+    local src = source
+    if not src or src == 0 then return end
+
+    local playerWeapons = dbWeapons.GetPlayerWeapons(src)
+    local ped = GetPlayerPed(src)
+
+    for weaponHash in pairs(playerWeapons) do
+        if WeaponData[weaponHash] then
+            GiveWeaponToPed(ped, weaponHash, 255, false, false)
+        end
+    end
+
+    TriggerClientEvent('enty_framework:client:receiveWeapons', src, playerWeapons)
+end
+
 lib.callback.register('enty_framework:purchaseWeapon', function(source, weaponHash)
     return PurchaseWeapon(source, weaponHash)
 end)
@@ -156,9 +182,14 @@ lib.addCommand('giveweapon', {
     GiveWeapon(target, weapon)
 end)
 
+AddEventHandler('playerJoining', function(source)
+    LoadPlayerWeapons(source)
+end)
+
 return {
     GiveWeapon = GiveWeapon,
     PurchaseWeapon = PurchaseWeapon,
     UpdateWeaponAttachments = UpdateWeaponAttachments,
     PurchaseAttachment = PurchaseAttachment,
+    LoadPlayerWeapons = LoadPlayerWeapons,
 }
