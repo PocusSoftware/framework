@@ -14,6 +14,24 @@ local function GetPlayerWeapons(source)
     return {}
 end
 
+local function SavePlayerWeapons(source, weapons)
+    local src = source
+    if not src or src == 0 then return false end
+    local license = GetLicense(src)
+
+    MySQL.insert.await([[
+        INSERT INTO player_weapons (identifier, weapons_data)
+        VALUES (?, ?)
+        ON DUPLICATE KEY UPDATE weapons_data = VALUES(weapons_data)
+    ]], {
+        license,
+        json.encode(weapons),
+    })
+
+    return true
+end
+
 return {
     GetPlayerWeapons = GetPlayerWeapons,
+    SavePlayerWeapons = SavePlayerWeapons,
 }
