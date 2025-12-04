@@ -184,6 +184,11 @@ lib.addCommand('giveweapon', {
     GiveWeapon(target, weapon)
 end)
 
+-- player joined
+AddEventHandler('playerJoining', function(source)
+    LoadPlayerWeapons(source)
+end)
+
 AddEventHandler('onResourceStart', function(resourceName)
     if GetCurrentResourceName() ~= resourceName then return end
 
