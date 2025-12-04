@@ -1,20 +1,16 @@
 local dbMoney = lib.require('server.database.money')
 local dbWeapons = lib.require('server.database.weapons')
 
-local AllowedWeapons = {}
-local AllowedWeaponsSize = 0
 local WeaponData = {}
 for i = 1, #Config.WeaponShop.weapons do
-    AllowedWeaponsSize = AllowedWeaponsSize + 1
     local weapon = Config.WeaponShop.weapons[i]
-    AllowedWeapons[AllowedWeaponsSize] = weapon.hash
     WeaponData[weapon.hash] = weapon
 end
 
 local function GiveWeapon(source, weaponHash, ammo, attachments)
     local src = source
     if not src or src == 0 then return end
-    if not weaponHash or not AllowedWeapons[weaponHash] then return end
+    if not weaponHash or not WeaponData[weaponHash] then return end
     if not ammo or ammo >= 255 then ammo = 255 end
     if not attachments then attachments = {} end
 
@@ -35,7 +31,7 @@ end
 local function PurchaseWeapon(source, weaponHash)
     local src = source
     if not src or src == 0 then return end
-    if not weaponHash or not AllowedWeapons[weaponHash] then return false end
+    if not weaponHash or not WeaponData[weaponHash] then return false end
 
     local weaponInfo = WeaponData[weaponHash]
     if not weaponInfo then return false end
