@@ -1,9 +1,7 @@
 local playerWeapons = {}
 
 local function getWeaponByHash(hash)
-    for i = 1, #playerWeapons do
-        if playerWeapons[i].hash == hash then return playerWeapons[i] end
-    end
+    return playerWeapons[hash]
 end
 
 local function getWeaponLabel(hash)
@@ -22,55 +20,83 @@ local function notify(title, desc, type)
     lib.notify({ title = title, description = desc, type = type })
 end
 
-local function openWeaponShop()
-    lib.callback('enty_framework:getWeaponShop', false, function(weapons)
-        if not weapons then
-            print('Error: No weapons data received from server')
-            return
-        end
+local function applyWeaponAttachments(weaponHash, attachments)
+    local ped = cache.ped
+    local weaponHashNum = math.floor(joaat(weaponHash))
+    if not HasPedGotWeapon(ped, weaponHashNum, false) then return end
 
-        print('Received weapons data:', json.encode(weapons))
-
-        local opts = {}
-        for i = 1, #weapons do
-            local w = weapons[i]
-            if w.owned then
-                table.insert(opts, {
-                    title = w.label,
-                    description = 'OWNED - Click to manage attachments',
-                    onSelect = function()
-                        print('Opening attachments for:', w.label)
-                        OpenWeaponAttachments(w)
-                    end,
-                })
-            else
-                table.insert(opts, {
-                    title = w.label,
-                    description = ('Price: $%s'):format(w.price),
-                    onSelect = function()
-                        print('Attempting to purchase weapon:', w.label, 'Hash:',
-                            w.hash, 'Price:', w.price)
-                        PurchaseWeapon(w.hash, w.price, w.label)
-                    end,
-                })
+    local weaponAttachments = getWeaponAttachments(weaponHash)
+    for _, attachmentData in pairs(weaponAttachments) do
+        for _, attachment in pairs(attachmentData) do
+            local componentHash = attachment.hash
+            if HasPedGotWeaponComponent(ped, weaponHashNum, componentHash) then
+                RemoveWeaponComponentFromPed(ped, weaponHashNum, componentHash)
             end
         end
+    end
 
-        print('Created', #opts, 'weapon shop options')
-
-        lib.registerContext({
-            id = 'weapon_shop',
-            title = 'Weapon Shop',
-            options = opts,
-        })
-        lib.showContext('weapon_shop')
-    end)
+    for _, attachmentHash in pairs(attachments) do
+        if attachmentHash and attachmentHash ~= -1 then
+            local componentHash = type(attachmentHash) == 'string' and
+              math.floor(joaat(attachmentHash)) or math.floor(attachmentHash)
+            if DoesWeaponTakeWeaponComponent(weaponHashNum, componentHash) then
+                GiveWeaponComponentToPed(ped, weaponHashNum, componentHash)
+            end
+        end
+    end
 end
 
-RegisterCommand('weaponshop', openWeaponShop, false)
-RegisterKeyMapping('weaponshop', 'Open Weapon Shop', 'keyboard', 'F6')
+local function handleAttachmentUpdate(weaponHash)
+    local ped = cache.ped
+    local curW = GetSelectedPedWeapon(ped)
+    local wHashNum = math.floor(joaat(weaponHash))
+    if curW == wHashNum then
+        local weaponData = getWeaponByHash(weaponHash)
+        if weaponData and weaponData.attachments then
+            SetTimeout(50,
+                function() applyWeaponAttachments(weaponHash, weaponData.attachments) end)
+        end
+    end
+end
 
-function OpenWeaponAttachments(weapon)
+local updateWeaponAttachment
+local purchaseWeapon
+local purchaseAttachment
+local openWeaponShop
+local openWeaponAttachments
+local openAttachmentSelector
+
+openWeaponShop = function()
+    local opts = {}
+    local optsSize = 0
+    for i = 1, #Config.WeaponShop.weapons do
+        local w = Config.WeaponShop.weapons[i]
+        if playerWeapons[w.hash] then
+            optsSize = optsSize + 1
+            opts[optsSize] = {
+                title = w.label,
+                description = 'OWNED - Click to manage attachments',
+                onSelect = function() openWeaponAttachments(w) end,
+            }
+        else
+            optsSize = optsSize + 1
+            opts[optsSize] = {
+                title = w.label,
+                description = ('Price: $%s'):format(w.price),
+                onSelect = function() purchaseWeapon(w.hash) end,
+            }
+        end
+    end
+
+    lib.registerContext({
+        id = 'weapon_shop',
+        title = 'Weapon Shop',
+        options = opts,
+    })
+    lib.showContext('weapon_shop')
+end
+
+openWeaponAttachments = function(weapon)
     local wData = getWeaponByHash(weapon.hash)
     if not wData then return end
     local opts = {
@@ -80,27 +106,31 @@ function OpenWeaponAttachments(weapon)
             onSelect = openWeaponShop,
         },
     }
+    local optsSize = 1
     for attType, attData in pairs(getWeaponAttachments(weapon.hash)) do
         local cur = wData.attachments[attType] or -1
         local values = { { label = 'None', value = -1 } }
+        local valuesSize = 1
         for i = 1, #attData do
             local att = attData[i]
             local isOwned = wData.ownedAttachments and
               wData.ownedAttachments[attType] and
               wData.ownedAttachments[attType][tostring(att.hash)]
 
-            values[#values + 1] = {
+            valuesSize = valuesSize + 1
+            values[valuesSize] = {
                 label = att.label,
                 value = att.hash,
                 price = isOwned and 0 or att.price,
                 owned = isOwned,
             }
         end
-        opts[#opts + 1] = {
+        optsSize = optsSize + 1
+        opts[optsSize] = {
             title = attType:gsub('^%l', string.upper),
             description = 'Select attachment',
             onSelect = function()
-                OpenAttachmentSelector(weapon.hash, attType, values, cur)
+                openAttachmentSelector(weapon.hash, attType, values, cur)
             end,
         }
     end
@@ -113,7 +143,7 @@ function OpenWeaponAttachments(weapon)
     lib.showContext('weapon_attachments')
 end
 
-function OpenAttachmentSelector(weaponHash, attType, values, curVal)
+openAttachmentSelector = function(weaponHash, attType, values, curVal)
     local opts = {
         {
             title = 'Go Back',
@@ -121,7 +151,7 @@ function OpenAttachmentSelector(weaponHash, attType, values, curVal)
             onSelect = function()
                 local w = getWeaponByHash(weaponHash)
                 if w then
-                    OpenWeaponAttachments({
+                    openWeaponAttachments({
                         hash = weaponHash,
                         label = getWeaponLabel(weaponHash),
                     })
@@ -129,7 +159,9 @@ function OpenAttachmentSelector(weaponHash, attType, values, curVal)
             end,
         },
     }
-    for i = 1, #values do
+    local optsSize = 1
+    local valuesCount = #values
+    for i = 1, valuesCount do
         local v = values[i]
         local sel = v.value == curVal
         local desc
@@ -144,15 +176,15 @@ function OpenAttachmentSelector(weaponHash, attType, values, curVal)
             desc = 'Click to equip'
         end
 
-        opts[#opts + 1] = {
+        optsSize = optsSize + 1
+        opts[optsSize] = {
             title = v.label,
             description = desc,
             onSelect = function()
                 if v.price and v.price > 0 and not sel and not v.owned then
-                    PurchaseAttachment(weaponHash, attType, v.value, v.price,
-                        v.label)
+                    purchaseAttachment(weaponHash, attType, v.value, v.price, v.label)
                 else
-                    UpdateWeaponAttachment(weaponHash, attType, v.value)
+                    updateWeaponAttachment(weaponHash, attType, v.value)
                 end
             end,
         }
@@ -166,7 +198,7 @@ function OpenAttachmentSelector(weaponHash, attType, values, curVal)
     lib.showContext('attachment_selector')
 end
 
-function UpdateWeaponAttachment(weaponHash, attType, attHash)
+updateWeaponAttachment = function(weaponHash, attType, attHash)
     local wData = getWeaponByHash(weaponHash)
     if not wData then return end
     wData.attachments[attType] = attHash
@@ -174,221 +206,73 @@ function UpdateWeaponAttachment(weaponHash, attType, attHash)
         function(
           success)
             if success then
-                HandleWeaponStorageChange(weaponHash)
+                handleAttachmentUpdate(weaponHash)
                 notify('Weapon Attachments', 'Attachment updated successfully',
                     'success')
             end
         end, weaponHash, wData.attachments)
 end
 
-function PurchaseWeapon(hash, price, label)
-    print('PurchaseWeapon called with:', 'hash:', hash, 'price:', price, 'label:',
-        label)
-
+purchaseWeapon = function(hash)
     lib.callback('enty_framework:purchaseWeapon', false, function(success)
-        print('Purchase weapon callback result:', success)
-
         if success then
-            LoadPlayerWeapons()
-            SetTimeout(100, function()
-                openWeaponShop()
-            end)
+            SetTimeout(100, function() openWeaponShop() end)
         else
-            notify('Weapon Shop',
-                'Failed to purchase weapon. Check your money or server logs.',
-                'error')
+            notify('Weapon Shop', 'Failed to purchase weapon', 'error')
         end
     end, hash)
 end
 
-function PurchaseAttachment(hash, attType, attHash, price, label)
+purchaseAttachment = function(hash, attType, attHash, price, label)
     lib.callback('enty_framework:purchaseAttachment', false, function(success)
         if success then
             notify('Weapon Attachments',
                 ('Purchased %s for $%s'):format(label, price), 'success')
-            LoadPlayerWeapons()
         end
     end, hash, attType, attHash, price)
 end
 
-function GiveWeaponToPlayer(hash, ammo)
-    GiveWeaponToPed(cache.ped,
-        math.floor(joaat(hash)), ammo or 255, false, true)
-end
-
-function RemoveWeaponFromPlayer(hash)
-    RemoveWeaponFromPed(cache.ped, hash)
-end
-
-function LoadAllWeapons()
-    for i = 1, #playerWeapons do
-        local w = playerWeapons[i]
-        GiveWeaponToPlayer(w.hash, w.ammo)
-    end
-end
-
-function LoadPlayerWeapons()
-    lib.callback('enty_framework:getPlayerWeapons', false, function(weapons)
-        playerWeapons = weapons or {}
-
-        for i = 1, #playerWeapons do
-            if not playerWeapons[i].ownedAttachments then
-                playerWeapons[i].ownedAttachments = {}
-            end
-        end
-
-        LoadAllWeapons()
-    end)
-end
-
-function ApplyWeaponAttachments(weaponHash, attachments)
-    local ped = cache.ped
-    local weaponHashNum = math.floor(joaat(weaponHash))
-
-    print('=== Applying attachments ===')
-    print('Weapon:', weaponHash, 'Hash Num:', weaponHashNum)
-    print('Player has weapon:', HasPedGotWeapon(ped, weaponHashNum, false))
-    print('Attachments data:', json.encode(attachments))
-
-    local weaponAttachments = getWeaponAttachments(weaponHash)
-    for _, attachmentData in pairs(weaponAttachments) do
-        for _, attachment in pairs(attachmentData) do
-            local componentHash = attachment
-              .hash
-            if HasPedGotWeaponComponent(ped, weaponHashNum, componentHash) then
-                RemoveWeaponComponentFromPed(ped, weaponHashNum, componentHash)
-                print('Removed existing component:', attachment.label, 'hash:',
-                    componentHash)
-            end
-        end
-    end
-
-    for attachmentType, attachmentHash in pairs(attachments) do
-        if attachmentHash and attachmentHash ~= -1 then
-            local componentHash
-
-            if type(attachmentHash) == 'string' then
-                componentHash = math.floor(joaat(attachmentHash))
-            else
-                componentHash = math.floor(attachmentHash)
-            end
-
-            print('Processing:', attachmentType, 'with hash:', componentHash,
-                'type:', type(attachmentHash))
-
-            if DoesWeaponTakeWeaponComponent(weaponHashNum, componentHash) then
-                local success = GiveWeaponComponentToPed(ped, weaponHashNum,
-                    componentHash)
-                local hasComponent = HasPedGotWeaponComponent(ped, weaponHashNum,
-                    componentHash)
-                print('Applied attachment:', attachmentType, 'success:', success,
-                    'hasComponent after:', hasComponent)
-            else
-                print('Weapon does not accept attachment:', attachmentType,
-                    'hash:', componentHash)
-            end
-        end
-    end
-end
-
-function ApplyAttachmentsOnEquip(weaponHash)
-    local weaponData = getWeaponByHash(weaponHash)
-    if weaponData and weaponData.attachments then
-        SetTimeout(50,
-            function() ApplyWeaponAttachments(weaponHash, weaponData.attachments) end)
-    end
-end
-
-function HandleWeaponStorageChange(weaponHash)
-    local ped, curW, wHashNum = cache.ped,
-      GetSelectedPedWeapon(cache.ped), math.floor(joaat(weaponHash))
-    if curW == wHashNum then
-        local weaponData = getWeaponByHash(weaponHash)
-        if weaponData then
-            RemoveWeaponFromPed(ped, weaponHash)
-            GiveWeaponToPed(ped, wHashNum, weaponData.ammo or 255, false, true)
-            ApplyAttachmentsOnEquip(weaponHash)
-        end
-    end
-end
-
-RegisterNetEvent('enty_framework:client:weaponAdded', function(hash, ammo, atts)
-    local weapon = getWeaponByHash(hash)
-    if weapon then
-        weapon.ammo = ammo
-        if atts then weapon.attachments = atts end
-    else
-        playerWeapons[#playerWeapons + 1] = {
-            hash = hash,
-            ammo = ammo,
-            attachments = atts or {},
-            ownedAttachments = {},
-            owned = true,
-        }
-        GiveWeaponToPlayer(hash, ammo)
-    end
+RegisterNetEvent('enty_framework:client:weaponAdded', function(hash, atts)
+    playerWeapons[hash] = {
+        hash = hash,
+        attachments = atts or {},
+        ownedAttachments = {},
+    }
 end)
 
 RegisterNetEvent('enty_framework:client:weaponRemoved', function(hash)
-    for i = 1, #playerWeapons do
-        local weapon = playerWeapons[i]
-        if weapon.hash == hash then
-            table.remove(playerWeapons, i)
-            RemoveWeaponFromPlayer(hash)
-            break
-        end
-    end
+    playerWeapons[hash] = nil
 end)
 
 RegisterNetEvent('enty_framework:client:weaponAttachmentsUpdated',
-    function(
-      hash,
-      atts,
-      ownedAtts)
-        for i = 1, #playerWeapons do
-            local weapon = playerWeapons[i]
-            if weapon.hash == hash then
-                weapon.attachments = atts
-                if ownedAtts then
-                    weapon.ownedAttachments = ownedAtts
-                end
-                HandleWeaponStorageChange(hash)
-                break
+    function(hash, atts, ownedAtts)
+        if playerWeapons[hash] then
+            playerWeapons[hash].attachments = atts
+            if ownedAtts then
+                playerWeapons[hash].ownedAttachments = ownedAtts
             end
+            handleAttachmentUpdate(hash)
         end
     end)
 
 RegisterNetEvent('enty_framework:client:receiveWeapons', function(weapons)
     playerWeapons = weapons or {}
-
-    for i = 1, #playerWeapons do
-        if not playerWeapons[i].ownedAttachments then
-            playerWeapons[i].ownedAttachments = {}
+    for _, weapon in pairs(playerWeapons) do
+        if not weapon.ownedAttachments then
+            weapon.ownedAttachments = {}
         end
     end
-
-    LoadAllWeapons()
 end)
 
-AddEventHandler('onResourceStart', function(resourceName)
-    if resourceName == cache.resource then
-        Wait(1000)
-        LoadPlayerWeapons()
-    end
-end)
-
-CreateThread(function()
-    LoadPlayerWeapons()
-    LoadAllWeapons()
-end)
-RegisterNetEvent('enty_framework:client:playerSpawned', function() LoadAllWeapons() end)
+RegisterCommand('weaponshop', openWeaponShop, false)
+RegisterKeyMapping('weaponshop', 'Open Weapon Shop', 'keyboard', 'F6')
 
 lib.onCache('weapon', function(weaponHash)
     if not weaponHash then return end
-    for i = 1, #playerWeapons do
-        local weapon = playerWeapons[i]
-        if math.floor(joaat(weapon.hash)) == weaponHash then
-            ApplyAttachmentsOnEquip(weapon.hash)
+    for hash, weapon in pairs(playerWeapons) do
+        if math.floor(joaat(hash)) == weaponHash then
+            SetTimeout(50,
+                function() applyWeaponAttachments(hash, weapon.attachments) end)
             break
         end
     end
