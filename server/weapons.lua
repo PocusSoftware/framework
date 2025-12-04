@@ -3,9 +3,12 @@ local dbWeapons = lib.require('server.database.weapons')
 
 local AllowedWeapons = {}
 local AllowedWeaponsSize = 0
+local WeaponData = {}
 for i = 1, #Config.WeaponShop.weapons do
     AllowedWeaponsSize = AllowedWeaponsSize + 1
-    AllowedWeapons[AllowedWeaponsSize] = Config.WeaponShop.weapons[i].hash
+    local weapon = Config.WeaponShop.weapons[i]
+    AllowedWeapons[AllowedWeaponsSize] = weapon.hash
+    WeaponData[weapon.hash] = weapon
 end
 
 local function GiveWeapon(source, weaponHash, ammo, attachments)
@@ -34,10 +37,13 @@ local function PurchaseWeapon(source, weaponHash)
     if not src or src == 0 then return end
     if not weaponHash or not AllowedWeapons[weaponHash] then return false end
 
+    local weaponInfo = WeaponData[weaponHash]
+    if not weaponInfo then return false end
+
     local currentMoney = dbMoney.GetPlayerMoney(src)
     if not currentMoney then return false end
 
-    if currentMoney < Config.WeaponShop.weapons[weaponHash].price then
+    if currentMoney < weaponInfo.price then
         lib.notify(src, {
             title = 'Weapon Shop',
             description = 'Not enough money',
@@ -46,13 +52,13 @@ local function PurchaseWeapon(source, weaponHash)
         return false
     end
 
-    dbMoney.RemovePlayerMoney(src, Config.WeaponShop.weapons[weaponHash].price)
+    dbMoney.RemovePlayerMoney(src, weaponInfo.price)
     GiveWeapon(src, weaponHash)
     lib.notify(src, {
         title = 'Weapon Shop',
         description = ('Purchased %s for $%s'):format(
-            Config.WeaponShop.weapons[weaponHash].label,
-            Config.WeaponShop.weapons[weaponHash].price),
+            weaponInfo.label,
+            weaponInfo.price),
         type = 'success',
     })
     return true
