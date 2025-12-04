@@ -53,6 +53,7 @@ local function SpawnPlayer(cb)
 
     freezePlayer(false)
     TriggerServerEvent('enty_framework:server:setBucket', true)
+    TriggerServerEvent('enty_framework:server:playerSpawned')
     TriggerEvent('enty_framework:client:playerSpawned')
 
     diedAt, isSpawning = nil, false

@@ -184,7 +184,7 @@ lib.addCommand('giveweapon', {
     GiveWeapon(target, weapon)
 end)
 
-AddEventHandler('playerSpawned', function()
+RegisterNetEvent('enty_framework:server:playerSpawned', function()
     LoadPlayerWeapons(source)
 end)
 
