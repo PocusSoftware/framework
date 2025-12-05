@@ -21,4 +21,5 @@ lib.callback.register('enty_framework:server:requestAppearance',
 RegisterNetEvent('enty_framework:server:setBucket', function(bucket)
     local src = source
     SetPlayerRoutingBucket(src, bucket)
+    SetRoutingBucketEntityLockdownMode(bucket, 'strict')
 end)
