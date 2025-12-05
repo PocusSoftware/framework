@@ -18,7 +18,7 @@ lib.callback.register('enty_framework:server:requestAppearance',
         return dbSkinmenu.loadPlayerAppearance(license, true)
     end)
 
-RegisterNetEvent('enty_framework:server:setBucket', function(bucket)
+RegisterNetEvent('enty_framework:server:setCustomBucket', function(bucket)
     local src = source
     SetPlayerRoutingBucket(src, bucket)
     SetRoutingBucketEntityLockdownMode(bucket, 'strict')

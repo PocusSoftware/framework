@@ -53,7 +53,7 @@ local function enterClothingMode()
     local playerPed = PlayerPedId()
     originalPosition = GetEntityCoords(playerPed)
 
-    TriggerServerEvent('enty_framework:server:setBucket', cache.serverId + 10)
+    TriggerServerEvent('enty_framework:server:setCustomBucket', cache.serverId + 10)
     SetEntityCoords(playerPed, Config.ClothingMenu.coords.x, Config.ClothingMenu.coords.y, Config.ClothingMenu.coords.z, false, false, false, true)
     SetEntityHeading(playerPed, Config.ClothingMenu.coords.w)
 
@@ -78,7 +78,7 @@ local function exitClothingMode()
             originalPosition.z, false, false, false, true)
     end
 
-    TriggerServerEvent('enty_framework:server:setBucket', 1)
+    TriggerServerEvent('enty_framework:server:setCustomBucket', 1)
     isInClothingMenu = false
     originalPosition = nil
 end
