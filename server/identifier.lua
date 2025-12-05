@@ -36,7 +36,9 @@ lib.addCommand('id', {
     })
 end)
 
-AddEventHandler('onResourceStart', function()
+AddEventHandler('onResourceStart', function(resourceName)
+    if resourceName ~= GetCurrentResourceName() then return end
+
     for _, player in pairs(GetPlayers()) do
         local license = GetPlayerIdentifierByType(player, 'license')
         if license then
