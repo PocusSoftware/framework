@@ -361,8 +361,7 @@ local function openMainMenu()
 end
 
 RegisterCommand('clothing', function()
-    -- if not InZone or IsPauseMenuActive() then return end
-    if IsPauseMenuActive() then return end
+    if not InZone or IsPauseMenuActive() then return end
     if not isInClothingMenu then
         enterClothingMode()
         openMainMenu()
