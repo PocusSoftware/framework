@@ -1,7 +1,22 @@
-function ShowMenu(menuData, cb)
-    lib.registerMenu(menuData, cb)
-    lib.showMenu(menuData.id)
-end
+local BODY_COMPONENTS = {
+    torso = 3,
+    legs = 4,
+    bags = 5,
+    shoes = 6,
+    accessories = 7,
+    undershirt = 8,
+    bodyArmor = 9,
+    decals = 10,
+    tops = 11,
+}
+
+local PROP_SLOTS = {
+    hats = 0,
+    glasses = 1,
+    ears = 2,
+    watches = 6,
+    bracelets = 7,
+}
 
 local function initializeAppearance()
     local playerPed = PlayerPedId()
@@ -16,25 +31,18 @@ local function initializeAppearance()
             color = GetPedHairColor(playerPed),
             highlights = GetPedHairHighlightColor(playerPed),
         },
-        body = {
-            torso = GetPedDrawableVariation(playerPed, 3),
-            legs = GetPedDrawableVariation(playerPed, 4),
-            bags = GetPedDrawableVariation(playerPed, 5),
-            shoes = GetPedDrawableVariation(playerPed, 6),
-            accessories = GetPedDrawableVariation(playerPed, 7),
-            undershirt = GetPedDrawableVariation(playerPed, 8),
-            bodyArmor = GetPedDrawableVariation(playerPed, 9),
-            decals = GetPedDrawableVariation(playerPed, 10),
-            tops = GetPedDrawableVariation(playerPed, 11),
-        },
-        props = {
-            hats = GetPedPropIndex(playerPed, 0),
-            glasses = GetPedPropIndex(playerPed, 1),
-            ears = GetPedPropIndex(playerPed, 2),
-            watches = GetPedPropIndex(playerPed, 6),
-            bracelets = GetPedPropIndex(playerPed, 7),
-        },
+        body = {},
+        props = {},
     }
+
+    for name, id in pairs(BODY_COMPONENTS) do
+        currentAppearance.body[name] = GetPedDrawableVariation(playerPed, id)
+    end
+
+    for name, id in pairs(PROP_SLOTS) do
+        currentAppearance.props[name] = GetPedPropIndex(playerPed, id)
+    end
+
     return currentAppearance
 end
 
@@ -43,58 +51,35 @@ local function applyAppearance(appearance)
     print('Applying appearance to player:', playerPed)
     print('Appearance structure:', json.encode(appearance))
 
-    if appearance.hair then
-        print('Applying hair:', appearance.hair.style, appearance.hair.color,
-            appearance.hair.highlights)
+    local hair = appearance.hair
+    if hair then
+        print('Applying hair:', hair.style, hair.color, hair.highlights)
         SetPedHeadBlendData(playerPed, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
-        SetPedComponentVariation(playerPed, 2, appearance.hair.style, 0, 0)
-        SetPedHairColor(playerPed, appearance.hair.color,
-            appearance.hair.highlights)
+        SetPedComponentVariation(playerPed, 2, hair.style, 0, 0)
+        SetPedHairColor(playerPed, hair.color, hair.highlights)
     end
 
-    if appearance.body then
+    local body = appearance.body
+    if body then
         print('Applying body components...')
-        SetPedComponentVariation(playerPed, 3, appearance.body.torso, 0, 0)
-        SetPedComponentVariation(playerPed, 4, appearance.body.legs, 0, 0)
-        SetPedComponentVariation(playerPed, 5, appearance.body.bags, 0, 0)
-        SetPedComponentVariation(playerPed, 6, appearance.body.shoes, 0, 0)
-        SetPedComponentVariation(playerPed, 7, appearance.body.accessories, 0, 0)
-        SetPedComponentVariation(playerPed, 8, appearance.body.undershirt, 0, 0)
-        SetPedComponentVariation(playerPed, 9, appearance.body.bodyArmor, 0, 0)
-        SetPedComponentVariation(playerPed, 10, appearance.body.decals, 0, 0)
-        SetPedComponentVariation(playerPed, 11, appearance.body.tops, 0, 0)
+        for name, id in pairs(BODY_COMPONENTS) do
+            local component = body[name]
+            if component then
+                SetPedComponentVariation(playerPed, id, component, 0, 0)
+            end
+        end
     end
 
-    if appearance.props then
+    local props = appearance.props
+    if props then
         print('Applying props...')
-        if appearance.props.hats >= 0 then
-            SetPedPropIndex(playerPed, 0, appearance.props.hats, 0, true)
-        else
-            ClearPedProp(playerPed, 0)
-        end
-
-        if appearance.props.glasses >= 0 then
-            SetPedPropIndex(playerPed, 1, appearance.props.glasses, 0, true)
-        else
-            ClearPedProp(playerPed, 1)
-        end
-
-        if appearance.props.ears >= 0 then
-            SetPedPropIndex(playerPed, 2, appearance.props.ears, 0, true)
-        else
-            ClearPedProp(playerPed, 2)
-        end
-
-        if appearance.props.watches >= 0 then
-            SetPedPropIndex(playerPed, 6, appearance.props.watches, 0, true)
-        else
-            ClearPedProp(playerPed, 6)
-        end
-
-        if appearance.props.bracelets >= 0 then
-            SetPedPropIndex(playerPed, 7, appearance.props.bracelets, 0, true)
-        else
-            ClearPedProp(playerPed, 7)
+        for name, id in pairs(PROP_SLOTS) do
+            local prop = props[name]
+            if prop and prop >= 0 then
+                SetPedPropIndex(playerPed, id, prop, 0, true)
+            else
+                ClearPedProp(playerPed, id)
+            end
         end
     end
 

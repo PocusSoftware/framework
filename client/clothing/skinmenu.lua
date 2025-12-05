@@ -3,17 +3,8 @@ local originalPosition = nil
 local clothingCamera = nil
 local InZone = false
 
+local builder = require('client.clothing.builder')
 local hairStylesMenu = require('client.clothing.hair')
-local torsoClothingMenu = require('client.clothing.torso')
-local legsClothingMenu = require('client.clothing.legs')
-local shoesClothingMenu = require('client.clothing.shoes')
-local topsClothingMenu = require('client.clothing.tops')
-local undershirtClothingMenu = require('client.clothing.undershirt')
-local hatsClothingMenu = require('client.clothing.hats')
-local glassesClothingMenu = require('client.clothing.glasses')
-local earsClothingMenu = require('client.clothing.ears')
-local watchesClothingMenu = require('client.clothing.watches')
-local braceletsClothingMenu = require('client.clothing.bracelets')
 
 local function ShowMenu(menuData, cb)
     lib.registerMenu(menuData, cb)
@@ -203,12 +194,10 @@ local function mainClothingMenu()
 end
 
 local function openMainMenu()
-    -- Reset camera to default position for main menu
     updateCameraPosition(0.5)
 
     ShowMenu(mainClothingMenu(), function(selected)
         if selected == 1 then
-            -- Hair menu - camera at head level
             updateCameraPosition(0.8)
             local hairMenu = hairStylesMenu()
             hairMenu.onClose = function(keyPressed)
@@ -223,9 +212,8 @@ local function openMainMenu()
                 openMainMenu()
             end)
         elseif selected == 2 then
-            -- Torso menu - default position
             updateCameraPosition(0.5)
-            local torsoMenu = torsoClothingMenu()
+            local torsoMenu = builder.Components.torso()
             torsoMenu.onClose = function(keyPressed)
                 print('Torso menu closed')
                 if keyPressed then
@@ -238,9 +226,8 @@ local function openMainMenu()
                 openMainMenu()
             end)
         elseif selected == 3 then
-            -- Legs menu - camera lower
             updateCameraPosition(0.2)
-            local legsMenu = legsClothingMenu()
+            local legsMenu = builder.Components.legs()
             legsMenu.onClose = function(keyPressed)
                 print('Legs menu closed')
                 if keyPressed then
@@ -253,9 +240,8 @@ local function openMainMenu()
                 openMainMenu()
             end)
         elseif selected == 4 then
-            -- Shoes menu - camera at feet level
             updateCameraPosition(-0.1)
-            local shoesMenu = shoesClothingMenu()
+            local shoesMenu = builder.Components.shoes()
             shoesMenu.onClose = function(keyPressed)
                 print('Shoes menu closed')
                 if keyPressed then
@@ -268,9 +254,8 @@ local function openMainMenu()
                 openMainMenu()
             end)
         elseif selected == 5 then
-            -- Tops menu - default position
             updateCameraPosition(0.5)
-            local topsMenu = topsClothingMenu()
+            local topsMenu = builder.Components.tops()
             topsMenu.onClose = function(keyPressed)
                 print('Tops menu closed')
                 if keyPressed then
@@ -283,9 +268,8 @@ local function openMainMenu()
                 openMainMenu()
             end)
         elseif selected == 6 then
-            -- Undershirt menu - default position
             updateCameraPosition(0.5)
-            local undershirtMenu = undershirtClothingMenu()
+            local undershirtMenu = builder.Components.undershirt()
             undershirtMenu.onClose = function(keyPressed)
                 print('Undershirt menu closed')
                 if keyPressed then
@@ -298,9 +282,8 @@ local function openMainMenu()
                 openMainMenu()
             end)
         elseif selected == 7 then
-            -- Hats menu - camera at head level
             updateCameraPosition(0.8)
-            local hatsMenu = hatsClothingMenu()
+            local hatsMenu = builder.Props.hats()
             hatsMenu.onClose = function(keyPressed)
                 print('Hats menu closed')
                 if keyPressed then
@@ -313,9 +296,8 @@ local function openMainMenu()
                 openMainMenu()
             end)
         elseif selected == 8 then
-            -- Glasses menu - camera at head level
             updateCameraPosition(0.8)
-            local glassesMenu = glassesClothingMenu()
+            local glassesMenu = builder.Props.glasses()
             glassesMenu.onClose = function(keyPressed)
                 print('Glasses menu closed')
                 if keyPressed then
@@ -328,9 +310,8 @@ local function openMainMenu()
                 openMainMenu()
             end)
         elseif selected == 9 then
-            -- Ears menu - camera at head level
             updateCameraPosition(0.8)
-            local earsMenu = earsClothingMenu()
+            local earsMenu = builder.Props.ears()
             earsMenu.onClose = function(keyPressed)
                 print('Ears menu closed')
                 if keyPressed then
@@ -343,9 +324,8 @@ local function openMainMenu()
                 openMainMenu()
             end)
         elseif selected == 10 then
-            -- Watches menu - camera at arm level
             updateCameraPosition(0.3)
-            local watchesMenu = watchesClothingMenu()
+            local watchesMenu = builder.Props.watches()
             watchesMenu.onClose = function(keyPressed)
                 print('Watches menu closed')
                 if keyPressed then
@@ -358,9 +338,8 @@ local function openMainMenu()
                 openMainMenu()
             end)
         elseif selected == 11 then
-            -- Bracelets menu - camera at arm level
             updateCameraPosition(0.3)
-            local braceletsMenu = braceletsClothingMenu()
+            local braceletsMenu = builder.Props.bracelets()
             braceletsMenu.onClose = function(keyPressed)
                 print('Bracelets menu closed')
                 if keyPressed then
