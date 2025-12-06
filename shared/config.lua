@@ -401,6 +401,7 @@ Config.ClothingMenu = {
 }
 
 Config.Safezone = {
+    modelHash = `base_platform`,
     coords = vec4(963.8196, -3076.0552, 340.2901, 76.3636),
     scale = 13.5,
     color = { r = 139, g = 69, b = 119, a = 50 },
