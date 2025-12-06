@@ -8,8 +8,8 @@ name 'enty_framework'
 author 'Entytaiment25'
 version '1.0.0'
 license 'LGPL-3.0-or-later'
-repository 'https://github.com/Entytaiment25/resource'
-description 'description'
+repository 'https://github.com/Entytaiment25/enty_framework'
+description 'A lightweight FiveM PvP Framework focused on performance and ease of use.'
 
 dependencies { '/server:7290', '/onesync', 'ox_lib' }
 
