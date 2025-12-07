@@ -66,10 +66,6 @@ local function createGamerTag(ped, name, count, type)
     end
 end
 
-local function updateLeaderboards()
-    TriggerServerEvent('enty_framework:server:requestLeaderboards')
-end
-
 local function cleanupLeaderboard()
     for _, ped in pairs(leaderboardPeds) do
         if DoesEntityExist(ped) then
@@ -94,12 +90,7 @@ local function cleanupLeaderboard()
 end
 
 local function applyAppearanceToPed(appearance, ped)
-    if not appearance or not ped then
-        print('Invalid appearance or ped for applyAppearanceToPed')
-        return
-    end
-
-    print('Applying appearance to leaderboard ped:', ped)
+    if not appearance or not ped then return end
 
     if appearance.hair then
         SetPedHeadBlendData(ped, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
@@ -120,38 +111,23 @@ local function applyAppearanceToPed(appearance, ped)
     end
 
     if appearance.props then
-        if appearance.props.hats >= 0 then
-            SetPedPropIndex(ped, 0, appearance.props.hats, 0, true)
-        else
-            ClearPedProp(ped, 0)
-        end
+        local propMapping = {
+            { key = 'hats', index = 0 },
+            { key = 'glasses', index = 1 },
+            { key = 'ears', index = 2 },
+            { key = 'watches', index = 6 },
+            { key = 'bracelets', index = 7 },
+        }
 
-        if appearance.props.glasses >= 0 then
-            SetPedPropIndex(ped, 1, appearance.props.glasses, 0, true)
-        else
-            ClearPedProp(ped, 1)
-        end
-
-        if appearance.props.ears >= 0 then
-            SetPedPropIndex(ped, 2, appearance.props.ears, 0, true)
-        else
-            ClearPedProp(ped, 2)
-        end
-
-        if appearance.props.watches >= 0 then
-            SetPedPropIndex(ped, 6, appearance.props.watches, 0, true)
-        else
-            ClearPedProp(ped, 6)
-        end
-
-        if appearance.props.bracelets >= 0 then
-            SetPedPropIndex(ped, 7, appearance.props.bracelets, 0, true)
-        else
-            ClearPedProp(ped, 7)
+        for i = 1, #propMapping do
+            local prop = propMapping[i]
+            if appearance.props[prop.key] and appearance.props[prop.key] >= 0 then
+                SetPedPropIndex(ped, prop.index, appearance.props[prop.key], 0, true)
+            else
+                ClearPedProp(ped, prop.index)
+            end
         end
     end
-
-    print('Appearance application complete for leaderboard ped:', ped)
 end
 
 local function createLeaderboard()
@@ -160,13 +136,9 @@ local function createLeaderboard()
     for type, config in pairs(Config.Leaderboard) do
         local playerData = leaderboardData[type][1]
         if playerData then
-            print('Creating leaderboard for', type, 'player:', playerData.name,
-                'license:', playerData.license)
             local appearanceData = lib.callback.await(
                 'enty_framework:server:requestAppearance', false,
                 playerData.license)
-            print('Appearance data received for', playerData.name, ':',
-                appearanceData)
 
             local ped, invisiblePed = createLeaderboardPed(
                 config.coords,
@@ -178,8 +150,6 @@ local function createLeaderboard()
 
             if appearanceData then
                 applyAppearanceToPed(appearanceData, ped)
-            else
-                print('No appearance data for', playerData.name)
             end
 
             leaderboardPeds[type] = ped
@@ -195,16 +165,6 @@ end
 RegisterNetEvent('enty_framework:client:receiveLeaderboards', function(data)
     if data then
         leaderboardData = data
-    end
-end)
-
-CreateThread(function()
-    updateLeaderboards()
-    createLeaderboard()
-
-    while true do
-        Wait(30000)
-        updateLeaderboards()
         if InZone then
             createLeaderboard()
         end
@@ -213,13 +173,11 @@ end)
 
 RegisterNetEvent('enty_framework:client:zoneEntered', function()
     InZone = true
-    updateLeaderboards()
     createLeaderboard()
 end)
 
 RegisterNetEvent('enty_framework:client:zoneExited', function()
     InZone = false
-    updateLeaderboards()
     cleanupLeaderboard()
 end)
 
