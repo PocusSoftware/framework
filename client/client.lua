@@ -5,7 +5,7 @@ end)
 CreateThread(function()
     RequestModel(Config.Safezone.modelHash)
     while not HasModelLoaded(Config.Safezone.modelHash) do
-      Wait(0)
+        Wait(0)
     end
 end)
 
