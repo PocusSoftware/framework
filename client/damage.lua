@@ -75,7 +75,3 @@ AddEventHandler('gameEventTriggered', function(name, args)
         end)
     end
 end)
-
-RegisterNetEvent('enty_framework:client:KillFeed', function(victim, attacker)
-    SendReactMessage('addKill', { victim = victim, killer = attacker })
-end)
