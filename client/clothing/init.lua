@@ -104,13 +104,3 @@ RegisterNetEvent('enty_framework:client:playerSpawned', function()
         applyAppearance(appearance)
     end
 end)
-
--- kill all idle animations
--- https://discord.com/channels/192358910387159041/1219992387833561119/1378539475960991825
---[[ CreateThread(function()
-    while true do
-        SetIkTarget(PlayerPedId(), 1, PlayerPedId(), 12844, 0.0, 0.0, 0.0, 0, -1, -1) -- Kill head to cam heading movement
-        ForcePedMotionState(PlayerPedId(), `MotionState_None`, false, 1, true)
-        Wait(0)
-    end
-end) ]]
