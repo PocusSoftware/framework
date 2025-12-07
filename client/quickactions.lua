@@ -2,10 +2,6 @@ local lastUse = { health = 0, armor = 0 }
 local actionInProgress = { health = false, armor = false }
 
 local GetGameTimer = GetGameTimer
-local GetEntityMaxHealth = GetEntityMaxHealth
-local SetEntityHealth = SetEntityHealth
-local GetPlayerMaxArmour = GetPlayerMaxArmour
-local SetPedArmour = SetPedArmour
 
 local function setHealth()
     local currentTime = GetGameTimer()
@@ -54,13 +50,7 @@ local function setHealth()
           },
       }) then
         lastUse.health = currentTime
-        local maxHealth = GetEntityMaxHealth(cache.ped)
-        SetEntityHealth(cache.ped, maxHealth)
-        lib.notify({
-            title = 'Action Completed',
-            description = 'health action has been completed successfully.',
-            type = 'success',
-        })
+        TriggerServerEvent('enty_framework:server:setHealth')
     end
 
     actionInProgress.health = false
@@ -113,13 +103,7 @@ local function setArmour()
           },
       }) then
         lastUse.armor = currentTime
-        local maxArmour = GetPlayerMaxArmour(PlayerId())
-        SetPedArmour(cache.ped, maxArmour)
-        lib.notify({
-            title = 'Action Completed',
-            description = 'armor action has been completed successfully.',
-            type = 'success',
-        })
+        TriggerServerEvent('enty_framework:server:setArmor')
     end
 
     actionInProgress.armor = false
@@ -142,3 +126,19 @@ lib.addKeybind({
         setArmour()
     end,
 })
+
+RegisterNetEvent('enty_framework:client:healthRestored', function()
+    lib.notify({
+        title = 'Action Completed',
+        description = 'health action has been completed successfully.',
+        type = 'success',
+    })
+end)
+
+RegisterNetEvent('enty_framework:client:armorRestored', function()
+    lib.notify({
+        title = 'Action Completed',
+        description = 'armor action has been completed successfully.',
+        type = 'success',
+    })
+end)

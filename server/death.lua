@@ -3,7 +3,65 @@ local dbStats = lib.require('server.database.stats')
 local dbXP = lib.require('server.database.xp')
 local Config = lib.require('shared.config')
 
-RegisterNetEvent('enty_framework:server:PlayerDead', function(killer, victim)
+local hitEntities = {}
+
+RegisterNetEvent('enty_framework:server:EntityDamaged', function(victimNetId, _, hitCoords)
+    local attackerSrc = source
+    local victim = NetworkGetEntityFromNetworkId(victimNetId)
+
+    if not victim or victim == 0 then return end
+    if not DoesEntityExist(victim) then return end
+
+    local maxHealth = GetEntityMaxHealth(victim)
+    local currentHealth = GetEntityHealth(victim)
+    local currentArmor = GetPedArmour(victim)
+
+    if not hitEntities[victim] then
+        hitEntities[victim] = {
+            health = currentHealth,
+            armor = currentArmor,
+            time = os.time(),
+        }
+    end
+
+    local damage = 0
+    local isArmorHit = false
+
+    if currentArmor < hitEntities[victim].armor then
+        damage = hitEntities[victim].armor - currentArmor
+        isArmorHit = true
+    else
+        damage = hitEntities[victim].health - currentHealth
+    end
+
+    if os.time() - hitEntities[victim].time > 30 then
+        hitEntities[victim] = nil
+    end
+
+    if not damage or damage == 0 then
+        damage = maxHealth - currentHealth
+    end
+
+    hitEntities[victim] = {
+        health = currentHealth,
+        armor = currentArmor,
+        time = os.time(),
+    }
+
+    TriggerClientEvent('enty_framework:client:ShowDamage', attackerSrc, damage, isArmorHit, hitCoords)
+
+    if currentHealth <= 0 then
+        hitEntities[victim] = nil
+
+        local victimSrc = NetworkGetEntityOwner(victim)
+
+        if victimSrc and victimSrc > 0 then
+            HandlePlayerDeath(attackerSrc, victimSrc)
+        end
+    end
+end)
+
+function HandlePlayerDeath(killer, victim)
     if killer == 0 or victim == 0 then return end
 
     local killerPed = GetPlayerPed(killer)
@@ -21,4 +79,8 @@ RegisterNetEvent('enty_framework:server:PlayerDead', function(killer, victim)
     dbStats.AddPlayerKill(killer)
     dbStats.AddPlayerDeath(victim)
     dbXP.AddPlayerXP(killer, math.random(xpMin, xpMax))
+end
+
+RegisterNetEvent('enty_framework:server:PlayerDead', function(killer, victim)
+    HandlePlayerDeath(killer, victim)
 end)
