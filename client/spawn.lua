@@ -1,7 +1,6 @@
 local DEATH_RESPAWN_DELAY = 3000
 local COLLISION_TIMEOUT = 5000
 local FADE_DURATION = 500
-local CHECK_INTERVAL = 1000
 local MODEL_TIMEOUT = 5000
 
 local coords = Config.Safezone.coords
@@ -64,24 +63,14 @@ AddEventHandler('onClientResourceStart', function(resourceName)
     if resourceName == cache.resource then SpawnPlayer() end
 end)
 
-CreateThread(function()
-    while true do
-        local waitTime = CHECK_INTERVAL
-        if diedAt then
-            local timeSinceDeath = GetTimeDifference(GetGameTimer(), diedAt)
-            waitTime = DEATH_RESPAWN_DELAY - timeSinceDeath
-            if waitTime < 100 then waitTime = 100 end
-        end
-        Wait(waitTime)
-
-        if IsEntityDead(cache.ped) then
-            diedAt = diedAt or GetGameTimer()
-            if GetTimeDifference(GetGameTimer(), diedAt) >= DEATH_RESPAWN_DELAY then
-                SpawnPlayer()
-                Wait(1000)
-            end
-        else
-            diedAt = nil
-        end
-    end
+AddEventHandler('gameEventTriggered', function(event, data)
+    if event ~= 'CEventNetworkEntityDamage' then return end
+    local victim = data[1]
+    local victimKilled = data[6]
+    if victim ~= cache.ped or not victimKilled or diedAt then return end
+    diedAt = GetGameTimer()
+    SetTimeout(DEATH_RESPAWN_DELAY, function()
+        if not diedAt then return end
+        SpawnPlayer()
+    end)
 end)
