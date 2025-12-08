@@ -68,6 +68,7 @@ AddEventHandler('gameEventTriggered', function(event, data)
     local victim = data[1]
     local victimKilled = data[6]
     if victim ~= cache.ped or not victimKilled or diedAt then return end
+    if not IsEntityDead(cache.ped) then return end
     diedAt = GetGameTimer()
     SetTimeout(DEATH_RESPAWN_DELAY, function()
         if not diedAt then return end
