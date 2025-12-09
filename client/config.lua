@@ -10,12 +10,6 @@ return {
     Safezone = {
         markerType = 28,
         color = { r = 139, g = 69, b = 119, a = 50 },
-        blipSprite = 489,
-        blipColor = 8,
-        blipScale = 1.0,
-        blipDisplay = 4,
-        blipShortRange = true,
-        blipName = 'I Love you',
     },
 
     Leaderboard = {
