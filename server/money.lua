@@ -36,22 +36,30 @@ lib.addCommand('givemoney', {
     local amount = args.amount or 10000
 
     if not target or not GetPlayerName(target) then
-        lib.notify(source, {
-            title = 'Error',
-            description = 'Invalid player ID',
-            type = 'error',
-        })
+        if source == 0 then
+            print(('[ERROR] Invalid player ID: %s'):format(target))
+        else
+            lib.notify(source, {
+                title = 'Error',
+                description = 'Invalid player ID',
+                type = 'error',
+            })
+        end
         return
     end
 
     dbMoney.AddPlayerMoney(target, amount)
     local money = dbMoney.GetPlayerMoney(target)
 
-    lib.notify(source, {
-        title = 'Money Given',
-        description = ('Gave $%s to player %s (now has $%s)'):format(amount, target, money),
-        type = 'success',
-    })
+    if source == 0 then
+        print(('[Money] Gave $%s to player %s (now has $%s)'):format(amount, target, money))
+    else
+        lib.notify(source, {
+            title = 'Money Given',
+            description = ('Gave $%s to player %s (now has $%s)'):format(amount, target, money),
+            type = 'success',
+        })
+    end
 
     lib.notify(target, {
         title = 'Money Received',
