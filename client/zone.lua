@@ -1,16 +1,17 @@
-local Config = lib.require('shared.config')
+local SharedConfig = lib.require('shared.config')
+local ClientConfig = lib.require('client.config')
 
 local marker = lib.marker.new({
-    coords = Config.Safezone.coords,
-    type = Config.Safezone.markerType,
-    color = Config.Safezone.color,
-    width = Config.Safezone.scale,
-    height = Config.Safezone.scale,
+    coords = SharedConfig.Safezone.coords,
+    type = ClientConfig.Safezone.markerType,
+    color = ClientConfig.Safezone.color,
+    width = SharedConfig.Safezone.scale,
+    height = SharedConfig.Safezone.scale,
 })
 
 local point = lib.points.new({
-    coords = Config.Safezone.coords,
-    distance = Config.Safezone.scale,
+    coords = SharedConfig.Safezone.coords,
+    distance = SharedConfig.Safezone.scale,
 })
 
 local function enablePvP(state)
@@ -36,14 +37,14 @@ function point:nearby()
     marker:draw()
 end
 
-local blip = AddBlipForCoord(Config.Safezone.coords.x, Config.Safezone.coords.y,
-    Config.Safezone.coords.z)
-SetBlipSprite(blip, Config.Safezone.blipSprite)
-SetBlipDisplay(blip, Config.Safezone.blipDisplay)
-SetBlipScale(blip, Config.Safezone.blipScale)
-SetBlipColour(blip, Config.Safezone.blipColor)
-SetBlipAsShortRange(blip, Config.Safezone.blipShortRange)
+local blip = AddBlipForCoord(SharedConfig.Safezone.coords.x, SharedConfig.Safezone.coords.y,
+    SharedConfig.Safezone.coords.z)
+SetBlipSprite(blip, ClientConfig.Safezone.blipSprite)
+SetBlipDisplay(blip, ClientConfig.Safezone.blipDisplay)
+SetBlipScale(blip, ClientConfig.Safezone.blipScale)
+SetBlipColour(blip, ClientConfig.Safezone.blipColor)
+SetBlipAsShortRange(blip, ClientConfig.Safezone.blipShortRange)
 
 BeginTextCommandSetBlipName('STRING')
-AddTextComponentString(Config.Safezone.blipName)
+AddTextComponentString(ClientConfig.Safezone.blipName)
 EndTextCommandSetBlipName(blip)
