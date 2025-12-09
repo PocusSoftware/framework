@@ -1,3 +1,5 @@
+local Config = lib.require('shared.config')
+
 local DEATH_RESPAWN_DELAY = 3000
 local COLLISION_TIMEOUT = 5000
 local FADE_DURATION = 500

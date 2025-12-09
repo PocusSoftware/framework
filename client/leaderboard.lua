@@ -1,3 +1,5 @@
+local Config = lib.require('client.config')
+
 local InZone = false
 local leaderboardData = {
     kills = {},

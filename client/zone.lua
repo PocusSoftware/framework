@@ -1,3 +1,5 @@
+local Config = lib.require('shared.config')
+
 local marker = lib.marker.new({
     coords = Config.Safezone.coords,
     type = Config.Safezone.markerType,

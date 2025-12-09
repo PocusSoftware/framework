@@ -1,3 +1,5 @@
+local Config = lib.require('shared.config')
+
 local playerWeapons = {}
 
 local function getWeaponByHash(hash)

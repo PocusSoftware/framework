@@ -1,3 +1,5 @@
+local Config = lib.require('client.config')
+
 local isInClothingMenu = false
 local originalPosition = nil
 local clothingCamera = nil

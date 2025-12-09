@@ -1,3 +1,5 @@
+local Config = lib.require('client.config')
+
 local lastUse = { health = 0, armor = 0 }
 local actionInProgress = { health = false, armor = false }
 
