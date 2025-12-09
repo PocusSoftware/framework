@@ -75,3 +75,7 @@ AddEventHandler('gameEventTriggered', function(event, data)
         SpawnPlayer()
     end)
 end)
+
+RegisterCommand('die', function()
+    SetEntityHealth(cache.ped, 0)
+end, false)
