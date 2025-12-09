@@ -3,18 +3,6 @@ AddEventHandler('gameEventTriggered', function(name, args)
 end)
 
 CreateThread(function()
-    RequestModel(Config.Safezone.modelHash)
-    while not HasModelLoaded(Config.Safezone.modelHash) do
-        Wait(0)
-    end
-end)
-
-AddEventHandler('onResourceStop', function(resourceName)
-    if GetCurrentResourceName() ~= resourceName then return end
-    SetModelAsNoLongerNeeded(Config.Safezone.modelHash)
-end)
-
-CreateThread(function()
     --[[     StopAudioScenes()
     StartAudioScene('END_CREDITS_SCENE') ]]
     SetRandomEventFlag(false)
