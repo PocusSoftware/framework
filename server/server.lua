@@ -12,18 +12,6 @@ AddEventHandler('playerJoining', function(source)
     end
 end)
 
-local function LoadBasePlatform()
-    local hash = Config.Safezone.modelHash
-    local x, y, z = Config.Safezone.coords.x, Config.Safezone.coords.y, Config.Safezone.coords.z
-    CreateObjectNoOffset(hash, x, y, z, false, true, false)
-    print('Base platform loaded at safezone coordinates.')
-end
-
-AddEventHandler('onResourceStart', function(resourceName)
-    if GetCurrentResourceName() ~= resourceName then return end
-    LoadBasePlatform()
-end)
-
 local PED_FLAG = {
     DONT_ACTIVATE_RAGDOLL_FROM_ANY_PED_IMPACT = 89,
     DONT_ACTIVATE_RAGDOLL_FROM_ELECTROCUTION = 110,
