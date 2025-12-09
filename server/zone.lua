@@ -1,3 +1,5 @@
+local Config = lib.require('shared.config')
+
 RegisterNetEvent('enty_framework:server:setBucket', function(isEnteringZone)
     local src = source
     local bucket = isEnteringZone and 1 or 0
