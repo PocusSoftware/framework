@@ -36,15 +36,3 @@ end
 function point:nearby()
     marker:draw()
 end
-
-local blip = AddBlipForCoord(SharedConfig.Safezone.coords.x, SharedConfig.Safezone.coords.y,
-    SharedConfig.Safezone.coords.z)
-SetBlipSprite(blip, ClientConfig.Safezone.blipSprite)
-SetBlipDisplay(blip, ClientConfig.Safezone.blipDisplay)
-SetBlipScale(blip, ClientConfig.Safezone.blipScale)
-SetBlipColour(blip, ClientConfig.Safezone.blipColor)
-SetBlipAsShortRange(blip, ClientConfig.Safezone.blipShortRange)
-
-BeginTextCommandSetBlipName('STRING')
-AddTextComponentString(ClientConfig.Safezone.blipName)
-EndTextCommandSetBlipName(blip)
