@@ -13,6 +13,6 @@ description 'A lightweight FiveM PvP Framework focused on performance and ease o
 
 dependencies { '/server:7290', '/onesync', 'ox_lib' }
 
-server_scripts { 'server/**/*', '@oxmysql/lib/MySQL.lua' }
-shared_script { '@ox_lib/init.lua', 'shared/**/*' }
-client_script { 'client/**/*' }
+shared_scripts { '@ox_lib/init.lua', 'shared/**/*' }
+server_scripts { 'server/config.lua', 'server/**/*', '@oxmysql/lib/MySQL.lua' }
+client_scripts { 'client/config.lua', 'client/**/*' }
