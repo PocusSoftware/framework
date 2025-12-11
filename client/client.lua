@@ -1,18 +1,7 @@
---[[
 CreateThread(function()
     while true do
-        Wait(1000)
-        SetPlayerStamina(PlayerId(), 100.0)
-    end
-end)
-]]
-
-CreateThread(function()
-    while true do
-        Wait(1000)
-        local currentStamina = GetPlayerSprintStaminaRemaining(cache.playerId) / 100.0
-        if not currentStamina < 0.8 then return end
-        RestorePlayerStamina(cache.playerId, currentStamina + 0.2)
+        Wait(1200)
+        SetPlayerStamina(cache.playerId, 100.0)
     end
 end)
 
