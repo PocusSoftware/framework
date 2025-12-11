@@ -41,9 +41,6 @@ local function SpawnPlayer(cb)
     NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, coords.w or 0.0, 100, false)
     ClearPedTasksImmediately(cache.ped)
     SetPedDefaultComponentVariation(cache.ped)
-    if SetPlayerMaxStamina(cache.playerId, 10000000000000.0) then
-        SetPlayerStamina(cache.playerId, 10000000000000.0)
-    end
     timeout = GetGameTimer() + COLLISION_TIMEOUT
     while not HasCollisionLoadedAroundEntity(cache.ped) and GetGameTimer() < timeout do Wait(100) end
 
