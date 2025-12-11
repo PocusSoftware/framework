@@ -8,6 +8,15 @@ end)
 ]]
 
 CreateThread(function()
+    while true do
+        Wait(1000)
+        local currentStamina = GetPlayerSprintStaminaRemaining(cache.playerId) / 100.0
+        if not currentStamina < 0.8 then return end
+        RestorePlayerStamina(cache.playerId, currentStamina + 0.2)
+    end
+end)
+
+CreateThread(function()
     SetRandomEventFlag(false)
     SetDeepOceanScaler(0.0)
     SetPlayerRockstarEditorDisabled(true)
