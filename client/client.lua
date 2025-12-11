@@ -1,9 +1,11 @@
+--[[
 CreateThread(function()
     while true do
         Wait(1000)
         SetPlayerStamina(PlayerId(), 100.0)
     end
 end)
+]]
 
 CreateThread(function()
     SetRandomEventFlag(false)
