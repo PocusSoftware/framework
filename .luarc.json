@@ -53,5 +53,11 @@
     "castNumberToInteger": false,
     "weakNilCheck": false,
     "weakUnionCheck": false
-  }
+  },
+    "diagnostics.disable": [
+        "undefined-global",
+        "err-nonstandard-symbol",
+        "unknown-symbol",
+        "codestyle-check"
+    ]
 }
