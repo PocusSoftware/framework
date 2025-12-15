@@ -6,9 +6,14 @@ AddEventHandler('playerJoining', function(source)
     if not dbFunctions.GetPermanentIdNoAutoInsert(src) then
         dbFunctions.CreatePermanentId(src)
         dbServer.CreatePlayerSkills(src)
-        print('Player ' ..
-            src ..
-            ' has been assigned a permanent ID: ' .. dbFunctions.GetPermanentId(src))
+        local permanentId = dbFunctions.GetPermanentId(src)
+        if permanentId then
+            print('Player ' ..
+                src ..
+                ' has been assigned a permanent ID: ' .. permanentId)
+        else
+            print('Player ' .. src .. ' failed to get permanent ID')
+        end
     end
 end)
 
