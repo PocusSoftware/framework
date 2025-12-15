@@ -7,11 +7,11 @@ local function CreatePermanentId(source)
             license,
         })
     if not data or not data[1] then
-        MySQL.insert('INSERT INTO users (license) VALUES (?)',
+        local insertResult = MySQL.insert('INSERT INTO users (license) VALUES (?)',
             {
                 license,
             })
-        return nil
+        return insertResult
     end
     return data[1].permanent_id
 end
