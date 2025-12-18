@@ -5,6 +5,26 @@ local dbXP = lib.require('server.database.xp')
 
 local hitEntities = {}
 
+local function HandlePlayerDeath(killer, victim)
+    if killer == 0 or victim == 0 then return end
+
+    local killerPed = GetPlayerPed(killer)
+    local victimPed = GetPlayerPed(victim)
+
+    if not killerPed or not victimPed or killerPed == 0 or victimPed == 0 then return end
+    if GetEntityHealth(victimPed) > 0 then return end
+
+    local moneyMin = Config.Rewards.kill.money.min or 100
+    local moneyMax = Config.Rewards.kill.money.max or 500
+    local xpMin = Config.Rewards.kill.xp.min or 10
+    local xpMax = Config.Rewards.kill.xp.max or 30
+
+    dbMoney.AddPlayerMoney(killer, math.random(moneyMin, moneyMax))
+    dbStats.AddPlayerKill(killer)
+    dbStats.AddPlayerDeath(victim)
+    dbXP.AddPlayerXP(killer, math.random(xpMin, xpMax))
+end
+
 RegisterNetEvent('enty_framework:server:EntityDamaged', function(victimNetId, _, hitCoords)
     local attackerSrc = source
     local victim = NetworkGetEntityFromNetworkId(victimNetId)
@@ -60,26 +80,6 @@ RegisterNetEvent('enty_framework:server:EntityDamaged', function(victimNetId, _,
         end
     end
 end)
-
-function HandlePlayerDeath(killer, victim)
-    if killer == 0 or victim == 0 then return end
-
-    local killerPed = GetPlayerPed(killer)
-    local victimPed = GetPlayerPed(victim)
-
-    if not killerPed or not victimPed or killerPed == 0 or victimPed == 0 then return end
-    if GetEntityHealth(victimPed) > 0 then return end
-
-    local moneyMin = Config.Rewards.kill.money.min or 100
-    local moneyMax = Config.Rewards.kill.money.max or 500
-    local xpMin = Config.Rewards.kill.xp.min or 10
-    local xpMax = Config.Rewards.kill.xp.max or 30
-
-    dbMoney.AddPlayerMoney(killer, math.random(moneyMin, moneyMax))
-    dbStats.AddPlayerKill(killer)
-    dbStats.AddPlayerDeath(victim)
-    dbXP.AddPlayerXP(killer, math.random(xpMin, xpMax))
-end
 
 RegisterNetEvent('enty_framework:server:PlayerDead', function(killer, victim)
     HandlePlayerDeath(killer, victim)
