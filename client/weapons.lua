@@ -294,12 +294,12 @@ end)
 
 CreateThread(function()
     while true do
-        Wait(0)
-        if IsPedArmed(cache.ped, 6) then
+        if cache.weapon and cache.weapon ~= `WEAPON_UNARMED` and cache.weapon ~= 0 then
             DisableControlAction(1, 140, true)
             DisableControlAction(1, 141, true)
             DisableControlAction(1, 142, true)
         end
+        Wait(0)
     end
 end)
 
