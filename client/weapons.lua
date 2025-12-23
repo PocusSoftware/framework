@@ -292,17 +292,6 @@ lib.onCache('weapon', function(weaponHash)
     end
 end)
 
-CreateThread(function()
-    while true do
-        if cache.weapon and cache.weapon ~= `WEAPON_UNARMED` and cache.weapon ~= 0 then
-            DisableControlAction(1, 140, true)
-            DisableControlAction(1, 141, true)
-            DisableControlAction(1, 142, true)
-        end
-        Wait(0)
-    end
-end)
-
 local stealthKills = {
     `ACT_stealth_kill_a`,
     `ACT_stealth_kill_weapon`,
