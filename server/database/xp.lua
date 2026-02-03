@@ -1,3 +1,5 @@
+local dbEvents = lib.require('server.events')
+
 local function GetPlayerXP(source)
     local src = source
     local license = GetLicense(src)
@@ -17,7 +19,10 @@ local function AddPlayerXP(source, amount)
     local src = source
     local license = GetLicense(src)
     local currentXP = GetPlayerXP(src)
-    local newAmount = currentXP + amount
+
+    local multiplier = dbEvents.GetXPMultiplier()
+    local adjustedAmount = math.floor(amount * multiplier)
+    local newAmount = currentXP + adjustedAmount
 
     MySQL.update('UPDATE stats SET xp = ? WHERE identifier = ?', {
         newAmount,

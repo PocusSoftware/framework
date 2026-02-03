@@ -1,3 +1,5 @@
+local dbEvents = lib.require('server.events')
+
 local function GetPlayerMoney(source)
     local src = source
     local license = GetLicense(src)
@@ -17,7 +19,10 @@ local function AddPlayerMoney(source, amount)
     local src = source
     local license = GetLicense(src)
     local currentMoney = GetPlayerMoney(src)
-    local newAmount = currentMoney + amount
+
+    local multiplier = dbEvents.GetMoneyMultiplier()
+    local adjustedAmount = math.floor(amount * multiplier)
+    local newAmount = currentMoney + adjustedAmount
 
     MySQL.update('UPDATE stats SET money = ? WHERE identifier = ?', {
         newAmount,
