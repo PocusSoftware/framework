@@ -7,10 +7,17 @@ local function CreatePermanentId(source)
             license,
         })
     if not data or not data[1] then
-        local insertResult = MySQL.insert('INSERT INTO users (license) VALUES (?)',
+        local insertResult = MySQL.insert('INSERT IGNORE INTO users (license) VALUES (?)',
             {
                 license,
             })
+
+        if insertResult == 0 then
+            local retryData = MySQL.query.await('SELECT * FROM users WHERE license = ?', { license })
+            if retryData and retryData[1] then
+                return retryData[1].permanent_id
+            end
+        end
         return insertResult
     end
     return data[1].permanent_id
