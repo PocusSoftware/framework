@@ -66,7 +66,10 @@ end)
 CreateThread(function()
     Wait(0)
     StartDoubleEvent()
-    SetInterval(7200000, StartDoubleEvent)
+    while true do
+        Wait(7200000)
+        StartDoubleEvent()
+    end
 end)
 
 return {
