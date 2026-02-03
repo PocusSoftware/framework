@@ -63,8 +63,11 @@ lib.addCommand('eventsstatus', {
     lib.notify(source, { title = 'Events Status', description = 'Double Money/XP Event: ' .. (doubleEventActive and 'Active' or 'Inactive'), type = 'info' })
 end)
 
-StartDoubleEvent()
-SetInterval(7200000, StartDoubleEvent)
+CreateThread(function()
+    Wait(0)
+    StartDoubleEvent()
+    SetInterval(7200000, StartDoubleEvent)
+end)
 
 return {
     GetMoneyMultiplier = GetMoneyMultiplier,
