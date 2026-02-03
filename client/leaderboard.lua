@@ -164,14 +164,17 @@ local function createLeaderboard()
     end
 end
 
-RegisterNetEvent('enty_framework:client:receiveLeaderboards', function(data)
+local function onLeaderboardsUpdated()
+    local data = GlobalState:get('leaderboards')
     if data then
         leaderboardData = data
         if InZone then
             createLeaderboard()
         end
     end
-end)
+end
+
+AddStateBagChangeHandler('leaderboards', '', onLeaderboardsUpdated)
 
 RegisterNetEvent('enty_framework:client:zoneEntered', function()
     InZone = true
