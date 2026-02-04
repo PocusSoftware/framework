@@ -7,9 +7,11 @@ local recoil = {
 ---@class RadioAnimationState
 ---@field animDict string
 ---@field animName string
+---@field isPlaying boolean
 local RadioAnimation = {
     animDict = 'anim@cop_mic_pose_002',
     animName = 'cop_mic_pose_002_intro',
+    isPlaying = false,
 }
 
 local Settings = {}
@@ -35,6 +37,16 @@ end
 local function playRadioAnimation()
     loadAnimDict(RadioAnimation.animDict)
     TaskPlayAnim(cache.ped, RadioAnimation.animDict, RadioAnimation.animName, 8.0, -8.0, -1, 1, 0, false, false, false)
+    RadioAnimation.isPlaying = true
+end
+
+local function toggleRadioAnimation()
+    if RadioAnimation.isPlaying then
+        stopRadioAnimation()
+        RadioAnimation.isPlaying = false
+    else
+        playRadioAnimation()
+    end
 end
 
 local function toggleRecoil()
@@ -67,7 +79,7 @@ function Settings.openMenu()
         },
         {
             title = 'Radio Animation',
-            description = 'Hold F to perform Radio animation',
+            description = 'Press F to toggle Radio animation',
             icon = 'fas fa-music',
             onSelect = function() end,
         },
@@ -87,13 +99,10 @@ end
 
 lib.addKeybind({
     name = 'radio_animation',
-    description = 'Perform Radio animation',
+    description = 'Toggle Radio animation',
     defaultKey = 'F',
     onPressed = function()
-        playRadioAnimation()
-    end,
-    onReleased = function()
-        stopRadioAnimation()
+        toggleRadioAnimation()
     end,
 })
 
