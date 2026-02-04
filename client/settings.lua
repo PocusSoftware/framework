@@ -1,0 +1,113 @@
+---@class RecoilState
+---@field enabled boolean
+local recoil = {
+    enabled = GetResourceKvpBool('recoil_toggle') or true,
+}
+
+---@class RadioAnimationState
+---@field animDict string
+---@field animName string
+local RadioAnimation = {
+    animDict = 'anim@cop_mic_pose_002',
+    animName = 'cop_mic_pose_002_intro',
+}
+
+local Settings = {}
+
+---@param dict string Animation dictionary name
+local function loadAnimDict(dict)
+    if HasAnimDictLoaded(dict) then return end
+
+    RequestAnimDict(dict)
+    local timeout = 0
+    while not HasAnimDictLoaded(dict) and timeout < 100 do
+        Wait(10)
+        timeout = timeout + 1
+    end
+end
+
+local function stopRadioAnimation()
+    if IsEntityPlayingAnim(cache.ped, RadioAnimation.animDict, RadioAnimation.animName, 3) then
+        StopAnimTask(cache.ped, RadioAnimation.animDict, RadioAnimation.animName, 1.0)
+    end
+end
+
+local function playRadioAnimation()
+    loadAnimDict(RadioAnimation.animDict)
+    TaskPlayAnim(cache.ped, RadioAnimation.animDict, RadioAnimation.animName, 8.0, -8.0, -1, 1, 0, false, false, false)
+end
+
+local function toggleRecoil()
+    recoil.enabled = not recoil.enabled
+    SetResourceKvp('recoil_toggle', recoil.enabled and 'true' or 'false')
+    TriggerEvent('settings:recoilToggled', recoil.enabled)
+    lib.notify({
+        title = 'Recoil',
+        description = recoil.enabled and 'Enabled' or 'Disabled',
+        type = 'success',
+    })
+end
+
+function Settings.openMenu()
+    local menu = {
+        {
+            title = 'Settings',
+            onSelect = function() end,
+            icon = 'fas fa-sliders-h',
+            disabled = true,
+        },
+        {
+            title = 'Recoil',
+            description = recoil.enabled and 'Enabled' or 'Disabled',
+            icon = 'fas fa-gun',
+            onSelect = function()
+                toggleRecoil()
+                Wait(100)
+                Settings.openMenu()
+            end,
+        },
+        {
+            title = 'Radio Animation',
+            description = 'Hold F to perform Radio animation',
+            icon = 'fas fa-music',
+            onSelect = function() end,
+        },
+    }
+
+    lib.registerContext({
+        id = 'settings_menu',
+        title = 'Settings',
+        options = menu,
+        onExit = function()
+            return true
+        end,
+    })
+
+    lib.showContext('settings_menu')
+end
+
+lib.addKeybind({
+    name = 'radio_animation',
+    description = 'Perform Radio animation',
+    defaultKey = 'F',
+    onPressed = function()
+        playRadioAnimation()
+    end,
+    onReleased = function()
+        stopRadioAnimation()
+    end,
+})
+
+RegisterNetEvent('settings:openMenu', function()
+    Settings.openMenu()
+end)
+
+exports('isRecoilEnabled', function()
+    return recoil.enabled
+end)
+
+AddEventHandler('onClientResourceStart', function(resourceName)
+    if GetCurrentResourceName() == resourceName then
+        recoil.enabled = GetResourceKvpBool('recoil_toggle') or true
+    end
+end)
