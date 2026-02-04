@@ -10,6 +10,10 @@ local leaderboardPeds = {}
 local leaderboardInvisiblePeds = {}
 
 local function createLeaderboardPed(coords, heading, model, animDict, animName)
+    RequestModel(model)
+    while not HasModelLoaded(model) do
+        Wait(0)
+    end
     local ped = CreatePed(4, model, coords.x, coords.y, coords.z - 1.0, heading,
         false,
         true)
@@ -35,7 +39,7 @@ local function createLeaderboardPed(coords, heading, model, animDict, animName)
     end
 
     local invisiblePed = CreatePed(4, model, coords.x, coords.y, coords.z - 2.0,
-        ing,
+        heading,
         false,
         true)
     SetEntityInvincible(invisiblePed, true)
@@ -178,7 +182,7 @@ AddStateBagChangeHandler('leaderboards', '', onLeaderboardsUpdated)
 
 RegisterNetEvent('enty_framework:client:zoneEntered', function()
     InZone = true
-    createLeaderboard()
+    onLeaderboardsUpdated()
 end)
 
 RegisterNetEvent('enty_framework:client:zoneExited', function()
