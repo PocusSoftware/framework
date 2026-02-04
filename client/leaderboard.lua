@@ -169,7 +169,7 @@ local function createLeaderboard()
 end
 
 local function onLeaderboardsUpdated()
-    local data = GlobalState:get('leaderboards')
+    local data = GlobalState.leaderboards
     if data then
         leaderboardData = data
         if InZone then
