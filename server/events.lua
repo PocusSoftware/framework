@@ -1,21 +1,25 @@
 local doubleEventActive = false
+local doubleEventPaused = false
 local doubleEventMultiplier = 2.0
 
-local function StartDoubleEvent()
+local function StartDoubleEvent(force)
     if doubleEventActive then return end
+    if doubleEventPaused and not force then return end
     doubleEventActive = true
+    doubleEventPaused = false
     print('^2[EVENTS] Double Money/XP Event Started!^7')
     TriggerClientEvent('ox_lib:notify', -1, {
         title = 'Double Event Started!',
-        description = 'Double Money & XP for the next hour!',
+        description = 'Double Money & XP for the next 20 minutes!',
         type = 'success',
         duration = 5000,
     })
-    SetTimeout(3600000, StopDoubleEvent)
+    SetTimeout(1200000, StopDoubleEvent)
 end
 
-local function StopDoubleEvent()
+local function StopDoubleEvent(pause)
     doubleEventActive = false
+    doubleEventPaused = pause or false
     print('^1[EVENTS] Double Money/XP Event Ended!^7')
     TriggerClientEvent('ox_lib:notify', -1, {
         title = 'Double Event Ended',
@@ -34,12 +38,12 @@ local function GetXPMultiplier()
 end
 
 lib.addCommand('startdoubleevent', {
-    help = 'Start a double money/XP event for 1 hour',
+    help = 'Start a double money/XP event for 20 minutes',
     restricted = 'group.admin',
 }, function(source)
     if not doubleEventActive then
-        StartDoubleEvent()
-        lib.notify(source, { title = 'Event Started', description = 'Double Money/XP event started for 1 hour!', type = 'success' })
+        StartDoubleEvent(true)
+        lib.notify(source, { title = 'Event Started', description = 'Double Money/XP event started for 20 minutes!', type = 'success' })
     else
         lib.notify(source, { title = 'Event Already Active', description = 'Double Money/XP event is already active!', type = 'warning' })
     end
@@ -50,7 +54,7 @@ lib.addCommand('stopdoubleevent', {
     restricted = 'group.admin',
 }, function(source)
     if doubleEventActive then
-        StopDoubleEvent()
+        StopDoubleEvent(true)
         lib.notify(source, { title = 'Event Stopped', description = 'Double Money/XP event has been stopped!', type = 'success' })
     else
         lib.notify(source, { title = 'No Active Event', description = 'There is no active double Money/XP event!', type = 'warning' })
@@ -63,13 +67,9 @@ lib.addCommand('eventsstatus', {
     lib.notify(source, { title = 'Events Status', description = 'Double Money/XP Event: ' .. (doubleEventActive and 'Active' or 'Inactive'), type = 'info' })
 end)
 
-CreateThread(function()
-    Wait(0)
+StartDoubleEvent()
+lib.cron.new('0 */2 * * *', function()
     StartDoubleEvent()
-    while true do
-        Wait(7200000)
-        StartDoubleEvent()
-    end
 end)
 
 return {
