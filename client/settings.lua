@@ -98,9 +98,15 @@ lib.addKeybind({
     end,
 })
 
-RegisterCommand('settings', function()
-    Settings.openMenu()
-end, false)
+lib.addKeybind({
+    name = 'open_settings',
+    description = 'Open settings menu',
+    defaultKey = 'F3',
+    onPressed = function()
+        print('Opening settings menu')
+        Settings.openMenu()
+    end,
+})
 
 exports('isRecoilEnabled', function()
     return recoil.enabled
