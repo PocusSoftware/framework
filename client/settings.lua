@@ -98,9 +98,9 @@ lib.addKeybind({
     end,
 })
 
-RegisterNetEvent('settings:openMenu', function()
+RegisterCommand('settings', function()
     Settings.openMenu()
-end)
+end, false)
 
 exports('isRecoilEnabled', function()
     return recoil.enabled
