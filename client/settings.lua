@@ -1,7 +1,7 @@
 ---@class RecoilState
 ---@field enabled boolean
 local recoil = {
-    enabled = GetResourceKvp('recoil_toggle') == 'true' or true,
+    enabled = true,
 }
 
 ---@class RadioAnimationState
@@ -39,7 +39,6 @@ end
 
 local function toggleRecoil()
     recoil.enabled = not recoil.enabled
-    SetResourceKvp('recoil_toggle', recoil.enabled and 'true' or 'false')
     TriggerEvent('settings:recoilToggled', recoil.enabled)
     lib.notify({
         title = 'Recoil',
@@ -114,6 +113,6 @@ end)
 
 AddEventHandler('onClientResourceStart', function(resourceName)
     if GetCurrentResourceName() == resourceName then
-        recoil.enabled = GetResourceKvp('recoil_toggle') == 'true' or true
+        recoil.enabled = true
     end
 end)
