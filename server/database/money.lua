@@ -22,8 +22,9 @@ local function AddPlayerMoney(source, amount)
 
     local multiplier = dbEvents.GetMoneyMultiplier()
     local adjustedAmount = math.floor(amount * multiplier)
+    print(('[Money] Adding $%s to player %s (multiplier: %sx)'):format(adjustedAmount, src, multiplier))
     local newAmount = currentMoney + adjustedAmount
-
+    print(('[Money] Player %s new balance: $%s'):format(src, newAmount))
     MySQL.update('UPDATE stats SET money = ? WHERE identifier = ?', {
         newAmount,
         license,
