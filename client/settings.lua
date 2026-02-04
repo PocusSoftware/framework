@@ -1,7 +1,7 @@
 ---@class RecoilState
 ---@field enabled boolean
 local recoil = {
-    enabled = GetResourceKvpBool('recoil_toggle') or true,
+    enabled = GetResourceKvp('recoil_toggle') == 'true' or true,
 }
 
 ---@class RadioAnimationState
@@ -114,6 +114,6 @@ end)
 
 AddEventHandler('onClientResourceStart', function(resourceName)
     if GetCurrentResourceName() == resourceName then
-        recoil.enabled = GetResourceKvpBool('recoil_toggle') or true
+        recoil.enabled = GetResourceKvp('recoil_toggle') == 'true' or true
     end
 end)
