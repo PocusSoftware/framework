@@ -32,22 +32,33 @@ local function stopRadioAnimation()
     if IsEntityPlayingAnim(cache.ped, RadioAnimation.animDict, RadioAnimation.animName, 3) then
         StopAnimTask(cache.ped, RadioAnimation.animDict, RadioAnimation.animName, 1.0)
     end
+    RadioAnimation.isPlaying = false
 end
 
 local function playRadioAnimation()
     loadAnimDict(RadioAnimation.animDict)
-    TaskPlayAnim(cache.ped, RadioAnimation.animDict, RadioAnimation.animName, 8.0, -8.0, -1, 1, 0, false, false, false)
     RadioAnimation.isPlaying = true
 end
 
 local function toggleRadioAnimation()
     if RadioAnimation.isPlaying then
         stopRadioAnimation()
-        RadioAnimation.isPlaying = false
     else
         playRadioAnimation()
     end
 end
+
+---Animation loop thread
+CreateThread(function()
+    while true do
+        Wait(0)
+        if RadioAnimation.isPlaying then
+            if not IsEntityPlayingAnim(cache.ped, RadioAnimation.animDict, RadioAnimation.animName, 3) then
+                TaskPlayAnim(cache.ped, RadioAnimation.animDict, RadioAnimation.animName, 8.0, -8.0, -1, 1, 0, false, false, false)
+            end
+        end
+    end
+end)
 
 local function toggleRecoil()
     recoil.enabled = not recoil.enabled
