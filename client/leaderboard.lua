@@ -9,11 +9,31 @@ local leaderboardData = {
 local leaderboardPeds = {}
 local leaderboardInvisiblePeds = {}
 
-local function createLeaderboardPed(coords, heading, model, animDict, animName)
+local LEADERBOARD_MODEL = `mp_m_freemode_01`
+local LEADERBOARD_ANIM_DICT = 'amb@world_human_cheering@male_a'
+local LEADERBOARD_ANIM_NAME = 'base'
+
+local function ensureModelLoaded(model)
+    if HasModelLoaded(model) then return true end
     RequestModel(model)
-    while not HasModelLoaded(model) do
-        Wait(0)
+    local timeout = GetGameTimer() + 5000
+    while not HasModelLoaded(model) and GetGameTimer() < timeout do
+        Wait(10)
     end
+    return HasModelLoaded(model)
+end
+
+local function ensureAnimDictLoaded(animDict)
+    if HasAnimDictLoaded(animDict) then return true end
+    RequestAnimDict(animDict)
+    local timeout = GetGameTimer() + 5000
+    while not HasAnimDictLoaded(animDict) and GetGameTimer() < timeout do
+        Wait(10)
+    end
+    return HasAnimDictLoaded(animDict)
+end
+
+local function createLeaderboardPed(coords, heading, model, animDict, animName)
     local ped = CreatePed(4, model, coords.x, coords.y, coords.z - 1.0, heading,
         false,
         true)
@@ -30,10 +50,6 @@ local function createLeaderboardPed(coords, heading, model, animDict, animName)
     SetBlockingOfNonTemporaryEvents(ped, true)
 
     if animDict and animName then
-        RequestAnimDict(animDict)
-        while not HasAnimDictLoaded(animDict) do
-            Wait(0)
-        end
         TaskPlayAnim(ped, animDict, animName, 8.0, -8.0, -1, 1, 0, false, false,
             false)
     end
@@ -139,24 +155,18 @@ end
 local function createLeaderboard()
     cleanupLeaderboard()
     if not InZone then return end
+    if not ensureModelLoaded(LEADERBOARD_MODEL) then return end
+    if not ensureAnimDictLoaded(LEADERBOARD_ANIM_DICT) then return end
     for type, config in pairs(Config.Leaderboard) do
         local playerData = leaderboardData[type][1]
         if playerData then
-            local appearanceData = lib.callback.await(
-                'enty_framework:server:requestAppearance', false,
-                playerData.license)
-
             local ped, invisiblePed = createLeaderboardPed(
                 config.coords,
                 config.coords.w,
-                `mp_m_freemode_01`,
-                'amb@world_human_cheering@male_a',
-                'base'
+                LEADERBOARD_MODEL,
+                LEADERBOARD_ANIM_DICT,
+                LEADERBOARD_ANIM_NAME
             )
-
-            if appearanceData then
-                applyAppearanceToPed(appearanceData, ped)
-            end
 
             leaderboardPeds[type] = ped
             leaderboardInvisiblePeds[type] = invisiblePed
@@ -164,6 +174,14 @@ local function createLeaderboard()
             createGamerTag(invisiblePed, playerData.name,
                 type == 'kills' and playerData.kills .. ' KILLS' or
                 playerData.deaths .. ' DEATHS', type)
+
+            lib.callback('enty_framework:server:requestAppearance', false,
+                function(appearanceData)
+                    if not InZone or not DoesEntityExist(ped) then return end
+                    if appearanceData then
+                        applyAppearanceToPed(appearanceData, ped)
+                    end
+                end, playerData.license)
         end
     end
 end
@@ -182,7 +200,7 @@ AddStateBagChangeHandler('leaderboards', '', onLeaderboardsUpdated)
 
 RegisterNetEvent('enty_framework:client:zoneEntered', function()
     InZone = true
-    onLeaderboardsUpdated()
+    SetTimeout(0, onLeaderboardsUpdated)
 end)
 
 RegisterNetEvent('enty_framework:client:zoneExited', function()
@@ -193,4 +211,9 @@ end)
 AddEventHandler('onResourceStop', function(resourceName)
     if resourceName ~= cache.resource then return end
     cleanupLeaderboard()
+end)
+
+CreateThread(function()
+    ensureModelLoaded(LEADERBOARD_MODEL)
+    ensureAnimDictLoaded(LEADERBOARD_ANIM_DICT)
 end)
