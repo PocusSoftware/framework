@@ -157,33 +157,43 @@ local function createLeaderboard()
     if not InZone then return end
     if not ensureModelLoaded(LEADERBOARD_MODEL) then return end
     if not ensureAnimDictLoaded(LEADERBOARD_ANIM_DICT) then return end
-    for type, config in pairs(Config.Leaderboard) do
-        local playerData = leaderboardData[type][1]
-        if playerData then
-            local ped, invisiblePed = createLeaderboardPed(
-                config.coords,
-                config.coords.w,
-                LEADERBOARD_MODEL,
-                LEADERBOARD_ANIM_DICT,
-                LEADERBOARD_ANIM_NAME
-            )
 
-            leaderboardPeds[type] = ped
-            leaderboardInvisiblePeds[type] = invisiblePed
+    CreateThread(function()
+        for type, config in pairs(Config.Leaderboard) do
+            if not InZone then return end
+            local playerData = leaderboardData[type][1]
+            if playerData then
+                local ped, invisiblePed = createLeaderboardPed(
+                    config.coords,
+                    config.coords.w,
+                    LEADERBOARD_MODEL,
+                    LEADERBOARD_ANIM_DICT,
+                    LEADERBOARD_ANIM_NAME
+                )
 
-            createGamerTag(invisiblePed, playerData.name,
-                type == 'kills' and playerData.kills .. ' KILLS' or
-                playerData.deaths .. ' DEATHS', type)
+                leaderboardPeds[type] = ped
+                leaderboardInvisiblePeds[type] = invisiblePed
 
-            lib.callback('enty_framework:server:requestAppearance', false,
-                function(appearanceData)
-                    if not InZone or not DoesEntityExist(ped) then return end
-                    if appearanceData then
-                        applyAppearanceToPed(appearanceData, ped)
-                    end
-                end, playerData.license)
+                createGamerTag(invisiblePed, playerData.name,
+                    type == 'kills' and playerData.kills .. ' KILLS' or
+                    playerData.deaths .. ' DEATHS', type)
+
+                lib.callback('enty_framework:server:requestAppearance', false,
+                    function(appearanceData)
+                        if not InZone or not DoesEntityExist(ped) then return end
+                        if appearanceData then
+                            CreateThread(function()
+                                Wait(100)
+                                if not InZone or not DoesEntityExist(ped) then return end
+                                applyAppearanceToPed(appearanceData, ped)
+                            end)
+                        end
+                    end, playerData.license)
+
+                Wait(50)
+            end
         end
-    end
+    end)
 end
 
 local function onLeaderboardsUpdated()
