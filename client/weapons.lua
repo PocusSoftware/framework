@@ -40,7 +40,7 @@ local function applyWeaponAttachments(weaponHash, attachments)
             local componentHash = type(attachmentHash) == 'string' and
               math.floor(joaat(attachmentHash)) or math.floor(attachmentHash)
             if not DoesWeaponTakeWeaponComponent(weaponHashNum, componentHash) then return end
-            GiveWeaponComponentToPed(ped, weaponHashNum, componentHash)
+            GiveWeaponComponentToPed(cache.ped, weaponHashNum, componentHash)
         end
     end
 end

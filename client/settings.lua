@@ -14,6 +14,58 @@ local radioAnimation = {
     isPlaying = false,
 }
 
+local TIME_OPTIONS = {
+    { label = 'Dawn (6:00)', hour = 6, minute = 0 },
+    { label = 'Morning (9:00)', hour = 9, minute = 0 },
+    { label = 'Noon (12:00)', hour = 12, minute = 0 },
+    { label = 'Afternoon (15:00)', hour = 15, minute = 0 },
+    { label = 'Sunset (18:00)', hour = 18, minute = 0 },
+    { label = 'Evening (21:00)', hour = 21, minute = 0 },
+    { label = 'Night (0:00)', hour = 0, minute = 0 },
+    { label = 'Late Night (3:00)', hour = 3, minute = 0 },
+}
+
+local currentTime = { hour = 12, minute = 0 }
+
+-- Time
+
+local function setTime(hour, minute)
+    currentTime.hour = hour
+    currentTime.minute = minute
+    NetworkOverrideClockTime(hour, minute, 0)
+    SetResourceKvp('time_hour', tostring(hour))
+    SetResourceKvp('time_minute', tostring(minute))
+end
+
+local openMenu
+
+local function openTimeMenu()
+    local options = {}
+    for i = 1, #TIME_OPTIONS do
+        local opt = TIME_OPTIONS[i]
+        local isCurrent = currentTime.hour == opt.hour and currentTime.minute == opt.minute
+        options[i] = {
+            title = opt.label,
+            description = isCurrent and 'Currently selected' or nil,
+            icon = isCurrent and 'fas fa-check' or 'fas fa-clock',
+            onSelect = function()
+                setTime(opt.hour, opt.minute)
+                openTimeMenu()
+            end,
+        }
+    end
+
+    lib.registerContext({
+        id = 'time_selection_menu',
+        title = 'Time Settings',
+        menu = 'settings_menu',
+        options = options,
+    })
+    lib.showContext('time_selection_menu')
+end
+
+-- Radio animation
+
 local function stopRadioAnimation()
     radioAnimation.isPlaying = false
 
@@ -49,6 +101,8 @@ CreateThread(function()
     end
 end)
 
+-- Recoil
+
 local function toggleRecoil()
     recoil.enabled = not recoil.enabled
     TriggerServerEvent('enty_framework:server:recoilToggled', recoil.enabled)
@@ -59,7 +113,9 @@ local function toggleRecoil()
     })
 end
 
-local function openMenu()
+-- Settings menu
+
+openMenu = function()
     lib.registerContext({
         id = 'settings_menu',
         title = 'Settings',
@@ -76,7 +132,7 @@ local function openMenu()
             },
             {
                 title = 'Radio Animation',
-                description = radioAnimation.isPlaying and 'Playing — click or press F to stop' or 'Stopped — click or press F to play',
+                description = radioAnimation.isPlaying and 'Playing' or 'Stopped',
                 icon = 'fas fa-music',
                 onSelect = function()
                     toggleRadioAnimation()
@@ -84,11 +140,19 @@ local function openMenu()
                     openMenu()
                 end,
             },
+            {
+                title = 'Time',
+                description = ('Current: %02d:%02d'):format(currentTime.hour, currentTime.minute),
+                icon = 'fas fa-clock',
+                onSelect = openTimeMenu,
+            },
         },
     })
 
     lib.showContext('settings_menu')
 end
+
+-- Keybinds
 
 lib.addKeybind({
     name = 'radio_animation',
@@ -107,6 +171,20 @@ lib.addKeybind({
 ---@return boolean
 exports('isRecoilEnabled', function()
     return recoil.enabled
+end)
+
+-- Init
+
+CreateThread(function()
+    local savedHour = GetResourceKvpString('time_hour')
+    local savedMinute = GetResourceKvpString('time_minute')
+
+    if savedHour and savedMinute then
+        currentTime.hour = tonumber(savedHour) or 12
+        currentTime.minute = tonumber(savedMinute) or 0
+    end
+
+    setTime(currentTime.hour, currentTime.minute)
 end)
 
 AddEventHandler('onClientResourceStart', function(resourceName)

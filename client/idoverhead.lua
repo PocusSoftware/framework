@@ -12,7 +12,7 @@ local function registerTags(players)
         end
     end
 
-    local serverPlayers = lib.callback.await('enty_framework:server:GetPlayers', false, missing)
+    local serverPlayers = lib.callback.await('enty_framework:server:GetPlayers', false)
 
     for netId, permId in pairs(serverPlayers) do
         local player = GetPlayerFromServerId(netId)
