@@ -1,73 +1,74 @@
 local dbEvents = lib.require('server.events')
 
-local function GetPlayerMoney(source)
-    local src = source
-    local license = GetLicense(src)
-    local money = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?',
-        {
-            license,
-        })
+local QUERY_GET = 'SELECT money FROM stats WHERE identifier = ?'
+local QUERY_UPDATE = 'UPDATE stats SET money = ? WHERE identifier = ?'
 
-    if not money or not money[1] then
-        return 0
-    end
-
-    return money[1].money
+---@param src number
+---@param amount number
+local function syncClientMoney(src, amount)
+    lib.callback.await('enty_framework:client:updateMoney', src, false, amount)
 end
 
-local function AddPlayerMoney(source, amount)
-    local src = source
-    local license = GetLicense(src)
-    local currentMoney = GetPlayerMoney(src)
+---@param source number
+---@return number
+local function getPlayerMoney(source)
+    local license = GetLicense(source)
+    local result = MySQL.query.await(QUERY_GET, { license })
 
-    local multiplier = dbEvents.GetMoneyMultiplier()
+    if not result or not result[1] then return 0 end
+
+    return result[1].money
+end
+
+---@param source number
+---@param amount number
+---@return boolean
+local function addPlayerMoney(source, amount)
+    local license = GetLicense(source)
+    local currentMoney = getPlayerMoney(source)
+
+    local multiplier = dbEvents.getMoneyMultiplier()
     local adjustedAmount = math.floor(amount * multiplier)
-    print(('[Money] Adding $%s to player %s (multiplier: %sx)'):format(adjustedAmount, src, multiplier))
     local newAmount = currentMoney + adjustedAmount
-    print(('[Money] Player %s new balance: $%s'):format(src, newAmount))
-    MySQL.update('UPDATE stats SET money = ? WHERE identifier = ?', {
-        newAmount,
-        license,
-    })
 
-    lib.callback.await('enty_framework:client:updateMoney', source, false, newAmount)
+    print(('[Money] Adding $%s to player %s (multiplier: %sx)'):format(adjustedAmount, source, multiplier))
+    print(('[Money] Player %s new balance: $%s'):format(source, newAmount))
+
+    MySQL.update(QUERY_UPDATE, { newAmount, license })
+    syncClientMoney(source, newAmount)
     return true
 end
 
-local function RemovePlayerMoney(source, amount)
-    local src = source
-    local license = GetLicense(src)
-    local currentMoney = GetPlayerMoney(src)
+---@param source number
+---@param amount number
+---@return boolean
+local function removePlayerMoney(source, amount)
+    local license = GetLicense(source)
+    local currentMoney = getPlayerMoney(source)
 
-    if currentMoney < amount then
-        return false
-    end
+    if currentMoney < amount then return false end
 
     local newAmount = currentMoney - amount
-    MySQL.update('UPDATE stats SET money = ? WHERE identifier = ?', {
-        newAmount,
-        license,
-    })
 
-    lib.callback.await('enty_framework:client:updateMoney', src, false, newAmount)
+    MySQL.update(QUERY_UPDATE, { newAmount, license })
+    syncClientMoney(source, newAmount)
     return true
 end
 
-local function SetPlayerMoney(source, amount)
-    local src = source
-    local license = GetLicense(src)
-    MySQL.update('UPDATE stats SET money = ? WHERE identifier = ?', {
-        amount,
-        license,
-    })
+---@param source number
+---@param amount number
+---@return boolean
+local function setPlayerMoney(source, amount)
+    local license = GetLicense(source)
 
-    lib.callback.await('enty_framework:client:updateMoney', src, false, amount)
+    MySQL.update(QUERY_UPDATE, { amount, license })
+    syncClientMoney(source, amount)
     return true
 end
 
 return {
-    GetPlayerMoney = GetPlayerMoney,
-    AddPlayerMoney = AddPlayerMoney,
-    RemovePlayerMoney = RemovePlayerMoney,
-    SetPlayerMoney = SetPlayerMoney,
+    GetPlayerMoney = getPlayerMoney,
+    AddPlayerMoney = addPlayerMoney,
+    RemovePlayerMoney = removePlayerMoney,
+    SetPlayerMoney = setPlayerMoney,
 }
