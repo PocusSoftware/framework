@@ -1,6 +1,5 @@
 local Settings = {}
 
---- Tracks per-player recoil state server-side
 ---@type table<number, boolean>
 local playerRecoilState = {}
 
@@ -14,7 +13,6 @@ RegisterNetEvent('enty_framework:server:recoilToggled', function(enabled)
     TriggerEvent('enty_framework:server:playerRecoilToggled', src, enabled)
 end)
 
---- Clean up state when a player drops
 AddEventHandler('playerDropped', function()
     playerRecoilState[source] = nil
 end)

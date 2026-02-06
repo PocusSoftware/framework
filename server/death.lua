@@ -84,8 +84,4 @@ end)
 
 RegisterNetEvent('enty_framework:server:PlayerDead', function()
     if GetInvokingResource() then return end
-    -- Intentionally does nothing; kill crediting is handled
-    -- server-side in EntityDamaged when health reaches 0.
-    -- This event previously accepted killer/victim from the client,
-    -- which allowed cheaters to spoof kills.
 end)
