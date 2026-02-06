@@ -1,42 +1,51 @@
 local Config = lib.require('client.config')
 
-local InZone = false
-local leaderboardData = {
-    kills = {},
-    deaths = {},
-}
-
-local leaderboardPeds = {}
-local leaderboardInvisiblePeds = {}
-
 local LEADERBOARD_MODEL = `mp_m_freemode_01`
 local LEADERBOARD_ANIM_DICT = 'amb@world_human_cheering@male_a'
 local LEADERBOARD_ANIM_NAME = 'base'
+local GAMER_TAG_DISTANCE = 20
+local LOAD_TIMEOUT = 5000
 
-local function ensureModelLoaded(model)
+local PROP_MAPPING = {
+    { key = 'hats', index = 0 },
+    { key = 'glasses', index = 1 },
+    { key = 'ears', index = 2 },
+    { key = 'watches', index = 6 },
+    { key = 'bracelets', index = 7 },
+}
+
+local inZone = false
+local leaderboardData = { kills = {}, deaths = {} }
+local leaderboardPeds = {}
+local invisiblePeds = {}
+local gamerTags = {}
+
+---@param model integer
+---@return boolean
+local function loadModel(model)
     if HasModelLoaded(model) then return true end
     RequestModel(model)
-    local timeout = GetGameTimer() + 5000
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
     while not HasModelLoaded(model) and GetGameTimer() < timeout do
         Wait(10)
     end
     return HasModelLoaded(model)
 end
 
-local function ensureAnimDictLoaded(animDict)
-    if HasAnimDictLoaded(animDict) then return true end
-    RequestAnimDict(animDict)
-    local timeout = GetGameTimer() + 5000
-    while not HasAnimDictLoaded(animDict) and GetGameTimer() < timeout do
+---@param dict string
+---@return boolean
+local function loadAnimDict(dict)
+    if HasAnimDictLoaded(dict) then return true end
+    RequestAnimDict(dict)
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
+    while not HasAnimDictLoaded(dict) and GetGameTimer() < timeout do
         Wait(10)
     end
-    return HasAnimDictLoaded(animDict)
+    return HasAnimDictLoaded(dict)
 end
 
-local function createLeaderboardPed(coords, heading, model, animDict, animName)
-    local ped = CreatePed(4, model, coords.x, coords.y, coords.z - 1.0, heading,
-        false,
-        true)
+---@param ped integer
+local function configurePed(ped)
     SetEntityInvincible(ped, true)
     SetEntityCanBeDamaged(ped, false)
     SetPedCanRagdoll(ped, false)
@@ -48,69 +57,63 @@ local function createLeaderboardPed(coords, heading, model, animDict, animName)
     SetPedCombatAttributes(ped, 5, true)
     FreezeEntityPosition(ped, true)
     SetBlockingOfNonTemporaryEvents(ped, true)
-
-    if animDict and animName then
-        TaskPlayAnim(ped, animDict, animName, 8.0, -8.0, -1, 1, 0, false, false,
-            false)
-    end
-
-    local invisiblePed = CreatePed(4, model, coords.x, coords.y, coords.z - 2.0,
-        heading,
-        false,
-        true)
-    SetEntityInvincible(invisiblePed, true)
-    SetEntityCanBeDamaged(invisiblePed, false)
-    SetPedCanRagdoll(invisiblePed, false)
-    SetPedCanBeTargetted(invisiblePed, false)
-    SetPedCanBeDraggedOut(invisiblePed, false)
-    SetPedFleeAttributes(invisiblePed, 0, false)
-    SetPedCombatAttributes(invisiblePed, 17, true)
-    SetPedCombatAttributes(invisiblePed, 46, true)
-    SetPedCombatAttributes(invisiblePed, 5, true)
-    FreezeEntityPosition(invisiblePed, true)
-    SetBlockingOfNonTemporaryEvents(invisiblePed, true)
-    SetEntityAlpha(invisiblePed, 0, false)
-    SetEntityCollision(invisiblePed, false, false)
-
-    return ped, invisiblePed
 end
 
-local leaderboardGamerTags = {}
+---@param coords vector4
+---@return integer ped
+local function createVisiblePed(coords)
+    local ped = CreatePed(4, LEADERBOARD_MODEL, coords.x, coords.y, coords.z - 1.0, coords.w, false, true)
+    configurePed(ped)
+    TaskPlayAnim(ped, LEADERBOARD_ANIM_DICT, LEADERBOARD_ANIM_NAME, 8.0, -8.0, -1, 1, 0, false, false, false)
+    return ped
+end
 
-local function createGamerTag(ped, name, count, type)
-    if ped and DoesEntityExist(ped) then
-        leaderboardGamerTags[type] = CreateFakeMpGamerTag(
-            ped,
-            name .. '\n' .. count,
-            false, false, '', 0
-        )
-        SetMpGamerTagsVisibleDistance(20)
+---@param coords vector4
+---@return integer ped
+local function createInvisiblePed(coords)
+    local ped = CreatePed(4, LEADERBOARD_MODEL, coords.x, coords.y, coords.z - 2.0, coords.w, false, true)
+    configurePed(ped)
+    SetEntityAlpha(ped, 0, false)
+    SetEntityCollision(ped, false, false)
+    return ped
+end
+
+---@param ped integer
+---@param name string
+---@param stat string
+---@param type string
+local function createGamerTag(ped, name, stat, type)
+    if not DoesEntityExist(ped) then return end
+    gamerTags[type] = CreateFakeMpGamerTag(ped, name .. '\n' .. stat, false, false, '', 0)
+    SetMpGamerTagsVisibleDistance(GAMER_TAG_DISTANCE)
+end
+
+---@param entity integer
+local function safeDeleteEntity(entity)
+    if DoesEntityExist(entity) then
+        DeleteEntity(entity)
     end
 end
 
 local function cleanupLeaderboard()
     for _, ped in pairs(leaderboardPeds) do
-        if DoesEntityExist(ped) then
-            DeleteEntity(ped)
-        end
+        safeDeleteEntity(ped)
     end
     leaderboardPeds = {}
 
-    for _, invisiblePed in pairs(leaderboardInvisiblePeds) do
-        if DoesEntityExist(invisiblePed) then
-            DeleteEntity(invisiblePed)
-        end
+    for _, ped in pairs(invisiblePeds) do
+        safeDeleteEntity(ped)
     end
-    leaderboardInvisiblePeds = {}
+    invisiblePeds = {}
 
-    for _, gamerTag in pairs(leaderboardGamerTags) do
-        if gamerTag then
-            RemoveMpGamerTag(gamerTag)
-        end
+    for _, tag in pairs(gamerTags) do
+        if tag then RemoveMpGamerTag(tag) end
     end
-    leaderboardGamerTags = {}
+    gamerTags = {}
 end
 
+---@param appearance table
+---@param ped integer
 local function applyAppearanceToPed(appearance, ped)
     if not appearance or not ped then return end
 
@@ -132,89 +135,85 @@ local function applyAppearanceToPed(appearance, ped)
         SetPedComponentVariation(ped, 11, appearance.body.tops, 0, 0)
     end
 
-    if appearance.props then
-        local propMapping = {
-            { key = 'hats', index = 0 },
-            { key = 'glasses', index = 1 },
-            { key = 'ears', index = 2 },
-            { key = 'watches', index = 6 },
-            { key = 'bracelets', index = 7 },
-        }
+    if not appearance.props then return end
 
-        for i = 1, #propMapping do
-            local prop = propMapping[i]
-            if appearance.props[prop.key] and appearance.props[prop.key] >= 0 then
-                SetPedPropIndex(ped, prop.index, appearance.props[prop.key], 0, true)
-            else
-                ClearPedProp(ped, prop.index)
-            end
+    for i = 1, #PROP_MAPPING do
+        local prop = PROP_MAPPING[i]
+        local value = appearance.props[prop.key]
+        if value and value >= 0 then
+            SetPedPropIndex(ped, prop.index, value, 0, true)
+        else
+            ClearPedProp(ped, prop.index)
         end
     end
 end
 
+---@param type string
+---@param playerData table
+---@return string
+local function formatStatDisplay(type, playerData)
+    if type == 'kills' then
+        return playerData.kills .. ' KILLS'
+    end
+    return playerData.deaths .. ' DEATHS'
+end
+
 local function createLeaderboard()
     cleanupLeaderboard()
-    if not InZone then return end
-    if not ensureModelLoaded(LEADERBOARD_MODEL) then return end
-    if not ensureAnimDictLoaded(LEADERBOARD_ANIM_DICT) then return end
+    if not inZone then return end
+    ---@diagnostic disable-next-line: param-type-mismatch
+    if not loadModel(LEADERBOARD_MODEL) then return end
+    if not loadAnimDict(LEADERBOARD_ANIM_DICT) then return end
 
     CreateThread(function()
         for type, config in pairs(Config.Leaderboard) do
-            if not InZone then return end
-            local playerData = leaderboardData[type][1]
-            if playerData then
-                local ped, invisiblePed = createLeaderboardPed(
-                    config.coords,
-                    config.coords.w,
-                    LEADERBOARD_MODEL,
-                    LEADERBOARD_ANIM_DICT,
-                    LEADERBOARD_ANIM_NAME
-                )
+            if not inZone then return end
 
-                leaderboardPeds[type] = ped
-                leaderboardInvisiblePeds[type] = invisiblePed
+            local topPlayer = leaderboardData[type] and leaderboardData[type][1]
+            if not topPlayer then goto continue end
 
-                createGamerTag(invisiblePed, playerData.name,
-                    type == 'kills' and playerData.kills .. ' KILLS' or
-                    playerData.deaths .. ' DEATHS', type)
+            local ped = createVisiblePed(config.coords)
+            local invisPed = createInvisiblePed(config.coords)
 
-                lib.callback('enty_framework:server:requestAppearance', false,
-                    function(appearanceData)
-                        if not InZone or not DoesEntityExist(ped) then return end
-                        if appearanceData then
-                            CreateThread(function()
-                                Wait(100)
-                                if not InZone or not DoesEntityExist(ped) then return end
-                                applyAppearanceToPed(appearanceData, ped)
-                            end)
-                        end
-                    end, playerData.license)
+            leaderboardPeds[type] = ped
+            invisiblePeds[type] = invisPed
 
-                Wait(50)
+            createGamerTag(invisPed, topPlayer.name, formatStatDisplay(type, topPlayer), type)
+
+            local appearanceData = lib.callback.await('enty_framework:server:requestAppearance', false, topPlayer.license)
+
+            if inZone and DoesEntityExist(ped) and appearanceData then
+                Wait(100)
+                if inZone and DoesEntityExist(ped) then
+                    applyAppearanceToPed(appearanceData, ped)
+                end
             end
+
+            Wait(50)
+            ::continue::
         end
     end)
 end
 
 local function onLeaderboardsUpdated()
     local data = GlobalState.leaderboards
-    if data then
-        leaderboardData = data
-        if InZone then
-            createLeaderboard()
-        end
+    if not data then return end
+
+    leaderboardData = data
+    if inZone then
+        createLeaderboard()
     end
 end
 
 AddStateBagChangeHandler('leaderboards', '', onLeaderboardsUpdated)
 
-RegisterNetEvent('enty_framework:client:zoneEntered', function()
-    InZone = true
+AddEventHandler('enty_framework:client:zoneEntered', function()
+    inZone = true
     SetTimeout(0, onLeaderboardsUpdated)
 end)
 
-RegisterNetEvent('enty_framework:client:zoneExited', function()
-    InZone = false
+AddEventHandler('enty_framework:client:zoneExited', function()
+    inZone = false
     cleanupLeaderboard()
 end)
 
@@ -224,6 +223,7 @@ AddEventHandler('onResourceStop', function(resourceName)
 end)
 
 CreateThread(function()
-    ensureModelLoaded(LEADERBOARD_MODEL)
-    ensureAnimDictLoaded(LEADERBOARD_ANIM_DICT)
+    ---@diagnostic disable-next-line: param-type-mismatch
+    loadModel(LEADERBOARD_MODEL)
+    loadAnimDict(LEADERBOARD_ANIM_DICT)
 end)

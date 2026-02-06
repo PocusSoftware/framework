@@ -1,66 +1,62 @@
 local dbEvents = lib.require('server.events')
 
-local function GetPlayerXP(source)
-    local src = source
-    local license = GetLicense(src)
-    local data = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?',
-        {
-            license,
-        })
+local QUERY_GET = 'SELECT xp FROM stats WHERE identifier = ?'
+local QUERY_UPDATE = 'UPDATE stats SET xp = ? WHERE identifier = ?'
 
-    if not data or not data[1] then
-        return 0
-    end
+---@param source number
+---@return number
+local function getPlayerXP(source)
+    local license = GetLicense(source)
+    local result = MySQL.query.await(QUERY_GET, { license })
 
-    return data[1].xp
+    if not result or not result[1] then return 0 end
+
+    return result[1].xp
 end
 
-local function AddPlayerXP(source, amount)
-    local src = source
-    local license = GetLicense(src)
-    local currentXP = GetPlayerXP(src)
+---@param source number
+---@param amount number
+---@return boolean
+local function addPlayerXP(source, amount)
+    local license = GetLicense(source)
+    local currentXP = getPlayerXP(source)
 
-    local multiplier = dbEvents.GetXPMultiplier()
+    local multiplier = dbEvents.getXPMultiplier()
     local adjustedAmount = math.floor(amount * multiplier)
     local newAmount = currentXP + adjustedAmount
 
-    MySQL.update('UPDATE stats SET xp = ? WHERE identifier = ?', {
-        newAmount,
-        license,
-    })
+    MySQL.update(QUERY_UPDATE, { newAmount, license })
     return true
 end
 
-local function RemovePlayerXP(source, amount)
-    local src = source
-    local license = GetLicense(src)
-    local currentXP = GetPlayerXP(src)
+---@param source number
+---@param amount number
+---@return boolean
+local function removePlayerXP(source, amount)
+    local license = GetLicense(source)
+    local currentXP = getPlayerXP(source)
 
-    if currentXP < amount then
-        return false
-    end
+    if currentXP < amount then return false end
 
     local newAmount = currentXP - amount
-    MySQL.update('UPDATE stats SET xp = ? WHERE identifier = ?', {
-        newAmount,
-        license,
-    })
+
+    MySQL.update(QUERY_UPDATE, { newAmount, license })
     return true
 end
 
-local function SetPlayerXP(source, amount)
-    local src = source
-    local license = GetLicense(src)
-    MySQL.update('UPDATE stats SET xp = ? WHERE identifier = ?', {
-        amount,
-        license,
-    })
+---@param source number
+---@param amount number
+---@return boolean
+local function setPlayerXP(source, amount)
+    local license = GetLicense(source)
+
+    MySQL.update(QUERY_UPDATE, { amount, license })
     return true
 end
 
 return {
-    GetPlayerXP = GetPlayerXP,
-    AddPlayerXP = AddPlayerXP,
-    RemovePlayerXP = RemovePlayerXP,
-    SetPlayerXP = SetPlayerXP,
+    GetPlayerXP = getPlayerXP,
+    AddPlayerXP = addPlayerXP,
+    RemovePlayerXP = removePlayerXP,
+    SetPlayerXP = setPlayerXP,
 }

@@ -1,19 +1,22 @@
 local dbLeaderboard = lib.require('server.database.leaderboard')
 
+local UPDATE_INTERVAL = 30000
+
 local function updateLeaderboards()
-    local data = {
+    GlobalState:set('leaderboards', {
         kills = dbLeaderboard.GetTopKills(),
         deaths = dbLeaderboard.GetTopDeaths(),
-    }
-    GlobalState:set('leaderboards', data, true)
+    }, true)
 end
 
-CreateThread(function()
+local function pollLeaderboards()
     while true do
-        Wait(30000)
+        Wait(UPDATE_INTERVAL)
         updateLeaderboards()
     end
-end)
+end
+
+CreateThread(pollLeaderboards)
 
 AddEventHandler('onResourceStart', function(resourceName)
     if GetCurrentResourceName() ~= resourceName then return end
