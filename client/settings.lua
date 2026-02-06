@@ -25,7 +25,7 @@ end
 local function playRadioAnimation()
     lib.requestAnimDict(radioAnimation.animDict)
     radioAnimation.isPlaying = true
-    TaskPlayAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 1, 0, false, false, false)
+    TaskPlayAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
 end
 
 local function toggleRadioAnimation()
@@ -40,7 +40,7 @@ CreateThread(function()
     while true do
         if radioAnimation.isPlaying then
             if not IsEntityPlayingAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then
-                TaskPlayAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 1, 0, false, false, false)
+                TaskPlayAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
             end
             Wait(200)
         else
