@@ -9,8 +9,8 @@ local recoil = {
 ---@field animName string
 ---@field isPlaying boolean
 local radioAnimation = {
-    animDict = 'anim@cop_mic_pose_002',
-    animName = 'cop_mic_pose_002_intro',
+    animDict = 'random@arrests',
+    animName = 'generic_radio_chatter',
     isPlaying = false,
 }
 
