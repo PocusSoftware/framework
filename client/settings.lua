@@ -55,7 +55,6 @@ local function toggleRadioAnimation()
     end
 end
 
---- Animation loop thread: re-applies the animation if it gets interrupted while enabled
 CreateThread(function()
     while true do
         if radioAnimation.isPlaying then

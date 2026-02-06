@@ -24,7 +24,6 @@ RegisterNetEvent('enty_framework:server:setCustomBucket', function(bucket)
     if GetInvokingResource() then return end
     local src = source
     if type(bucket) ~= 'number' then return end
-    -- Only allow the two expected bucket values: player's own source+10, or 1
     if bucket ~= 1 and bucket ~= (src + 10) then return end
     SetPlayerRoutingBucket(src, bucket)
     SetRoutingBucketEntityLockdownMode(bucket, 'strict')
