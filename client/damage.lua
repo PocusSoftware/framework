@@ -17,6 +17,7 @@ AddEventHandler('gameEventTriggered', function(name, args)
 end)
 
 RegisterNetEvent('enty_framework:client:ShowDamage', function(damage, isArmorHit, hitCoords)
+    if GetInvokingResource() then return end
     CreateThread(function()
         local startTime = GetGameTimer()
 

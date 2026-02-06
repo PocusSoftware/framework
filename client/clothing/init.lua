@@ -96,6 +96,7 @@ CreateThread(function()
 end)
 
 RegisterNetEvent('enty_framework:client:playerSpawned', function()
+    if GetInvokingResource() then return end
     local appearance = lib.callback.await('enty_framework:server:getAppearance')
     if not appearance then
         local currentAppearance = initializeAppearance()

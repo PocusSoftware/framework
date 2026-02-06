@@ -231,6 +231,7 @@ purchaseAttachment = function(hash, attachmentType, attachmentHash, price, label
 end
 
 RegisterNetEvent('enty_framework:client:weaponAdded', function(hash, attachments)
+    if GetInvokingResource() then return end
     playerWeapons[hash] = {
         hash = hash,
         attachments = attachments or {},
@@ -239,11 +240,13 @@ RegisterNetEvent('enty_framework:client:weaponAdded', function(hash, attachments
 end)
 
 RegisterNetEvent('enty_framework:client:weaponRemoved', function(hash)
+    if GetInvokingResource() then return end
     playerWeapons[hash] = nil
 end)
 
 RegisterNetEvent('enty_framework:client:weaponAttachmentsUpdated',
     function(hash, attachments, ownedAttachments)
+        if GetInvokingResource() then return end
         if playerWeapons[hash] then
             playerWeapons[hash].attachments = attachments
             if ownedAttachments then
@@ -254,6 +257,7 @@ RegisterNetEvent('enty_framework:client:weaponAttachmentsUpdated',
     end)
 
 RegisterNetEvent('enty_framework:client:receiveWeapons', function(weapons)
+    if GetInvokingResource() then return end
     playerWeapons = weapons or {}
 
     for weaponHash, weapon in pairs(playerWeapons) do
