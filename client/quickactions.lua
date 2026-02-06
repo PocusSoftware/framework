@@ -1,146 +1,78 @@
 local Config = lib.require('client.config')
 
-local lastUse = { health = 0, armor = 0 }
-local actionInProgress = { health = false, armor = false }
+local lastUse = { health = 0, armour = 0 }
+local actionInProgress = { health = false, armour = false }
 
-local GetGameTimer = GetGameTimer
-local GetEntityMaxHealth = GetEntityMaxHealth
-local SetEntityHealth = SetEntityHealth
-local GetPlayerMaxArmour = GetPlayerMaxArmour
-local SetPedArmour = SetPedArmour
-
-local function setHealth()
-    local currentTime = GetGameTimer()
-    if actionInProgress.health then
-        lib.notify({
-            title = 'Action in Progress',
-            description = 'You are already performing an action.',
-            type = 'error',
-        })
+---@param key 'health'|'armour'
+---@param progressOpts table
+---@param onComplete fun()
+local function performAction(key, progressOpts, onComplete)
+    if actionInProgress[key] then
+        lib.notify({ title = 'Action in Progress', description = 'You are already performing an action.', type = 'error' })
         return
     end
 
-    if currentTime - lastUse.health < Config.ActioncooldownTime then
-        local remainingTime = math.ceil((Config.ActioncooldownTime - (currentTime - lastUse.health)) /
-            1000)
+    local currentTime = GetGameTimer()
+    local remaining = Config.ActioncooldownTime - (currentTime - lastUse[key])
+
+    if remaining > 0 then
         lib.notify({
             title = 'Cooldown',
-            description = string.format(
-                'health is on cooldown. Try again in %s seconds.', remainingTime),
+            description = ('%s is on cooldown. Try again in %s seconds.'):format(key, math.ceil(remaining / 1000)),
             type = 'error',
         })
         return
     end
 
-    actionInProgress.health = true
+    actionInProgress[key] = true
 
-    if lib.progressBar({
-          duration = Config.ActionProgressDuration,
-          label = 'Using Medkit',
-          useWhileDead = false,
-          canCancel = true,
-          disable = {
-              car = true,
-              combat = true,
-              move = true,
-              sprint = true,
-          },
-          anim = {
-              dict = 'anim@heists@narcotics@funding@gang_idle',
-              clip = 'gang_chatting_idle01',
-          },
-          prop = {
-              model = `prop_ld_health_pack`,
-              pos = vec3(0.03, 0.03, 0.02),
-              rot = vec3(0.0, 0.0, -1.5),
-          },
-      }) then
-        lastUse.health = currentTime
-        local maxHealth = GetEntityMaxHealth(cache.ped)
-        SetEntityHealth(cache.ped, maxHealth)
-        lib.notify({
-            title = 'Action Completed',
-            description = 'health action has been completed successfully.',
-            type = 'success',
-        })
+    if lib.progressBar(progressOpts) then
+        lastUse[key] = currentTime
+        onComplete()
+        lib.notify({ title = 'Action Completed', description = ('%s action has been completed successfully.'):format(key), type = 'success' })
     end
 
-    actionInProgress.health = false
+    actionInProgress[key] = false
+end
+
+local function setHealth()
+    performAction('health', {
+        duration = Config.ActionProgressDuration,
+        label = 'Using Medkit',
+        useWhileDead = false,
+        canCancel = true,
+        disable = { car = true, combat = true, move = true, sprint = true },
+        anim = { dict = 'anim@heists@narcotics@funding@gang_idle', clip = 'gang_chatting_idle01' },
+        prop = { model = `prop_ld_health_pack`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
+    }, function()
+        SetEntityHealth(cache.ped, GetEntityMaxHealth(cache.ped))
+    end)
 end
 
 local function setArmour()
-    local currentTime = GetGameTimer()
-    if actionInProgress.armor then
-        lib.notify({
-            title = 'Action in Progress',
-            description = 'You are already performing an action.',
-            type = 'error',
-        })
-        return
-    end
-
-    if currentTime - lastUse.armor < Config.ActioncooldownTime then
-        local remainingTime = math.ceil((Config.ActioncooldownTime - (currentTime - lastUse.armor)) /
-            1000)
-        lib.notify({
-            title = 'Cooldown',
-            description = string.format(
-                'armor is on cooldown. Try again in %s seconds.', remainingTime),
-            type = 'error',
-        })
-        return
-    end
-
-    actionInProgress.armor = true
-
-    if lib.progressBar({
-          duration = Config.ActionProgressDuration,
-          label = 'Putting on armour',
-          useWhileDead = false,
-          canCancel = true,
-          disable = {
-              car = true,
-              combat = true,
-              move = true,
-              sprint = true,
-          },
-          anim = {
-              dict = 'oddjobs@basejump@ig_15',
-              clip = 'puton_parachute',
-          },
-          prop = {
-              model = `prop_bodyarmour_03`,
-              pos = vec3(0.03, 0.03, 0.02),
-              rot = vec3(0.0, 0.0, -1.5),
-          },
-      }) then
-        lastUse.armor = currentTime
-        local maxArmour = GetPlayerMaxArmour(PlayerId())
-        SetPedArmour(cache.ped, maxArmour)
-        lib.notify({
-            title = 'Action Completed',
-            description = 'armor action has been completed successfully.',
-            type = 'success',
-        })
-    end
-
-    actionInProgress.armor = false
+    performAction('armour', {
+        duration = Config.ActionProgressDuration,
+        label = 'Putting on Armour',
+        useWhileDead = false,
+        canCancel = true,
+        disable = { car = true, combat = true, move = true, sprint = true },
+        anim = { dict = 'oddjobs@basejump@ig_15', clip = 'puton_parachute' },
+        prop = { model = `prop_bodyarmour_03`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
+    }, function()
+        SetPedArmour(cache.ped, GetPlayerMaxArmour(PlayerId()))
+    end)
 end
 
 lib.addKeybind({
     name = 'health',
     description = 'Use Medkit',
     defaultKey = 'F1',
-    onPressed = function()
-        setHealth()
-    end,
+    onPressed = setHealth,
 })
 
 lib.addKeybind({
     name = 'armour',
     description = 'Use Armour',
     defaultKey = 'F2',
-    onPressed = function()
-        setArmour()
-    end,
+    onPressed = setArmour,
 })

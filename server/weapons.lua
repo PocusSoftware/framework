@@ -86,7 +86,7 @@ local function UpdateWeaponAttachments(source, weaponHash, attachments)
     return true
 end
 
-local function PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash, price)
+local function PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash)
     local src = source
     if not src or src == 0 then return false end
     if not weaponHash or not attachmentType or not attachmentHash then return false end
@@ -98,6 +98,18 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
       playerWeapons[weaponHash].ownedAttachments[attachmentType] and
       playerWeapons[weaponHash].ownedAttachments[attachmentType][tostring(attachmentHash)] then
         return false
+    end
+
+    -- Look up the real price server-side from config
+    local attachmentConfig = Config.WeaponAttachments[weaponHash] and Config.WeaponAttachments[weaponHash][attachmentType]
+    if not attachmentConfig then return false end
+
+    local price = 0
+    for i = 1, #attachmentConfig do
+        if attachmentConfig[i].hash == attachmentHash then
+            price = attachmentConfig[i].price
+            break
+        end
     end
 
     local currentMoney = dbMoney.GetPlayerMoney(src)
@@ -158,8 +170,8 @@ lib.callback.register('enty_framework:updateWeaponAttachments', function(source,
     return UpdateWeaponAttachments(source, weaponHash, attachments)
 end)
 
-lib.callback.register('enty_framework:purchaseAttachment', function(source, weaponHash, attachmentType, attachmentHash, price)
-    return PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash, price)
+lib.callback.register('enty_framework:purchaseAttachment', function(source, weaponHash, attachmentType, attachmentHash)
+    return PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash)
 end)
 
 lib.addCommand('giveweapon', {
