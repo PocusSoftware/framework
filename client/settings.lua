@@ -109,8 +109,6 @@ local function openMenu()
     lib.showContext('settings_menu')
 end
 
-Settings.openMenu = openMenu
-
 lib.addKeybind({
     name = 'radio_animation',
     description = 'Toggle Radio animation',
