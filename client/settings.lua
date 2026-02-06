@@ -14,21 +14,6 @@ local radioAnimation = {
     isPlaying = false,
 }
 
----@param dict string Animation dictionary name
----@return boolean success Whether the dictionary loaded successfully
-local function loadAnimDict(dict)
-    if HasAnimDictLoaded(dict) then return true end
-
-    RequestAnimDict(dict)
-    local timeout = 0
-    while not HasAnimDictLoaded(dict) and timeout < 100 do
-        Wait(10)
-        timeout = timeout + 1
-    end
-
-    return HasAnimDictLoaded(dict)
-end
-
 local function stopRadioAnimation()
     radioAnimation.isPlaying = false
 
@@ -38,11 +23,7 @@ local function stopRadioAnimation()
 end
 
 local function playRadioAnimation()
-    if not loadAnimDict(radioAnimation.animDict) then
-        lib.notify({ title = 'Radio Animation', description = 'Failed to load animation', type = 'error' })
-        return
-    end
-
+    lib.requestAnimDict(radioAnimation.animDict)
     radioAnimation.isPlaying = true
     TaskPlayAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 1, 0, false, false, false)
 end
