@@ -28,6 +28,7 @@ local PED_FLAG = {
 }
 
 RegisterNetEvent('enty_framework:server:playerSpawned', function()
+    if GetInvokingResource() then return end
     local src = source
     local ped = GetPlayerPed(src)
     SetPedConfigFlag(ped, PED_FLAG.CAN_LOSE_PROPS_ON_DAMAGE, false)

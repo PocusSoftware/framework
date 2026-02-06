@@ -373,9 +373,11 @@ end, false)
 RegisterKeyMapping('clothing', 'Open Clothing Menu', 'keyboard', 'F7')
 
 RegisterNetEvent('enty_framework:client:zoneEntered', function()
+    if GetInvokingResource() then return end
     InZone = true
 end)
 
 RegisterNetEvent('enty_framework:client:zoneExited', function()
+    if GetInvokingResource() then return end
     InZone = false
 end)

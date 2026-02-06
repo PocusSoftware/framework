@@ -186,6 +186,7 @@ lib.addCommand('giveweapon', {
 end)
 
 RegisterNetEvent('enty_framework:server:playerSpawned', function()
+    if GetInvokingResource() then return end
     LoadPlayerWeapons(source)
 end)
 

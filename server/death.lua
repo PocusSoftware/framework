@@ -26,6 +26,7 @@ local function HandlePlayerDeath(killer, victim)
 end
 
 RegisterNetEvent('enty_framework:server:EntityDamaged', function(victimNetId, _, hitCoords)
+    if GetInvokingResource() then return end
     local attackerSrc = source
     local victim = NetworkGetEntityFromNetworkId(victimNetId)
 
@@ -81,6 +82,10 @@ RegisterNetEvent('enty_framework:server:EntityDamaged', function(victimNetId, _,
     end
 end)
 
-RegisterNetEvent('enty_framework:server:PlayerDead', function(killer, victim)
-    HandlePlayerDeath(killer, victim)
+RegisterNetEvent('enty_framework:server:PlayerDead', function()
+    if GetInvokingResource() then return end
+    -- Intentionally does nothing; kill crediting is handled
+    -- server-side in EntityDamaged when health reaches 0.
+    -- This event previously accepted killer/victim from the client,
+    -- which allowed cheaters to spoof kills.
 end)
