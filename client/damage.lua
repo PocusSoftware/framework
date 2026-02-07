@@ -1,42 +1,53 @@
-AddEventHandler('gameEventTriggered', function(name, args)
-    if name ~= 'CEventNetworkEntityDamage' then return end
+local DAMAGE_DISPLAY_MS = 1000
+local TEXT_SCALE = 0.35
+local TEXT_FONT = 4
+
+local ARMOR_HIT_COLOR = { r = 133, g = 5, b = 237, a = 255 }
+local HEALTH_HIT_COLOR = { r = 222, g = 37, b = 232, a = 255 }
+
+local function handleEntityDamage(args)
     local victim = args[1]
     local attacker = args[2]
     if attacker ~= cache.ped then return end
     if victim == 0 then return end
 
-    local victimNetId = NetworkGetNetworkIdFromEntity(victim)
-    local weaponHash = args[7]
-    local hitCoords = GetEntityCoords(victim)
-
     TriggerServerEvent('enty_framework:server:EntityDamaged',
-        victimNetId,
-        weaponHash,
-        hitCoords
+        NetworkGetNetworkIdFromEntity(victim),
+        args[7],
+        GetEntityCoords(victim)
     )
-end)
+end
 
-RegisterNetEvent('enty_framework:client:ShowDamage', function(damage, isArmorHit, hitCoords)
+local function displayDamageText(damage, isArmorHit, hitCoords)
+    local startTime = GetGameTimer()
+    local color = isArmorHit and ARMOR_HIT_COLOR or HEALTH_HIT_COLOR
+    local damageStr = tostring(damage)
+
+    while GetGameTimer() - startTime < DAMAGE_DISPLAY_MS do
+        SetDrawOrigin(hitCoords.x, hitCoords.y, hitCoords.z)
+        SetTextScale(TEXT_SCALE, TEXT_SCALE)
+        SetTextFont(TEXT_FONT)
+        SetTextColour(color.r, color.g, color.b, color.a)
+        SetTextOutline()
+        SetTextCentre(true)
+        BeginTextCommandDisplayText('STRING')
+        AddTextComponentSubstringPlayerName(damageStr)
+        EndTextCommandDisplayText(0.0, 0.0)
+        ClearDrawOrigin()
+        Wait(0)
+    end
+end
+
+local function onShowDamage(damage, isArmorHit, hitCoords)
     if GetInvokingResource() then return end
     CreateThread(function()
-        local startTime = GetGameTimer()
-
-        while GetGameTimer() - startTime < 1000 do
-            SetDrawOrigin(hitCoords.x, hitCoords.y, hitCoords.z)
-            SetTextScale(0.35, 0.35)
-            SetTextFont(4)
-            if isArmorHit then
-                SetTextColour(133, 5, 237, 255)
-            else
-                SetTextColour(222, 37, 232, 255)
-            end
-            SetTextOutline()
-            SetTextCentre(true)
-            BeginTextCommandDisplayText('STRING')
-            AddTextComponentSubstringPlayerName(tostring(damage))
-            EndTextCommandDisplayText(0.0, 0.0)
-            ClearDrawOrigin()
-            Wait(0)
-        end
+        displayDamageText(damage, isArmorHit, hitCoords)
     end)
+end
+
+AddEventHandler('gameEventTriggered', function(name, args)
+    if name ~= 'CEventNetworkEntityDamage' then return end
+    handleEntityDamage(args)
 end)
+
+RegisterNetEvent('enty_framework:client:ShowDamage', onShowDamage)
