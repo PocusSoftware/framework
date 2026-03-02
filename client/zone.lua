@@ -14,25 +14,46 @@ local point = lib.points.new({
     distance = SharedConfig.Safezone.scale,
 })
 
+local isInSafezone = false
+
 local function enablePvP(state)
     SetCanAttackFriendly(cache.ped, state, false)
     NetworkSetFriendlyFireOption(state)
 end
 
+local function setZoneState(state)
+    if isInSafezone == state then return end
+    isInSafezone = state
+
+    if state then
+        TriggerServerEvent('enty_framework:server:setBucket', true)
+        SetEntityAlpha(cache.ped, 100, false)
+        enablePvP(false)
+        TriggerEvent('enty_framework:client:zoneEntered')
+    else
+        TriggerServerEvent('enty_framework:server:setBucket', false)
+        SetEntityAlpha(cache.ped, 255, false)
+        enablePvP(true)
+        TriggerEvent('enty_framework:client:zoneExited')
+    end
+end
+
 function point:onEnter()
-    TriggerServerEvent('enty_framework:server:setBucket', true)
-    SetEntityAlpha(cache.ped, 100, false)
-    enablePvP(false)
-    TriggerEvent('enty_framework:client:zoneEntered')
+    setZoneState(true)
 end
 
 function point:onExit()
-    TriggerServerEvent('enty_framework:server:setBucket', false)
-    SetEntityAlpha(cache.ped, 255, false)
-    enablePvP(true)
-    TriggerEvent('enty_framework:client:zoneExited')
+    setZoneState(false)
 end
 
 function point:nearby()
     marker:draw()
 end
+
+CreateThread(function()
+    Wait(1000)
+    local pedCoords = GetEntityCoords(cache.ped)
+    local zoneCoords = SharedConfig.Safezone.coords
+    local distance = #(pedCoords - vector3(zoneCoords.x, zoneCoords.y, zoneCoords.z))
+    setZoneState(distance <= SharedConfig.Safezone.scale)
+end)
