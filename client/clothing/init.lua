@@ -18,6 +18,23 @@ local PROP_SLOTS = {
     bracelets = 7,
 }
 
+local function isFreemodeModel(model)
+    return model == `mp_m_freemode_01` or model == `mp_f_freemode_01`
+end
+
+local function awaitFreemodePed(timeoutMs)
+    local timeout = GetGameTimer() + (timeoutMs or 5000)
+    while GetGameTimer() < timeout do
+        local ped = PlayerPedId()
+        if ped ~= 0 and DoesEntityExist(ped) and isFreemodeModel(GetEntityModel(ped)) then
+            return true
+        end
+        Wait(50)
+    end
+
+    return false
+end
+
 local function initializeAppearance()
     local playerPed = PlayerPedId()
     local currentAppearance = {
@@ -54,7 +71,9 @@ local function applyAppearance(appearance)
     local hair = appearance.hair
     if hair then
         print('Applying hair:', hair.style, hair.color, hair.highlights)
-        SetPedHeadBlendData(playerPed, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
+        if isFreemodeModel(GetEntityModel(playerPed)) then
+            SetPedHeadBlendData(playerPed, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
+        end
         SetPedComponentVariation(playerPed, 2, hair.style, 0, 0)
         SetPedHairColor(playerPed, hair.color, hair.highlights)
     end
@@ -85,7 +104,12 @@ local function applyAppearance(appearance)
 
     print('Appearance application complete')
 end
-CreateThread(function()
+
+local function requestAndApplyAppearance(waitForFreemode)
+    if waitForFreemode then
+        awaitFreemodePed(5000)
+    end
+
     local appearance = lib.callback.await('enty_framework:server:getAppearance')
     if not appearance then
         local currentAppearance = initializeAppearance()
@@ -93,15 +117,14 @@ CreateThread(function()
     else
         applyAppearance(appearance)
     end
+end
+
+CreateThread(function()
+    requestAndApplyAppearance(true)
 end)
 
 RegisterNetEvent('enty_framework:client:playerSpawned', function()
-    if GetInvokingResource() then return end
-    local appearance = lib.callback.await('enty_framework:server:getAppearance')
-    if not appearance then
-        local currentAppearance = initializeAppearance()
-        applyAppearance(currentAppearance)
-    else
-        applyAppearance(appearance)
-    end
+    local invoking = GetInvokingResource()
+    if invoking and invoking ~= cache.resource then return end
+    requestAndApplyAppearance(true)
 end)

@@ -4,6 +4,7 @@ local DEATH_RESPAWN_DELAY = 3000
 local COLLISION_TIMEOUT = 5000
 local FADE_DURATION = 500
 local MODEL_TIMEOUT = 5000
+local PED_READY_TIMEOUT = 5000
 local SPAWN_COORDS = Config.Safezone.coords
 local SPAWN_MODEL = `mp_m_freemode_01`
 
@@ -11,7 +12,7 @@ local deathTime = nil
 local isSpawning = false
 
 local function freezePlayer()
-    local playerId, ped = cache.playerId, cache.ped
+    local playerId, ped = cache.playerId, PlayerPedId()
     SetPlayerControl(playerId, false, 1)
     SetEntityVisible(ped, false, false)
     SetEntityCollision(ped, false, false)
@@ -21,12 +22,26 @@ local function freezePlayer()
 end
 
 local function unfreezePlayer()
-    local playerId, ped = cache.playerId, cache.ped
+    local playerId, ped = cache.playerId, PlayerPedId()
     SetPlayerControl(playerId, true, 1)
     SetEntityVisible(ped, true, false)
+    SetEntityAlpha(ped, 255, false)
     SetEntityCollision(ped, true, true)
     FreezeEntityPosition(ped, false)
     SetPlayerInvincible(playerId, false)
+end
+
+local function awaitPlayerPed(model)
+    local timeout = GetGameTimer() + PED_READY_TIMEOUT
+    while GetGameTimer() < timeout do
+        local ped = PlayerPedId()
+        if ped ~= 0 and DoesEntityExist(ped) and GetEntityModel(ped) == model then
+            return ped
+        end
+        Wait(50)
+    end
+
+    return PlayerPedId()
 end
 
 local function awaitFadeIn()
@@ -54,13 +69,19 @@ local function spawnPlayer()
     SetPlayerModel(cache.playerId, SPAWN_MODEL)
     SetModelAsNoLongerNeeded(SPAWN_MODEL)
 
+    local playerPed = awaitPlayerPed(SPAWN_MODEL)
+
     RequestCollisionAtCoord(SPAWN_COORDS.x, SPAWN_COORDS.y, SPAWN_COORDS.z)
     NetworkResurrectLocalPlayer(SPAWN_COORDS.x, SPAWN_COORDS.y, SPAWN_COORDS.z, SPAWN_COORDS.w or 0.0, 100, false)
-    ClearPedTasksImmediately(cache.ped)
-    SetPedDefaultComponentVariation(cache.ped)
+    ClearPedTasksImmediately(playerPed)
+    SetPedDefaultComponentVariation(playerPed)
+    SetEntityVisible(playerPed, true, false)
+    SetEntityAlpha(playerPed, 255, false)
+    SetEntityCollision(playerPed, true, true)
+    FreezeEntityPosition(playerPed, false)
 
     timeout = GetGameTimer() + COLLISION_TIMEOUT
-    while not HasCollisionLoadedAroundEntity(cache.ped) and GetGameTimer() < timeout do Wait(100) end
+    while not HasCollisionLoadedAroundEntity(playerPed) and GetGameTimer() < timeout do Wait(100) end
 
     ShutdownLoadingScreen()
     awaitFadeIn()
