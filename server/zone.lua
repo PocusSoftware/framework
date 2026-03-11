@@ -1,4 +1,4 @@
-local Config = lib.require('shared.config')
+local Config = elib.require('shared.config')
 
 RegisterNetEvent('enty_framework:server:setBucket', function(isEnteringZone)
     if GetInvokingResource() then return end

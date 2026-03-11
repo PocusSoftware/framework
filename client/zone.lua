@@ -1,5 +1,5 @@
-local SharedConfig = lib.require('shared.config')
-local ClientConfig = lib.require('client.config')
+local SharedConfig = elib.require('shared.config')
+local ClientConfig = elib.require('client.config')
 
 local marker = lib.marker.new({
     coords = SharedConfig.Safezone.coords,

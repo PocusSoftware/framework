@@ -1,4 +1,4 @@
-local dbSkinmenu = lib.require('server.database.skinmenu')
+local dbSkinmenu = elib.require('server.database.skinmenu')
 
 RegisterNetEvent('enty_framework:server:saveAppearance', function(appearanceData)
     if GetInvokingResource() then return end

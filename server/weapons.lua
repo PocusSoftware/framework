@@ -1,6 +1,6 @@
-local dbMoney = lib.require('server.database.money')
-local dbWeapons = lib.require('server.database.weapons')
-local Config = lib.require('shared.config')
+local dbMoney = elib.require('server.database.money')
+local dbWeapons = elib.require('server.database.weapons')
+local Config = elib.require('shared.config')
 
 local WeaponData = {}
 for i = 1, #Config.WeaponShop.weapons do

@@ -1,5 +1,5 @@
-local dbFunctions = lib.require('server.database.functions')
-local dbServer = lib.require('server.database.server')
+local dbFunctions = elib.require('server.database.functions')
+local dbServer = elib.require('server.database.server')
 
 AddEventHandler('playerJoining', function(source)
     local src = source

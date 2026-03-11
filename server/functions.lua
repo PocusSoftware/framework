@@ -1,4 +1,4 @@
-local dbFunctions = lib.require('server.database.functions')
+local dbFunctions = elib.require('server.database.functions')
 
 function GetLicense(source)
     return GetPlayerIdentifierByType(source, 'license')

@@ -1,4 +1,4 @@
-local dbLeaderboard = lib.require('server.database.leaderboard')
+local dbLeaderboard = elib.require('server.database.leaderboard')
 
 local UPDATE_INTERVAL = 30000
 

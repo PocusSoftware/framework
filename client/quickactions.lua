@@ -1,4 +1,4 @@
-local Config = lib.require('client.config')
+local Config = elib.require('client.config')
 
 local lastUse = { health = 0, armour = 0 }
 local actionInProgress = { health = false, armour = false }
