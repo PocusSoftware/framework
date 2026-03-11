@@ -1,4 +1,4 @@
-local Config = lib.require('client.config')
+local Config = elib.require('client.config')
 
 local LEADERBOARD_MODEL = `mp_m_freemode_01`
 local LEADERBOARD_ANIM_DICT = 'amb@world_human_cheering@male_a'

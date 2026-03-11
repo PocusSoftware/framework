@@ -1,4 +1,4 @@
-local dbXP = lib.require('server.database.xp')
+local dbXP = elib.require('server.database.xp')
 
 lib.addCommand('xp', {
     help = 'View your current XP',

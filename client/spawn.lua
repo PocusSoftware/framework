@@ -1,4 +1,4 @@
-local Config = lib.require('shared.config')
+local Config = elib.require('shared.config')
 
 local DEATH_RESPAWN_DELAY = 3000
 local COLLISION_TIMEOUT = 5000

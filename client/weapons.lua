@@ -1,4 +1,4 @@
-local Config = lib.require('shared.config')
+local Config = elib.require('shared.config')
 
 local playerWeapons = {}
 
@@ -281,7 +281,7 @@ end)
 RegisterCommand('weaponshop', openWeaponShop, false)
 RegisterKeyMapping('weaponshop', 'Open Weapon Shop', 'keyboard', 'F6')
 
-lib.onCache('weapon', function(weaponHash)
+elib.onCache('weapon', function(weaponHash)
     if not weaponHash then return end
 
     if weaponHash ~= `WEAPON_UNARMED` and weaponHash ~= 0 then

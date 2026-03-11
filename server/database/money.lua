@@ -1,4 +1,4 @@
-local dbEvents = lib.require('server.events')
+local dbEvents = elib.require('server.events')
 
 local QUERY_GET = 'SELECT money FROM stats WHERE identifier = ?'
 local QUERY_UPDATE = 'UPDATE stats SET money = ? WHERE identifier = ?'

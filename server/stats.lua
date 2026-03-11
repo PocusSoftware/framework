@@ -1,4 +1,4 @@
-local dbStats = lib.require('server.database.stats')
+local dbStats = elib.require('server.database.stats')
 
 lib.addCommand('stats', {
     help = 'View your stats',

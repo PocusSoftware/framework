@@ -1,4 +1,4 @@
-local dbMoney = lib.require('server.database.money')
+local dbMoney = elib.require('server.database.money')
 
 lib.callback.register('enty_framework:server:getPlayerMoney', function(source)
     return dbMoney.GetPlayerMoney(source)

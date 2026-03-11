@@ -1,12 +1,12 @@
-local Config = lib.require('client.config')
+local Config = elib.require('client.config')
 
 local isInClothingMenu = false
 local originalPosition = nil
 local clothingCamera = nil
 local InZone = false
 
-local builder = require('client.clothing.builder')
-local hairStylesMenu = require('client.clothing.hair')
+local builder = elib.require('client.clothing.builder')
+local hairStylesMenu = elib.require('client.clothing.hair')
 
 local function ShowMenu(menuData, cb)
     lib.registerMenu(menuData, cb)
