@@ -5,11 +5,13 @@ local dbXP = elib.require('server.database.xp')
 
 local hitEntities = {}
 
+---@param killer number
+---@param victim number
 local function HandlePlayerDeath(killer, victim)
     if killer == 0 or victim == 0 then return end
 
-    local killerPed = GetPlayerPed(killer)
-    local victimPed = GetPlayerPed(victim)
+    local killerPed = GetPlayerPed(tostring(killer))
+    local victimPed = GetPlayerPed(tostring(victim))
 
     if not killerPed or not victimPed or killerPed == 0 or victimPed == 0 then return end
     if GetEntityHealth(victimPed) > 0 then return end

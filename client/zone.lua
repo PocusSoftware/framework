@@ -16,11 +16,13 @@ local point = lib.points.new({
 
 local isInSafezone = false
 
+---@param state boolean
 local function enablePvP(state)
     SetCanAttackFriendly(cache.ped, state, false)
     NetworkSetFriendlyFireOption(state)
 end
 
+---@param state boolean
 local function setZoneState(state)
     if isInSafezone == state then return end
     isInSafezone = state

@@ -1,5 +1,6 @@
 local tags = {}
 
+---@param players table
 local function registerTags(players)
     local missing = {}
 

@@ -1,3 +1,5 @@
+---@param source string
+---@return table
 local function GetPlayerWeapons(source)
     local src = source
     if not src or src == 0 then return {} end
@@ -14,6 +16,9 @@ local function GetPlayerWeapons(source)
     return {}
 end
 
+---@param source string
+---@param weapons table
+---@return boolean
 local function SavePlayerWeapons(source, weapons)
     local src = source
     if not src or src == 0 then return false end

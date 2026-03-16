@@ -8,6 +8,10 @@ for i = 1, #Config.WeaponShop.weapons do
     WeaponData[weapon.hash] = weapon
 end
 
+---@param source integer
+---@param weaponHash string|integer
+---@param ammo integer|nil
+---@param attachments table|nil
 local function GiveWeapon(source, weaponHash, ammo, attachments)
     local src = source
     if not src or src == 0 then return end
@@ -23,15 +27,18 @@ local function GiveWeapon(source, weaponHash, ammo, attachments)
         attachments = attachments,
         ownedAttachments = {},
     }
-    local ped = GetPlayerPed(src)
+    local ped = GetPlayerPed(tostring(src))
     dbWeapons.SavePlayerWeapons(src, playerWeapons)
     GiveWeaponToPed(ped, weaponHash, ammo, false, false)
     TriggerClientEvent('enty_framework:client:weaponAdded', src, weaponHash, attachments)
 end
 
+---@param source integer
+---@param weaponHash string|integer
+---@return boolean
 local function PurchaseWeapon(source, weaponHash)
     local src = source
-    if not src or src == 0 then return end
+    if not src or src == 0 then return false end
     if not weaponHash or not WeaponData[weaponHash] then return false end
 
     local weaponInfo = WeaponData[weaponHash]
@@ -71,6 +78,10 @@ local function PurchaseWeapon(source, weaponHash)
     return true
 end
 
+---@param source integer
+---@param weaponHash string|number
+---@param attachments table
+---@return boolean
 local function UpdateWeaponAttachments(source, weaponHash, attachments)
     local src = source
     if not src or src == 0 then return false end
@@ -86,6 +97,11 @@ local function UpdateWeaponAttachments(source, weaponHash, attachments)
     return true
 end
 
+---@param source integer
+---@param weaponHash string|number
+---@param attachmentType string
+---@param attachmentHash string|number
+---@return boolean
 local function PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash)
     local src = source
     if not src or src == 0 then return false end
@@ -144,6 +160,7 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
     return true
 end
 
+---@param source integer
 local function LoadPlayerWeapons(source)
     print('Loading weapons for player:', source)
     local src = source
@@ -207,7 +224,7 @@ AddEventHandler('onResourceStart', function(resourceName)
 
     local players = GetPlayers()
     for i = 1, #players do
-        local playerId = tonumber(players[i])
+        local playerId = tonumber(players[i]) --[[@as integer]]
         if playerId then
             LoadPlayerWeapons(playerId)
         end

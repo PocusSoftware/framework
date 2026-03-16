@@ -2,6 +2,7 @@ local dbLeaderboard = elib.require('server.database.leaderboard')
 
 local UPDATE_INTERVAL = 30000
 
+---@return nil
 local function updateLeaderboards()
     GlobalState:set('leaderboards', {
         kills = dbLeaderboard.GetTopKills(),
@@ -9,6 +10,7 @@ local function updateLeaderboards()
     }, true)
 end
 
+---@return nil
 local function pollLeaderboards()
     while true do
         Wait(UPDATE_INTERVAL)

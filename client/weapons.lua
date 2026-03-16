@@ -2,10 +2,14 @@ local Config = elib.require('shared.config')
 
 local playerWeapons = {}
 
+---@param hash string
+---@return table|nil
 local function getWeaponByHash(hash)
     return playerWeapons[hash]
 end
 
+---@param hash string
+---@return string
 local function getWeaponLabel(hash)
     for i = 1, #Config.WeaponShop.weapons do
         local weapon = Config.WeaponShop.weapons[i]
@@ -14,14 +18,21 @@ local function getWeaponLabel(hash)
     return hash
 end
 
+---@param hash string
+---@return table
 local function getWeaponAttachments(hash)
     return Config.WeaponAttachments[hash] or {}
 end
 
+---@param title string
+---@param desc string
+---@param type string
 local function notify(title, desc, type)
     lib.notify({ title = title, description = desc, type = type })
 end
 
+---@param weaponHash string
+---@param attachments table
 local function applyWeaponAttachments(weaponHash, attachments)
     local weaponHashNum = math.floor(joaat(weaponHash))
     if not HasPedGotWeapon(cache.ped, weaponHashNum, false) then return end
@@ -45,6 +56,7 @@ local function applyWeaponAttachments(weaponHash, attachments)
     end
 end
 
+---@param weaponHash string
 local function handleAttachmentUpdate(weaponHash)
     local currentWeapon = GetSelectedPedWeapon(cache.ped)
     local weaponHashNum = math.floor(joaat(weaponHash))

@@ -1,3 +1,4 @@
+---@param source string
 local function CreatePlayerSkills(source)
     local src = source
     local license = GetLicense(src)

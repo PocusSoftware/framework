@@ -18,10 +18,14 @@ local PROP_SLOTS = {
     bracelets = 7,
 }
 
+---@param model number
+---@return boolean
 local function isFreemodeModel(model)
     return model == `mp_m_freemode_01` or model == `mp_f_freemode_01`
 end
 
+---@param timeoutMs number|nil
+---@return boolean
 local function awaitFreemodePed(timeoutMs)
     local timeout = GetGameTimer() + (timeoutMs or 5000)
     while GetGameTimer() < timeout do
@@ -35,6 +39,7 @@ local function awaitFreemodePed(timeoutMs)
     return false
 end
 
+---@return table
 local function initializeAppearance()
     local playerPed = PlayerPedId()
     local currentAppearance = {
@@ -63,6 +68,7 @@ local function initializeAppearance()
     return currentAppearance
 end
 
+---@param appearance table
 local function applyAppearance(appearance)
     local playerPed = PlayerPedId()
     print('Applying appearance to player:', playerPed)
@@ -105,6 +111,7 @@ local function applyAppearance(appearance)
     print('Appearance application complete')
 end
 
+---@param waitForFreemode boolean|nil
 local function requestAndApplyAppearance(waitForFreemode)
     if waitForFreemode then
         awaitFreemodePed(5000)
