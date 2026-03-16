@@ -1,5 +1,7 @@
+---@param source integer
+---@param appearanceData table
 local function savePlayerAppearance(source, appearanceData)
-    local identifier = GetLicense(source)
+    local identifier = GetLicense(tostring(source))
 
     if not identifier then
         return false, 'Could not get player identifier'
@@ -30,16 +32,32 @@ local function savePlayerAppearance(source, appearanceData)
         end)
 end
 
+---@param source integer|string|nil
+---@param isLicense boolean|nil
+---@return table|false
 local function loadPlayerAppearance(source, isLicense)
-    local src = source
-    local identifier = source
-    if not isLicense then
-        identifier = GetLicense(src)
+    ---@type string|nil
+    local identifier
+
+    if isLicense then
+        if type(source) ~= 'string' then
+            return false
+        end
+
+        identifier = source
+    else
+        if type(source) ~= 'number' then
+            return false
+        end
+
+        local src = source
+        identifier = GetLicense(tostring(src))
+
         if not identifier then
-            identifier = GetPlayerIdentifier(src, 0)
+            identifier = GetPlayerIdentifier(tostring(src), 0)
 
             if not identifier then
-                return false, 'Could not get player identifier'
+                return false
             end
         end
     end

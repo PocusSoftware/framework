@@ -11,6 +11,7 @@ local SPAWN_MODEL = `mp_m_freemode_01`
 local deathTime = nil
 local isSpawning = false
 
+---@return nil
 local function freezePlayer()
     local playerId, ped = cache.playerId, PlayerPedId()
     SetPlayerControl(playerId, false, 1)
@@ -21,6 +22,7 @@ local function freezePlayer()
     ClearPedTasksImmediately(ped)
 end
 
+---@return nil
 local function unfreezePlayer()
     local playerId, ped = cache.playerId, PlayerPedId()
     SetPlayerControl(playerId, true, 1)
@@ -31,6 +33,8 @@ local function unfreezePlayer()
     SetPlayerInvincible(playerId, false)
 end
 
+---@param model integer
+---@return integer
 local function awaitPlayerPed(model)
     local timeout = GetGameTimer() + PED_READY_TIMEOUT
     while GetGameTimer() < timeout do
@@ -44,6 +48,7 @@ local function awaitPlayerPed(model)
     return PlayerPedId()
 end
 
+---@return nil
 local function awaitFadeIn()
     if not IsScreenFadedOut() then return end
     DoScreenFadeIn(FADE_DURATION)
@@ -51,6 +56,7 @@ local function awaitFadeIn()
     while not IsScreenFadedIn() and GetGameTimer() < timeout do Wait(50) end
 end
 
+---@return nil
 local function spawnPlayer()
     if isSpawning then return end
     isSpawning = true
@@ -69,7 +75,7 @@ local function spawnPlayer()
     SetPlayerModel(cache.playerId, SPAWN_MODEL)
     SetModelAsNoLongerNeeded(SPAWN_MODEL)
 
-    local playerPed = awaitPlayerPed(SPAWN_MODEL)
+    local playerPed = awaitPlayerPed(SPAWN_MODEL --[[@as integer]])
 
     RequestCollisionAtCoord(SPAWN_COORDS.x, SPAWN_COORDS.y, SPAWN_COORDS.z)
     NetworkResurrectLocalPlayer(SPAWN_COORDS.x, SPAWN_COORDS.y, SPAWN_COORDS.z, SPAWN_COORDS.w or 0.0, 100, false)
@@ -95,11 +101,14 @@ local function spawnPlayer()
     isSpawning = false
 end
 
+---@param resourceName string
 local function onResourceStart(resourceName)
     if resourceName ~= cache.resource then return end
     spawnPlayer()
 end
 
+---@param event string
+---@param data table
 local function onGameEvent(event, data)
     if event ~= 'CEventNetworkEntityDamage' then return end
 
@@ -118,6 +127,7 @@ local function onGameEvent(event, data)
     SetTimeout(DEATH_RESPAWN_DELAY, respawnAfterDelay)
 end
 
+---@return nil
 local function killSelf()
     SetEntityHealth(cache.ped, 0)
 end

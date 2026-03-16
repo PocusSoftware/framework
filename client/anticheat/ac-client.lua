@@ -22,6 +22,7 @@ CreateThread(function()
     end
 end)
 
+---@return nil
 local function AntiNoclip()
     local heightAboveGround
     CreateThread(function()

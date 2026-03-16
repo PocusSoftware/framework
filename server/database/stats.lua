@@ -1,3 +1,4 @@
+---@param source string
 local function AddPlayerDeath(source)
     local src = source
     local license = GetLicense(src)
@@ -21,6 +22,7 @@ local function AddPlayerDeath(source)
     })
 end
 
+---@param source string
 local function AddPlayerKill(source)
     local src = source
     local license = GetLicense(src)
@@ -44,6 +46,8 @@ local function AddPlayerKill(source)
     })
 end
 
+---@param source string
+---@return table|nil
 local function GetPlayerStats(source)
     local src = source
     local license = GetLicense(src)

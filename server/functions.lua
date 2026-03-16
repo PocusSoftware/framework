@@ -1,5 +1,7 @@
 local dbFunctions = elib.require('server.database.functions')
 
+---@param source string
+---@return string|nil
 function GetLicense(source)
     return GetPlayerIdentifierByType(source, 'license')
 end

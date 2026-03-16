@@ -1,3 +1,4 @@
+---@return table
 local function GetTopKills()
     local result = MySQL.query.await([[
         SELECT identifier, kills, name
@@ -23,6 +24,7 @@ local function GetTopKills()
     return formatted
 end
 
+---@return table
 local function GetTopDeaths()
     local result = MySQL.query.await([[
         SELECT identifier, deaths, name

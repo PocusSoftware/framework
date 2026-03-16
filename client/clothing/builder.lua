@@ -66,6 +66,9 @@ local COMPONENT_CONFIGS = {
     },
 }
 
+---@param propId integer
+---@param noLabel string
+---@return table
 local function buildPropOptions(propId, noLabel)
     local options = {}
     local optionsSize = 0
@@ -82,6 +85,8 @@ local function buildPropOptions(propId, noLabel)
     return options
 end
 
+---@param componentId integer
+---@return table
 local function buildComponentOptions(componentId)
     local options = {}
     local optionsSize = 0
@@ -98,6 +103,8 @@ local function buildComponentOptions(componentId)
     return options
 end
 
+---@param config table
+---@return table
 local function createPropMenu(config)
     local options = buildPropOptions(config.propId, config.noLabel)
     local configId = config.id
@@ -133,6 +140,8 @@ local function createPropMenu(config)
     }
 end
 
+---@param config table
+---@return table
 local function createComponentMenu(config)
     local options = buildComponentOptions(config.componentId)
     local configId = config.id
@@ -150,7 +159,7 @@ local function createComponentMenu(config)
         onSideScroll = function(_, scrollIndex)
             local currentComponent = Clothing.GetCurrentComponent(configComponentId)
             SetPedComponentVariation(PlayerPedId(), configComponentId,
-                scrollIndex, currentComponent.texture, currentComponent.palette)
+                scrollIndex, math.floor(currentComponent.texture), math.floor(currentComponent.palette))
         end,
         options = {
             {

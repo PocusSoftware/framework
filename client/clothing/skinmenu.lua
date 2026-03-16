@@ -8,11 +8,14 @@ local InZone = false
 local builder = elib.require('client.clothing.builder')
 local hairStylesMenu = elib.require('client.clothing.hair')
 
+---@param menuData table
+---@param cb fun(selected: integer)
 local function ShowMenu(menuData, cb)
     lib.registerMenu(menuData, cb)
     lib.showMenu(menuData.id)
 end
 
+---@param heightOffset number|nil
 local function createClothingCamera(heightOffset)
     local playerPed = PlayerPedId()
     local coords = GetEntityCoords(playerPed)
@@ -29,6 +32,7 @@ local function createClothingCamera(heightOffset)
     RenderScriptCams(true, false, 0, true, false)
 end
 
+---@param heightOffset number|nil
 local function updateCameraPosition(heightOffset)
     if not clothingCamera then return end
 
@@ -42,6 +46,7 @@ local function updateCameraPosition(heightOffset)
     PointCamAtCoord(clothingCamera, coords.x, coords.y, coords.z + heightOffset)
 end
 
+---@return nil
 local function destroyClothingCamera()
     if clothingCamera then
         SetCamActive(clothingCamera, false)
@@ -51,6 +56,7 @@ local function destroyClothingCamera()
     end
 end
 
+---@return nil
 local function enterClothingMode()
     local playerPed = PlayerPedId()
     originalPosition = GetEntityCoords(playerPed)
@@ -68,6 +74,7 @@ local function enterClothingMode()
 end
 
 
+---@return nil
 local function exitClothingMode()
     local playerPed = PlayerPedId()
     destroyClothingCamera()
@@ -85,6 +92,7 @@ local function exitClothingMode()
     originalPosition = nil
 end
 
+---@return nil
 local function saveAppearance()
     local playerPed = PlayerPedId()
     local appearance = {
@@ -121,6 +129,7 @@ local function saveAppearance()
     TriggerServerEvent('enty_framework:server:saveAppearance', appearance)
 end
 
+---@return table
 local function mainClothingMenu()
     local data = {
         id = 'main_clothing_menu',
@@ -195,6 +204,7 @@ local function mainClothingMenu()
     return data
 end
 
+---@return nil
 local function openMainMenu()
     updateCameraPosition(0.5)
 

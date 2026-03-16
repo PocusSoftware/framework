@@ -1,3 +1,4 @@
+---@param money integer
 local function UpdateMoneyDisplay(money)
     SetMultiplayerBankCash()
     -- SetMultiplayerWalletCash()

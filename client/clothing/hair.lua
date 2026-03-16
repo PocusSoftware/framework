@@ -1,3 +1,4 @@
+---@return table
 local function hairStylesMenu()
     local hairstyle = {}
     for i = 1, Clothing.GetDrawableCount(Clothing.Components.HAIR), 1 do
@@ -27,7 +28,7 @@ local function hairStylesMenu()
 
             if selected == 2 then
                 SetPedComponentVariation(PlayerPedId(), Clothing.Components.HAIR,
-                    scrollIndex, currentHair.texture, currentHair.palette)
+                    scrollIndex, math.floor(currentHair.texture), math.floor(currentHair.palette))
             elseif selected == 3 then
                 SetPedHeadBlendData(PlayerPedId(), 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     e)
