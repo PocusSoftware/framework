@@ -1,5 +1,13 @@
+---@class AppearanceData
+---@field [string] any
+
+---@class AppearanceRecord
+---@field appearance_data string
+
+---@param source integer
+---@param appearanceData AppearanceData
 local function savePlayerAppearance(source, appearanceData)
-    local identifier = GetLicense(source)
+    local identifier = GetLicense(tostring(source))
 
     if not identifier then
         return false, 'Could not get player identifier'
@@ -30,26 +38,44 @@ local function savePlayerAppearance(source, appearanceData)
         end)
 end
 
+---@param source integer|string
+---@param isLicense boolean|nil
+---@return AppearanceData|false
 local function loadPlayerAppearance(source, isLicense)
-    local src = source
-    local identifier = source
-    if not isLicense then
-        identifier = GetLicense(src)
+    ---@type string|nil
+    local identifier
+
+    if isLicense then
+        if type(source) ~= 'string' then
+            return false
+        end
+
+        identifier = source
+    else
+        if type(source) ~= 'number' then
+            return false
+        end
+
+        local src = source
+        identifier = GetLicense(tostring(src))
+
         if not identifier then
-            identifier = GetPlayerIdentifier(src, 0)
+            identifier = GetPlayerIdentifier(tostring(src), 0)
 
             if not identifier then
-                return false, 'Could not get player identifier'
+                return false
             end
         end
     end
 
+    ---@type AppearanceRecord|nil
     local result = MySQL.single.await(
         'SELECT appearance_data FROM player_appearances WHERE identifier = ?', {
             identifier,
         })
 
     if result and result.appearance_data then
+        ---@type AppearanceData
         local decoded = json.decode(result.appearance_data)
         return decoded
     end

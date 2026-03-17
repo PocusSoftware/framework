@@ -6,7 +6,7 @@ local QUERY_UPDATE = 'UPDATE stats SET xp = ? WHERE identifier = ?'
 ---@param source number
 ---@return number
 local function getPlayerXP(source)
-    local license = GetLicense(source)
+    local license = GetLicense(tostring(source))
     local result = MySQL.query.await(QUERY_GET, { license })
 
     if not result or not result[1] then return 0 end
@@ -18,7 +18,7 @@ end
 ---@param amount number
 ---@return boolean
 local function addPlayerXP(source, amount)
-    local license = GetLicense(source)
+    local license = GetLicense(tostring(source))
     local currentXP = getPlayerXP(source)
 
     local multiplier = dbEvents.getXPMultiplier()
@@ -33,7 +33,7 @@ end
 ---@param amount number
 ---@return boolean
 local function removePlayerXP(source, amount)
-    local license = GetLicense(source)
+    local license = GetLicense(tostring(source))
     local currentXP = getPlayerXP(source)
 
     if currentXP < amount then return false end
@@ -48,7 +48,7 @@ end
 ---@param amount number
 ---@return boolean
 local function setPlayerXP(source, amount)
-    local license = GetLicense(source)
+    local license = GetLicense(tostring(source))
 
     MySQL.update(QUERY_UPDATE, { amount, license })
     return true

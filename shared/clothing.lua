@@ -29,6 +29,8 @@ Clothing.Variations = {
     PALETTE = 2,
 }
 
+---@param componentId integer
+---@return number
 function Clothing.GetDrawableCount(componentId)
     local count = 0
     for i = 0, GetNumberOfPedDrawableVariations(cache.ped, componentId), 1 do
@@ -39,6 +41,9 @@ function Clothing.GetDrawableCount(componentId)
     return count
 end
 
+---@param componentId integer
+---@param drawableId integer
+---@return number
 function Clothing.GetTextureCount(componentId, drawableId)
     local count = 0
     for i = 0, GetNumberOfPedDrawableVariations(cache.ped, componentId), 1 do
@@ -49,14 +54,21 @@ function Clothing.GetTextureCount(componentId, drawableId)
     return count
 end
 
+---@param propId integer
+---@return number
 function Clothing.GetPropDrawableCount(propId)
     return GetNumberOfPedPropDrawableVariations(cache.ped, propId)
 end
 
+---@param propId integer
+---@param drawableId integer
+---@return number
 function Clothing.GetPropTextureCount(propId, drawableId)
     return GetNumberOfPedPropTextureVariations(cache.ped, propId, drawableId)
 end
 
+---@param componentId integer
+---@return { drawable: number, texture: number, palette: number }
 function Clothing.GetCurrentComponent(componentId)
     return {
         drawable = GetPedDrawableVariation(cache.ped, componentId),
@@ -65,6 +77,8 @@ function Clothing.GetCurrentComponent(componentId)
     }
 end
 
+---@param propId integer
+---@return { drawable: number, texture: number }
 function Clothing.GetCurrentProp(propId)
     return {
         drawable = GetPedPropIndex(cache.ped, propId),

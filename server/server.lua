@@ -27,7 +27,7 @@ local PED_FLAG = {
     PED_FLAG_BLOCK_ELECTRIC_WEAPON_DAMAGE = 461,
 }
 
-RegisterNetEvent('enty_framework:server:playerSpawned', function()
+RegisterNetEvent('pocus_framework:server:playerSpawned', function()
     if GetInvokingResource() then return end
     local src = source
     local ped = GetPlayerPed(src)

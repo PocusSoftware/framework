@@ -158,6 +158,7 @@ local function formatStatDisplay(type, playerData)
     return playerData.deaths .. ' DEATHS'
 end
 
+
 local function createLeaderboard()
     cleanupLeaderboard()
     if not inZone then return end
@@ -180,7 +181,7 @@ local function createLeaderboard()
 
             createGamerTag(invisPed, topPlayer.name, formatStatDisplay(type, topPlayer), type)
 
-            local appearanceData = lib.callback.await('enty_framework:server:requestAppearance', false, topPlayer.license)
+            local appearanceData = lib.callback.await('pocus_framework:server:requestAppearance', false, topPlayer.license)
 
             if inZone and DoesEntityExist(ped) and appearanceData then
                 Wait(100)
@@ -195,6 +196,7 @@ local function createLeaderboard()
     end)
 end
 
+
 local function onLeaderboardsUpdated()
     local data = GlobalState.leaderboards
     if not data then return end
@@ -207,12 +209,12 @@ end
 
 AddStateBagChangeHandler('leaderboards', '', onLeaderboardsUpdated)
 
-AddEventHandler('enty_framework:client:zoneEntered', function()
+AddEventHandler('pocus_framework:client:zoneEntered', function()
     inZone = true
     SetTimeout(0, onLeaderboardsUpdated)
 end)
 
-AddEventHandler('enty_framework:client:zoneExited', function()
+AddEventHandler('pocus_framework:client:zoneExited', function()
     inZone = false
     cleanupLeaderboard()
 end)

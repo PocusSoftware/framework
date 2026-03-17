@@ -35,6 +35,7 @@ local function performAction(key, progressOpts, onComplete)
     actionInProgress[key] = false
 end
 
+
 local function setHealth()
     performAction('health', {
         duration = Config.ActionProgressDuration,
@@ -48,6 +49,7 @@ local function setHealth()
         SetEntityHealth(cache.ped, GetEntityMaxHealth(cache.ped))
     end)
 end
+
 
 local function setArmour()
     performAction('armour', {

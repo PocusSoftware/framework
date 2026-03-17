@@ -21,6 +21,7 @@ local function freezePlayer()
     ClearPedTasksImmediately(ped)
 end
 
+
 local function unfreezePlayer()
     local playerId, ped = cache.playerId, PlayerPedId()
     SetPlayerControl(playerId, true, 1)
@@ -31,6 +32,8 @@ local function unfreezePlayer()
     SetPlayerInvincible(playerId, false)
 end
 
+---@param model integer
+---@return integer
 local function awaitPlayerPed(model)
     local timeout = GetGameTimer() + PED_READY_TIMEOUT
     while GetGameTimer() < timeout do
@@ -44,12 +47,14 @@ local function awaitPlayerPed(model)
     return PlayerPedId()
 end
 
+
 local function awaitFadeIn()
     if not IsScreenFadedOut() then return end
     DoScreenFadeIn(FADE_DURATION)
     local timeout = GetGameTimer() + FADE_DURATION * 2
     while not IsScreenFadedIn() and GetGameTimer() < timeout do Wait(50) end
 end
+
 
 local function spawnPlayer()
     if isSpawning then return end
@@ -69,7 +74,7 @@ local function spawnPlayer()
     SetPlayerModel(cache.playerId, SPAWN_MODEL)
     SetModelAsNoLongerNeeded(SPAWN_MODEL)
 
-    local playerPed = awaitPlayerPed(SPAWN_MODEL)
+    local playerPed = awaitPlayerPed(SPAWN_MODEL --[[@as integer]])
 
     RequestCollisionAtCoord(SPAWN_COORDS.x, SPAWN_COORDS.y, SPAWN_COORDS.z)
     NetworkResurrectLocalPlayer(SPAWN_COORDS.x, SPAWN_COORDS.y, SPAWN_COORDS.z, SPAWN_COORDS.w or 0.0, 100, false)
@@ -87,19 +92,22 @@ local function spawnPlayer()
     awaitFadeIn()
     unfreezePlayer()
 
-    TriggerServerEvent('enty_framework:server:setBucket', true)
-    TriggerServerEvent('enty_framework:server:playerSpawned')
-    TriggerEvent('enty_framework:client:playerSpawned')
+    TriggerServerEvent('pocus_framework:server:setBucket', true)
+    TriggerServerEvent('pocus_framework:server:playerSpawned')
+    TriggerEvent('pocus_framework:client:playerSpawned')
 
     deathTime = nil
     isSpawning = false
 end
 
+---@param resourceName string
 local function onResourceStart(resourceName)
     if resourceName ~= cache.resource then return end
     spawnPlayer()
 end
 
+---@param event string
+---@param data table
 local function onGameEvent(event, data)
     if event ~= 'CEventNetworkEntityDamage' then return end
 
@@ -117,6 +125,7 @@ local function onGameEvent(event, data)
 
     SetTimeout(DEATH_RESPAWN_DELAY, respawnAfterDelay)
 end
+
 
 local function killSelf()
     SetEntityHealth(cache.ped, 0)

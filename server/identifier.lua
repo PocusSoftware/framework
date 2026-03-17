@@ -17,7 +17,10 @@ AddEventHandler('playerDropped', function()
     end
 end)
 
+---@param license string|nil
+---@return number|false
 function GetPlayerByIdentifier(license)
+    if not license then return false end
     return players[license] or false
 end
 
@@ -25,7 +28,9 @@ lib.addCommand('id', {
     help = 'Get your permanent id',
 }, function(source)
     local id = dbFunctions.GetPermanentId(source)
-    local srcid = GetPlayerByIdentifier(GetLicense(source))
+    local license = GetLicense(source)
+    local srcid = GetPlayerByIdentifier(license)
+
     lib.notify(source, {
         title = 'Identifier',
         description = ('[%s] Permanent id: %s\n\n Source from id: %s'):format(

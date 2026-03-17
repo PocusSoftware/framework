@@ -29,6 +29,8 @@ local currentTime = { hour = 12, minute = 0 }
 
 -- Time
 
+---@param hour integer
+---@param minute integer
 local function setTime(hour, minute)
     currentTime.hour = hour
     currentTime.minute = minute
@@ -74,11 +76,13 @@ local function stopRadioAnimation()
     StopAnimTask(cache.ped, radioAnimation.animDict, radioAnimation.animName, 1.0)
 end
 
+
 local function playRadioAnimation()
     lib.requestAnimDict(radioAnimation.animDict)
     radioAnimation.isPlaying = true
     TaskPlayAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
 end
+
 
 local function toggleRadioAnimation()
     if radioAnimation.isPlaying then
@@ -105,7 +109,7 @@ end)
 
 local function toggleRecoil()
     recoil.enabled = not recoil.enabled
-    TriggerServerEvent('enty_framework:server:recoilToggled', recoil.enabled)
+    TriggerServerEvent('pocus_framework:server:recoilToggled', recoil.enabled)
     lib.notify({
         title = 'Recoil',
         description = recoil.enabled and 'Enabled' or 'Disabled',
@@ -173,15 +177,13 @@ exports('isRecoilEnabled', function()
     return recoil.enabled
 end)
 
--- Init
-
 CreateThread(function()
     local savedHour = GetResourceKvpString('time_hour')
     local savedMinute = GetResourceKvpString('time_minute')
 
     if savedHour and savedMinute then
-        currentTime.hour = tonumber(savedHour) or 12
-        currentTime.minute = tonumber(savedMinute) or 0
+        currentTime.hour = math.floor(tonumber(savedHour) or 12)
+        currentTime.minute = math.floor(tonumber(savedMinute) or 0)
     end
 
     setTime(currentTime.hour, currentTime.minute)
