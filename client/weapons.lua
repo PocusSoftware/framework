@@ -2,10 +2,32 @@ local Config = elib.require('shared.config')
 
 local playerWeapons = {}
 
+---@class WeaponAttachments
+---@field [string] integer|string
+
+---@class OwnedAttachments
+---@field [string] { [string]: boolean }
+
+---@class WeaponData
+---@field hash string
+---@field attachments WeaponAttachments
+---@field ownedAttachments OwnedAttachments
+
+---@class AttachmentValue
+---@field label string
+---@field value integer|string
+---@field price integer|nil
+---@field owned boolean|nil
+
+---@class ContextOption
+---@field title string
+---@field description string
+---@field onSelect fun()
+
 ---@param hash string
----@return table|nil
+---@return WeaponData|false
 local function getWeaponByHash(hash)
-    return playerWeapons[hash]
+    return playerWeapons[hash] or false
 end
 
 ---@param hash string
@@ -19,9 +41,11 @@ local function getWeaponLabel(hash)
 end
 
 ---@param hash string
----@return table
+---@return WeaponAttachments
 local function getWeaponAttachments(hash)
-    return Config.WeaponAttachments[hash] or {}
+    local groups = Config.WeaponAttachments[hash]
+    if groups then return groups end
+    return {}
 end
 
 ---@param title string
@@ -32,7 +56,7 @@ local function notify(title, desc, type)
 end
 
 ---@param weaponHash string
----@param attachments table
+---@param attachments WeaponAttachments
 local function applyWeaponAttachments(weaponHash, attachments)
     local weaponHashNum = math.floor(joaat(weaponHash))
     if not HasPedGotWeapon(cache.ped, weaponHashNum, false) then return end
@@ -49,7 +73,7 @@ local function applyWeaponAttachments(weaponHash, attachments)
     for _, attachmentHash in pairs(attachments) do
         if attachmentHash and attachmentHash ~= -1 then
             local componentHash = type(attachmentHash) == 'string' and
-              math.floor(joaat(attachmentHash)) or math.floor(attachmentHash)
+              math.floor(joaat(attachmentHash)) or attachmentHash
             if not DoesWeaponTakeWeaponComponent(weaponHashNum, componentHash) then return end
             GiveWeaponComponentToPed(cache.ped, weaponHashNum, componentHash)
         end
@@ -61,6 +85,7 @@ local function handleAttachmentUpdate(weaponHash)
     local currentWeapon = GetSelectedPedWeapon(cache.ped)
     local weaponHashNum = math.floor(joaat(weaponHash))
     if currentWeapon == weaponHashNum then
+        ---@type WeaponData|false
         local weaponData = getWeaponByHash(weaponHash)
         if weaponData and weaponData.attachments then
             SetTimeout(50,
@@ -154,11 +179,13 @@ openWeaponAttachments = function(weapon)
 end
 
 openAttachmentSelector = function(weaponHash, attachmentType, values, currentValue)
+    ---@type ContextOption[]
     local options = {
         {
             title = 'Go Back',
             description = 'Return to attachments',
             onSelect = function()
+                ---@type WeaponData|false
                 local weapon = getWeaponByHash(weaponHash)
                 if weapon then
                     openWeaponAttachments({
@@ -209,6 +236,7 @@ openAttachmentSelector = function(weaponHash, attachmentType, values, currentVal
 end
 
 updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
+    ---@type WeaponData|false
     local weaponData = getWeaponByHash(weaponHash)
     if not weaponData then return end
     weaponData.attachments[attachmentType] = attachmentHash
@@ -244,6 +272,7 @@ end
 
 RegisterNetEvent('pocus_framework:client:weaponAdded', function(hash, attachments)
     if GetInvokingResource() then return end
+    ---@type WeaponData
     playerWeapons[hash] = {
         hash = hash,
         attachments = attachments or {},
@@ -259,10 +288,12 @@ end)
 RegisterNetEvent('pocus_framework:client:weaponAttachmentsUpdated',
     function(hash, attachments, ownedAttachments)
         if GetInvokingResource() then return end
-        if playerWeapons[hash] then
-            playerWeapons[hash].attachments = attachments
+        ---@type WeaponData|false
+        local weaponData = getWeaponByHash(hash)
+        if weaponData then
+            weaponData.attachments = attachments
             if ownedAttachments then
-                playerWeapons[hash].ownedAttachments = ownedAttachments
+                weaponData.ownedAttachments = ownedAttachments
             end
             handleAttachmentUpdate(hash)
         end
@@ -301,8 +332,10 @@ elib.onCache('weapon', function(weaponHash)
     end
 
     for hash, weapon in pairs(playerWeapons) do
+        ---@type WeaponData
+        local weaponData = weapon
         if joaat(hash) == weaponHash then
-            applyWeaponAttachments(hash, weapon.attachments)
+            applyWeaponAttachments(hash, weaponData.attachments)
             break
         end
     end

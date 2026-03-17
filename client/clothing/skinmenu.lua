@@ -8,11 +8,40 @@ local InZone = false
 local builder = elib.require('client.clothing.builder')
 local hairStylesMenu = elib.require('client.clothing.hair')
 
----@param menuData table
+---@class ClothingMenuOption
+---@field label string
+---@field description string
+
+---@class ClothingMenuData
+---@field id string
+---@field title string
+---@field position '"top-left"'|'"top-right"'|'"bottom-left"'|'"bottom-right"'
+---@field onClose fun(keyPressed: string|nil)
+---@field onSelected fun(selected: integer)
+---@field options ClothingMenuOption[]
+
+---@param menuData ClothingMenuData
 ---@param cb fun(selected: integer)
 local function ShowMenu(menuData, cb)
     lib.registerMenu(menuData, cb)
     lib.showMenu(menuData.id)
+end
+
+---@param menuData ClothingMenuData|nil
+---@param fallbackId string
+---@param fallbackTitle string
+---@return ClothingMenuData
+local function ensureMenu(menuData, fallbackId, fallbackTitle)
+    if menuData then return menuData end
+
+    return {
+        id = fallbackId,
+        title = fallbackTitle,
+        position = 'top-left',
+        onClose = function() end,
+        onSelected = function() end,
+        options = {},
+    }
 end
 
 ---@param heightOffset number|nil
@@ -129,7 +158,7 @@ local function saveAppearance()
     TriggerServerEvent('pocus_framework:server:saveAppearance', appearance)
 end
 
----@return table
+---@return ClothingMenuData
 local function mainClothingMenu()
     local data = {
         id = 'main_clothing_menu',
@@ -211,7 +240,7 @@ local function openMainMenu()
     ShowMenu(mainClothingMenu(), function(selected)
         if selected == 1 then
             updateCameraPosition(0.8)
-            local hairMenu = hairStylesMenu()
+            local hairMenu = ensureMenu(hairStylesMenu(), 'hair_menu', 'Hair')
             hairMenu.onClose = function(keyPressed)
                 print('Hair menu closed')
                 if keyPressed then
@@ -225,7 +254,7 @@ local function openMainMenu()
             end)
         elseif selected == 2 then
             updateCameraPosition(0.5)
-            local torsoMenu = builder.Components.torso()
+            local torsoMenu = ensureMenu(builder.Components.torso(), 'torso_menu', 'Torso')
             torsoMenu.onClose = function(keyPressed)
                 print('Torso menu closed')
                 if keyPressed then
@@ -239,7 +268,7 @@ local function openMainMenu()
             end)
         elseif selected == 3 then
             updateCameraPosition(0.2)
-            local legsMenu = builder.Components.legs()
+            local legsMenu = ensureMenu(builder.Components.legs(), 'legs_menu', 'Legs')
             legsMenu.onClose = function(keyPressed)
                 print('Legs menu closed')
                 if keyPressed then
@@ -253,7 +282,7 @@ local function openMainMenu()
             end)
         elseif selected == 4 then
             updateCameraPosition(-0.1)
-            local shoesMenu = builder.Components.shoes()
+            local shoesMenu = ensureMenu(builder.Components.shoes(), 'shoes_menu', 'Shoes')
             shoesMenu.onClose = function(keyPressed)
                 print('Shoes menu closed')
                 if keyPressed then
@@ -267,7 +296,7 @@ local function openMainMenu()
             end)
         elseif selected == 5 then
             updateCameraPosition(0.5)
-            local topsMenu = builder.Components.tops()
+            local topsMenu = ensureMenu(builder.Components.tops(), 'tops_menu', 'Tops')
             topsMenu.onClose = function(keyPressed)
                 print('Tops menu closed')
                 if keyPressed then
@@ -281,7 +310,7 @@ local function openMainMenu()
             end)
         elseif selected == 6 then
             updateCameraPosition(0.5)
-            local undershirtMenu = builder.Components.undershirt()
+            local undershirtMenu = ensureMenu(builder.Components.undershirt(), 'undershirt_menu', 'Undershirt')
             undershirtMenu.onClose = function(keyPressed)
                 print('Undershirt menu closed')
                 if keyPressed then
@@ -295,7 +324,7 @@ local function openMainMenu()
             end)
         elseif selected == 7 then
             updateCameraPosition(0.8)
-            local hatsMenu = builder.Props.hats()
+            local hatsMenu = ensureMenu(builder.Props.hats(), 'hats_menu', 'Hats')
             hatsMenu.onClose = function(keyPressed)
                 print('Hats menu closed')
                 if keyPressed then
@@ -309,7 +338,7 @@ local function openMainMenu()
             end)
         elseif selected == 8 then
             updateCameraPosition(0.8)
-            local glassesMenu = builder.Props.glasses()
+            local glassesMenu = ensureMenu(builder.Props.glasses(), 'glasses_menu', 'Glasses')
             glassesMenu.onClose = function(keyPressed)
                 print('Glasses menu closed')
                 if keyPressed then
@@ -323,7 +352,7 @@ local function openMainMenu()
             end)
         elseif selected == 9 then
             updateCameraPosition(0.8)
-            local earsMenu = builder.Props.ears()
+            local earsMenu = ensureMenu(builder.Props.ears(), 'ears_menu', 'Ears')
             earsMenu.onClose = function(keyPressed)
                 print('Ears menu closed')
                 if keyPressed then
@@ -337,7 +366,7 @@ local function openMainMenu()
             end)
         elseif selected == 10 then
             updateCameraPosition(0.3)
-            local watchesMenu = builder.Props.watches()
+            local watchesMenu = ensureMenu(builder.Props.watches(), 'watches_menu', 'Watches')
             watchesMenu.onClose = function(keyPressed)
                 print('Watches menu closed')
                 if keyPressed then
@@ -351,7 +380,7 @@ local function openMainMenu()
             end)
         elseif selected == 11 then
             updateCameraPosition(0.3)
-            local braceletsMenu = builder.Props.bracelets()
+            local braceletsMenu = ensureMenu(builder.Props.bracelets(), 'bracelets_menu', 'Bracelets')
             braceletsMenu.onClose = function(keyPressed)
                 print('Bracelets menu closed')
                 if keyPressed then
