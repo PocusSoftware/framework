@@ -5,10 +5,10 @@ node_version '22'
 game 'gta5'
 
 name 'pocus_framework'
-author 'Entytaiment25'
-version '1.0.0'
+author 'enty@pocus.software'
+version '0.0.1'
 license 'LGPL-3.0-or-later'
-repository 'https://github.com/Entytaiment25/pocus_framework'
+repository 'https://github.com/PocusSoftware/framework'
 description 'A lightweight FiveM PvP Framework focused on performance and ease of use.'
 
 dependencies { '/server:7290', '/onesync', 'ox_lib' }
