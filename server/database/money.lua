@@ -6,7 +6,7 @@ local QUERY_UPDATE = 'UPDATE stats SET money = ? WHERE identifier = ?'
 ---@param src number
 ---@param amount number
 local function syncClientMoney(src, amount)
-    lib.callback.await('enty_framework:client:updateMoney', src, false, amount)
+    lib.callback.await('pocus_framework:client:updateMoney', src, false, amount)
 end
 
 ---@param source number

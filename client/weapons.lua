@@ -212,7 +212,7 @@ updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
     local weaponData = getWeaponByHash(weaponHash)
     if not weaponData then return end
     weaponData.attachments[attachmentType] = attachmentHash
-    lib.callback('enty_framework:updateWeaponAttachments', false,
+    lib.callback('pocus_framework:updateWeaponAttachments', false,
         function(
           success)
             if success then
@@ -224,7 +224,7 @@ updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
 end
 
 purchaseWeapon = function(hash)
-    lib.callback('enty_framework:purchaseWeapon', false, function(success)
+    lib.callback('pocus_framework:purchaseWeapon', false, function(success)
         if success then
             SetTimeout(100, function() openWeaponShop() end)
         else
@@ -234,7 +234,7 @@ purchaseWeapon = function(hash)
 end
 
 purchaseAttachment = function(hash, attachmentType, attachmentHash, price, label)
-    lib.callback('enty_framework:purchaseAttachment', false, function(success)
+    lib.callback('pocus_framework:purchaseAttachment', false, function(success)
         if success then
             notify('Weapon Attachments',
                 ('Purchased %s for $%s'):format(label, price), 'success')
@@ -242,7 +242,7 @@ purchaseAttachment = function(hash, attachmentType, attachmentHash, price, label
     end, hash, attachmentType, attachmentHash, price)
 end
 
-RegisterNetEvent('enty_framework:client:weaponAdded', function(hash, attachments)
+RegisterNetEvent('pocus_framework:client:weaponAdded', function(hash, attachments)
     if GetInvokingResource() then return end
     playerWeapons[hash] = {
         hash = hash,
@@ -251,12 +251,12 @@ RegisterNetEvent('enty_framework:client:weaponAdded', function(hash, attachments
     }
 end)
 
-RegisterNetEvent('enty_framework:client:weaponRemoved', function(hash)
+RegisterNetEvent('pocus_framework:client:weaponRemoved', function(hash)
     if GetInvokingResource() then return end
     playerWeapons[hash] = nil
 end)
 
-RegisterNetEvent('enty_framework:client:weaponAttachmentsUpdated',
+RegisterNetEvent('pocus_framework:client:weaponAttachmentsUpdated',
     function(hash, attachments, ownedAttachments)
         if GetInvokingResource() then return end
         if playerWeapons[hash] then
@@ -268,7 +268,7 @@ RegisterNetEvent('enty_framework:client:weaponAttachmentsUpdated',
         end
     end)
 
-RegisterNetEvent('enty_framework:client:receiveWeapons', function(weapons)
+RegisterNetEvent('pocus_framework:client:receiveWeapons', function(weapons)
     if GetInvokingResource() then return end
     playerWeapons = weapons or {}
 

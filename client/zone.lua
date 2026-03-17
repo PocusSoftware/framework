@@ -28,15 +28,15 @@ local function setZoneState(state)
     isInSafezone = state
 
     if state then
-        TriggerServerEvent('enty_framework:server:setBucket', true)
+        TriggerServerEvent('pocus_framework:server:setBucket', true)
         SetEntityAlpha(cache.ped, 100, false)
         enablePvP(false)
-        TriggerEvent('enty_framework:client:zoneEntered')
+        TriggerEvent('pocus_framework:client:zoneEntered')
     else
-        TriggerServerEvent('enty_framework:server:setBucket', false)
+        TriggerServerEvent('pocus_framework:server:setBucket', false)
         SetEntityAlpha(cache.ped, 255, false)
         enablePvP(true)
-        TriggerEvent('enty_framework:client:zoneExited')
+        TriggerEvent('pocus_framework:client:zoneExited')
     end
 end
 

@@ -1,6 +1,6 @@
 local Config = elib.require('shared.config')
 
-RegisterNetEvent('enty_framework:server:setBucket', function(isEnteringZone)
+RegisterNetEvent('pocus_framework:server:setBucket', function(isEnteringZone)
     if GetInvokingResource() then return end
     local src = source
     local bucket = isEnteringZone and 1 or 0

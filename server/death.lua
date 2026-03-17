@@ -27,7 +27,7 @@ local function HandlePlayerDeath(killer, victim)
     dbXP.AddPlayerXP(killer, math.random(xpMin, xpMax))
 end
 
-RegisterNetEvent('enty_framework:server:EntityDamaged', function(victimNetId, _, hitCoords)
+RegisterNetEvent('pocus_framework:server:EntityDamaged', function(victimNetId, _, hitCoords)
     if GetInvokingResource() then return end
     local attackerSrc = source
     local victim = NetworkGetEntityFromNetworkId(victimNetId)
@@ -71,7 +71,7 @@ RegisterNetEvent('enty_framework:server:EntityDamaged', function(victimNetId, _,
         time = os.time(),
     }
 
-    TriggerClientEvent('enty_framework:client:ShowDamage', attackerSrc, damage, isArmorHit, hitCoords)
+    TriggerClientEvent('pocus_framework:client:ShowDamage', attackerSrc, damage, isArmorHit, hitCoords)
 
     if currentHealth <= 0 then
         hitEntities[victim] = nil
@@ -84,6 +84,6 @@ RegisterNetEvent('enty_framework:server:EntityDamaged', function(victimNetId, _,
     end
 end)
 
-RegisterNetEvent('enty_framework:server:PlayerDead', function()
+RegisterNetEvent('pocus_framework:server:PlayerDead', function()
     if GetInvokingResource() then return end
 end)

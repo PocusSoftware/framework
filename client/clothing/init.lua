@@ -117,7 +117,7 @@ local function requestAndApplyAppearance(waitForFreemode)
         awaitFreemodePed(5000)
     end
 
-    local appearance = lib.callback.await('enty_framework:server:getAppearance')
+    local appearance = lib.callback.await('pocus_framework:server:getAppearance')
     if not appearance then
         local currentAppearance = initializeAppearance()
         applyAppearance(currentAppearance)
@@ -130,7 +130,7 @@ CreateThread(function()
     requestAndApplyAppearance(true)
 end)
 
-RegisterNetEvent('enty_framework:client:playerSpawned', function()
+RegisterNetEvent('pocus_framework:client:playerSpawned', function()
     local invoking = GetInvokingResource()
     if invoking and invoking ~= cache.resource then return end
     requestAndApplyAppearance(true)

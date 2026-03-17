@@ -30,7 +30,7 @@ local function GiveWeapon(source, weaponHash, ammo, attachments)
     local ped = GetPlayerPed(tostring(src))
     dbWeapons.SavePlayerWeapons(src, playerWeapons)
     GiveWeaponToPed(ped, weaponHash, ammo, false, false)
-    TriggerClientEvent('enty_framework:client:weaponAdded', src, weaponHash, attachments)
+    TriggerClientEvent('pocus_framework:client:weaponAdded', src, weaponHash, attachments)
 end
 
 ---@param source integer
@@ -92,7 +92,7 @@ local function UpdateWeaponAttachments(source, weaponHash, attachments)
 
     playerWeapons[weaponHash].attachments = attachments
     dbWeapons.SavePlayerWeapons(src, playerWeapons)
-    TriggerClientEvent('enty_framework:client:weaponAttachmentsUpdated', src, weaponHash,
+    TriggerClientEvent('pocus_framework:client:weaponAttachmentsUpdated', src, weaponHash,
         attachments, playerWeapons[weaponHash].ownedAttachments)
     return true
 end
@@ -155,7 +155,7 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
     playerWeapons[weaponHash].ownedAttachments[attachmentType][tostring(attachmentHash)] = true
 
     dbWeapons.SavePlayerWeapons(src, playerWeapons)
-    TriggerClientEvent('enty_framework:client:weaponAttachmentsUpdated', src, weaponHash,
+    TriggerClientEvent('pocus_framework:client:weaponAttachmentsUpdated', src, weaponHash,
         playerWeapons[weaponHash].attachments, playerWeapons[weaponHash].ownedAttachments)
     return true
 end
@@ -176,18 +176,18 @@ local function LoadPlayerWeapons(source)
         end
     end
 
-    TriggerClientEvent('enty_framework:client:receiveWeapons', src, playerWeapons)
+    TriggerClientEvent('pocus_framework:client:receiveWeapons', src, playerWeapons)
 end
 
-lib.callback.register('enty_framework:purchaseWeapon', function(source, weaponHash)
+lib.callback.register('pocus_framework:purchaseWeapon', function(source, weaponHash)
     return PurchaseWeapon(source, weaponHash)
 end)
 
-lib.callback.register('enty_framework:updateWeaponAttachments', function(source, weaponHash, attachments)
+lib.callback.register('pocus_framework:updateWeaponAttachments', function(source, weaponHash, attachments)
     return UpdateWeaponAttachments(source, weaponHash, attachments)
 end)
 
-lib.callback.register('enty_framework:purchaseAttachment', function(source, weaponHash, attachmentType, attachmentHash)
+lib.callback.register('pocus_framework:purchaseAttachment', function(source, weaponHash, attachmentType, attachmentHash)
     return PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash)
 end)
 
@@ -214,7 +214,7 @@ lib.addCommand('giveweapon', {
     GiveWeapon(target, weapon)
 end)
 
-RegisterNetEvent('enty_framework:server:playerSpawned', function()
+RegisterNetEvent('pocus_framework:server:playerSpawned', function()
     if GetInvokingResource() then return end
     LoadPlayerWeapons(source)
 end)
