@@ -35,7 +35,7 @@ local function performAction(key, progressOpts, onComplete)
     actionInProgress[key] = false
 end
 
----@return nil
+
 local function setHealth()
     performAction('health', {
         duration = Config.ActionProgressDuration,
@@ -50,7 +50,7 @@ local function setHealth()
     end)
 end
 
----@return nil
+
 local function setArmour()
     performAction('armour', {
         duration = Config.ActionProgressDuration,

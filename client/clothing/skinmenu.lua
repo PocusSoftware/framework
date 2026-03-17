@@ -46,7 +46,7 @@ local function updateCameraPosition(heightOffset)
     PointCamAtCoord(clothingCamera, coords.x, coords.y, coords.z + heightOffset)
 end
 
----@return nil
+
 local function destroyClothingCamera()
     if clothingCamera then
         SetCamActive(clothingCamera, false)
@@ -56,7 +56,7 @@ local function destroyClothingCamera()
     end
 end
 
----@return nil
+
 local function enterClothingMode()
     local playerPed = PlayerPedId()
     originalPosition = GetEntityCoords(playerPed)
@@ -74,7 +74,7 @@ local function enterClothingMode()
 end
 
 
----@return nil
+
 local function exitClothingMode()
     local playerPed = PlayerPedId()
     destroyClothingCamera()
@@ -92,7 +92,7 @@ local function exitClothingMode()
     originalPosition = nil
 end
 
----@return nil
+
 local function saveAppearance()
     local playerPed = PlayerPedId()
     local appearance = {
@@ -204,7 +204,7 @@ local function mainClothingMenu()
     return data
 end
 
----@return nil
+
 local function openMainMenu()
     updateCameraPosition(0.5)
 
