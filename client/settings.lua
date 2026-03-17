@@ -112,7 +112,7 @@ end)
 ---@return nil
 local function toggleRecoil()
     recoil.enabled = not recoil.enabled
-    TriggerServerEvent('enty_framework:server:recoilToggled', recoil.enabled)
+    TriggerServerEvent('pocus_framework:server:recoilToggled', recoil.enabled)
     lib.notify({
         title = 'Recoil',
         description = recoil.enabled and 'Enabled' or 'Disabled',

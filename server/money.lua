@@ -1,6 +1,6 @@
 local dbMoney = elib.require('server.database.money')
 
-lib.callback.register('enty_framework:server:getPlayerMoney', function(source)
+lib.callback.register('pocus_framework:server:getPlayerMoney', function(source)
     return dbMoney.GetPlayerMoney(source)
 end)
 

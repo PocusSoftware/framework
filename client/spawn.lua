@@ -93,9 +93,9 @@ local function spawnPlayer()
     awaitFadeIn()
     unfreezePlayer()
 
-    TriggerServerEvent('enty_framework:server:setBucket', true)
-    TriggerServerEvent('enty_framework:server:playerSpawned')
-    TriggerEvent('enty_framework:client:playerSpawned')
+    TriggerServerEvent('pocus_framework:server:setBucket', true)
+    TriggerServerEvent('pocus_framework:server:playerSpawned')
+    TriggerEvent('pocus_framework:client:playerSpawned')
 
     deathTime = nil
     isSpawning = false
