@@ -1,56 +1,21 @@
-if rawget(_G, '__enty_framework_lib_loaded') then return end
+if rawget(_G, '__pocus_framework_cache_loaded') then return end
+_G.__pocus_framework_cache_loaded = true
 
-_G.__enty_framework_lib_loaded = true
-
-local elib = rawget(_G, 'elib') or {}
-local resourceName = GetCurrentResourceName()
-local isServer = IsDuplicityVersion()
-local moduleCache = {}
-local moduleState = {}
-local cacheListeners = {}
-
-_G.elib = elib
-
-local function normalizeModulePath(modulePath)
-    return ('%s.lua'):format(modulePath:gsub('%.', '/'))
+local state = rawget(_G, '__pocus_framework_state') or {}
+state.elib = rawget(_G, 'elib') or state.elib or {}
+state.resourceName = state.resourceName or GetCurrentResourceName()
+if state.isServer == nil then
+    state.isServer = IsDuplicityVersion()
 end
+state.cacheListeners = state.cacheListeners or {}
 
-function elib.require(modulePath)
-    local cachedModule = moduleCache[modulePath]
-    if cachedModule ~= nil then
-        return cachedModule
-    end
+_G.__pocus_framework_state = state
+_G.elib = state.elib
 
-    if moduleState[modulePath] == 'loading' then
-        error(('Circular dependency detected while loading %s'):format(modulePath), 2)
-    end
-
-    local filePath = normalizeModulePath(modulePath)
-    local fileData = LoadResourceFile(resourceName, filePath)
-    if not fileData then
-        error(('Module %s not found at %s'):format(modulePath, filePath), 2)
-    end
-
-    moduleState[modulePath] = 'loading'
-
-    local chunk, err = load(fileData, ('@@%s/%s'):format(resourceName, filePath), 't', setmetatable({}, {
-        __index = _G,
-    }))
-
-    if not chunk then
-        moduleState[modulePath] = nil
-        error(err, 2)
-    end
-
-    local result = chunk()
-    if result == nil then
-        result = true
-    end
-
-    moduleState[modulePath] = 'loaded'
-    moduleCache[modulePath] = result
-    return result
-end
+local elib = state.elib
+local resourceName = state.resourceName
+local isServer = state.isServer
+local cacheListeners = state.cacheListeners
 
 local function emitCacheChange(key, value, oldValue)
     local listeners = cacheListeners[key]
@@ -86,7 +51,6 @@ else
     }
 
     cache.weapon = cache.ped ~= 0 and GetSelectedPedWeapon(cache.ped) or nil
-
     _G.cache = cache
 
     function elib.onCache(key, handler)
