@@ -41,7 +41,6 @@ end
 
 local openMenu
 
----@return nil
 local function openTimeMenu()
     local options = {}
     for i = 1, #TIME_OPTIONS do
@@ -69,7 +68,6 @@ end
 
 -- Radio animation
 
----@return nil
 local function stopRadioAnimation()
     radioAnimation.isPlaying = false
 
@@ -78,14 +76,14 @@ local function stopRadioAnimation()
     StopAnimTask(cache.ped, radioAnimation.animDict, radioAnimation.animName, 1.0)
 end
 
----@return nil
+
 local function playRadioAnimation()
     lib.requestAnimDict(radioAnimation.animDict)
     radioAnimation.isPlaying = true
     TaskPlayAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
 end
 
----@return nil
+
 local function toggleRadioAnimation()
     if radioAnimation.isPlaying then
         stopRadioAnimation()
@@ -109,7 +107,6 @@ end)
 
 -- Recoil
 
----@return nil
 local function toggleRecoil()
     recoil.enabled = not recoil.enabled
     TriggerServerEvent('pocus_framework:server:recoilToggled', recoil.enabled)

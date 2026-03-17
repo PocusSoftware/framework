@@ -95,7 +95,6 @@ local function safeDeleteEntity(entity)
     end
 end
 
----@return nil
 local function cleanupLeaderboard()
     for _, ped in pairs(leaderboardPeds) do
         safeDeleteEntity(ped)
@@ -159,7 +158,7 @@ local function formatStatDisplay(type, playerData)
     return playerData.deaths .. ' DEATHS'
 end
 
----@return nil
+
 local function createLeaderboard()
     cleanupLeaderboard()
     if not inZone then return end
@@ -197,7 +196,7 @@ local function createLeaderboard()
     end)
 end
 
----@return nil
+
 local function onLeaderboardsUpdated()
     local data = GlobalState.leaderboards
     if not data then return end

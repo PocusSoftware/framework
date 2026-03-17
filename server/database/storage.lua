@@ -1,4 +1,3 @@
----@return nil
 local function setupSQL()
     while not MySQL do Wait(10) end
     MySQL.rawExecute([[
