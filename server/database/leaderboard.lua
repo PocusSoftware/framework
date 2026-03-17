@@ -1,4 +1,20 @@
----@return table
+---@class LeaderboardKillEntry
+---@field rank integer
+---@field name string
+---@field kills integer
+---@field license string
+
+---@class LeaderboardDeathEntry
+---@field rank integer
+---@field name string
+---@field deaths integer
+---@field license string
+
+---@class LeaderboardRepository
+---@field GetTopKills fun(): LeaderboardKillEntry[]
+---@field GetTopDeaths fun(): LeaderboardDeathEntry[]
+
+---@return LeaderboardKillEntry[]
 local function GetTopKills()
     local result = MySQL.query.await([[
         SELECT identifier, kills, name
@@ -6,25 +22,28 @@ local function GetTopKills()
         WHERE kills > 0
         ORDER BY kills DESC
         LIMIT 10
-    ]])
+    ]]) or {}
 
-    if not result then return {} end
+    if type(result) ~= 'table' then
+        return {}
+    end
 
+    ---@type LeaderboardKillEntry[]
     local formatted = {}
     for i = 1, #result do
-        local data = result[i]
+        local data = result[i] or {}
         formatted[#formatted + 1] = {
             rank = i,
             name = data.name or 'Unknown',
-            kills = data.kills or 0,
-            license = data.identifier,
+            kills = math.floor(tonumber(data.kills) or 0),
+            license = data.identifier or '',
         }
     end
 
     return formatted
 end
 
----@return table
+---@return LeaderboardDeathEntry[]
 local function GetTopDeaths()
     local result = MySQL.query.await([[
         SELECT identifier, deaths, name
@@ -32,24 +51,28 @@ local function GetTopDeaths()
         WHERE deaths > 0
         ORDER BY deaths DESC
         LIMIT 10
-    ]])
+    ]]) or {}
 
-    if not result then return {} end
+    if type(result) ~= 'table' then
+        return {}
+    end
 
+    ---@type LeaderboardDeathEntry[]
     local formatted = {}
     for i = 1, #result do
-        local data = result[i]
+        local data = result[i] or {}
         formatted[#formatted + 1] = {
             rank = i,
             name = data.name or 'Unknown',
             deaths = data.deaths or 0,
-            license = data.identifier,
+            license = data.identifier or '',
         }
     end
 
     return formatted
 end
 
+---@type LeaderboardRepository
 return {
     GetTopKills = GetTopKills,
     GetTopDeaths = GetTopDeaths,

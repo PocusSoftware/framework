@@ -1,3 +1,9 @@
+local HUD_COLOR_INDEX = {
+    pauseMenu1 = 116,
+    pauseMenu2 = 117,
+    waypoint = 142,
+}
+
 CreateThread(function()
     while true do
         Wait(1200)
@@ -13,7 +19,7 @@ CreateThread(function()
     local coords = GetEntityCoords(cache.ped)
 
     RemoveDecalsInRange(coords.x, coords.y, coords.z, 50.0)
-    ReplaceHudColourWithRgba(117, 255, 182, 193, 200) -- Pause menu
-    ReplaceHudColourWithRgba(116, 255, 182, 193, 255) -- Pause menu
-    ReplaceHudColourWithRgba(142, 255, 182, 193, 255) -- Waypoint
+    ReplaceHudColourWithRgba(HUD_COLOR_INDEX.pauseMenu1, 255, 182, 193, 200)
+    ReplaceHudColourWithRgba(HUD_COLOR_INDEX.pauseMenu2, 255, 182, 193, 255)
+    ReplaceHudColourWithRgba(HUD_COLOR_INDEX.waypoint, 255, 182, 193, 255)
 end)

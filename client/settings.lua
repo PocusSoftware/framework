@@ -177,8 +177,6 @@ exports('isRecoilEnabled', function()
     return recoil.enabled
 end)
 
--- Init
-
 CreateThread(function()
     local savedHour = GetResourceKvpString('time_hour')
     local savedMinute = GetResourceKvpString('time_minute')
