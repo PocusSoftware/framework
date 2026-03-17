@@ -1,5 +1,35 @@
 local ClothingMenuBuilder = {}
 
+---@class OptionItem
+---@field label string|integer
+---@field value integer
+
+---@class MenuOption
+---@field label string
+---@field description? string
+---@field values? OptionItem[]
+---@field defaultIndex? number
+
+---@class PropConfig
+---@field id string
+---@field title string
+---@field propId integer
+---@field noLabel string
+
+---@class ComponentConfig
+---@field id string
+---@field title string
+---@field componentId integer
+---@field label string
+
+---@class Menu
+---@field id string
+---@field title string
+---@field position string
+---@field onSelected fun(selected: string)
+---@field onSideScroll fun(direction: any, scrollIndex: number)
+---@field options MenuOption[]
+
 local PROP_CONFIGS = {
     hats = {
         id = 'hats_clothing_menu',
@@ -68,7 +98,7 @@ local COMPONENT_CONFIGS = {
 
 ---@param propId integer
 ---@param noLabel string
----@return table
+---@return OptionItem[]
 local function buildPropOptions(propId, noLabel)
     local options = {}
     local optionsSize = 0
@@ -86,7 +116,7 @@ local function buildPropOptions(propId, noLabel)
 end
 
 ---@param componentId integer
----@return table
+---@return OptionItem[]
 local function buildComponentOptions(componentId)
     local options = {}
     local optionsSize = 0
@@ -103,8 +133,8 @@ local function buildComponentOptions(componentId)
     return options
 end
 
----@param config table
----@return table
+---@param config PropConfig
+---@return Menu
 local function createPropMenu(config)
     local options = buildPropOptions(config.propId, config.noLabel)
     local configId = config.id
@@ -140,8 +170,8 @@ local function createPropMenu(config)
     }
 end
 
----@param config table
----@return table
+---@param config ComponentConfig
+---@return Menu
 local function createComponentMenu(config)
     local options = buildComponentOptions(config.componentId)
     local configId = config.id
