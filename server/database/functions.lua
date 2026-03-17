@@ -1,3 +1,5 @@
+---@param source string
+---@return number|nil
 local function CreatePermanentId(source)
     local src = source
     local license = GetLicense(src)
@@ -23,6 +25,8 @@ local function CreatePermanentId(source)
     return data[1].permanent_id
 end
 
+---@param source string
+---@return number|nil
 local function GetPermanentId(source)
     local src = source
     local id = GetLicense(src)
@@ -35,6 +39,8 @@ local function GetPermanentId(source)
     return data[1].permanent_id
 end
 
+---@param source string
+---@return number|false|nil
 local function GetPermanentIdNoAutoInsert(source)
     local src = source
     local id = GetLicense(src)
@@ -45,6 +51,8 @@ local function GetPermanentIdNoAutoInsert(source)
     return data[1].permanent_id
 end
 
+---@param id number
+---@return number|false|nil
 local function GetSourceFromPermanentId(id)
     local data = MySQL.single.await('SELECT license FROM users WHERE permanent_id = ?', { id })
     if not data then return end

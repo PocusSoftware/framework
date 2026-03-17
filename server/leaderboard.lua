@@ -9,6 +9,7 @@ local function updateLeaderboards()
     }, true)
 end
 
+
 local function pollLeaderboards()
     while true do
         Wait(UPDATE_INTERVAL)

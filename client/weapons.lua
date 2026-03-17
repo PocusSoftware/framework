@@ -2,10 +2,36 @@ local Config = elib.require('shared.config')
 
 local playerWeapons = {}
 
+---@class WeaponAttachments
+---@field [string] integer|string
+
+---@class OwnedAttachments
+---@field [string] { [string]: boolean }
+
+---@class WeaponData
+---@field hash string
+---@field attachments WeaponAttachments
+---@field ownedAttachments OwnedAttachments
+
+---@class AttachmentValue
+---@field label string
+---@field value integer|string
+---@field price integer|nil
+---@field owned boolean|nil
+
+---@class ContextOption
+---@field title string
+---@field description string
+---@field onSelect fun()
+
+---@param hash string
+---@return WeaponData|false
 local function getWeaponByHash(hash)
-    return playerWeapons[hash]
+    return playerWeapons[hash] or false
 end
 
+---@param hash string
+---@return string
 local function getWeaponLabel(hash)
     for i = 1, #Config.WeaponShop.weapons do
         local weapon = Config.WeaponShop.weapons[i]
@@ -14,14 +40,23 @@ local function getWeaponLabel(hash)
     return hash
 end
 
+---@param hash string
+---@return WeaponAttachments
 local function getWeaponAttachments(hash)
-    return Config.WeaponAttachments[hash] or {}
+    local groups = Config.WeaponAttachments[hash]
+    if groups then return groups end
+    return {}
 end
 
+---@param title string
+---@param desc string
+---@param type string
 local function notify(title, desc, type)
     lib.notify({ title = title, description = desc, type = type })
 end
 
+---@param weaponHash string
+---@param attachments WeaponAttachments
 local function applyWeaponAttachments(weaponHash, attachments)
     local weaponHashNum = math.floor(joaat(weaponHash))
     if not HasPedGotWeapon(cache.ped, weaponHashNum, false) then return end
@@ -38,17 +73,19 @@ local function applyWeaponAttachments(weaponHash, attachments)
     for _, attachmentHash in pairs(attachments) do
         if attachmentHash and attachmentHash ~= -1 then
             local componentHash = type(attachmentHash) == 'string' and
-              math.floor(joaat(attachmentHash)) or math.floor(attachmentHash)
+              math.floor(joaat(attachmentHash)) or attachmentHash
             if not DoesWeaponTakeWeaponComponent(weaponHashNum, componentHash) then return end
             GiveWeaponComponentToPed(cache.ped, weaponHashNum, componentHash)
         end
     end
 end
 
+---@param weaponHash string
 local function handleAttachmentUpdate(weaponHash)
     local currentWeapon = GetSelectedPedWeapon(cache.ped)
     local weaponHashNum = math.floor(joaat(weaponHash))
     if currentWeapon == weaponHashNum then
+        ---@type WeaponData|false
         local weaponData = getWeaponByHash(weaponHash)
         if weaponData and weaponData.attachments then
             SetTimeout(50,
@@ -142,11 +179,13 @@ openWeaponAttachments = function(weapon)
 end
 
 openAttachmentSelector = function(weaponHash, attachmentType, values, currentValue)
+    ---@type ContextOption[]
     local options = {
         {
             title = 'Go Back',
             description = 'Return to attachments',
             onSelect = function()
+                ---@type WeaponData|false
                 local weapon = getWeaponByHash(weaponHash)
                 if weapon then
                     openWeaponAttachments({
@@ -197,10 +236,11 @@ openAttachmentSelector = function(weaponHash, attachmentType, values, currentVal
 end
 
 updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
+    ---@type WeaponData|false
     local weaponData = getWeaponByHash(weaponHash)
     if not weaponData then return end
     weaponData.attachments[attachmentType] = attachmentHash
-    lib.callback('enty_framework:updateWeaponAttachments', false,
+    lib.callback('pocus_framework:updateWeaponAttachments', false,
         function(
           success)
             if success then
@@ -212,7 +252,7 @@ updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
 end
 
 purchaseWeapon = function(hash)
-    lib.callback('enty_framework:purchaseWeapon', false, function(success)
+    lib.callback('pocus_framework:purchaseWeapon', false, function(success)
         if success then
             SetTimeout(100, function() openWeaponShop() end)
         else
@@ -222,7 +262,7 @@ purchaseWeapon = function(hash)
 end
 
 purchaseAttachment = function(hash, attachmentType, attachmentHash, price, label)
-    lib.callback('enty_framework:purchaseAttachment', false, function(success)
+    lib.callback('pocus_framework:purchaseAttachment', false, function(success)
         if success then
             notify('Weapon Attachments',
                 ('Purchased %s for $%s'):format(label, price), 'success')
@@ -230,8 +270,9 @@ purchaseAttachment = function(hash, attachmentType, attachmentHash, price, label
     end, hash, attachmentType, attachmentHash, price)
 end
 
-RegisterNetEvent('enty_framework:client:weaponAdded', function(hash, attachments)
+RegisterNetEvent('pocus_framework:client:weaponAdded', function(hash, attachments)
     if GetInvokingResource() then return end
+    ---@type WeaponData
     playerWeapons[hash] = {
         hash = hash,
         attachments = attachments or {},
@@ -239,24 +280,26 @@ RegisterNetEvent('enty_framework:client:weaponAdded', function(hash, attachments
     }
 end)
 
-RegisterNetEvent('enty_framework:client:weaponRemoved', function(hash)
+RegisterNetEvent('pocus_framework:client:weaponRemoved', function(hash)
     if GetInvokingResource() then return end
     playerWeapons[hash] = nil
 end)
 
-RegisterNetEvent('enty_framework:client:weaponAttachmentsUpdated',
+RegisterNetEvent('pocus_framework:client:weaponAttachmentsUpdated',
     function(hash, attachments, ownedAttachments)
         if GetInvokingResource() then return end
-        if playerWeapons[hash] then
-            playerWeapons[hash].attachments = attachments
+        ---@type WeaponData|false
+        local weaponData = getWeaponByHash(hash)
+        if weaponData then
+            weaponData.attachments = attachments
             if ownedAttachments then
-                playerWeapons[hash].ownedAttachments = ownedAttachments
+                weaponData.ownedAttachments = ownedAttachments
             end
             handleAttachmentUpdate(hash)
         end
     end)
 
-RegisterNetEvent('enty_framework:client:receiveWeapons', function(weapons)
+RegisterNetEvent('pocus_framework:client:receiveWeapons', function(weapons)
     if GetInvokingResource() then return end
     playerWeapons = weapons or {}
 
@@ -289,8 +332,10 @@ elib.onCache('weapon', function(weaponHash)
     end
 
     for hash, weapon in pairs(playerWeapons) do
+        ---@type WeaponData
+        local weaponData = weapon
         if joaat(hash) == weaponHash then
-            applyWeaponAttachments(hash, weapon.attachments)
+            applyWeaponAttachments(hash, weaponData.attachments)
             break
         end
     end

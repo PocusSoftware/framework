@@ -6,13 +6,13 @@ local QUERY_UPDATE = 'UPDATE stats SET money = ? WHERE identifier = ?'
 ---@param src number
 ---@param amount number
 local function syncClientMoney(src, amount)
-    lib.callback.await('enty_framework:client:updateMoney', src, false, amount)
+    lib.callback.await('pocus_framework:client:updateMoney', src, false, amount)
 end
 
 ---@param source number
 ---@return number
 local function getPlayerMoney(source)
-    local license = GetLicense(source)
+    local license = GetLicense(tostring(source))
     local result = MySQL.query.await(QUERY_GET, { license })
 
     if not result or not result[1] then return 0 end
@@ -24,7 +24,7 @@ end
 ---@param amount number
 ---@return boolean
 local function addPlayerMoney(source, amount)
-    local license = GetLicense(source)
+    local license = GetLicense(tostring(source))
     local currentMoney = getPlayerMoney(source)
 
     local multiplier = dbEvents.getMoneyMultiplier()
@@ -43,7 +43,7 @@ end
 ---@param amount number
 ---@return boolean
 local function removePlayerMoney(source, amount)
-    local license = GetLicense(source)
+    local license = GetLicense(tostring(source))
     local currentMoney = getPlayerMoney(source)
 
     if currentMoney < amount then return false end
@@ -59,7 +59,7 @@ end
 ---@param amount number
 ---@return boolean
 local function setPlayerMoney(source, amount)
-    local license = GetLicense(source)
+    local license = GetLicense(tostring(source))
 
     MySQL.update(QUERY_UPDATE, { amount, license })
     syncClientMoney(source, amount)

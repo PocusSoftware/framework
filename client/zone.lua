@@ -16,25 +16,27 @@ local point = lib.points.new({
 
 local isInSafezone = false
 
+---@param state boolean
 local function enablePvP(state)
     SetCanAttackFriendly(cache.ped, state, false)
     NetworkSetFriendlyFireOption(state)
 end
 
+---@param state boolean
 local function setZoneState(state)
     if isInSafezone == state then return end
     isInSafezone = state
 
     if state then
-        TriggerServerEvent('enty_framework:server:setBucket', true)
+        TriggerServerEvent('pocus_framework:server:setBucket', true)
         SetEntityAlpha(cache.ped, 100, false)
         enablePvP(false)
-        TriggerEvent('enty_framework:client:zoneEntered')
+        TriggerEvent('pocus_framework:client:zoneEntered')
     else
-        TriggerServerEvent('enty_framework:server:setBucket', false)
+        TriggerServerEvent('pocus_framework:server:setBucket', false)
         SetEntityAlpha(cache.ped, 255, false)
         enablePvP(true)
-        TriggerEvent('enty_framework:client:zoneExited')
+        TriggerEvent('pocus_framework:client:zoneExited')
     end
 end
 

@@ -1,4 +1,29 @@
+---@class HairMenuValueOption
+---@field label integer|string
+---@field value integer
+
+---@class HairMenuBackOption
+---@field label string
+---@field description string
+
+---@class HairMenuScrollOption
+---@field label string
+---@field values HairMenuValueOption[]
+---@field defaultIndex integer
+
+---@alias HairMenuOption HairMenuBackOption|HairMenuScrollOption
+
+---@class HairMenuData
+---@field id string
+---@field title string
+---@field position string
+---@field onSelected fun(selected: integer)
+---@field onSideScroll fun(selected: integer, scrollIndex: integer)
+---@field options HairMenuOption[]
+
+---@return HairMenuData
 local function hairStylesMenu()
+    ---@type HairMenuValueOption[]
     local hairstyle = {}
     for i = 1, Clothing.GetDrawableCount(Clothing.Components.HAIR), 1 do
         table.insert(hairstyle, {
@@ -6,6 +31,8 @@ local function hairStylesMenu()
             value = i,
         })
     end
+
+    ---@type HairMenuValueOption[]
     local hairColors = {}
     for t = 0, GetNumHairColors() - 1 do
         table.insert(hairColors, {
@@ -13,6 +40,8 @@ local function hairStylesMenu()
             value = t,
         })
     end
+
+    ---@type HairMenuData
     local data = {
         id = 'hair_menu',
         title = 'Hair Styling',
@@ -22,18 +51,23 @@ local function hairStylesMenu()
             print(('Hair menu selected: %s'):format(selected))
         end,
         onSideScroll = function(selected, scrollIndex)
-            local currentHair = Clothing.GetCurrentComponent(Clothing.Components
-                .HAIR)
+            local currentHair = Clothing.GetCurrentComponent(Clothing.Components.HAIR)
 
             if selected == 2 then
-                SetPedComponentVariation(PlayerPedId(), Clothing.Components.HAIR,
-                    scrollIndex, currentHair.texture, currentHair.palette)
+                SetPedComponentVariation(
+                    PlayerPedId(),
+                    Clothing.Components.HAIR,
+                    scrollIndex,
+                    math.floor(currentHair.texture),
+                    math.floor(currentHair.palette)
+                )
             elseif selected == 3 then
-                SetPedHeadBlendData(PlayerPedId(), 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                    e)
-                SetPedHairColor(PlayerPedId(),
+                SetPedHeadBlendData(PlayerPedId(), 0, 0, 0, 0, 0, 0, 0, 0, 0, e)
+                SetPedHairColor(
+                    PlayerPedId(),
                     hairColors[scrollIndex or 1].value,
-                    GetPedHairHighlightColor(ped))
+                    GetPedHairHighlightColor(ped)
+                )
             end
         end,
         options = {
@@ -44,16 +78,16 @@ local function hairStylesMenu()
             {
                 label = 'Hair Style',
                 values = hairstyle,
-                defaultIndex = Clothing.GetCurrentComponent(Clothing.Components
-                    .HAIR).drawable,
+                defaultIndex = math.floor(Clothing.GetCurrentComponent(Clothing.Components.HAIR).drawable),
             },
             {
                 label = 'Hair Color',
                 values = hairColors,
-                defaultIndex = GetPedHairColor(cache.ped) > 0 or 1,
+                defaultIndex = math.floor(math.max(GetPedHairColor(cache.ped) + 1, 1)),
             },
         },
     }
+
     return data
 end
 
