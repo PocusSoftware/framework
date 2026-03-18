@@ -33,8 +33,8 @@ Clothing.Variations = {
 ---@return number
 function Clothing.GetDrawableCount(componentId)
     local count = 0
-    for i = 0, GetNumberOfPedDrawableVariations(cache.ped, componentId), 1 do
-        if IsPedComponentVariationValid(cache.ped, componentId, i, _) then
+    for i = 0, GetNumberOfPedDrawableVariations(elib.cache.ped, componentId), 1 do
+        if IsPedComponentVariationValid(elib.cache.ped, componentId, i, _) then
             count = count + 1
         end
     end
@@ -46,8 +46,8 @@ end
 ---@return number
 function Clothing.GetTextureCount(componentId, drawableId)
     local count = 0
-    for i = 0, GetNumberOfPedDrawableVariations(cache.ped, componentId), 1 do
-        if IsPedComponentVariationValid(cache.ped, componentId, drawableId, i) then
+    for i = 0, GetNumberOfPedDrawableVariations(elib.cache.ped, componentId), 1 do
+        if IsPedComponentVariationValid(elib.cache.ped, componentId, drawableId, i) then
             count = count + 1
         end
     end
@@ -57,23 +57,23 @@ end
 ---@param propId integer
 ---@return number
 function Clothing.GetPropDrawableCount(propId)
-    return GetNumberOfPedPropDrawableVariations(cache.ped, propId)
+    return GetNumberOfPedPropDrawableVariations(elib.cache.ped, propId)
 end
 
 ---@param propId integer
 ---@param drawableId integer
 ---@return number
 function Clothing.GetPropTextureCount(propId, drawableId)
-    return GetNumberOfPedPropTextureVariations(cache.ped, propId, drawableId)
+    return GetNumberOfPedPropTextureVariations(elib.cache.ped, propId, drawableId)
 end
 
 ---@param componentId integer
 ---@return { drawable: number, texture: number, palette: number }
 function Clothing.GetCurrentComponent(componentId)
     return {
-        drawable = GetPedDrawableVariation(cache.ped, componentId),
-        texture = GetPedTextureVariation(cache.ped, componentId),
-        palette = GetPedPaletteVariation(cache.ped, componentId),
+        drawable = GetPedDrawableVariation(elib.cache.ped, componentId),
+        texture = GetPedTextureVariation(elib.cache.ped, componentId),
+        palette = GetPedPaletteVariation(elib.cache.ped, componentId),
     }
 end
 
@@ -81,7 +81,7 @@ end
 ---@return { drawable: number, texture: number }
 function Clothing.GetCurrentProp(propId)
     return {
-        drawable = GetPedPropIndex(cache.ped, propId),
-        texture = GetPedPropTextureIndex(cache.ped, propId),
+        drawable = GetPedPropIndex(elib.cache.ped, propId),
+        texture = GetPedPropTextureIndex(elib.cache.ped, propId),
     }
 end

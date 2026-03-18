@@ -18,7 +18,7 @@ local isInSafezone = false
 
 ---@param state boolean
 local function enablePvP(state)
-    SetCanAttackFriendly(cache.ped, state, false)
+    SetCanAttackFriendly(elib.cache.ped, state, false)
     NetworkSetFriendlyFireOption(state)
 end
 
@@ -29,12 +29,12 @@ local function setZoneState(state)
 
     if state then
         TriggerServerEvent('pocus_framework:server:setBucket', true)
-        SetEntityAlpha(cache.ped, 100, false)
+        SetEntityAlpha(elib.cache.ped, 100, false)
         enablePvP(false)
         TriggerEvent('pocus_framework:client:zoneEntered')
     else
         TriggerServerEvent('pocus_framework:server:setBucket', false)
-        SetEntityAlpha(cache.ped, 255, false)
+        SetEntityAlpha(elib.cache.ped, 255, false)
         enablePvP(true)
         TriggerEvent('pocus_framework:client:zoneExited')
     end
@@ -54,7 +54,7 @@ end
 
 CreateThread(function()
     Wait(1000)
-    local pedCoords = GetEntityCoords(cache.ped)
+    local pedCoords = GetEntityCoords(elib.cache.ped)
     local zoneCoords = SharedConfig.Safezone.coords
     local distance = #(pedCoords - vector3(zoneCoords.x, zoneCoords.y, zoneCoords.z))
     setZoneState(distance <= SharedConfig.Safezone.scale)

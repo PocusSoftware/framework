@@ -22,4 +22,7 @@ shared_scripts {
 files { 'client/**/*' }
 
 server_scripts { '@oxmysql/lib/MySQL.lua', 'server/**/*' }
-client_scripts { 'client/**/*' }
+client_scripts {
+    'lib/keybinds.lua',
+    'client/**/*',
+}
