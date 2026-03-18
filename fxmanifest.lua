@@ -15,6 +15,8 @@ dependencies { '/server:7290', '/onesync', 'ox_lib' }
 
 shared_scripts {
     'lib/lib.lua',
+    'lib/require.lua',
+    'lib/cache.lua',
     '@ox_lib/init.lua',
     'shared/**/*',
 }

@@ -1,23 +1,28 @@
-if rawget(_G, '__pocus_framework_require_loaded') then return end
-_G.__pocus_framework_require_loaded = true
-
-local internal = assert(rawget(_G, '__pocus_framework_internal'), 'pocus framework internals are not initialized')
-local context = internal.getContext()
-local state = context.state
-state.moduleCache = state.moduleCache or {}
-state.moduleState = state.moduleState or {}
-
-local elib = context.elib
-local resourceName = context.resourceName
-local moduleCache = state.moduleCache
-local moduleState = state.moduleState
+local LoadResourceFile = LoadResourceFile
+local elib = _G.elib
+local frameworkState = elib.__framework
+local resourceName = frameworkState.resourceName
+local moduleCache = frameworkState.moduleCache
+local moduleState = frameworkState.moduleState
 
 local function normalizeModulePath(modulePath)
     return ('%s.lua'):format(modulePath:gsub('%.', '/'))
 end
 
 local function loadModuleChunk(filePath)
-    return internal.loadLibraryChunk(filePath, 4)
+    local fileData = LoadResourceFile(resourceName, filePath)
+    if not fileData then
+        error(('Library file not found at %s'):format(filePath), 4)
+    end
+
+    local chunk, err = load(fileData, ('@@%s/%s'):format(resourceName, filePath), 't', setmetatable({}, {
+        __index = _G,
+    }))
+    if not chunk then
+        error(err, 4)
+    end
+
+    return chunk
 end
 
 function elib.require(modulePath)
