@@ -124,36 +124,7 @@ end
 
 local function saveAppearance()
     local playerPed = PlayerPedId()
-    local appearance = {
-        face = {
-            shape = GetPedHeadBlendData(playerPed),
-            features = {},
-            overlays = {},
-        },
-        hair = {
-            style = GetPedDrawableVariation(playerPed, 2),
-            color = GetPedHairColor(playerPed),
-            highlights = GetPedHairHighlightColor(playerPed),
-        },
-        body = {
-            torso = GetPedDrawableVariation(playerPed, 3),
-            legs = GetPedDrawableVariation(playerPed, 4),
-            bags = GetPedDrawableVariation(playerPed, 5),
-            shoes = GetPedDrawableVariation(playerPed, 6),
-            accessories = GetPedDrawableVariation(playerPed, 7),
-            undershirt = GetPedDrawableVariation(playerPed, 8),
-            bodyArmor = GetPedDrawableVariation(playerPed, 9),
-            decals = GetPedDrawableVariation(playerPed, 10),
-            tops = GetPedDrawableVariation(playerPed, 11),
-        },
-        props = {
-            hats = GetPedPropIndex(playerPed, 0),
-            glasses = GetPedPropIndex(playerPed, 1),
-            ears = GetPedPropIndex(playerPed, 2),
-            watches = GetPedPropIndex(playerPed, 6),
-            bracelets = GetPedPropIndex(playerPed, 7),
-        },
-    }
+    local appearance = Clothing.CaptureAppearance(playerPed)
 
     TriggerServerEvent('pocus_framework:server:saveAppearance', appearance)
 end

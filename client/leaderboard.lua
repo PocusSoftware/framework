@@ -6,14 +6,6 @@ local LEADERBOARD_ANIM_NAME = 'base'
 local GAMER_TAG_DISTANCE = 20
 local LOAD_TIMEOUT = 5000
 
-local PROP_MAPPING = {
-    { key = 'hats', index = 0 },
-    { key = 'glasses', index = 1 },
-    { key = 'ears', index = 2 },
-    { key = 'watches', index = 6 },
-    { key = 'bracelets', index = 7 },
-}
-
 local inZone = false
 local leaderboardData = { kills = {}, deaths = {} }
 local leaderboardPeds = {}
@@ -116,36 +108,7 @@ end
 ---@param ped integer
 local function applyAppearanceToPed(appearance, ped)
     if not appearance or not ped then return end
-
-    if appearance.hair then
-        SetPedHeadBlendData(ped, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
-        SetPedComponentVariation(ped, 2, appearance.hair.style, 0, 0)
-        SetPedHairColor(ped, appearance.hair.color, appearance.hair.highlights)
-    end
-
-    if appearance.body then
-        SetPedComponentVariation(ped, 3, appearance.body.torso, 0, 0)
-        SetPedComponentVariation(ped, 4, appearance.body.legs, 0, 0)
-        SetPedComponentVariation(ped, 5, appearance.body.bags, 0, 0)
-        SetPedComponentVariation(ped, 6, appearance.body.shoes, 0, 0)
-        SetPedComponentVariation(ped, 7, appearance.body.accessories, 0, 0)
-        SetPedComponentVariation(ped, 8, appearance.body.undershirt, 0, 0)
-        SetPedComponentVariation(ped, 9, appearance.body.bodyArmor, 0, 0)
-        SetPedComponentVariation(ped, 10, appearance.body.decals, 0, 0)
-        SetPedComponentVariation(ped, 11, appearance.body.tops, 0, 0)
-    end
-
-    if not appearance.props then return end
-
-    for i = 1, #PROP_MAPPING do
-        local prop = PROP_MAPPING[i]
-        local value = appearance.props[prop.key]
-        if value and value >= 0 then
-            SetPedPropIndex(ped, prop.index, value, 0, true)
-        else
-            ClearPedProp(ped, prop.index)
-        end
-    end
+    Clothing.ApplyAppearance(appearance, ped)
 end
 
 ---@param type string

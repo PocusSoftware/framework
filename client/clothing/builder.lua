@@ -1,8 +1,6 @@
 local ClothingMenuBuilder = {}
 
----@class OptionItem
----@field label string|integer
----@field value integer
+---@alias OptionItem ClothingComponentOption|ClothingPropOption
 
 ---@class MenuOption
 ---@field label string
@@ -98,39 +96,15 @@ local COMPONENT_CONFIGS = {
 
 ---@param propId integer
 ---@param noLabel string
----@return OptionItem[]
+---@return ClothingPropOption[]
 local function buildPropOptions(propId, noLabel)
-    local options = {}
-    local optionsSize = 0
-    local maxDrawables = Clothing.GetPropDrawableCount(propId) - 1
-
-    for i = -1, maxDrawables do
-        optionsSize = optionsSize + 1
-        options[optionsSize] = {
-            label = i == -1 and noLabel or i,
-            value = i,
-        }
-    end
-
-    return options
+    return Clothing.BuildPropOptions(propId, noLabel, PlayerPedId())
 end
 
 ---@param componentId integer
----@return OptionItem[]
+---@return ClothingComponentOption[]
 local function buildComponentOptions(componentId)
-    local options = {}
-    local optionsSize = 0
-    local maxDrawables = Clothing.GetDrawableCount(componentId) - 1
-
-    for i = 0, maxDrawables do
-        optionsSize = optionsSize + 1
-        options[optionsSize] = {
-            label = i,
-            value = i,
-        }
-    end
-
-    return options
+    return Clothing.BuildComponentOptions(componentId, PlayerPedId())
 end
 
 ---@param config PropConfig
@@ -149,12 +123,21 @@ local function createPropMenu(config)
             print(('%s menu selected: %s'):format(configTitle, selected))
         end,
         onSideScroll = function(_, scrollIndex)
-            local selectedValue = options[scrollIndex + 1].value
-            if selectedValue >= 0 then
-                SetPedPropIndex(PlayerPedId(), configPropId, selectedValue, 0, true)
-            else
-                ClearPedProp(PlayerPedId(), configPropId)
+            local selectedOption = options[scrollIndex + 1]
+            if not selectedOption then return end
+            local selectedValue = selectedOption.value
+
+            if selectedValue.drawable >= 0 then
+                local currentProp = Clothing.GetCurrentProp(configPropId, PlayerPedId())
+                Clothing.ApplyProp(PlayerPedId(), configPropId, {
+                    collection = selectedValue.collection,
+                    drawable = selectedValue.drawable,
+                    texture = math.floor(currentProp.texture),
+                })
+                return
             end
+
+            Clothing.ApplyProp(PlayerPedId(), configPropId, selectedValue)
         end,
         options = {
             {
@@ -164,7 +147,7 @@ local function createPropMenu(config)
             {
                 label = configTitle,
                 values = options,
-                defaultIndex = Clothing.GetCurrentProp(configPropId).drawable,
+                defaultIndex = Clothing.FindOptionIndex(options, Clothing.GetCurrentProp(configPropId, PlayerPedId())),
             },
         },
     }
@@ -187,9 +170,17 @@ local function createComponentMenu(config)
             print(('%s menu selected: %s'):format(configTitle, selected))
         end,
         onSideScroll = function(_, scrollIndex)
-            local currentComponent = Clothing.GetCurrentComponent(configComponentId)
-            SetPedComponentVariation(PlayerPedId(), configComponentId,
-                scrollIndex, math.floor(currentComponent.texture), math.floor(currentComponent.palette))
+            local selectedOption = options[scrollIndex + 1]
+            if not selectedOption then return end
+            local selectedValue = selectedOption.value
+
+            local currentComponent = Clothing.GetCurrentComponent(configComponentId, PlayerPedId())
+            Clothing.ApplyComponent(PlayerPedId(), configComponentId, {
+                collection = selectedValue.collection,
+                drawable = selectedValue.drawable,
+                texture = math.floor(currentComponent.texture),
+                palette = math.floor(currentComponent.palette),
+            })
         end,
         options = {
             {
@@ -199,7 +190,7 @@ local function createComponentMenu(config)
             {
                 label = configLabel,
                 values = options,
-                defaultIndex = Clothing.GetCurrentComponent(configComponentId).drawable,
+                defaultIndex = Clothing.FindOptionIndex(options, Clothing.GetCurrentComponent(configComponentId, PlayerPedId())),
             },
         },
     }
