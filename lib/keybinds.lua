@@ -1,6 +1,3 @@
-if rawget(_G, '__pocus_framework_keybinds_loaded') then return end
-_G.__pocus_framework_keybinds_loaded = true
-
 if IsDuplicityVersion() then return end
 
 local GetControlInstructionalButton = GetControlInstructionalButton
@@ -9,11 +6,10 @@ local RegisterCommand = RegisterCommand
 local RegisterKeyMapping = RegisterKeyMapping
 local INPUT_HASH_FLAG = 0x80000000
 
-local internal = assert(rawget(_G, '__pocus_framework_internal'), 'pocus framework internals are not initialized')
-local context = internal.getContext()
-local frameworkElib = context.elib
-local frameworkLib = context.lib
-local registeredKeybinds = internal.getRegistry('keybinds')
+local frameworkElib = _G.elib
+local frameworkState = frameworkElib.__framework
+local registeredKeybinds = frameworkState.registries.keybinds or {}
+frameworkState.registries.keybinds = registeredKeybinds
 
 local keybindState = {
     disabled = false,
@@ -70,5 +66,4 @@ local function addKeybind(options)
     return keybind
 end
 
-frameworkLib.addKeybind = addKeybind
 frameworkElib.addKeybind = addKeybind

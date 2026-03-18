@@ -1,6 +1,3 @@
-if rawget(_G, '__pocus_framework_cache_loaded') then return end
-_G.__pocus_framework_cache_loaded = true
-
 local CreateThread = CreateThread
 local GetPlayerServerId = GetPlayerServerId
 local GetSelectedPedWeapon = GetSelectedPedWeapon
@@ -9,18 +6,15 @@ local PlayerId = PlayerId
 local PlayerPedId = PlayerPedId
 local Wait = Wait
 
-local internal = assert(rawget(_G, '__pocus_framework_internal'), 'pocus framework internals are not initialized')
-local context = internal.getContext()
-local state = context.state
-if state.isServer == nil then
-    state.isServer = IsDuplicityVersion()
+local elib = _G.elib
+local frameworkState = elib.__framework
+if frameworkState.isServer == nil then
+    frameworkState.isServer = IsDuplicityVersion()
 end
-state.cacheListeners = state.cacheListeners or {}
 
-local elib = context.elib
-local resourceName = context.resourceName
-local isServer = state.isServer
-local cacheListeners = state.cacheListeners
+local resourceName = frameworkState.resourceName
+local isServer = frameworkState.isServer
+local cacheListeners = frameworkState.cacheListeners
 
 local function emitCacheChange(key, value, oldValue)
     local listeners = cacheListeners[key]
@@ -45,7 +39,6 @@ if isServer then
     }
 
     elib.cache = cache
-    _G.cache = cache
 
     function elib.onCache()
         return nil
@@ -63,7 +56,7 @@ else
     }
 
     cache.weapon = getSelectedWeapon(cache.ped)
-    _G.cache = cache
+    elib.cache = cache
 
     function elib.onCache(key, handler)
         if not cacheListeners[key] then
