@@ -9,7 +9,7 @@ local HEALTH_HIT_COLOR = { r = 222, g = 37, b = 232, a = 255 }
 local function handleEntityDamage(args)
     local victim = args[1]
     local attacker = args[2]
-    if attacker ~= cache.ped then return end
+    if attacker ~= elib.cache.ped then return end
     if victim == 0 then return end
 
     TriggerServerEvent('pocus_framework:server:EntityDamaged',

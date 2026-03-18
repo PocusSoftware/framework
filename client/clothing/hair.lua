@@ -83,7 +83,7 @@ local function hairStylesMenu()
             {
                 label = 'Hair Color',
                 values = hairColors,
-                defaultIndex = math.floor(math.max(GetPedHairColor(cache.ped) + 1, 1)),
+                defaultIndex = math.floor(math.max(GetPedHairColor(elib.cache.ped) + 1, 1)),
             },
         },
     }

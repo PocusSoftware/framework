@@ -59,14 +59,14 @@ end
 ---@param attachments WeaponAttachments
 local function applyWeaponAttachments(weaponHash, attachments)
     local weaponHashNum = math.floor(joaat(weaponHash))
-    if not HasPedGotWeapon(cache.ped, weaponHashNum, false) then return end
+    if not HasPedGotWeapon(elib.cache.ped, weaponHashNum, false) then return end
 
     local weaponAttachments = getWeaponAttachments(weaponHash)
     for _, attachmentData in pairs(weaponAttachments) do
         for _, attachment in pairs(attachmentData) do
             local componentHash = attachment.hash
-            if not HasPedGotWeaponComponent(cache.ped, weaponHashNum, componentHash) then return end
-            RemoveWeaponComponentFromPed(cache.ped, weaponHashNum, componentHash)
+            if not HasPedGotWeaponComponent(elib.cache.ped, weaponHashNum, componentHash) then return end
+            RemoveWeaponComponentFromPed(elib.cache.ped, weaponHashNum, componentHash)
         end
     end
 
@@ -75,14 +75,14 @@ local function applyWeaponAttachments(weaponHash, attachments)
             local componentHash = type(attachmentHash) == 'string' and
               math.floor(joaat(attachmentHash)) or attachmentHash
             if not DoesWeaponTakeWeaponComponent(weaponHashNum, componentHash) then return end
-            GiveWeaponComponentToPed(cache.ped, weaponHashNum, componentHash)
+            GiveWeaponComponentToPed(elib.cache.ped, weaponHashNum, componentHash)
         end
     end
 end
 
 ---@param weaponHash string
 local function handleAttachmentUpdate(weaponHash)
-    local currentWeapon = GetSelectedPedWeapon(cache.ped)
+    local currentWeapon = GetSelectedPedWeapon(elib.cache.ped)
     local weaponHashNum = math.floor(joaat(weaponHash))
     if currentWeapon == weaponHashNum then
         ---@type WeaponData|false
@@ -309,8 +309,8 @@ RegisterNetEvent('pocus_framework:client:receiveWeapons', function(weapons)
         end
 
         local weaponHashNum = math.floor(joaat(weaponHash))
-        if not HasPedGotWeapon(cache.ped, weaponHashNum, false) then
-            GiveWeaponToPed(cache.ped, weaponHashNum, 255, false, false)
+        if not HasPedGotWeapon(elib.cache.ped, weaponHashNum, false) then
+            GiveWeaponToPed(elib.cache.ped, weaponHashNum, 255, false, false)
         end
 
         if weapon.attachments then
@@ -328,7 +328,7 @@ elib.onCache('weapon', function(weaponHash)
     if not weaponHash then return end
 
     if weaponHash ~= `WEAPON_UNARMED` and weaponHash ~= 0 then
-        SetPedInfiniteAmmo(cache.ped, true, weaponHash)
+        SetPedInfiniteAmmo(elib.cache.ped, true, weaponHash)
     end
 
     for hash, weapon in pairs(playerWeapons) do
