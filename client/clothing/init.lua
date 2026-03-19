@@ -202,6 +202,6 @@ end)
 
 RegisterNetEvent('pocus_framework:client:playerSpawned', function()
     local invoking = GetInvokingResource()
-    if invoking and invoking ~= cache.resource then return end
+    if invoking and invoking ~= elib.cache.resource then return end
     requestAndApplyAppearance(true)
 end)

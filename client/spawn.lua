@@ -12,7 +12,7 @@ local deathTime = nil
 local isSpawning = false
 
 local function freezePlayer()
-    local playerId, ped = cache.playerId, PlayerPedId()
+    local playerId, ped = elib.cache.playerId, PlayerPedId()
     SetPlayerControl(playerId, false, 1)
     SetEntityVisible(ped, false, false)
     SetEntityCollision(ped, false, false)
@@ -23,7 +23,7 @@ end
 
 
 local function unfreezePlayer()
-    local playerId, ped = cache.playerId, PlayerPedId()
+    local playerId, ped = elib.cache.playerId, PlayerPedId()
     SetPlayerControl(playerId, true, 1)
     SetEntityVisible(ped, true, false)
     SetEntityAlpha(ped, 255, false)
@@ -71,7 +71,7 @@ local function spawnPlayer()
         return
     end
 
-    SetPlayerModel(cache.playerId, SPAWN_MODEL)
+    SetPlayerModel(elib.cache.playerId, SPAWN_MODEL)
     SetModelAsNoLongerNeeded(SPAWN_MODEL)
 
     local playerPed = awaitPlayerPed(SPAWN_MODEL --[[@as integer]])
@@ -102,7 +102,7 @@ end
 
 ---@param resourceName string
 local function onResourceStart(resourceName)
-    if resourceName ~= cache.resource then return end
+    if resourceName ~= elib.cache.resource then return end
     spawnPlayer()
 end
 
@@ -113,8 +113,8 @@ local function onGameEvent(event, data)
 
     local victim = data[1]
     local victimKilled = data[6]
-    if victim ~= cache.ped or not victimKilled or deathTime then return end
-    if not IsEntityDead(cache.ped) then return end
+    if victim ~= elib.cache.ped or not victimKilled or deathTime then return end
+    if not IsEntityDead(elib.cache.ped) then return end
 
     deathTime = GetGameTimer()
 
@@ -128,7 +128,7 @@ end
 
 
 local function killSelf()
-    SetEntityHealth(cache.ped, 0)
+    SetEntityHealth(elib.cache.ped, 0)
 end
 
 AddEventHandler('onClientResourceStart', onResourceStart)

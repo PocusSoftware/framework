@@ -12,11 +12,11 @@ end)
 
 CreateThread(function()
     while true do
-        if IsPedInAnyVehicle(cache.ped, false) or IsPedFalling(cache.ped) then
-            SetPedCanRagdoll(cache.ped, true)
+        if IsPedInAnyVehicle(elib.cache.ped, false) or IsPedFalling(elib.cache.ped) then
+            SetPedCanRagdoll(elib.cache.ped, true)
             Wait(10000)
         else
-            SetPedCanRagdoll(cache.ped, false)
+            SetPedCanRagdoll(elib.cache.ped, false)
         end
         Wait(100)
     end
