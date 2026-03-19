@@ -6,43 +6,44 @@ local RegisterCommand = RegisterCommand
 local RegisterKeyMapping = RegisterKeyMapping
 local INPUT_HASH_FLAG = 0x80000000
 
-local frameworkElib = _G.elib
-local frameworkState = frameworkElib.__framework
-local registeredKeybinds = frameworkState.registries.keybinds or {}
-frameworkState.registries.keybinds = registeredKeybinds
+local elib = _G.elib
+local registeredKeybinds = {}
 
-local keybindState = {
+local keybindProto = {
     disabled = false,
     isPressed = false,
     defaultKey = '',
     defaultMapper = 'keyboard',
 }
 
-function keybindState:__index(index)
-    return index == 'currentKey' and self:getCurrentKey() or keybindState[index]
-end
-
-function keybindState:getCurrentKey()
+function keybindProto:getCurrentKey()
     return GetControlInstructionalButton(0, self.hash, true):sub(3)
 end
 
-function keybindState:isControlPressed()
+function keybindProto:isControlPressed()
     return self.isPressed
 end
 
-function keybindState:disable(toggle)
+function keybindProto:disable(toggle)
     self.disabled = toggle
 end
 
----@param options table
----@return table
+local keybindMeta = {
+    __index = function(self, key)
+        if key == 'currentKey' then
+            return keybindProto.getCurrentKey(self)
+        end
+        return keybindProto[key]
+    end,
+}
+
 local function addKeybind(options)
     if registeredKeybinds[options.name] then
-        error(('Keybind "%s" is already registered'):format(options.name), 2)
+        error(('keybind "%s" is already registered'):format(options.name), 2)
     end
 
     options.hash = joaat('+' .. options.name) | INPUT_HASH_FLAG
-    local keybind = setmetatable(options, keybindState)
+    local keybind = setmetatable(options, keybindMeta)
     registeredKeybinds[keybind.name] = keybind
 
     RegisterCommand(('+' .. keybind.name), function()
@@ -66,4 +67,4 @@ local function addKeybind(options)
     return keybind
 end
 
-frameworkElib.addKeybind = addKeybind
+elib.addKeybind = addKeybind

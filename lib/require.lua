@@ -1,54 +1,46 @@
 local LoadResourceFile = LoadResourceFile
 local elib = _G.elib
-local frameworkState = elib.__framework
-local resourceName = frameworkState.resourceName
-local moduleCache = frameworkState.moduleCache
-local moduleState = frameworkState.moduleState
+local resourceName = elib.resourceName
+local moduleCache = {}
+local moduleState = {}
 
 local function normalizeModulePath(modulePath)
     return ('%s.lua'):format(modulePath:gsub('%.', '/'))
 end
 
-local function loadModuleChunk(filePath)
-    local fileData = LoadResourceFile(resourceName, filePath)
-    if not fileData then
-        error(('Library file not found at %s'):format(filePath), 4)
+local function loadModule(filePath)
+    local data = LoadResourceFile(resourceName, filePath)
+    if not data then
+        error(('module not found: %s'):format(filePath), 2)
     end
 
-    local chunk, err = load(fileData, ('@@%s/%s'):format(resourceName, filePath), 't', setmetatable({}, {
-        __index = _G,
-    }))
+    local chunk, err = load(data, ('@@%s/%s'):format(resourceName, filePath))
     if not chunk then
-        error(err, 4)
+        error(err, 2)
     end
 
     return chunk
 end
 
 function elib.require(modulePath)
-    local cachedModule = moduleCache[modulePath]
-    if cachedModule ~= nil then
-        return cachedModule
-    end
+    local cached = moduleCache[modulePath]
+    if cached ~= nil then return cached end
 
     if moduleState[modulePath] == 'loading' then
-        error(('Circular dependency detected while loading %s'):format(modulePath), 2)
+        error(('circular dependency detected: %s'):format(modulePath), 2)
     end
 
     local filePath = normalizeModulePath(modulePath)
-
     moduleState[modulePath] = 'loading'
 
-    local ok, chunkOrErr = pcall(loadModuleChunk, filePath)
+    local ok, chunk = pcall(loadModule, filePath)
     if not ok then
         moduleState[modulePath] = nil
-        error(('Failed to load module %s from %s: %s'):format(modulePath, ('@@%s/%s'):format(resourceName, filePath), chunkOrErr), 2)
+        error(chunk, 2)
     end
 
-    local result = chunkOrErr()
-    if result == nil then
-        result = true
-    end
+    local result = chunk()
+    if result == nil then result = true end
 
     moduleState[modulePath] = 'loaded'
     moduleCache[modulePath] = result
