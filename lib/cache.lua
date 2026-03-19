@@ -1,20 +1,14 @@
 local CreateThread = CreateThread
 local GetPlayerServerId = GetPlayerServerId
 local GetSelectedPedWeapon = GetSelectedPedWeapon
-local IsDuplicityVersion = IsDuplicityVersion
 local PlayerId = PlayerId
 local PlayerPedId = PlayerPedId
 local Wait = Wait
 
 local elib = _G.elib
-local frameworkState = elib.__framework
-if frameworkState.isServer == nil then
-    frameworkState.isServer = IsDuplicityVersion()
-end
-
-local resourceName = frameworkState.resourceName
-local isServer = frameworkState.isServer
-local cacheListeners = frameworkState.cacheListeners
+local resourceName = elib.resourceName
+local isServer = elib.isServer
+local cacheListeners = {}
 
 local function emitCacheChange(key, value, oldValue)
     local listeners = cacheListeners[key]
