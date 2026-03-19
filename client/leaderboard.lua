@@ -220,7 +220,7 @@ AddEventHandler('pocus_framework:client:zoneExited', function()
 end)
 
 AddEventHandler('onResourceStop', function(resourceName)
-    if resourceName ~= cache.resource then return end
+    if resourceName ~= elib.cache.resource then return end
     cleanupLeaderboard()
 end)
 

@@ -71,16 +71,16 @@ end
 local function stopRadioAnimation()
     radioAnimation.isPlaying = false
 
-    if not IsEntityPlayingAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then return end
+    if not IsEntityPlayingAnim(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then return end
 
-    StopAnimTask(cache.ped, radioAnimation.animDict, radioAnimation.animName, 1.0)
+    StopAnimTask(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 1.0)
 end
 
 
 local function playRadioAnimation()
     lib.requestAnimDict(radioAnimation.animDict)
     radioAnimation.isPlaying = true
-    TaskPlayAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
+    TaskPlayAnim(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
 end
 
 
@@ -95,8 +95,8 @@ end
 CreateThread(function()
     while true do
         if radioAnimation.isPlaying then
-            if not IsEntityPlayingAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then
-                TaskPlayAnim(cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
+            if not IsEntityPlayingAnim(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then
+                TaskPlayAnim(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
             end
             Wait(200)
         else
@@ -158,14 +158,14 @@ end
 
 -- Keybinds
 
-lib.addKeybind({
+elib.addKeybind({
     name = 'radio_animation',
     description = 'Toggle Radio animation',
     defaultKey = 'F',
     onPressed = toggleRadioAnimation,
 })
 
-lib.addKeybind({
+elib.addKeybind({
     name = 'open_settings',
     description = 'Open settings menu',
     defaultKey = 'F3',

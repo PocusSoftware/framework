@@ -90,7 +90,7 @@ local function enterClothingMode()
     local playerPed = PlayerPedId()
     originalPosition = GetEntityCoords(playerPed)
 
-    TriggerServerEvent('pocus_framework:server:setCustomBucket', cache.serverId + 10)
+    TriggerServerEvent('pocus_framework:server:setCustomBucket', elib.cache.serverId + 10)
     SetEntityCoords(playerPed, Config.ClothingMenu.coords.x, Config.ClothingMenu.coords.y, Config.ClothingMenu.coords.z, false, false, false, true)
     SetEntityHeading(playerPed, Config.ClothingMenu.coords.w)
 

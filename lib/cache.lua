@@ -1,21 +1,14 @@
-if rawget(_G, '__pocus_framework_cache_loaded') then return end
-_G.__pocus_framework_cache_loaded = true
+local CreateThread = CreateThread
+local GetPlayerServerId = GetPlayerServerId
+local GetSelectedPedWeapon = GetSelectedPedWeapon
+local PlayerId = PlayerId
+local PlayerPedId = PlayerPedId
+local Wait = Wait
 
-local state = rawget(_G, '__pocus_framework_state') or {}
-state.elib = rawget(_G, 'elib') or state.elib or {}
-state.resourceName = state.resourceName or GetCurrentResourceName()
-if state.isServer == nil then
-    state.isServer = IsDuplicityVersion()
-end
-state.cacheListeners = state.cacheListeners or {}
-
-_G.__pocus_framework_state = state
-_G.elib = state.elib
-
-local elib = state.elib
-local resourceName = state.resourceName
-local isServer = state.isServer
-local cacheListeners = state.cacheListeners
+local elib = _G.elib
+local resourceName = elib.resourceName
+local isServer = elib.isServer
+local cacheListeners = {}
 
 local function emitCacheChange(key, value, oldValue)
     local listeners = cacheListeners[key]
@@ -35,14 +28,20 @@ local function setCacheValue(cacheTable, key, value)
 end
 
 if isServer then
-    _G.cache = {
+    local cache = {
         resource = resourceName,
     }
+
+    elib.cache = cache
 
     function elib.onCache()
         return nil
     end
 else
+    local function getSelectedWeapon(ped)
+        return ped ~= 0 and GetSelectedPedWeapon(ped) or nil
+    end
+
     local cache = {
         ped = PlayerPedId(),
         playerId = PlayerId(),
@@ -50,8 +49,8 @@ else
         serverId = GetPlayerServerId(PlayerId()),
     }
 
-    cache.weapon = cache.ped ~= 0 and GetSelectedPedWeapon(cache.ped) or nil
-    _G.cache = cache
+    cache.weapon = getSelectedWeapon(cache.ped)
+    elib.cache = cache
 
     function elib.onCache(key, handler)
         if not cacheListeners[key] then
@@ -62,12 +61,12 @@ else
         return handler
     end
 
-    CreateThread(function()
+    local function trackCacheState()
         while true do
             local playerId = PlayerId()
             local ped = PlayerPedId()
             local serverId = GetPlayerServerId(playerId)
-            local weapon = ped ~= 0 and GetSelectedPedWeapon(ped) or nil
+            local weapon = getSelectedWeapon(ped)
 
             setCacheValue(cache, 'playerId', playerId)
             setCacheValue(cache, 'serverId', serverId)
@@ -76,5 +75,7 @@ else
 
             Wait(100)
         end
-    end)
+    end
+
+    CreateThread(trackCacheState)
 end

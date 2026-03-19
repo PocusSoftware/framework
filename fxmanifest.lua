@@ -15,6 +15,8 @@ dependencies { '/server:7290', '/onesync', 'ox_lib' }
 
 shared_scripts {
     'lib/lib.lua',
+    'lib/require.lua',
+    'lib/cache.lua',
     '@ox_lib/init.lua',
     'shared/**/*',
 }
@@ -22,4 +24,7 @@ shared_scripts {
 files { 'client/**/*' }
 
 server_scripts { '@oxmysql/lib/MySQL.lua', 'server/**/*' }
-client_scripts { 'client/**/*' }
+client_scripts {
+    'lib/keybinds.lua',
+    'client/**/*',
+}

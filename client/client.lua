@@ -7,7 +7,7 @@ local HUD_COLOR_INDEX = {
 CreateThread(function()
     while true do
         Wait(1200)
-        SetPlayerStamina(cache.playerId, 100.0)
+        SetPlayerStamina(elib.cache.playerId, 100.0)
     end
 end)
 
@@ -16,7 +16,7 @@ CreateThread(function()
     SetDeepOceanScaler(0.0)
     SetPlayerRockstarEditorDisabled(true)
     NetworkSetLocalPlayerSyncLookAt(true)
-    local coords = GetEntityCoords(cache.ped)
+    local coords = GetEntityCoords(elib.cache.ped)
 
     RemoveDecalsInRange(coords.x, coords.y, coords.z, 50.0)
     ReplaceHudColourWithRgba(HUD_COLOR_INDEX.pauseMenu1, 255, 182, 193, 200)

@@ -46,7 +46,7 @@ local function setHealth()
         anim = { dict = 'anim@heists@narcotics@funding@gang_idle', clip = 'gang_chatting_idle01' },
         prop = { model = `prop_ld_health_pack`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
     }, function()
-        SetEntityHealth(cache.ped, GetEntityMaxHealth(cache.ped))
+        SetEntityHealth(elib.cache.ped, GetEntityMaxHealth(elib.cache.ped))
     end)
 end
 
@@ -61,18 +61,18 @@ local function setArmour()
         anim = { dict = 'oddjobs@basejump@ig_15', clip = 'puton_parachute' },
         prop = { model = `prop_bodyarmour_03`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
     }, function()
-        SetPedArmour(cache.ped, GetPlayerMaxArmour(PlayerId()))
+        SetPedArmour(elib.cache.ped, GetPlayerMaxArmour(PlayerId()))
     end)
 end
 
-lib.addKeybind({
+elib.addKeybind({
     name = 'health',
     description = 'Use Medkit',
     defaultKey = 'F1',
     onPressed = setHealth,
 })
 
-lib.addKeybind({
+elib.addKeybind({
     name = 'armour',
     description = 'Use Armour',
     defaultKey = 'F2',
