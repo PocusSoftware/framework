@@ -8,10 +8,13 @@ charset = utf-8
 trim_trailing_whitespace = true
 insert_final_newline = true
 
-[*.{lua,sql}]
+[*.sql]
 indent_size = 4
 
-[*.lua] # see https://github.com/CppCXY/EmmyLuaCodeStyle
+# see https://github.com/CppCXY/EmmyLuaCodeStyle
+[*.lua]
+indent_size = 4
+
 # [basic]
 quote_style = single
 table_separator_style = comma
@@ -57,7 +60,8 @@ align_continuous_similar_call_args = false
 align_continuous_inline_comment = false
 
 # [indent]
-never_indent_before_if_condition = true # will be overriden to true if align_if_branch is true
+# will be overriden to true if align_if_branch is true
+never_indent_before_if_condition = true
 never_indent_comment_on_if_branch = true
 keep_indents_on_empty_lines = false
 allow_non_indented_comments = false
