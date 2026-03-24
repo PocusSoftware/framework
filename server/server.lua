@@ -1,6 +1,18 @@
 local dbFunctions = elib.require('server.database.functions')
 local dbServer = elib.require('server.database.server')
 
+-- add_ace group.admin command.setgroup allow
+elib.addCommand('setgroup', {
+    restricted = true,
+    params = {
+        { name = 'targetId', type = 'playerId' },
+        { name = 'group', type = 'string' },
+    },
+}, function(_, args)
+    elib.ace.setPrincipal(args.targetId, ('group.%s'):format(args.group))
+    print(('Set player %d to group %s'):format(args.targetId, args.group))
+end)
+
 AddEventHandler('playerJoining', function(source)
     local src = source
     if not dbFunctions.GetPermanentIdNoAutoInsert(src) then
