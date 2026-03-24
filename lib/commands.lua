@@ -22,9 +22,7 @@ if elib.isServer then
     ---@param restricted boolean|string|string[]|nil
     ---@return boolean
     local function isAllowed(source, restricted)
-        -- boolean true is enforced natively by RegisterCommand; false/nil = open to all
         if not restricted or type(restricted) == 'boolean' then return true end
-        -- console always bypasses manual ACE checks
         if source == 0 then return true end
 
         if type(restricted) == 'string' then
@@ -80,7 +78,6 @@ if elib.isServer then
         return true, args
     end
 
-    ---Registers a server-side command. `commandName` may be a single name or a list of aliases.
     ---@param commandName string|string[]
     ---@param properties CommandProperties|false|fun(source: integer, args: table, raw: string)
     ---@param cb? fun(source: integer, args: table, raw: string)
@@ -124,7 +121,6 @@ if elib.isServer then
         end
     end
 else
-    ---Registers a client-side command (intended for use with keybinds).
     ---@param commandName string
     ---@param cb fun()
     function elib.addCommand(commandName, cb)
