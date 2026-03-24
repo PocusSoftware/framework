@@ -111,8 +111,8 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
     if not playerWeapons[weaponHash] then return false end
 
     if playerWeapons[weaponHash].ownedAttachments and
-      playerWeapons[weaponHash].ownedAttachments[attachmentType] and
-      playerWeapons[weaponHash].ownedAttachments[attachmentType][tostring(attachmentHash)] then
+    playerWeapons[weaponHash].ownedAttachments[attachmentType] and
+    playerWeapons[weaponHash].ownedAttachments[attachmentType][tostring(attachmentHash)] then
         return false
     end
 
