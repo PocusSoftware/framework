@@ -1,16 +1,7 @@
-if not elib.isServer then return end
-
 local IsPlayerAceAllowed = IsPlayerAceAllowed
 local GetPlayerIdentifiers = GetPlayerIdentifiers
 local ExecuteCommand = ExecuteCommand
 local tostring = tostring
-
----@param source integer
----@return string|nil
-local function getPrimaryIdentifier(source)
-    local identifiers = GetPlayerIdentifiers(source)
-    return identifiers and identifiers[1]
-end
 
 local ace = {}
 
@@ -29,22 +20,26 @@ end
 
 ---@param source integer
 ---@param object string
----@param allow? boolean
-function ace.set(source, object, allow)
-    local identifier = getPrimaryIdentifier(source)
-    if not identifier then return end
-    local state = (allow == false) and 'deny' or 'allow'
-    ExecuteCommand(('add_ace identifier.%s %s %s'):format(identifier, object, state))
+function ace.set(source, object)
+    ExecuteCommand(('add_ace player.%s %s allow'):format(source, object))
+end
+
+---@param source integer
+---@param object string
+function ace.remove(source, object)
+    ExecuteCommand(('remove_ace player.%s %s allow'):format(source, object))
 end
 
 ---@param source integer
 ---@param group string
----@param add? boolean
-function ace.setPrincipal(source, group, add)
-    local identifier = getPrimaryIdentifier(source)
-    if not identifier then return end
-    local action = (add == false) and 'remove_principal' or 'add_principal'
-    ExecuteCommand(('%s identifier.%s %s'):format(action, identifier, group))
+function ace.setPrincipal(source, group)
+    ExecuteCommand(('add_principal player.%s %s'):format(source, group))
+end
+
+---@param source integer
+---@param group string
+function ace.removePrincipal(source, group)
+    ExecuteCommand(('remove_principal player.%s %s'):format(source, group))
 end
 
 elib.ace = ace
