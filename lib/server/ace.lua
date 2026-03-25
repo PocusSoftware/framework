@@ -33,7 +33,7 @@ end
 
 ---@param source integer
 ---@param group string
-function ace.setPrincipal(source, group)
+function ace.addPrincipal(source, group)
     ExecuteCommand(('add_principal player.%s %s'):format(source, group))
 end
 
