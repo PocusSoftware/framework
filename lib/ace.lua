@@ -3,6 +3,7 @@ local GetPlayerIdentifiers = GetPlayerIdentifiers
 local ExecuteCommand = ExecuteCommand
 local tostring = tostring
 
+local elib = _G.elib
 local ace = {}
 
 ---@param source integer

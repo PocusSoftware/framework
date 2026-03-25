@@ -1,8 +1,5 @@
-if IsDuplicityVersion() then return end
-
 local GetControlInstructionalButton = GetControlInstructionalButton
 local IsPauseMenuActive = IsPauseMenuActive
-local RegisterCommand = RegisterCommand
 local RegisterKeyMapping = RegisterKeyMapping
 local INPUT_HASH_FLAG = 0x80000000
 
@@ -46,17 +43,17 @@ local function addKeybind(options)
     local keybind = setmetatable(options, keybindMeta)
     registeredKeybinds[keybind.name] = keybind
 
-    RegisterCommand(('+' .. keybind.name), function()
+    elib.addCommand(('+' .. keybind.name), function()
         if keybind.disabled or IsPauseMenuActive() then return end
         keybind.isPressed = true
         if keybind.onPressed then keybind:onPressed() end
-    end, false)
+    end)
 
-    RegisterCommand(('-' .. keybind.name), function()
+    elib.addCommand(('-' .. keybind.name), function()
         if keybind.disabled or IsPauseMenuActive() then return end
         keybind.isPressed = false
         if keybind.onReleased then keybind:onReleased() end
-    end, false)
+    end)
 
     RegisterKeyMapping(('+' .. keybind.name), keybind.description, keybind.defaultMapper, keybind.defaultKey)
 
