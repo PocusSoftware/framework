@@ -1,6 +1,6 @@
 local dbLeaderboard = elib.require('server.database.leaderboard')
 
-local UPDATE_INTERVAL = 30000
+local UPDATE_INTERVAL <const> = 30000
 
 local function updateLeaderboards()
     GlobalState:set('leaderboards', {

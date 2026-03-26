@@ -1,10 +1,10 @@
 local Config = elib.require('client.config')
 
 local LEADERBOARD_MODEL = `mp_m_freemode_01`
-local LEADERBOARD_ANIM_DICT = 'amb@world_human_cheering@male_a'
-local LEADERBOARD_ANIM_NAME = 'base'
-local GAMER_TAG_DISTANCE = 20
-local LOAD_TIMEOUT = 5000
+local LEADERBOARD_ANIM_DICT <const> = 'amb@world_human_cheering@male_a'
+local LEADERBOARD_ANIM_NAME <const> = 'base'
+local GAMER_TAG_DISTANCE <const> = 20
+local LOAD_TIMEOUT <const> = 5000
 
 local PROP_MAPPING = {
     { key = 'hats', index = 0 },

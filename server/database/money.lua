@@ -1,7 +1,7 @@
 local dbEvents = elib.require('server.events')
 
-local QUERY_GET = 'SELECT money FROM stats WHERE identifier = ?'
-local QUERY_UPDATE = 'UPDATE stats SET money = ? WHERE identifier = ?'
+local QUERY_GET <const> = 'SELECT money FROM stats WHERE identifier = ?'
+local QUERY_UPDATE <const> = 'UPDATE stats SET money = ? WHERE identifier = ?'
 
 ---@param src number
 ---@param amount number

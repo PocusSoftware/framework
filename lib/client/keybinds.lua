@@ -1,7 +1,7 @@
 local GetControlInstructionalButton = GetControlInstructionalButton
 local IsPauseMenuActive = IsPauseMenuActive
 local RegisterKeyMapping = RegisterKeyMapping
-local INPUT_HASH_FLAG = 0x80000000
+local INPUT_HASH_FLAG <const> = 0x80000000
 
 local elib = _G.elib
 local registeredKeybinds = {}

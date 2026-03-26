@@ -11,8 +11,8 @@ local STATE_LABELS = {
     [EVENT_STATE.PAUSED] = 'Paused',
 }
 
-local MULTIPLIER = 2.0
-local DURATION_MS = 1200000 -- 20 minutes
+local MULTIPLIER <const> = 2.0
+local DURATION_MS <const> = 1200000 -- 20 minutes
 
 local eventState = EVENT_STATE.INACTIVE
 
