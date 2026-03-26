@@ -1,6 +1,6 @@
-local DAMAGE_DISPLAY_MS = 1000
-local TEXT_SCALE = 0.35
-local TEXT_FONT = 4
+local DAMAGE_DISPLAY_MS <const> = 1000
+local TEXT_SCALE <const> = 0.35
+local TEXT_FONT <const> = 4
 
 local ARMOR_HIT_COLOR = { r = 133, g = 5, b = 237, a = 255 }
 local HEALTH_HIT_COLOR = { r = 222, g = 37, b = 232, a = 255 }

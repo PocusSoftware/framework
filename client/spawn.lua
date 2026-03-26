@@ -1,10 +1,10 @@
 local Config = elib.require('shared.config')
 
-local DEATH_RESPAWN_DELAY = 3000
-local COLLISION_TIMEOUT = 5000
-local FADE_DURATION = 500
-local MODEL_TIMEOUT = 5000
-local PED_READY_TIMEOUT = 5000
+local DEATH_RESPAWN_DELAY <const> = 3000
+local COLLISION_TIMEOUT <const> = 5000
+local FADE_DURATION <const> = 500
+local MODEL_TIMEOUT <const> = 5000
+local PED_READY_TIMEOUT <const> = 5000
 local SPAWN_COORDS = Config.Safezone.coords
 local SPAWN_MODEL = `mp_m_freemode_01`
 
