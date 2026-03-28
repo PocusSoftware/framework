@@ -115,7 +115,7 @@ elib.addCommand('eventsstatus', {
 }, handleStatusCommand)
 
 startDoubleEvent()
-lib.cron.new('0 */2 * * *', startDoubleEvent)
+elib.cron.add('0 */2 * * *', startDoubleEvent)
 
 return {
     getMoneyMultiplier = getMoneyMultiplier,
