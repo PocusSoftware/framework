@@ -78,7 +78,8 @@ end
 
 
 local function playRadioAnimation()
-    lib.requestAnimDict(radioAnimation.animDict)
+    RequestAnimDict(radioAnimation.animDict)
+    while not HasAnimDictLoaded(radioAnimation.animDict) do Wait(0) end
     radioAnimation.isPlaying = true
     TaskPlayAnim(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
 end
