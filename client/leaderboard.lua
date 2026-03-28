@@ -181,7 +181,7 @@ local function createLeaderboard()
 
             createGamerTag(invisPed, topPlayer.name, formatStatDisplay(type, topPlayer), type)
 
-            local appearanceData = lib.callback.await('pocus_framework:server:requestAppearance', false, topPlayer.license)
+            local appearanceData = elib.callback.await('pocus_framework:server:requestAppearance', topPlayer.license)
 
             if inZone and DoesEntityExist(ped) and appearanceData then
                 Wait(100)
