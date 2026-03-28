@@ -100,17 +100,17 @@ local function handleStatusCommand(source)
     })
 end
 
-lib.addCommand('startdoubleevent', {
+elib.addCommand('startdoubleevent', {
     help = 'Start a double money/XP event for 20 minutes',
     restricted = 'group.admin',
 }, handleStartCommand)
 
-lib.addCommand('stopdoubleevent', {
+elib.addCommand('stopdoubleevent', {
     help = 'Stop the current double money/XP event',
     restricted = 'group.admin',
 }, handleStopCommand)
 
-lib.addCommand('eventsstatus', {
+elib.addCommand('eventsstatus', {
     help = 'Check the status of current events',
 }, handleStatusCommand)
 

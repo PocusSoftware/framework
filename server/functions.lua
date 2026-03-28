@@ -6,7 +6,7 @@ function GetLicense(source)
     return GetPlayerIdentifierByType(source, 'license')
 end
 
-lib.callback.register('pocus_framework:server:GetPlayers', function()
+elib.callback.register('pocus_framework:server:GetPlayers', function()
     local players = {}
     local allPlayers = GetPlayers()
     for i = 1, #allPlayers do

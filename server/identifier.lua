@@ -24,7 +24,7 @@ function GetPlayerByIdentifier(license)
     return players[license] or false
 end
 
-lib.addCommand('id', {
+elib.addCommand('id', {
     help = 'Get your permanent id',
 }, function(source)
     local id = dbFunctions.GetPermanentId(source)
