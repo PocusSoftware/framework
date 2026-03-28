@@ -11,11 +11,10 @@ license 'LGPL-3.0-or-later'
 repository 'https://github.com/PocusSoftware/framework'
 description 'A lightweight FiveM PvP Framework focused on performance and ease of use.'
 
-dependencies { '/server:7290', '/onesync', 'ox_lib' }
+dependencies { '/server:7290', '/onesync' }
 
 shared_scripts {
     'lib/shared/**/*',
-    '@ox_lib/init.lua',
     'shared/**/*',
 }
 
