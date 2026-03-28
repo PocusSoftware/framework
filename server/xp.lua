@@ -1,6 +1,6 @@
 local dbXP = elib.require('server.database.xp')
 
-lib.addCommand('xp', {
+elib.addCommand('xp', {
     help = 'View your current XP',
 }, function(source)
     local src = source

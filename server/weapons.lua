@@ -179,19 +179,19 @@ local function LoadPlayerWeapons(source)
     TriggerClientEvent('pocus_framework:client:receiveWeapons', src, playerWeapons)
 end
 
-lib.callback.register('pocus_framework:purchaseWeapon', function(source, weaponHash)
+elib.callback.register('pocus_framework:purchaseWeapon', function(source, weaponHash)
     return PurchaseWeapon(source, weaponHash)
 end)
 
-lib.callback.register('pocus_framework:updateWeaponAttachments', function(source, weaponHash, attachments)
+elib.callback.register('pocus_framework:updateWeaponAttachments', function(source, weaponHash, attachments)
     return UpdateWeaponAttachments(source, weaponHash, attachments)
 end)
 
-lib.callback.register('pocus_framework:purchaseAttachment', function(source, weaponHash, attachmentType, attachmentHash)
+elib.callback.register('pocus_framework:purchaseAttachment', function(source, weaponHash, attachmentType, attachmentHash)
     return PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash)
 end)
 
-lib.addCommand('giveweapon', {
+elib.addCommand('giveweapon', {
     help = 'Give yourself a weapon',
     params = {
         {

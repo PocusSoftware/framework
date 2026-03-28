@@ -7,13 +7,13 @@ RegisterNetEvent('pocus_framework:server:saveAppearance', function(appearanceDat
     dbSkinmenu.savePlayerAppearance(source, appearanceData)
 end)
 
-lib.callback.register('pocus_framework:server:getAppearance',
+elib.callback.register('pocus_framework:server:getAppearance',
     function(source)
         local result = dbSkinmenu.loadPlayerAppearance(source, false)
         return result
     end)
 
-lib.callback.register('pocus_framework:server:requestAppearance',
+elib.callback.register('pocus_framework:server:requestAppearance',
     function(
       _,
       license)

@@ -1,10 +1,10 @@
 local dbMoney = elib.require('server.database.money')
 
-lib.callback.register('pocus_framework:server:getPlayerMoney', function(source)
+elib.callback.register('pocus_framework:server:getPlayerMoney', function(source)
     return dbMoney.GetPlayerMoney(source)
 end)
 
-lib.addCommand('money', {
+elib.addCommand('money', {
     help = 'View your money',
 }, function(source)
     local money = dbMoney.GetPlayerMoney(source)
@@ -15,7 +15,7 @@ lib.addCommand('money', {
     })
 end)
 
-lib.addCommand('givemoney', {
+elib.addCommand('givemoney', {
     help = 'Give money to a player',
     restricted = 'group.admin',
     params = {
