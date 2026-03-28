@@ -180,15 +180,15 @@ local function LoadPlayerWeapons(source)
 end
 
 elib.callback.register('pocus_framework:purchaseWeapon', function(source, weaponHash)
-    return PurchaseWeapon(source, weaponHash)
+    return PurchaseWeapon(tonumber(source) --[[@as integer]], weaponHash)
 end)
 
 elib.callback.register('pocus_framework:updateWeaponAttachments', function(source, weaponHash, attachments)
-    return UpdateWeaponAttachments(source, weaponHash, attachments)
+    return UpdateWeaponAttachments(tonumber(source) --[[@as integer]], weaponHash, attachments)
 end)
 
 elib.callback.register('pocus_framework:purchaseAttachment', function(source, weaponHash, attachmentType, attachmentHash)
-    return PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash)
+    return PurchaseAttachment(tonumber(source) --[[@as integer]], weaponHash, attachmentType, attachmentHash)
 end)
 
 elib.addCommand('giveweapon', {
