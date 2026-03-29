@@ -10,6 +10,6 @@ RegisterNetEvent('pocus_framework:server:setBucket', function(isEnteringZone)
 
     if (distance > Config.Safezone.scale) == isEnteringZone then return end
 
-    SetPlayerRoutingBucket(source, bucket)
+    SetPlayerRoutingBucket(src, bucket)
     SetRoutingBucketEntityLockdownMode(bucket, 'strict')
 end)
