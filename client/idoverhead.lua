@@ -16,7 +16,7 @@ local function registerTags(players)
     local serverPlayers = elib.callback.await('pocus_framework:server:GetPlayers')
 
     for netId, permId in pairs(serverPlayers) do
-        local player = GetPlayerFromServerId(netId)
+        local player = GetPlayerFromServerId(tonumber(netId))
 
         if player ~= -1 then
             local ped = GetPlayerPed(player)
