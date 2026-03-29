@@ -39,7 +39,11 @@ function elib.require(modulePath)
         error(chunk, 2)
     end
 
-    local result = chunk()
+    local ok2, result = pcall(chunk)
+    if not ok2 then
+        moduleState[modulePath] = nil
+        error(result, 2)
+    end
     if result == nil then result = true end
 
     moduleState[modulePath] = 'loaded'
