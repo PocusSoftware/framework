@@ -1,35 +1,26 @@
 local tags = {}
 
----@param players table
-local function registerTags(players)
-    local missing = {}
-
-    for i = 1, #players do
-        local player = players[i]
-        local ped = GetPlayerPed(player)
-
-        if player ~= PlayerId() and (not tags[player] or tags[player].ped ~= ped or not IsMpGamerTagActive(tags[player].tag)) then
-            missing[#missing + 1] = GetPlayerServerId(player)
-        end
-    end
-
+---@param _ table
+local function registerTags(_)
     local serverPlayers = elib.callback.await('pocus_framework:server:GetPlayers')
 
     for netId, permId in pairs(serverPlayers) do
-        local player = GetPlayerFromServerId(tonumber(netId))
+        local player = GetPlayerFromServerId(tonumber(netId) --[[@as integer]])
 
         if player ~= -1 then
             local ped = GetPlayerPed(player)
 
-            if tags[player] then
-                RemoveMpGamerTag(tags[player].tag)
-            end
+            if not tags[player] or tags[player].ped ~= ped or not IsMpGamerTagActive(tags[player].tag) then
+                if tags[player] then
+                    RemoveMpGamerTag(tags[player].tag)
+                end
 
-            tags[player] = {
-                tag = CreateFakeMpGamerTag(ped, tostring(permId), false, false,
-                    '', 0),
-                ped = ped,
-            }
+                tags[player] = {
+                    tag = CreateFakeMpGamerTag(ped, tostring(permId), false, false,
+                        '', 0),
+                    ped = ped,
+                }
+            end
         end
     end
 end
