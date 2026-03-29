@@ -1,14 +1,6 @@
 local SharedConfig = elib.require('shared.config')
 local ClientConfig = elib.require('client.config')
 
-local marker = lib.marker.new({
-    coords = SharedConfig.Safezone.coords,
-    type = ClientConfig.Safezone.markerType,
-    color = ClientConfig.Safezone.color,
-    width = SharedConfig.Safezone.scale,
-    height = SharedConfig.Safezone.scale,
-})
-
 local point = lib.points.new({
     coords = SharedConfig.Safezone.coords,
     distance = SharedConfig.Safezone.scale,
@@ -49,7 +41,11 @@ function point:onExit()
 end
 
 function point:nearby()
-    marker:draw()
+    local color = ClientConfig.Safezone.color
+    local coords = SharedConfig.Safezone.coords
+    local scale = SharedConfig.Safezone.scale
+    DrawMarker(ClientConfig.Safezone.markerType, coords.x, coords.y, coords.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, scale, scale, scale, color.r, color.g, color.b, color.a, false, false, 2, false, '', '',
+        false)
 end
 
 CreateThread(function()
