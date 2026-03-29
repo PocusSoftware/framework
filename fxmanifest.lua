@@ -14,6 +14,7 @@ description 'A lightweight FiveM PvP Framework focused on performance and ease o
 dependencies { '/server:7290', '/onesync' }
 
 shared_scripts {
+    '@ox_lib/init.lua',
     'lib/shared/**/*',
     'shared/**/*',
 }
