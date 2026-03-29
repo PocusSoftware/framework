@@ -17,17 +17,20 @@ local function registerTags(players)
 
     for netId, permId in pairs(serverPlayers) do
         local player = GetPlayerFromServerId(netId)
-        local ped = GetPlayerPed(player)
 
-        if tags[player] then
-            RemoveMpGamerTag(tags[player].tag)
+        if player ~= -1 then
+            local ped = GetPlayerPed(player)
+
+            if tags[player] then
+                RemoveMpGamerTag(tags[player].tag)
+            end
+
+            tags[player] = {
+                tag = CreateFakeMpGamerTag(ped, tostring(permId), false, false,
+                    '', 0),
+                ped = ped,
+            }
         end
-
-        tags[player] = {
-            tag = CreateFakeMpGamerTag(ped, tostring(permId), false, false,
-                '', 0),
-            ped = ped,
-        }
     end
 end
 
