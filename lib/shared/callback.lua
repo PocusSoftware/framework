@@ -68,7 +68,7 @@ if elib.isServer then
     end
 
     ---@param name string
-    ---@param cb fun(source: string, ...: any): ...
+    ---@param cb fun(source: unknown, ...: any): ...
     function callback.register(name, cb)
         RegisterNetEvent(getRequestEvent(name), function(nonce, ...)
             local source = source
