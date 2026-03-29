@@ -28,7 +28,7 @@ elib.addCommand('id', {
     help = 'Get your permanent id',
 }, function(source)
     local id = dbFunctions.GetPermanentId(source)
-    local license = GetLicense(source)
+    local license = GetLicense(tostring(source))
     local srcid = GetPlayerByIdentifier(license)
 
     lib.notify(source, {
