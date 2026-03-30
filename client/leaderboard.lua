@@ -162,8 +162,7 @@ end
 local function createLeaderboard()
     cleanupLeaderboard()
     if not inZone then return end
-    ---@diagnostic disable-next-line: param-type-mismatch
-    if not loadModel(LEADERBOARD_MODEL) then return end
+    if not loadModel(LEADERBOARD_MODEL --[[@as integer]]) then return end
     if not loadAnimDict(LEADERBOARD_ANIM_DICT) then return end
 
     CreateThread(function()
@@ -225,7 +224,6 @@ AddEventHandler('onResourceStop', function(resourceName)
 end)
 
 CreateThread(function()
-    ---@diagnostic disable-next-line: param-type-mismatch
-    loadModel(LEADERBOARD_MODEL)
+    loadModel(LEADERBOARD_MODEL --[[@as integer]])
     loadAnimDict(LEADERBOARD_ANIM_DICT)
 end)
