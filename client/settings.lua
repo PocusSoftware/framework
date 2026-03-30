@@ -27,8 +27,6 @@ local TIME_OPTIONS = {
 
 local currentTime = { hour = 12, minute = 0 }
 
--- Time
-
 ---@param hour integer
 ---@param minute integer
 local function setTime(hour, minute)
@@ -66,8 +64,6 @@ local function openTimeMenu()
     lib.showContext('time_selection_menu')
 end
 
--- Radio animation
-
 local function stopRadioAnimation()
     radioAnimation.isPlaying = false
 
@@ -76,14 +72,12 @@ local function stopRadioAnimation()
     StopAnimTask(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 1.0)
 end
 
-
 local function playRadioAnimation()
     RequestAnimDict(radioAnimation.animDict)
     while not HasAnimDictLoaded(radioAnimation.animDict) do Wait(0) end
     radioAnimation.isPlaying = true
     TaskPlayAnim(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
 end
-
 
 local function toggleRadioAnimation()
     if radioAnimation.isPlaying then
@@ -106,8 +100,6 @@ CreateThread(function()
     end
 end)
 
--- Recoil
-
 local function toggleRecoil()
     recoil.enabled = not recoil.enabled
     TriggerServerEvent('pocus_framework:server:recoilToggled', recoil.enabled)
@@ -117,8 +109,6 @@ local function toggleRecoil()
         type = 'success',
     })
 end
-
--- Settings menu
 
 openMenu = function()
     lib.registerContext({
@@ -156,8 +146,6 @@ openMenu = function()
 
     lib.showContext('settings_menu')
 end
-
--- Keybinds
 
 elib.addKeybind({
     name = 'radio_animation',
