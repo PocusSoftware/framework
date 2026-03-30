@@ -11,7 +11,7 @@ elib.callback.register('pocus_framework:client:updateMoney', function(money)
     UpdateMoneyDisplay(money)
 end)
 
-AddEventHandler('playerSpawned', function()
+AddEventHandler('pocus_framework:client:playerSpawned', function()
     local money = elib.callback.await('pocus_framework:server:getPlayerMoney')
     printn('Player spawned with money: ' .. tostring(money))
     if money then

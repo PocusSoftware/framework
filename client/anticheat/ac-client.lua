@@ -68,6 +68,10 @@ end
 
 AntiNoclip()
 
+AddEventHandler('pocus_framework:client:playerSpawned', function()
+    OnesyncEnableRemoteAttachmentSanitization(true)
+end)
+
 local _TriggerEvent = TriggerEvent
 TriggerEvent = function(event, ...)
     print(('Triggering an event %s'):format(event))
