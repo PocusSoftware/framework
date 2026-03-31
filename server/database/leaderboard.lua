@@ -16,27 +16,40 @@
 
 ---@return LeaderboardKillEntry[]
 local function GetTopKills()
-    local result = MySQL.query.await([[
-        SELECT identifier, kills, name
-        FROM stats
-        WHERE kills > 0
-        ORDER BY kills DESC
-        LIMIT 10
-    ]]) or {}
+    local entries = {}
 
-    if type(result) ~= 'table' then
-        return {}
+    local handle = StartFindKvp('stats:')
+    if handle ~= -1 then
+        repeat
+            local key = FindKvp(handle)
+            if key then
+                local raw = GetResourceKvpString(key)
+                if raw then
+                    local data = json.decode(raw)
+                    if data and (data.kills or 0) > 0 then
+                        local license = key:sub(#'stats:' + 1)
+                        entries[#entries + 1] = {
+                            name = data.name or 'Unknown',
+                            kills = math.floor(tonumber(data.kills) or 0),
+                            license = license,
+                        }
+                    end
+                end
+            end
+        until not key
+        EndFindKvp(handle)
     end
+
+    table.sort(entries, function(a, b) return a.kills > b.kills end)
 
     ---@type LeaderboardKillEntry[]
     local formatted = {}
-    for i = 1, #result do
-        local data = result[i] or {}
-        formatted[#formatted + 1] = {
+    for i = 1, math.min(10, #entries) do
+        formatted[i] = {
             rank = i,
-            name = data.name or 'Unknown',
-            kills = math.floor(tonumber(data.kills) or 0),
-            license = data.identifier or '',
+            name = entries[i].name,
+            kills = entries[i].kills,
+            license = entries[i].license,
         }
     end
 
@@ -45,27 +58,40 @@ end
 
 ---@return LeaderboardDeathEntry[]
 local function GetTopDeaths()
-    local result = MySQL.query.await([[
-        SELECT identifier, deaths, name
-        FROM stats
-        WHERE deaths > 0
-        ORDER BY deaths DESC
-        LIMIT 10
-    ]]) or {}
+    local entries = {}
 
-    if type(result) ~= 'table' then
-        return {}
+    local handle = StartFindKvp('stats:')
+    if handle ~= -1 then
+        repeat
+            local key = FindKvp(handle)
+            if key then
+                local raw = GetResourceKvpString(key)
+                if raw then
+                    local data = json.decode(raw)
+                    if data and (data.deaths or 0) > 0 then
+                        local license = key:sub(#'stats:' + 1)
+                        entries[#entries + 1] = {
+                            name = data.name or 'Unknown',
+                            deaths = data.deaths or 0,
+                            license = license,
+                        }
+                    end
+                end
+            end
+        until not key
+        EndFindKvp(handle)
     end
+
+    table.sort(entries, function(a, b) return a.deaths > b.deaths end)
 
     ---@type LeaderboardDeathEntry[]
     local formatted = {}
-    for i = 1, #result do
-        local data = result[i] or {}
-        formatted[#formatted + 1] = {
+    for i = 1, math.min(10, #entries) do
+        formatted[i] = {
             rank = i,
-            name = data.name or 'Unknown',
-            deaths = data.deaths or 0,
-            license = data.identifier or '',
+            name = entries[i].name,
+            deaths = entries[i].deaths,
+            license = entries[i].license,
         }
     end
 
