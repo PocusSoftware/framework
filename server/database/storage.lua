@@ -1,1 +1,0 @@
--- No table setup required; all data is stored via resource KVP.
