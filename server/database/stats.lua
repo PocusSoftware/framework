@@ -18,7 +18,7 @@ local function AddPlayerDeath(source)
     local data = store.getStats(license, GetPlayerName(src))
 
     data.deaths = (data.deaths or 0) + 1
-    store.flushStats(license)
+    store.saveStats(license)
 end
 
 ---@param source string
@@ -28,7 +28,7 @@ local function AddPlayerKill(source)
     local data = store.getStats(license, GetPlayerName(src))
 
     data.kills = (data.kills or 0) + 1
-    store.flushStats(license)
+    store.saveStats(license)
 end
 
 ---@param source string
