@@ -30,7 +30,7 @@ local function addPlayerMoney(source, amount)
     print(('[Money] Player %s new balance: $%s'):format(source, newAmount))
 
     data.money = newAmount
-    store.flushStats(license)
+    store.saveStats(license)
     syncClientMoney(source, newAmount)
     return true
 end
@@ -46,7 +46,7 @@ local function removePlayerMoney(source, amount)
     if current < amount then return false end
 
     data.money = current - amount
-    store.flushStats(license)
+    store.saveStats(license)
     syncClientMoney(source, data.money)
     return true
 end
@@ -59,7 +59,7 @@ local function setPlayerMoney(source, amount)
     local data = store.getStats(license)
 
     data.money = amount
-    store.flushStats(license)
+    store.saveStats(license)
     syncClientMoney(source, amount)
     return true
 end

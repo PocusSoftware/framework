@@ -20,7 +20,7 @@ local function addPlayerXP(source, amount)
     local adjustedAmount = math.floor(amount * multiplier)
     data.xp = (data.xp or 0) + adjustedAmount
 
-    store.flushStats(license)
+    store.saveStats(license)
     return true
 end
 
@@ -35,7 +35,7 @@ local function removePlayerXP(source, amount)
     if current < amount then return false end
 
     data.xp = current - amount
-    store.flushStats(license)
+    store.saveStats(license)
     return true
 end
 
@@ -47,7 +47,7 @@ local function setPlayerXP(source, amount)
     local data = store.getStats(license)
 
     data.xp = amount
-    store.flushStats(license)
+    store.saveStats(license)
     return true
 end
 

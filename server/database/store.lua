@@ -7,6 +7,24 @@ local weaponsCache = {}
 ---@type table<string, table|false>
 local appearanceCache = {}
 
+---@param prefix string
+---@param callback fun(key: string, data: table)
+local function iterateKvp(prefix, callback)
+    local handle = StartFindKvp(prefix)
+    if handle == -1 then return end
+    repeat
+        local key = FindKvp(handle)
+        if key then
+            local raw = GetResourceKvpString(key)
+            if raw then
+                local data = json.decode(raw)
+                if data then callback(key, data) end
+            end
+        end
+    until not key
+    EndFindKvp(handle)
+end
+
 ---@param license string
 ---@param playerName? string
 ---@return table
@@ -36,19 +54,23 @@ local function createStats(license, playerName)
         money = 2000,
         xp = 0,
     }
-    SetResourceKvp('stats:' .. license, json.encode(statsCache[license]))
+    SetResourceKvpNoSync('stats:' .. license, json.encode(statsCache[license]))
+    FlushResourceKvp()
 end
 
 ---@param license string
-local function flushStats(license)
+local function saveStats(license)
     if statsCache[license] then
-        SetResourceKvp('stats:' .. license, json.encode(statsCache[license]))
+        SetResourceKvpNoSync('stats:' .. license, json.encode(statsCache[license]))
+        FlushResourceKvp()
     end
 end
 
 ---@param license string
 local function unloadStats(license)
-    flushStats(license)
+    if statsCache[license] then
+        SetResourceKvpNoSync('stats:' .. license, json.encode(statsCache[license]))
+    end
     statsCache[license] = nil
 end
 
@@ -66,13 +88,14 @@ end
 ---@param weapons table
 local function setWeapons(license, weapons)
     weaponsCache[license] = weapons
-    SetResourceKvp('weapons:' .. license, json.encode(weapons))
+    SetResourceKvpNoSync('weapons:' .. license, json.encode(weapons))
+    FlushResourceKvp()
 end
 
 ---@param license string
 local function unloadWeapons(license)
     if weaponsCache[license] then
-        SetResourceKvp('weapons:' .. license, json.encode(weaponsCache[license]))
+        SetResourceKvpNoSync('weapons:' .. license, json.encode(weaponsCache[license]))
     end
     weaponsCache[license] = nil
 end
@@ -91,7 +114,8 @@ end
 ---@param data table
 local function setAppearance(license, data)
     appearanceCache[license] = data
-    SetResourceKvp('appearance:' .. license, json.encode(data))
+    SetResourceKvpNoSync('appearance:' .. license, json.encode(data))
+    FlushResourceKvp()
 end
 
 ---@param license string
@@ -105,12 +129,14 @@ AddEventHandler('playerDropped', function()
     unloadStats(license)
     unloadWeapons(license)
     unloadAppearance(license)
+    FlushResourceKvp()
 end)
 
 return {
+    iterateKvp = iterateKvp,
     getStats = getStats,
     createStats = createStats,
-    flushStats = flushStats,
+    saveStats = saveStats,
     unloadStats = unloadStats,
     getWeapons = getWeapons,
     setWeapons = setWeapons,
