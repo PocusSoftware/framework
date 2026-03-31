@@ -1,4 +1,5 @@
 local dbEvents = elib.require('server.events')
+local store = elib.require('server.database.store')
 
 ---@param src number
 ---@param amount number
@@ -10,10 +11,8 @@ end
 ---@return number
 local function getPlayerMoney(source)
     local license = GetLicense(tostring(source))
-    local raw = GetResourceKvpString('stats:' .. license)
-    if not raw then return 0 end
-    local data = json.decode(raw)
-    return data and data.money or 0
+    local data = store.getStats(license)
+    return data.money or 0
 end
 
 ---@param source number
@@ -21,8 +20,7 @@ end
 ---@return boolean
 local function addPlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
-    local raw = GetResourceKvpString('stats:' .. license)
-    local data = raw and json.decode(raw) or {}
+    local data = store.getStats(license)
 
     local multiplier = dbEvents.getMoneyMultiplier()
     local adjustedAmount = math.floor(amount * multiplier)
@@ -32,7 +30,7 @@ local function addPlayerMoney(source, amount)
     print(('[Money] Player %s new balance: $%s'):format(source, newAmount))
 
     data.money = newAmount
-    SetResourceKvp('stats:' .. license, json.encode(data))
+    store.flushStats(license)
     syncClientMoney(source, newAmount)
     return true
 end
@@ -42,16 +40,14 @@ end
 ---@return boolean
 local function removePlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
-    local raw = GetResourceKvpString('stats:' .. license)
-    local data = raw and json.decode(raw) or {}
+    local data = store.getStats(license)
     local current = data.money or 0
 
     if current < amount then return false end
 
-    local newAmount = current - amount
-    data.money = newAmount
-    SetResourceKvp('stats:' .. license, json.encode(data))
-    syncClientMoney(source, newAmount)
+    data.money = current - amount
+    store.flushStats(license)
+    syncClientMoney(source, data.money)
     return true
 end
 
@@ -60,11 +56,10 @@ end
 ---@return boolean
 local function setPlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
-    local raw = GetResourceKvpString('stats:' .. license)
-    local data = raw and json.decode(raw) or {}
+    local data = store.getStats(license)
 
     data.money = amount
-    SetResourceKvp('stats:' .. license, json.encode(data))
+    store.flushStats(license)
     syncClientMoney(source, amount)
     return true
 end

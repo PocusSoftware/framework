@@ -1,3 +1,5 @@
+local store = elib.require('server.database.store')
+
 ---@class PlayerStats
 ---@field identifier string
 ---@field name string
@@ -13,34 +15,20 @@
 local function AddPlayerDeath(source)
     local src = source
     local license = GetLicense(src)
-    local raw = GetResourceKvpString('stats:' .. license)
-    local data = raw and json.decode(raw) or {
-        name = GetPlayerName(src) or 'Unknown',
-        kills = 0,
-        deaths = 0,
-        money = 2000,
-        xp = 0,
-    }
+    local data = store.getStats(license, GetPlayerName(src))
 
     data.deaths = (data.deaths or 0) + 1
-    SetResourceKvp('stats:' .. license, json.encode(data))
+    store.flushStats(license)
 end
 
 ---@param source string
 local function AddPlayerKill(source)
     local src = source
     local license = GetLicense(src)
-    local raw = GetResourceKvpString('stats:' .. license)
-    local data = raw and json.decode(raw) or {
-        name = GetPlayerName(src) or 'Unknown',
-        kills = 0,
-        deaths = 0,
-        money = 2000,
-        xp = 0,
-    }
+    local data = store.getStats(license, GetPlayerName(src))
 
     data.kills = (data.kills or 0) + 1
-    SetResourceKvp('stats:' .. license, json.encode(data))
+    store.flushStats(license)
 end
 
 ---@param source string
@@ -48,17 +36,7 @@ end
 local function GetPlayerStats(source)
     local src = source
     local license = GetLicense(src)
-    local raw = GetResourceKvpString('stats:' .. license)
-    local data = raw and json.decode(raw)
-
-    if not data then
-        return {
-            identifier = license,
-            name = GetPlayerName(src) or 'Unknown',
-            kills = 0,
-            deaths = 0,
-        }
-    end
+    local data = store.getStats(license, GetPlayerName(src))
 
     return {
         identifier = license,

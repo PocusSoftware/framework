@@ -1,8 +1,7 @@
+local store = elib.require('server.database.store')
+
 ---@class AppearanceData
 ---@field [string] any
-
----@class AppearanceRecord
----@field appearance_data string
 
 ---@param source integer
 ---@param appearanceData AppearanceData
@@ -13,7 +12,7 @@ local function savePlayerAppearance(source, appearanceData)
         return false, 'Could not get player identifier'
     end
 
-    SetResourceKvp('appearance:' .. identifier, json.encode(appearanceData))
+    store.setAppearance(identifier, appearanceData)
 
     TriggerClientEvent('ox_lib:notify', source, {
         title = 'Success',
@@ -52,10 +51,7 @@ local function loadPlayerAppearance(source, isLicense)
         end
     end
 
-    local raw = GetResourceKvpString('appearance:' .. identifier)
-    if not raw then return false end
-
-    return json.decode(raw) or false
+    return store.getAppearance(identifier)
 end
 
 return {
