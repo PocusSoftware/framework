@@ -12,18 +12,10 @@ local function GetPlayerWeapons(source)
     local src = source
     if not src or src == 0 then return {} end
     local license = GetLicense(tostring(src))
-    local result = MySQL.single.await(
-        'SELECT weapons_data FROM player_weapons WHERE identifier = ?', {
-            license,
-        })
+    local raw = GetResourceKvpString('weapons:' .. license)
+    if not raw then return {} end
 
-    if result and result.weapons_data then
-        ---@type PlayerWeapons
-        local decoded = json.decode(result.weapons_data)
-        return decoded or {}
-    end
-
-    return {}
+    return json.decode(raw) or {}
 end
 
 ---@param source number
@@ -34,15 +26,7 @@ local function SavePlayerWeapons(source, weapons)
     if not src or src == 0 then return false end
     local license = GetLicense(tostring(src))
 
-    MySQL.insert.await([[
-        INSERT INTO player_weapons (identifier, weapons_data)
-        VALUES (?, ?)
-        ON DUPLICATE KEY UPDATE weapons_data = VALUES(weapons_data)
-    ]], {
-        license,
-        json.encode(weapons),
-    })
-
+    SetResourceKvp('weapons:' .. license, json.encode(weapons))
     return true
 end
 

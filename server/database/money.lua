@@ -1,8 +1,5 @@
 local dbEvents = elib.require('server.events')
 
-local QUERY_GET <const> = 'SELECT money FROM stats WHERE identifier = ?'
-local QUERY_UPDATE <const> = 'UPDATE stats SET money = ? WHERE identifier = ?'
-
 ---@param src number
 ---@param amount number
 local function syncClientMoney(src, amount)
@@ -13,11 +10,10 @@ end
 ---@return number
 local function getPlayerMoney(source)
     local license = GetLicense(tostring(source))
-    local result = MySQL.query.await(QUERY_GET, { license })
-
-    if not result or not result[1] then return 0 end
-
-    return result[1].money
+    local raw = GetResourceKvpString('stats:' .. license)
+    if not raw then return 0 end
+    local data = json.decode(raw)
+    return data and data.money or 0
 end
 
 ---@param source number
@@ -25,16 +21,18 @@ end
 ---@return boolean
 local function addPlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
-    local currentMoney = getPlayerMoney(source)
+    local raw = GetResourceKvpString('stats:' .. license)
+    local data = raw and json.decode(raw) or {}
 
     local multiplier = dbEvents.getMoneyMultiplier()
     local adjustedAmount = math.floor(amount * multiplier)
-    local newAmount = currentMoney + adjustedAmount
+    local newAmount = (data.money or 0) + adjustedAmount
 
     print(('[Money] Adding $%s to player %s (multiplier: %sx)'):format(adjustedAmount, source, multiplier))
     print(('[Money] Player %s new balance: $%s'):format(source, newAmount))
 
-    MySQL.update(QUERY_UPDATE, { newAmount, license })
+    data.money = newAmount
+    SetResourceKvp('stats:' .. license, json.encode(data))
     syncClientMoney(source, newAmount)
     return true
 end
@@ -44,13 +42,15 @@ end
 ---@return boolean
 local function removePlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
-    local currentMoney = getPlayerMoney(source)
+    local raw = GetResourceKvpString('stats:' .. license)
+    local data = raw and json.decode(raw) or {}
+    local current = data.money or 0
 
-    if currentMoney < amount then return false end
+    if current < amount then return false end
 
-    local newAmount = currentMoney - amount
-
-    MySQL.update(QUERY_UPDATE, { newAmount, license })
+    local newAmount = current - amount
+    data.money = newAmount
+    SetResourceKvp('stats:' .. license, json.encode(data))
     syncClientMoney(source, newAmount)
     return true
 end
@@ -60,8 +60,11 @@ end
 ---@return boolean
 local function setPlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
+    local raw = GetResourceKvpString('stats:' .. license)
+    local data = raw and json.decode(raw) or {}
 
-    MySQL.update(QUERY_UPDATE, { amount, license })
+    data.money = amount
+    SetResourceKvp('stats:' .. license, json.encode(data))
     syncClientMoney(source, amount)
     return true
 end

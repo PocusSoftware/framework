@@ -25,7 +25,7 @@ shared_scripts {
 
 files { 'client/**/*' }
 
-server_scripts { '@oxmysql/lib/MySQL.lua', 'lib/server/**/*', 'server/**/*' }
+server_scripts { 'lib/server/**/*', 'server/**/*' }
 client_scripts {
     'lib/client/**/*',
     'client/**/*',

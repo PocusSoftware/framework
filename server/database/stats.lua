@@ -13,54 +13,34 @@
 local function AddPlayerDeath(source)
     local src = source
     local license = GetLicense(src)
+    local raw = GetResourceKvpString('stats:' .. license)
+    local data = raw and json.decode(raw) or {
+        name = GetPlayerName(src) or 'Unknown',
+        kills = 0,
+        deaths = 0,
+        money = 2000,
+        xp = 0,
+    }
 
-    ---@type PlayerStats[]
-    local data = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?', {
-        license,
-    }) or {}
-
-    if not data[1] then
-        MySQL.insert(
-            'INSERT INTO stats (identifier, name, kills, deaths) VALUES (?, ?, ?, ?)', {
-                license,
-                GetPlayerName(src),
-                0,
-                1,
-            })
-        return
-    end
-
-    MySQL.update('UPDATE stats SET deaths = ? WHERE identifier = ?', {
-        (data[1].deaths or 0) + 1,
-        license,
-    })
+    data.deaths = (data.deaths or 0) + 1
+    SetResourceKvp('stats:' .. license, json.encode(data))
 end
 
 ---@param source string
 local function AddPlayerKill(source)
     local src = source
     local license = GetLicense(src)
+    local raw = GetResourceKvpString('stats:' .. license)
+    local data = raw and json.decode(raw) or {
+        name = GetPlayerName(src) or 'Unknown',
+        kills = 0,
+        deaths = 0,
+        money = 2000,
+        xp = 0,
+    }
 
-    ---@type PlayerStats[]
-    local data = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?', {
-        license,
-    }) or {}
-
-    if not data[1] then
-        MySQL.insert(
-            'INSERT INTO stats (identifier, name, kills, deaths) VALUES (?, ?, ?, ?)', {
-                license,
-                GetPlayerName(src),
-                1,
-                0,
-            })
-        return
-    end
-
-    MySQL.update('UPDATE stats SET kills = ? WHERE identifier = ?', {
-        (data[1].kills or 0) + 1,
-        license,
-    })
+    data.kills = (data.kills or 0) + 1
+    SetResourceKvp('stats:' .. license, json.encode(data))
 end
 
 ---@param source string
@@ -68,26 +48,23 @@ end
 local function GetPlayerStats(source)
     local src = source
     local license = GetLicense(src)
+    local raw = GetResourceKvpString('stats:' .. license)
+    local data = raw and json.decode(raw)
 
-    ---@type PlayerStats[]
-    local data = MySQL.query.await('SELECT * FROM stats WHERE identifier = ?', {
-        license,
-    }) or {}
-
-    if not data[1] then
+    if not data then
         return {
             identifier = license,
-            name = GetPlayerName(src),
+            name = GetPlayerName(src) or 'Unknown',
             kills = 0,
             deaths = 0,
         }
     end
 
     return {
-        identifier = data[1].identifier,
-        name = data[1].name,
-        kills = data[1].kills or 0,
-        deaths = data[1].deaths or 0,
+        identifier = license,
+        name = data.name or GetPlayerName(src) or 'Unknown',
+        kills = data.kills or 0,
+        deaths = data.deaths or 0,
     }
 end
 
