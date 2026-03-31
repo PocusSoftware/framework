@@ -1,3 +1,5 @@
+local store = elib.require('server.database.store')
+
 ---@class WeaponData
 ---@field ammo? integer
 ---@field durability? number
@@ -12,10 +14,7 @@ local function GetPlayerWeapons(source)
     local src = source
     if not src or src == 0 then return {} end
     local license = GetLicense(tostring(src))
-    local raw = GetResourceKvpString('weapons:' .. license)
-    if not raw then return {} end
-
-    return json.decode(raw) or {}
+    return store.getWeapons(license)
 end
 
 ---@param source number
@@ -25,8 +24,7 @@ local function SavePlayerWeapons(source, weapons)
     local src = source
     if not src or src == 0 then return false end
     local license = GetLicense(tostring(src))
-
-    SetResourceKvp('weapons:' .. license, json.encode(weapons))
+    store.setWeapons(license, weapons)
     return true
 end
 
