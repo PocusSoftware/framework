@@ -20,7 +20,7 @@ local stats = elib.require('server.database.stats')
 local function GetTopKills()
     local entries = {}
 
-    stats.iterateKvp('stats:', function(key, data)
+    stats.forEach(function(key, data)
         if (data.kills or 0) > 0 then
             entries[#entries + 1] = {
                 name = data.name or 'Unknown',
@@ -45,7 +45,7 @@ end
 local function GetTopDeaths()
     local entries = {}
 
-    stats.iterateKvp('stats:', function(key, data)
+    stats.forEach(function(key, data)
         if (data.deaths or 0) > 0 then
             entries[#entries + 1] = {
                 name = data.name or 'Unknown',
