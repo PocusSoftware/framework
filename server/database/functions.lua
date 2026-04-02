@@ -21,7 +21,7 @@ local pidCounter = 0
 
 local function getPidCounter()
     if pidCounter > 0 then return pidCounter end
-    pidCounter = GetResourceKvpInt('pid:counter') or 0
+    pidCounter = GetResourceKvpInt('pidCounter') or 0
     return pidCounter
 end
 
@@ -32,7 +32,7 @@ local function CreatePermanentId(source)
     if not license then return end
 
     pidCounter = getPidCounter() + 1
-    SetResourceKvpIntNoSync('pid:counter', pidCounter)
+    SetResourceKvpIntNoSync('pidCounter', pidCounter)
     SetResourceKvpIntNoSync('user:' .. license .. ':pid', pidCounter)
     SetResourceKvpNoSync('pid:' .. pidCounter, license)
     FlushResourceKvp()
