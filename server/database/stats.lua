@@ -1,23 +1,7 @@
+local functions = elib.require('server.database.functions')
+
 ---@type table<string, table>
 local cache = {}
-
----@param prefix string
----@param callback fun(key: string, data: table)
-local function iterateKvp(prefix, callback)
-    local handle = StartFindKvp(prefix)
-    if handle == -1 then return end
-    repeat
-        local key = FindKvp(handle)
-        if key then
-            local raw = GetResourceKvpString(key)
-            if raw then
-                local data = json.decode(raw)
-                if data then callback(key, data) end
-            end
-        end
-    until not key
-    EndFindKvp(handle)
-end
 
 ---@param license string
 ---@param playerName? string
@@ -88,7 +72,12 @@ end)
 ---@field getStats fun(license: string, playerName?: string): table
 ---@field createStats fun(license: string, playerName: string)
 ---@field saveStats fun(license: string)
----@field iterateKvp fun(prefix: string, callback: fun(key: string, data: table))
+---@field forEach fun(callback: fun(key: string, data: table))
+
+---@param callback fun(key: string, data: table)
+local function forEach(callback)
+    functions.iterateKvp('stats:', callback)
+end
 
 ---@param source string
 local function AddPlayerDeath(source)
@@ -130,5 +119,5 @@ return {
     getStats = getStats,
     createStats = createStats,
     saveStats = saveStats,
-    iterateKvp = iterateKvp,
+    forEach = forEach,
 }
