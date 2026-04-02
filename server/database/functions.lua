@@ -19,22 +19,9 @@ end
 ---@type integer
 local pidCounter = 0
 
----@return integer
 local function getPidCounter()
     if pidCounter > 0 then return pidCounter end
-    local max = 0
-    local handle = StartFindKvp('pid:')
-    if handle ~= -1 then
-        repeat
-            local key = FindKvp(handle)
-            if key then
-                local n = tonumber(key:sub(#'pid:' + 1))
-                if n and n > max then max = math.floor(n) end
-            end
-        until not key
-        EndFindKvp(handle)
-    end
-    pidCounter = max
+    pidCounter = GetResourceKvpInt('pid:counter') or 0
     return pidCounter
 end
 
@@ -45,6 +32,7 @@ local function CreatePermanentId(source)
     if not license then return end
 
     pidCounter = getPidCounter() + 1
+    SetResourceKvpIntNoSync('pid:counter', pidCounter)
     SetResourceKvpIntNoSync('user:' .. license .. ':pid', pidCounter)
     SetResourceKvpNoSync('pid:' .. pidCounter, license)
     FlushResourceKvp()
