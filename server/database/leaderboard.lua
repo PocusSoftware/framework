@@ -1,4 +1,4 @@
-local store = elib.require('server.database.store')
+local stats = elib.require('server.database.stats')
 
 ---@class LeaderboardKillEntry
 ---@field rank integer
@@ -20,7 +20,7 @@ local store = elib.require('server.database.store')
 local function GetTopKills()
     local entries = {}
 
-    store.iterateKvp('stats:', function(key, data)
+    stats.iterateKvp('stats:', function(key, data)
         if (data.kills or 0) > 0 then
             entries[#entries + 1] = {
                 name = data.name or 'Unknown',
@@ -45,7 +45,7 @@ end
 local function GetTopDeaths()
     local entries = {}
 
-    store.iterateKvp('stats:', function(key, data)
+    stats.iterateKvp('stats:', function(key, data)
         if (data.deaths or 0) > 0 then
             entries[#entries + 1] = {
                 name = data.name or 'Unknown',
