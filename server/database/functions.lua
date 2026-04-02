@@ -16,30 +16,50 @@ local function iterateKvp(prefix, callback)
     EndFindKvp(handle)
 end
 
+---@type integer
+local pidCounter = 0
+
+---@return integer
+local function getPidCounter()
+    if pidCounter > 0 then return pidCounter end
+    local max = 0
+    local handle = StartFindKvp('pid:')
+    if handle ~= -1 then
+        repeat
+            local key = FindKvp(handle)
+            if key then
+                local n = tonumber(key:sub(#'pid:' + 1))
+                if n and n > max then max = math.floor(n) end
+            end
+        until not key
+        EndFindKvp(handle)
+    end
+    pidCounter = max
+    return pidCounter
+end
+
 ---@param source string
----@return number|nil
+---@return integer|nil
 local function CreatePermanentId(source)
-    local src = source
-    local license = GetLicense(src)
+    local license = GetLicense(source)
     if not license then return end
 
-    local counter = (GetResourceKvpInt('user:pid_counter') or 0) + 1
-    SetResourceKvpInt('user:pid_counter', counter)
-    SetResourceKvpInt('user:' .. license .. ':pid', counter)
-    SetResourceKvp('pid:' .. counter, license)
-    return counter
+    pidCounter = getPidCounter() + 1
+    SetResourceKvpIntNoSync('user:' .. license .. ':pid', pidCounter)
+    SetResourceKvpNoSync('pid:' .. pidCounter, license)
+    FlushResourceKvp()
+    return pidCounter
 end
 
 ---@param source string
 ---@return number|nil
 local function GetPermanentId(source)
-    local src = source
-    local license = GetLicense(src)
+    local license = GetLicense(source)
     if not license then return end
 
     local pid = GetResourceKvpInt('user:' .. license .. ':pid')
     if not pid or pid == 0 then
-        return CreatePermanentId(src)
+        return CreatePermanentId(source)
     end
     return pid
 end
@@ -47,8 +67,7 @@ end
 ---@param source string
 ---@return number|false|nil
 local function GetPermanentIdNoAutoInsert(source)
-    local src = source
-    local license = GetLicense(src)
+    local license = GetLicense(source)
     if not license then return end
 
     local pid = GetResourceKvpInt('user:' .. license .. ':pid')
