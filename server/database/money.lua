@@ -1,5 +1,5 @@
 local dbEvents = elib.require('server.events')
-local store = elib.require('server.database.store')
+local stats = elib.require('server.database.stats')
 
 ---@param src number
 ---@param amount number
@@ -11,7 +11,7 @@ end
 ---@return number
 local function getPlayerMoney(source)
     local license = GetLicense(tostring(source))
-    local data = store.getStats(license)
+    local data = stats.getStats(license)
     return data.money or 0
 end
 
@@ -20,7 +20,7 @@ end
 ---@return boolean
 local function addPlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
-    local data = store.getStats(license)
+    local data = stats.getStats(license)
 
     local multiplier = dbEvents.getMoneyMultiplier()
     local adjustedAmount = math.floor(amount * multiplier)
@@ -30,7 +30,7 @@ local function addPlayerMoney(source, amount)
     print(('[Money] Player %s new balance: $%s'):format(source, newAmount))
 
     data.money = newAmount
-    store.saveStats(license)
+    stats.saveStats(license)
     syncClientMoney(source, newAmount)
     return true
 end
@@ -40,13 +40,13 @@ end
 ---@return boolean
 local function removePlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
-    local data = store.getStats(license)
+    local data = stats.getStats(license)
     local current = data.money or 0
 
     if current < amount then return false end
 
     data.money = current - amount
-    store.saveStats(license)
+    stats.saveStats(license)
     syncClientMoney(source, data.money)
     return true
 end
@@ -56,10 +56,10 @@ end
 ---@return boolean
 local function setPlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
-    local data = store.getStats(license)
+    local data = stats.getStats(license)
 
     data.money = amount
-    store.saveStats(license)
+    stats.saveStats(license)
     syncClientMoney(source, amount)
     return true
 end

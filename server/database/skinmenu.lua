@@ -1,4 +1,29 @@
-local store = elib.require('server.database.store')
+---@type table<string, table|false>
+local cache = {}
+
+---@param license string
+---@return table|false
+local function getAppearance(license)
+    if cache[license] == nil then
+        local raw = GetResourceKvpString('appearance:' .. license)
+        cache[license] = raw and json.decode(raw) or false
+    end
+    return cache[license]
+end
+
+---@param license string
+---@param data table
+local function setAppearance(license, data)
+    cache[license] = data
+    SetResourceKvpNoSync('appearance:' .. license, json.encode(data))
+    FlushResourceKvp()
+end
+
+AddEventHandler('playerDropped', function()
+    local license = GetLicense(tostring(source))
+    if not license then return end
+    cache[license] = nil
+end)
 
 ---@class AppearanceData
 ---@field [string] any
@@ -12,7 +37,7 @@ local function savePlayerAppearance(source, appearanceData)
         return false, 'Could not get player identifier'
     end
 
-    store.setAppearance(identifier, appearanceData)
+    setAppearance(identifier, appearanceData)
 
     TriggerClientEvent('ox_lib:notify', source, {
         title = 'Success',
@@ -51,7 +76,7 @@ local function loadPlayerAppearance(source, isLicense)
         end
     end
 
-    return store.getAppearance(identifier)
+    return getAppearance(identifier)
 end
 
 return {
