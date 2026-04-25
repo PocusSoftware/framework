@@ -1,3 +1,5 @@
+local stats = elib.require('server.database.stats')
+
 ---@class LeaderboardKillEntry
 ---@field rank integer
 ---@field name string
@@ -16,28 +18,24 @@
 
 ---@return LeaderboardKillEntry[]
 local function GetTopKills()
-    local result = MySQL.query.await([[
-        SELECT identifier, kills, name
-        FROM stats
-        WHERE kills > 0
-        ORDER BY kills DESC
-        LIMIT 10
-    ]]) or {}
+    local entries = {}
 
-    if type(result) ~= 'table' then
-        return {}
-    end
+    stats.forEach(function(key, data)
+        if (data.kills or 0) > 0 then
+            entries[#entries + 1] = {
+                name = data.name or 'Unknown',
+                kills = math.floor(tonumber(data.kills) or 0),
+                license = key:sub(#'stats:' + 1),
+            }
+        end
+    end)
+
+    table.sort(entries, function(a, b) return a.kills > b.kills end)
 
     ---@type LeaderboardKillEntry[]
     local formatted = {}
-    for i = 1, #result do
-        local data = result[i] or {}
-        formatted[#formatted + 1] = {
-            rank = i,
-            name = data.name or 'Unknown',
-            kills = math.floor(tonumber(data.kills) or 0),
-            license = data.identifier or '',
-        }
+    for i = 1, math.min(10, #entries) do
+        formatted[i] = { rank = i, name = entries[i].name, kills = entries[i].kills, license = entries[i].license }
     end
 
     return formatted
@@ -45,28 +43,24 @@ end
 
 ---@return LeaderboardDeathEntry[]
 local function GetTopDeaths()
-    local result = MySQL.query.await([[
-        SELECT identifier, deaths, name
-        FROM stats
-        WHERE deaths > 0
-        ORDER BY deaths DESC
-        LIMIT 10
-    ]]) or {}
+    local entries = {}
 
-    if type(result) ~= 'table' then
-        return {}
-    end
+    stats.forEach(function(key, data)
+        if (data.deaths or 0) > 0 then
+            entries[#entries + 1] = {
+                name = data.name or 'Unknown',
+                deaths = data.deaths or 0,
+                license = key:sub(#'stats:' + 1),
+            }
+        end
+    end)
+
+    table.sort(entries, function(a, b) return a.deaths > b.deaths end)
 
     ---@type LeaderboardDeathEntry[]
     local formatted = {}
-    for i = 1, #result do
-        local data = result[i] or {}
-        formatted[#formatted + 1] = {
-            rank = i,
-            name = data.name or 'Unknown',
-            deaths = data.deaths or 0,
-            license = data.identifier or '',
-        }
+    for i = 1, math.min(10, #entries) do
+        formatted[i] = { rank = i, name = entries[i].name, deaths = entries[i].deaths, license = entries[i].license }
     end
 
     return formatted
