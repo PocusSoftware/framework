@@ -1,17 +1,12 @@
 local dbEvents = elib.require('server.events')
-
-local QUERY_GET <const> = 'SELECT xp FROM stats WHERE identifier = ?'
-local QUERY_UPDATE <const> = 'UPDATE stats SET xp = ? WHERE identifier = ?'
+local stats = elib.require('server.database.stats')
 
 ---@param source number
 ---@return number
 local function getPlayerXP(source)
     local license = GetLicense(tostring(source))
-    local result = MySQL.query.await(QUERY_GET, { license })
-
-    if not result or not result[1] then return 0 end
-
-    return result[1].xp
+    local data = stats.getStats(license)
+    return data.xp or 0
 end
 
 ---@param source number
@@ -19,13 +14,13 @@ end
 ---@return boolean
 local function addPlayerXP(source, amount)
     local license = GetLicense(tostring(source))
-    local currentXP = getPlayerXP(source)
+    local data = stats.getStats(license)
 
     local multiplier = dbEvents.getXPMultiplier()
     local adjustedAmount = math.floor(amount * multiplier)
-    local newAmount = currentXP + adjustedAmount
+    data.xp = (data.xp or 0) + adjustedAmount
 
-    MySQL.update(QUERY_UPDATE, { newAmount, license })
+    stats.saveStats(license)
     return true
 end
 
@@ -34,13 +29,13 @@ end
 ---@return boolean
 local function removePlayerXP(source, amount)
     local license = GetLicense(tostring(source))
-    local currentXP = getPlayerXP(source)
+    local data = stats.getStats(license)
+    local current = data.xp or 0
 
-    if currentXP < amount then return false end
+    if current < amount then return false end
 
-    local newAmount = currentXP - amount
-
-    MySQL.update(QUERY_UPDATE, { newAmount, license })
+    data.xp = current - amount
+    stats.saveStats(license)
     return true
 end
 
@@ -49,8 +44,10 @@ end
 ---@return boolean
 local function setPlayerXP(source, amount)
     local license = GetLicense(tostring(source))
+    local data = stats.getStats(license)
 
-    MySQL.update(QUERY_UPDATE, { amount, license })
+    data.xp = amount
+    stats.saveStats(license)
     return true
 end
 

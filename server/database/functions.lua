@@ -1,65 +1,78 @@
----@param source string
----@return number|nil
-local function CreatePermanentId(source)
-    local src = source
-    local license = GetLicense(src)
-    if not license then return end
-    local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
-        {
-            license,
-        })
-    if not data or not data[1] then
-        local insertResult = MySQL.insert('INSERT IGNORE INTO users (license) VALUES (?)',
-            {
-                license,
-            })
-
-        if insertResult == 0 then
-            local retryData = MySQL.query.await('SELECT * FROM users WHERE license = ?', { license })
-            if retryData and retryData[1] then
-                return retryData[1].permanent_id
+---@param prefix string
+---@param callback fun(key: string, data: table)
+local function iterateKvp(prefix, callback)
+    local handle = StartFindKvp(prefix)
+    if handle == -1 then return end
+    repeat
+        local key = FindKvp(handle)
+        if key then
+            local raw = GetResourceKvpString(key)
+            if raw then
+                local data = json.decode(raw)
+                if data then callback(key, data) end
             end
         end
-        return insertResult
-    end
-    return data[1].permanent_id
+    until not key
+    EndFindKvp(handle)
+end
+
+---@type integer
+local pidCounter = 0
+
+local function getPidCounter()
+    if pidCounter > 0 then return pidCounter end
+    pidCounter = GetResourceKvpInt('pidCounter') or 0
+    return pidCounter
+end
+
+---@param source string
+---@return integer|nil
+local function CreatePermanentId(source)
+    local license = GetLicense(source)
+    if not license then return end
+
+    pidCounter = getPidCounter() + 1
+    SetResourceKvpIntNoSync('pidCounter', pidCounter)
+    SetResourceKvpIntNoSync('user:' .. license .. ':pid', pidCounter)
+    SetResourceKvpNoSync('pid:' .. pidCounter, license)
+    FlushResourceKvp()
+    return pidCounter
 end
 
 ---@param source string
 ---@return number|nil
 local function GetPermanentId(source)
-    local src = source
-    local id = GetLicense(src)
-    if not id then return end
-    local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
-        { id })
-    if not data or not data[1] then
-        return CreatePermanentId(src)
+    local license = GetLicense(source)
+    if not license then return end
+
+    local pid = GetResourceKvpInt('user:' .. license .. ':pid')
+    if not pid or pid == 0 then
+        return CreatePermanentId(source)
     end
-    return data[1].permanent_id
+    return pid
 end
 
 ---@param source string
 ---@return number|false|nil
 local function GetPermanentIdNoAutoInsert(source)
-    local src = source
-    local id = GetLicense(src)
-    if not id then return end
-    local data = MySQL.query.await('SELECT * FROM users WHERE license = ?',
-        { id })
-    if not data or not data[1] then return false end
-    return data[1].permanent_id
+    local license = GetLicense(source)
+    if not license then return end
+
+    local pid = GetResourceKvpInt('user:' .. license .. ':pid')
+    if not pid or pid == 0 then return false end
+    return pid
 end
 
 ---@param id number
 ---@return number|false|nil
 local function GetSourceFromPermanentId(id)
-    local data = MySQL.single.await('SELECT license FROM users WHERE permanent_id = ?', { id })
-    if not data then return end
-    return GetPlayerByIdentifier(data.license)
+    local license = GetResourceKvpString('pid:' .. id)
+    if not license then return end
+    return GetPlayerByIdentifier(license)
 end
 
 return {
+    iterateKvp = iterateKvp,
     CreatePermanentId = CreatePermanentId,
     GetPermanentId = GetPermanentId,
     GetPermanentIdNoAutoInsert = GetPermanentIdNoAutoInsert,

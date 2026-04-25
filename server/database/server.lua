@@ -1,11 +1,11 @@
+local stats = elib.require('server.database.stats')
+
 ---@param source string
 local function CreatePlayerSkills(source)
     local src = source
     local license = GetLicense(src)
-    MySQL.insert('INSERT INTO stats (identifier, name) VALUES (?, ?)', {
-        license,
-        GetPlayerName(src),
-    })
+    if not license then return end
+    stats.createStats(license, GetPlayerName(src) or 'Unknown')
 end
 
 return {

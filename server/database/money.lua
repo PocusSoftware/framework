@@ -1,7 +1,5 @@
 local dbEvents = elib.require('server.events')
-
-local QUERY_GET <const> = 'SELECT money FROM stats WHERE identifier = ?'
-local QUERY_UPDATE <const> = 'UPDATE stats SET money = ? WHERE identifier = ?'
+local stats = elib.require('server.database.stats')
 
 ---@param src number
 ---@param amount number
@@ -13,11 +11,8 @@ end
 ---@return number
 local function getPlayerMoney(source)
     local license = GetLicense(tostring(source))
-    local result = MySQL.query.await(QUERY_GET, { license })
-
-    if not result or not result[1] then return 0 end
-
-    return result[1].money
+    local data = stats.getStats(license)
+    return data.money or 0
 end
 
 ---@param source number
@@ -25,16 +20,17 @@ end
 ---@return boolean
 local function addPlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
-    local currentMoney = getPlayerMoney(source)
+    local data = stats.getStats(license)
 
     local multiplier = dbEvents.getMoneyMultiplier()
     local adjustedAmount = math.floor(amount * multiplier)
-    local newAmount = currentMoney + adjustedAmount
+    local newAmount = (data.money or 0) + adjustedAmount
 
     print(('[Money] Adding $%s to player %s (multiplier: %sx)'):format(adjustedAmount, source, multiplier))
     print(('[Money] Player %s new balance: $%s'):format(source, newAmount))
 
-    MySQL.update(QUERY_UPDATE, { newAmount, license })
+    data.money = newAmount
+    stats.saveStats(license)
     syncClientMoney(source, newAmount)
     return true
 end
@@ -44,14 +40,14 @@ end
 ---@return boolean
 local function removePlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
-    local currentMoney = getPlayerMoney(source)
+    local data = stats.getStats(license)
+    local current = data.money or 0
 
-    if currentMoney < amount then return false end
+    if current < amount then return false end
 
-    local newAmount = currentMoney - amount
-
-    MySQL.update(QUERY_UPDATE, { newAmount, license })
-    syncClientMoney(source, newAmount)
+    data.money = current - amount
+    stats.saveStats(license)
+    syncClientMoney(source, data.money)
     return true
 end
 
@@ -60,8 +56,10 @@ end
 ---@return boolean
 local function setPlayerMoney(source, amount)
     local license = GetLicense(tostring(source))
+    local data = stats.getStats(license)
 
-    MySQL.update(QUERY_UPDATE, { amount, license })
+    data.money = amount
+    stats.saveStats(license)
     syncClientMoney(source, amount)
     return true
 end

@@ -1,3 +1,39 @@
+---@type table<string, table>
+local cache = {}
+
+---@param license string
+---@return table
+local function getWeapons(license)
+    if not cache[license] then
+        local raw = GetResourceKvpString('weapons:' .. license)
+        cache[license] = raw and json.decode(raw) or {}
+    end
+    return cache[license]
+end
+
+---@param license string
+---@param weapons table
+local function setWeapons(license, weapons)
+    cache[license] = weapons
+    SetResourceKvpNoSync('weapons:' .. license, json.encode(weapons))
+    FlushResourceKvp()
+end
+
+---@param license string
+local function unloadWeapons(license)
+    if cache[license] then
+        SetResourceKvpNoSync('weapons:' .. license, json.encode(cache[license]))
+    end
+    cache[license] = nil
+end
+
+AddEventHandler('playerDropped', function()
+    local license = GetLicense(tostring(source))
+    if not license then return end
+    unloadWeapons(license)
+    FlushResourceKvp()
+end)
+
 ---@class WeaponData
 ---@field ammo? integer
 ---@field durability? number
@@ -9,40 +45,20 @@
 ---@param source number
 ---@return PlayerWeapons
 local function GetPlayerWeapons(source)
-    local src = source
-    if not src or src == 0 then return {} end
-    local license = GetLicense(tostring(src))
-    local result = MySQL.single.await(
-        'SELECT weapons_data FROM player_weapons WHERE identifier = ?', {
-            license,
-        })
-
-    if result and result.weapons_data then
-        ---@type PlayerWeapons
-        local decoded = json.decode(result.weapons_data)
-        return decoded or {}
-    end
-
-    return {}
+    if not source or source == 0 then return {} end
+    local license = GetLicense(tostring(source))
+    if not license then return {} end
+    return getWeapons(license)
 end
 
 ---@param source number
 ---@param weapons PlayerWeapons
 ---@return boolean
 local function SavePlayerWeapons(source, weapons)
-    local src = source
-    if not src or src == 0 then return false end
-    local license = GetLicense(tostring(src))
-
-    MySQL.insert.await([[
-        INSERT INTO player_weapons (identifier, weapons_data)
-        VALUES (?, ?)
-        ON DUPLICATE KEY UPDATE weapons_data = VALUES(weapons_data)
-    ]], {
-        license,
-        json.encode(weapons),
-    })
-
+    if not source or source == 0 then return false end
+    local license = GetLicense(tostring(source))
+    if not license then return false end
+    setWeapons(license, weapons)
     return true
 end
 
