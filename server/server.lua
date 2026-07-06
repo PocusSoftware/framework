@@ -9,7 +9,7 @@ elib.addCommand('setgroup', {
         { name = 'group', type = 'string' },
     },
 }, function(_, args)
-    elib.ace.setPrincipal(args.targetId, ('group.%s'):format(args.group))
+    elib.ace.addPrincipal(args.targetId, ('group.%s'):format(args.group))
     print(('Set player %d to group %s'):format(args.targetId, args.group))
 end)
 

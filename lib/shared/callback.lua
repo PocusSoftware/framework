@@ -26,6 +26,7 @@ local function runPending(nonce, success, result, ...)
         return
     end
 
+    pending[nonce] = nil
     ClearTimeout(current.timeout)
     current.cb(success, result, ...)
 end

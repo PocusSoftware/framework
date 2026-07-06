@@ -27,12 +27,13 @@ local function unloadWeapons(license)
     cache[license] = nil
 end
 
-AddEventHandler('playerDropped', function()
+---@param source integer
+local function OnPlayerDropped(source)
     local license = GetLicense(tostring(source))
     if not license then return end
     unloadWeapons(license)
     FlushResourceKvp()
-end)
+end
 
 ---@class WeaponData
 ---@field ammo? integer
@@ -65,4 +66,5 @@ end
 return {
     GetPlayerWeapons = GetPlayerWeapons,
     SavePlayerWeapons = SavePlayerWeapons,
+    OnPlayerDropped = OnPlayerDropped,
 }

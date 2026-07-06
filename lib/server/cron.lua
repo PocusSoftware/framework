@@ -4,7 +4,7 @@ local os_date = os.date
 local xpcall = xpcall
 local debug_traceback = debug.traceback
 
-local MAX_SEARCH_MINUTES <const> = 366 * 24 * 60
+local MAX_SEARCH_DAYS <const> = 366
 local MS_PER_MINUTE <const> = 60 * 1000
 local SECONDS_PER_MINUTE <const> = 60
 
@@ -61,24 +61,82 @@ local function parseCron(expression)
     }
 end
 
+---@param date table
+---@param day integer
+---@param hour integer
+---@param min integer
+---@return integer
+local function mktime(date, day, hour, min)
+    return os_time({
+        year = date.year,
+        month = date.month,
+        day = day,
+        hour = hour,
+        min = min,
+        sec = 0,
+    })
+end
+
 ---@param parsed table
+---@param t integer
 ---@return integer|nil
-local function getNextRun(parsed)
-    local t = os_time()
+local function findNextMinuteInDay(parsed, t)
+    local start = os_date('*t', t)
+
+    for hour = start.hour, 23 do
+        local minLo = hour == start.hour and start.min or 0
+        for min = minLo, 59 do
+            if parsed.hour[hour] and parsed.minute[min] then
+                local candidate = mktime(start, start.day, hour, min)
+                local actual = os_date('*t', candidate)
+                if actual.hour == hour and actual.min == min then
+                    return candidate
+                end
+            end
+        end
+    end
+end
+
+---@param parsed table
+---@param from integer?
+---@return integer|nil
+local function getNextRun(parsed, from)
+    local t = from or os_time()
     t = t - (t % SECONDS_PER_MINUTE) + SECONDS_PER_MINUTE
 
-    for _ = 1, MAX_SEARCH_MINUTES do
+    for _ = 1, MAX_SEARCH_DAYS do
         local d = os_date('*t', t)
-        if parsed.month[d.month]
-        and parsed.dom[d.day]
-        and parsed.dow[d.wday - 1]
-        and parsed.hour[d.hour]
-        and parsed.minute[d.min]
-        then
-            return t
-        end
 
-        t = t + SECONDS_PER_MINUTE
+        if not parsed.month[d.month] then
+            t = os_time({
+                year = d.year,
+                month = d.month + 1,
+                day = 1,
+                hour = 0,
+                min = 0,
+                sec = 0,
+            })
+        elseif not (parsed.dom[d.day] and parsed.dow[d.wday - 1]) then
+            t = os_time({
+                year = d.year,
+                month = d.month,
+                day = d.day + 1,
+                hour = 0,
+                min = 0,
+                sec = 0,
+            })
+        else
+            local match = findNextMinuteInDay(parsed, t)
+            if match then return match end
+            t = os_time({
+                year = d.year,
+                month = d.month,
+                day = d.day + 1,
+                hour = 0,
+                min = 0,
+                sec = 0,
+            })
+        end
     end
 end
 
@@ -124,9 +182,9 @@ startTicker()
 local elib = _G.elib
 local cron = {}
 
----@param expression string Standard 5-field cron expression (minute hour dom month dow)
----@param callback fun() Function to invoke on each scheduled occurrence
----@return integer id Job identifier; pass to `cron.remove` to cancel
+---@param expression string
+---@param callback fun()
+---@return integer
 function cron.add(expression, callback)
     local parsed = parseCron(expression)
     local nextRun = getNextRun(parsed)
@@ -139,7 +197,7 @@ function cron.add(expression, callback)
     return jobId
 end
 
----@param id integer Job ID returned by `cron.add`
+---@param id integer
 function cron.remove(id)
     jobs[id] = nil
 end

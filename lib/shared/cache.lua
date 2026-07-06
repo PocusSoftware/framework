@@ -4,6 +4,7 @@ local GetSelectedPedWeapon = GetSelectedPedWeapon
 local PlayerId = PlayerId
 local PlayerPedId = PlayerPedId
 local Wait = Wait
+local tostring = tostring
 
 local elib = _G.elib
 local resourceName = elib.resourceName
@@ -34,8 +35,8 @@ if isServer then
 
     elib.cache = cache
 
-    function elib.onCache()
-        return nil
+    function elib.onCache(key)
+        error(('onCache is not available on the server (key=%s)'):format(tostring(key)), 2)
     end
 else
     local function getSelectedWeapon(ped)

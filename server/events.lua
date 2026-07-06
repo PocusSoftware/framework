@@ -100,23 +100,6 @@ local function handleStatusCommand(source)
     })
 end
 
-elib.addCommand('startdoubleevent', {
-    help = 'Start a double money/XP event for 20 minutes',
-    restricted = 'group.admin',
-}, handleStartCommand)
-
-elib.addCommand('stopdoubleevent', {
-    help = 'Stop the current double money/XP event',
-    restricted = 'group.admin',
-}, handleStopCommand)
-
-elib.addCommand('eventsstatus', {
-    help = 'Check the status of current events',
-}, handleStatusCommand)
-
-startDoubleEvent()
-elib.cron.add('0 */2 * * *', startDoubleEvent)
-
 return {
     getMoneyMultiplier = getMoneyMultiplier,
     getXPMultiplier = getXPMultiplier,
@@ -124,4 +107,7 @@ return {
     forceStartDoubleEvent = forceStartDoubleEvent,
     stopDoubleEvent = stopDoubleEvent,
     pauseDoubleEvent = pauseDoubleEvent,
+    handleStartCommand = handleStartCommand,
+    handleStopCommand = handleStopCommand,
+    handleStatusCommand = handleStatusCommand,
 }
