@@ -116,7 +116,6 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
         return false
     end
 
-    -- Look up the real price server-side from config
     local attachmentConfig = Config.WeaponAttachments[weaponHash] and Config.WeaponAttachments[weaponHash][attachmentType]
     if not attachmentConfig then return false end
 
@@ -230,11 +229,3 @@ AddEventHandler('onResourceStart', function(resourceName)
         end
     end
 end)
-
-return {
-    GiveWeapon = GiveWeapon,
-    PurchaseWeapon = PurchaseWeapon,
-    UpdateWeaponAttachments = UpdateWeaponAttachments,
-    PurchaseAttachment = PurchaseAttachment,
-    LoadPlayerWeapons = LoadPlayerWeapons,
-}

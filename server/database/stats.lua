@@ -52,12 +52,13 @@ local function unloadStats(license)
     cache[license] = nil
 end
 
-AddEventHandler('playerDropped', function()
+---@param source integer
+local function OnPlayerDropped(source)
     local license = GetLicense(tostring(source))
     if not license then return end
     unloadStats(license)
     FlushResourceKvp()
-end)
+end
 
 ---@class PlayerStats
 ---@field identifier string
@@ -120,4 +121,5 @@ return {
     createStats = createStats,
     saveStats = saveStats,
     forEach = forEach,
+    OnPlayerDropped = OnPlayerDropped,
 }

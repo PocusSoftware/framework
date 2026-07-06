@@ -19,11 +19,12 @@ local function setAppearance(license, data)
     FlushResourceKvp()
 end
 
-AddEventHandler('playerDropped', function()
+---@param source integer
+local function OnPlayerDropped(source)
     local license = GetLicense(tostring(source))
     if not license then return end
     cache[license] = nil
-end)
+end
 
 ---@class AppearanceData
 ---@field [string] any
@@ -82,4 +83,5 @@ end
 return {
     savePlayerAppearance = savePlayerAppearance,
     loadPlayerAppearance = loadPlayerAppearance,
+    OnPlayerDropped = OnPlayerDropped,
 }
