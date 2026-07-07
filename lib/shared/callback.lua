@@ -11,7 +11,6 @@ local Await = Citizen.Await
 ---@class PendingCallback
 ---@field timeout integer
 ---@field cb fun(success: boolean, result: unknown, ...)
----@field name string
 
 ---@type table<string, PendingCallback>
 local pending = {}
@@ -54,24 +53,30 @@ local function getRequestEvent(callbackName)
     return REQUEST_EVENT:format(callbackName)
 end
 
+---@param name string
 ---@param message string
-local function logError(message)
-    print(('^1Error in callback: %s^7'):format(message))
+local function logError(name, message)
+    print(("^1Error in callback '%s': %s^7"):format(name, message))
 end
 
 local callback = {}
 
 if elib.isServer then
-    ---@param err string
-    ---@return string
-    local function errorHandler(err)
-        logError(err)
-        return 'internal error in server callback'
+    ---@param name string
+    ---@return fun(name: string): string
+    local function createErrorHandler(name)
+        ---@param err string
+        ---@return string
+        return function(err)
+            logError(name, err)
+            return 'internal error in server callback'
+        end
     end
 
     ---@param name string
     ---@param cb fun(source: unknown, ...: any): ...
     function callback.register(name, cb)
+        local errorHandler = createErrorHandler(name)
         RegisterNetEvent(getRequestEvent(name), function(nonce, ...)
             local source = source
 
@@ -91,14 +96,12 @@ if elib.isServer then
     function callback.pcall(name, playerId, cb, ...)
         local nonce = getCallbackNonce(name)
         local timeout = SetTimeout(FIVE_MINUTES, function()
-            logError(("callback '%s' timed out (server -> %s)"):format(name, playerId))
             runPending(nonce, false, 'timed out')
         end) --[[@as integer]]
 
         pending[nonce] = {
             timeout = timeout,
             cb = cb,
-            name = name,
         }
 
         if not DoesPlayerExist(playerId) then
@@ -120,7 +123,7 @@ if elib.isServer then
     function callback.trigger(name, playerId, cb, ...)
         callback.pcall(name, playerId, function(success, result, ...)
             if not success then
-                error(result)
+                error(result, 2)
             end
 
             cb(result, ...)
@@ -157,16 +160,21 @@ if elib.isServer then
         return table.unpack(result)
     end
 else
-    ---@param err string
-    ---@return string
-    local function errorHandler(err)
-        logError(err)
-        return ('internal error in client callback: %s'):format(err)
+    ---@param name string
+    ---@return fun(name: string): string
+    local function createErrorHandler(name)
+        ---@param err string
+        ---@return string
+        return function(err)
+            logError(name, err)
+            return ('internal error in client callback: %s'):format(err)
+        end
     end
 
     ---@param name string
     ---@param cb fun(...: any): unknown
     function callback.register(name, cb)
+        local errorHandler = createErrorHandler(name)
         RegisterNetEvent(getRequestEvent(name), function(nonce, ...)
             TriggerServerEvent(
                 RESPONSE_EVENT,
@@ -182,14 +190,12 @@ else
     function callback.pcall(name, cb, ...)
         local nonce = getCallbackNonce(name)
         local timeout = SetTimeout(FIVE_MINUTES, function()
-            logError(("callback '%s' timed out (client -> server)"):format(name))
             runPending(nonce, false, 'timed out')
         end) --[[@as integer]]
 
         pending[nonce] = {
             timeout = timeout,
             cb = cb,
-            name = name,
         }
 
         TriggerServerEvent(getRequestEvent(name), nonce, ...)
@@ -201,7 +207,7 @@ else
     function callback.trigger(name, cb, ...)
         callback.pcall(name, function(success, result, ...)
             if not success then
-                error(result)
+                error(result, 2)
             end
 
             cb(result, ...)
