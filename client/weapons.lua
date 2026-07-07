@@ -65,8 +65,9 @@ local function applyWeaponAttachments(weaponHash, attachments)
     for _, attachmentData in pairs(weaponAttachments) do
         for _, attachment in pairs(attachmentData) do
             local componentHash = attachment.hash
-            if not HasPedGotWeaponComponent(elib.cache.ped, weaponHashNum, componentHash) then return end
-            RemoveWeaponComponentFromPed(elib.cache.ped, weaponHashNum, componentHash)
+            if HasPedGotWeaponComponent(elib.cache.ped, weaponHashNum, componentHash) then
+                RemoveWeaponComponentFromPed(elib.cache.ped, weaponHashNum, componentHash)
+            end
         end
     end
 
@@ -74,8 +75,9 @@ local function applyWeaponAttachments(weaponHash, attachments)
         if attachmentHash and attachmentHash ~= -1 then
             local componentHash = type(attachmentHash) == 'string' and
               math.floor(joaat(attachmentHash)) or attachmentHash
-            if not DoesWeaponTakeWeaponComponent(weaponHashNum, componentHash) then return end
-            GiveWeaponComponentToPed(elib.cache.ped, weaponHashNum, componentHash)
+            if DoesWeaponTakeWeaponComponent(weaponHashNum, componentHash) then
+                GiveWeaponComponentToPed(elib.cache.ped, weaponHashNum, componentHash)
+            end
         end
     end
 end
