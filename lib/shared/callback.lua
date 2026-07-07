@@ -11,6 +11,7 @@ local Await = Citizen.Await
 ---@class PendingCallback
 ---@field timeout integer
 ---@field cb fun(success: boolean, result: unknown, ...)
+---@field name string
 
 ---@type table<string, PendingCallback>
 local pending = {}
@@ -90,12 +91,14 @@ if elib.isServer then
     function callback.pcall(name, playerId, cb, ...)
         local nonce = getCallbackNonce(name)
         local timeout = SetTimeout(FIVE_MINUTES, function()
+            logError(("callback '%s' timed out (server -> %s)"):format(name, playerId))
             runPending(nonce, false, 'timed out')
         end) --[[@as integer]]
 
         pending[nonce] = {
             timeout = timeout,
             cb = cb,
+            name = name,
         }
 
         if not DoesPlayerExist(playerId) then
@@ -179,12 +182,14 @@ else
     function callback.pcall(name, cb, ...)
         local nonce = getCallbackNonce(name)
         local timeout = SetTimeout(FIVE_MINUTES, function()
+            logError(("callback '%s' timed out (client -> server)"):format(name))
             runPending(nonce, false, 'timed out')
         end) --[[@as integer]]
 
         pending[nonce] = {
             timeout = timeout,
             cb = cb,
+            name = name,
         }
 
         TriggerServerEvent(getRequestEvent(name), nonce, ...)
