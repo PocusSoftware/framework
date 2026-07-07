@@ -73,13 +73,13 @@ if elib.isServer then
     ---@param cb fun(source: unknown, ...: any): ...
     function callback.register(name, cb)
         RegisterNetEvent(getRequestEvent(name), function(nonce, ...)
-            local source = source
-
+            local src = source
+            print(('[callback] ' .. name .. ' received, source=' .. tostring(src)))
             TriggerClientEvent(
                 RESPONSE_EVENT,
-                source,
+                src,
                 nonce,
-                xpcall(cb, errorHandler, source, ...)
+                xpcall(cb, errorHandler, src, ...)
             )
         end)
     end
