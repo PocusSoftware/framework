@@ -5,7 +5,7 @@ local MAX_TAG_DISTANCE = 20.0
 ---@return boolean
 local function isTalking(player)
     if player == elib.cache.playerId then return false end
-    return MumbleIsConnected() and NetworkIsPlayerTalking(player)
+    return NetworkIsPlayerTalking(player)
 end
 
 ---@param player integer
@@ -60,8 +60,9 @@ end)
 
 CreateThread(function()
     while true do
+        local mumbleConnected = MumbleIsConnected()
         for player, entry in pairs(tags) do
-            local talking = isTalking(player)
+            local talking = mumbleConnected and isTalking(player)
             if entry.talking ~= talking then
                 entry.talking = talking
                 SetMpGamerTagVisibility(entry.tag, 5, talking)
