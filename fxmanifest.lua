@@ -26,7 +26,4 @@ shared_scripts {
 files { 'client/**/*' }
 
 server_scripts { 'lib/server/**/*', 'server/**/*' }
-client_scripts {
-    'lib/client/**/*',
-    'client/**/*',
-}
+client_scripts { 'lib/client/**/*', 'client/**/*' }
