@@ -1,10 +1,7 @@
 local Config = elib.require('shared.config')
 
 local DEATH_RESPAWN_DELAY <const> = 3000
-local COLLISION_TIMEOUT <const> = 5000
-local FADE_DURATION <const> = 500
-local MODEL_TIMEOUT <const> = 5000
-local PED_READY_TIMEOUT <const> = 5000
+local LOAD_TIMEOUT <const> = 5000
 local SPAWN_COORDS = Config.Safezone.coords
 local SPAWN_MODEL = `mp_m_freemode_01`
 
@@ -35,7 +32,7 @@ end
 ---@param model integer
 ---@return integer
 local function awaitPlayerPed(model)
-    local timeout = GetGameTimer() + PED_READY_TIMEOUT
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
     while GetGameTimer() < timeout do
         local ped = PlayerPedId()
         if ped ~= 0 and DoesEntityExist(ped) and GetEntityModel(ped) == model then
@@ -50,8 +47,8 @@ end
 
 local function awaitFadeIn()
     if not IsScreenFadedOut() then return end
-    DoScreenFadeIn(FADE_DURATION)
-    local timeout = GetGameTimer() + FADE_DURATION * 2
+    DoScreenFadeIn(LOAD_TIMEOUT)
+    local timeout = GetGameTimer() + LOAD_TIMEOUT * 2
     while not IsScreenFadedIn() and GetGameTimer() < timeout do Wait(50) end
 end
 
@@ -62,7 +59,7 @@ local function spawnPlayer()
     freezePlayer()
 
     RequestModel(SPAWN_MODEL)
-    local timeout = GetGameTimer() + MODEL_TIMEOUT
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
     while not HasModelLoaded(SPAWN_MODEL) and GetGameTimer() < timeout do Wait(50) end
 
     if not HasModelLoaded(SPAWN_MODEL) then
@@ -85,7 +82,7 @@ local function spawnPlayer()
     SetEntityCollision(playerPed, true, true)
     FreezeEntityPosition(playerPed, false)
 
-    timeout = GetGameTimer() + COLLISION_TIMEOUT
+    timeout = GetGameTimer() + LOAD_TIMEOUT
     while not HasCollisionLoadedAroundEntity(playerPed) and GetGameTimer() < timeout do Wait(100) end
 
     ShutdownLoadingScreen()
