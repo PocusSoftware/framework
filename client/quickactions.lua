@@ -8,7 +8,7 @@ local actionInProgress = { health = false, armour = false }
 ---@param onComplete fun()
 local function performAction(key, progressOpts, onComplete)
     if actionInProgress[key] then
-        lib.notify({ title = 'Action in Progress', description = 'You are already performing an action.', type = 'error' })
+        elib.notify({ title = 'Action in Progress', description = 'You are already performing an action.', type = 'error' })
         return
     end
 
@@ -16,7 +16,7 @@ local function performAction(key, progressOpts, onComplete)
     local remaining = Config.ActioncooldownTime - (currentTime - lastUse[key])
 
     if remaining > 0 then
-        lib.notify({
+        elib.notify({
             title = 'Cooldown',
             description = ('%s is on cooldown. Try again in %s seconds.'):format(key, math.ceil(remaining / 1000)),
             type = 'error',
@@ -29,7 +29,7 @@ local function performAction(key, progressOpts, onComplete)
     if lib.progressBar(progressOpts) then
         lastUse[key] = currentTime
         onComplete()
-        lib.notify({ title = 'Action Completed', description = ('%s action has been completed successfully.'):format(key), type = 'success' })
+        elib.notify({ title = 'Action Completed', description = ('%s action has been completed successfully.'):format(key), type = 'success' })
     end
 
     actionInProgress[key] = false

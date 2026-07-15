@@ -103,7 +103,7 @@ end)
 local function toggleRecoil()
     recoil.enabled = not recoil.enabled
     TriggerServerEvent('pocus_framework:server:recoilToggled', recoil.enabled)
-    lib.notify({
+    elib.notify({
         title = 'Recoil',
         description = recoil.enabled and 'Enabled' or 'Disabled',
         type = 'success',

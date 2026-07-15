@@ -52,7 +52,7 @@ end
 ---@param desc string
 ---@param type string
 local function notify(title, desc, type)
-    lib.notify({ title = title, description = desc, type = type })
+    elib.notify({ title = title, description = desc, type = type })
 end
 
 ---@param weaponHash string

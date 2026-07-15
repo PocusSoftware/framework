@@ -8,7 +8,7 @@ elib.addCommand('money', {
     help = 'View your money',
 }, function(source)
     local money = dbMoney.GetPlayerMoney(source)
-    lib.notify(source, {
+    elib.notify(source, {
         title = 'Money',
         description = ('You have $%s'):format(money),
         type = 'success',
@@ -39,7 +39,7 @@ elib.addCommand('givemoney', {
         if source == 0 then
             print(('[ERROR] Invalid player ID: %s'):format(target))
         else
-            lib.notify(source, {
+            elib.notify(source, {
                 title = 'Error',
                 description = 'Invalid player ID',
                 type = 'error',
@@ -54,14 +54,14 @@ elib.addCommand('givemoney', {
     if source == 0 then
         print(('[Money] Gave $%s to player %s (now has $%s)'):format(amount, target, money))
     else
-        lib.notify(source, {
+        elib.notify(source, {
             title = 'Money Given',
             description = ('Gave $%s to player %s (now has $%s)'):format(amount, target, money),
             type = 'success',
         })
     end
 
-    lib.notify(target, {
+    elib.notify(target, {
         title = 'Money Received',
         description = ('You received $%s (now have $%s)'):format(amount, money),
         type = 'success',

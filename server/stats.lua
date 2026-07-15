@@ -6,7 +6,7 @@ elib.addCommand('stats', {
     local stats = dbStats.GetPlayerStats(source)
 
     if not stats then
-        lib.notify(source, {
+        elib.notify(source, {
             title = 'Stats',
             description = 'No stats found',
             type = 'error',
@@ -14,7 +14,7 @@ elib.addCommand('stats', {
         return
     end
 
-    lib.notify(source, {
+    elib.notify(source, {
         title = 'Stats',
         description = ('Kills: %s | Deaths: %s'):format(stats.kills,
             stats.deaths),
