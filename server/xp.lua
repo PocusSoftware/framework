@@ -5,7 +5,7 @@ elib.addCommand('xp', {
 }, function(source)
     local src = source
     local money = dbXP.GetPlayerXP(src)
-    lib.notify(src, {
+    elib.notify(src, {
         title = 'XP',
         description = ('You have %s'):format(money),
         type = 'success',

@@ -46,7 +46,7 @@ local function PurchaseWeapon(source, weaponHash)
 
     local playerWeapons = dbWeapons.GetPlayerWeapons(src)
     if playerWeapons[weaponHash] then
-        lib.notify(src, {
+        elib.notify(src, {
             title = 'Weapon Shop',
             description = 'You already own this weapon',
             type = 'error',
@@ -58,7 +58,7 @@ local function PurchaseWeapon(source, weaponHash)
     if not currentMoney then return false end
 
     if currentMoney < weaponInfo.price then
-        lib.notify(src, {
+        elib.notify(src, {
             title = 'Weapon Shop',
             description = 'Not enough money',
             type = 'error',
@@ -68,7 +68,7 @@ local function PurchaseWeapon(source, weaponHash)
 
     dbMoney.RemovePlayerMoney(src, weaponInfo.price)
     GiveWeapon(src, weaponHash)
-    lib.notify(src, {
+    elib.notify(src, {
         title = 'Weapon Shop',
         description = ('Purchased %s for $%s'):format(
             weaponInfo.label,
@@ -129,7 +129,7 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
 
     local currentMoney = dbMoney.GetPlayerMoney(src)
     if not currentMoney or currentMoney < price then
-        lib.notify(src, {
+        elib.notify(src, {
             title = 'Weapon Attachments',
             description = 'Not enough money',
             type = 'error',

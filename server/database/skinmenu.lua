@@ -40,7 +40,7 @@ local function savePlayerAppearance(source, appearanceData)
 
     setAppearance(identifier, appearanceData)
 
-    TriggerClientEvent('ox_lib:notify', source, {
+    elib.notify(source, {
         title = 'Success',
         description = 'Appearance saved successfully!',
         type = 'success',

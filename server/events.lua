@@ -20,7 +20,7 @@ local eventState = EVENT_STATE.INACTIVE
 ---@param description string
 ---@param notifType string
 local function notifyAll(title, description, notifType)
-    TriggerClientEvent('ox_lib:notify', -1, {
+    elib.notify(-1, {
         title = title,
         description = description,
         type = notifType,
@@ -74,26 +74,26 @@ end
 ---@param source number
 local function handleStartCommand(source)
     if eventState == EVENT_STATE.ACTIVE then
-        lib.notify(source, { title = 'Event Already Active', description = 'Double Money/XP event is already active!', type = 'warning' })
+        elib.notify(source, { title = 'Event Already Active', description = 'Double Money/XP event is already active!', type = 'warning' })
         return
     end
     forceStartDoubleEvent()
-    lib.notify(source, { title = 'Event Started', description = 'Double Money/XP event started for 20 minutes!', type = 'success' })
+    elib.notify(source, { title = 'Event Started', description = 'Double Money/XP event started for 20 minutes!', type = 'success' })
 end
 
 ---@param source number
 local function handleStopCommand(source)
     if eventState ~= EVENT_STATE.ACTIVE then
-        lib.notify(source, { title = 'No Active Event', description = 'There is no active double Money/XP event!', type = 'warning' })
+        elib.notify(source, { title = 'No Active Event', description = 'There is no active double Money/XP event!', type = 'warning' })
         return
     end
     pauseDoubleEvent()
-    lib.notify(source, { title = 'Event Stopped', description = 'Double Money/XP event has been stopped!', type = 'success' })
+    elib.notify(source, { title = 'Event Stopped', description = 'Double Money/XP event has been stopped!', type = 'success' })
 end
 
 ---@param source number
 local function handleStatusCommand(source)
-    lib.notify(source, {
+    elib.notify(source, {
         title = 'Events Status',
         description = 'Double Money/XP Event: ' .. STATE_LABELS[eventState],
         type = 'info',

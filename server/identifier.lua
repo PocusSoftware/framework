@@ -31,7 +31,7 @@ elib.addCommand('id', {
     local license = GetLicense(tostring(source))
     local srcid = GetPlayerByIdentifier(license)
 
-    lib.notify(source, {
+    elib.notify(source, {
         title = 'Identifier',
         description = ('[%s] Permanent id: %s\n\n Source from id: %s'):format(
             source, id, srcid),
