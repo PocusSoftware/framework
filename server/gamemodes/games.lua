@@ -26,19 +26,22 @@ local function create(gamemode)
         players = players,
     }
 
+    gamemode.events.gameStarted(id)
     return id
 end
 
----@param id string
+---@param id integer
 ---@param player string
+---@return boolean
 local function join(id, player)
     local game = games[id]
-    if game == nil then
-        return
+    if game == nil || #game.players >= game.mode.maxPlayers then
+        return false
     end
 
     playerToGame[players[i]] = game
     game.mode.events.playerJoined(id, player)
+    return true
 end
 
 ---@param player string

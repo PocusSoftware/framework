@@ -2,52 +2,28 @@ local games = elib.require('server.gamemodes.games')
 
 local NOOP <const> = function() end
 
----@alias PocusGameModeSpawnPoints
----| vector4
----| vector4[]
----| vector4[][]
-
----@param spawnPoints PocusGameModeSpawnPoints
----@return integer?
-local function getRequiredPlayers(spawnPoints)
-    if type(spawnPoints) == 'vector4' then
-        return nil
-    end
-
-    local count = 0
-
-    for i = 1, #spawnPoints do
-        local point = spawnPoints[i]
-
-        if type(point) == 'vector4' then
-            count += 1
-        else
-            count += #point
-        end
-    end
-
-    return count
-end
-
 ---@class PocusGameModeEvents
 local events = {
+    ---@type fun(gameId: integer)
+    gameStarted = NOOP,
     ---@type fun(gameId: integer, player: string)
     playerJoined = NOOP,
     ---@type fun(gameId: integer, player: string)
     playerLeft = NOOP,
-    ---@type fun(gameId: integer)
-    gameStarted = NOOP,
 }
 
 ---@class PocusGameModeData
 ---@field id string
 ---@field label string
----@field spawnPoints PocusGameModeSpawnPoints
+---@field requiredPlayers integer
+---@field maxPlayers integer?
+---@field locked boolean?
 ---@field events PocusGameModeEvents?
 
 ---@class PocusGameMode : PocusGameModeData
----@field gameId integer?
----@field requiredPlayers integer
+---@field maxPlayers integer
+---@field locked boolean
+---@field gameIds PocusGame[]
 ---@field queue { [integer]: string, [string]: integer }
 local gamemodeApi = {}
 
@@ -107,8 +83,10 @@ local function register(data)
     gamemodes[id] = setmetatable({
         id = id,
         label = data.label,
-        spawnPoints = data.spawnPoints,
-        requiredPlayers = getRequiredPlayers(data.spawnPoints),
+        requiredPlayers = data.requiredPlayers,
+        maxPlayers = data.maxPlayers or data.requiredPlayers,
+        locked = data.locked or false,
+        gameIds = {},
         events = setmetatable(data.events, {
             __index = events,
         }),
@@ -131,16 +109,14 @@ local function join(id, player)
 
     local gamemode = gamemodes[id]
 
-    if gamemode.requiredPlayers == -1 then
-        local gameId = gamemode.gameId
-        if gameId == nil then
-            gameId = games.create(gamemode)
-            gamemode.gameId = gameId
+    if not gamemode.locked then
+        for i = 1, gamemode.gameIds do
+            local gameId = gamemode.gameIds[i]
+
+            if games.join(gameId, player) then
+                return
+            end
         end
-
-        games.join(gameId, player)
-
-        return
     end
 
     gamemode:enqueue(player)
@@ -152,6 +128,7 @@ local function join(id, player)
     end
 
     local gameId = games.create(gamemode)
+    gamemodes.gameIds[#gamemodes.gameIds + 1] = gameId
 
     for i = 1, #players do
         local curPlayer = players[i]
