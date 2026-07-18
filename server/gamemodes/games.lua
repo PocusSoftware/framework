@@ -45,7 +45,7 @@ end
 ---@return boolean
 local function join(id, player)
     local game = games[id]
-    if game == nil || #game.players >= game.mode.maxPlayers then
+    if game == nil or #game.players >= game.mode.maxPlayers then
         return false
     end
 
