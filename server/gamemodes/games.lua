@@ -46,9 +46,11 @@ end
 local function join(id, player)
     local game = games[id]
     if game == nil or #game.players >= game.mode.maxPlayers then
+        print(('player %s could not join'):format(player))
         return false
     end
 
+    print(('switching player %s bucket and making them join'):format(player))
     playerToGame[player] = game
     SetPlayerRoutingBucket(player, game.bucket)
     game.mode.events.playerJoined(id, player)

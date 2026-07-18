@@ -19,11 +19,17 @@ modes.register({
     locked = true,
     events = {
         playerJoined = function(_, player)
+            print(('spawning player %s'):format(player))
+
             if spawnIdx % 2 == 0 then
+                print('spawn 1')
                 TriggerClientEvent('pocus_framework:client:spawn', player, vector4(963.8, -3110.0, 341.3, 0.0))
             else
+                print('spawn 2')
                 TriggerClientEvent('pocus_framework:client:spawn', player, vector4(963.8, -3040.0, 341.3, 180.0))
             end
+
+            spawnIdx += 1
         end,
     },
 })
@@ -51,7 +57,7 @@ RegisterCommand('leave', function(source)
         return
     end
 
-    games.join(gameId, source)
+    games.leave(source)
 end, false)
 
 exports('registerGamemode', modes.register)

@@ -111,8 +111,10 @@ local function join(id, player)
     player = tostring(player)
 
     local gamemode = gamemodes[id]
+    print(('player %s is joining gamemode %s'):format(player, id))
 
     if not gamemode.locked then
+        print('searching for locked game')
         for i = 1, #gamemode.gameIds do
             local gameId = gamemode.gameIds[i]
 
@@ -122,19 +124,23 @@ local function join(id, player)
         end
     end
 
+    print('queueing player')
     gamemode:enqueue(player)
 
     local players = gamemode:getPlayers()
     if players == nil then
+        print('not enough players, adding to queue')
         playerToQueue[player] = id
         return
     end
 
+    print('have enough players, creating game')
     local gameId = games.create(gamemode)
     gamemode.gameIds[#gamemode.gameIds + 1] = gameId
 
     for i = 1, #players do
         local curPlayer = players[i]
+        print(('adding %s to game'):format(curPlayer))
         playerToQueue[curPlayer] = nil
         games.join(gameId, curPlayer)
     end
