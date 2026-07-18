@@ -27,7 +27,7 @@ local function getAvailableBucket()
         if nextBucket > BUCKET_MAX then
             nextBucket = BUCKET_MIN
         end
-    until occupiedBuckets[nextBucket] == nil
+    until occupiedBuckets[nextBucket] == 0
 
     return nextBucket
 end
