@@ -41,9 +41,11 @@ local function create(gamemode)
 end
 
 ---@param id integer
----@param player string
+---@param player unknown
 ---@return boolean
 local function join(id, player)
+    player = tostring(player)
+
     local game = games[id]
     if game == nil or #game.players >= game.mode.maxPlayers then
         print(('player %s could not join'):format(player))
@@ -57,8 +59,10 @@ local function join(id, player)
     return true
 end
 
----@param player string
+---@param player unknown
 local function leave(player)
+    player = tostring(player)
+
     local game = playerToGame[player]
     if game == nil then
         return
