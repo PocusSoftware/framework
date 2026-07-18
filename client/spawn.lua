@@ -108,18 +108,21 @@ local function spawn(coords)
     isSpawning = true
     deathTime = nil
 
-    toggleFreeze(true)
     awaitFadeOut()
+    toggleFreeze(true)
+
+    ShutdownLoadingScreen()
+    ShutdownLoadingScreenNui()
 
     awaitSetPlayerModel(SPAWN_MODEL --[[@as integer]])
     local playerPed = awaitPlayerPed(SPAWN_MODEL --[[@as integer]])
 
     awaitResurrect(playerPed, coords)
 
-    ShutdownLoadingScreen()
-    ShutdownLoadingScreenNui()
-    awaitFadeIn()
     toggleFreeze(false)
+    awaitFadeIn()
+
+    isSpawning = false
 
     TriggerServerEvent('pocus_framework:server:playerSpawned')
     TriggerEvent('pocus_framework:client:playerSpawned')
