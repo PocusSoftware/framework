@@ -1,6 +1,9 @@
-local gamemodes = elib.require('server.gamemodes.modes')
+local modes = elib.require('server.gamemodes.modes')
+local games = elib.require('server.gamemodes.games')
 
-gamemodes.register({
+local spawnIdx = 0
+
+modes.register({
     id = 'ffa',
     label = 'FFA',
     requiredPlayers = 1,
@@ -9,23 +12,47 @@ gamemodes.register({
     },
 })
 
-gamemodes.register({
+modes.register({
     id = 'duel',
     label = '1 vs. 1',
     requiredPlayers = 2,
     locked = true,
     events = {
+        playerJoined = function(_, player)
+            if spawnIdx % 2 == 0 then
+                TriggerClientEvent('pocus_framework:client:spawn', player, vector4(963.8, -3110.0, 341.3, 0.0))
+            else
+                TriggerClientEvent('pocus_framework:client:spawn', player, vector4(963.8, -3040.0, 341.3, 180.0))
+            end
+        end,
     },
 })
 
-gamemodes.register({
+modes.register({
     id = 'doubles',
-    label = '2 vs 2',
+    label = '2 vs. 2',
     requiredPlayers = 4,
     locked = true,
     events = {
     },
 })
+
+RegisterCommand('join', function(source, args)
+    if games.getFromPlayer(source) then
+        return
+    end
+
+    modes.join(args[1], source)
+end, false)
+
+RegisterCommand('leave', function(source)
+    local gameId = games.getFromPlayer(source)
+    if gameId == nil then
+        return
+    end
+
+    games.join(gameId, source)
+end, false)
 
 exports('registerGamemode', gamemodes.register)
 exports('joinGamemode', gamemodes.join)

@@ -1,3 +1,4 @@
+local config = elib.require('shared.config')
 local buckets = elib.require('server.gamemodes.buckets')
 
 ---@class PocusGame
@@ -12,6 +13,15 @@ local nextGameId = 0
 local games = {}
 ---@type table<string, PocusGame>
 local playerToGame = {}
+
+---@param player unknown
+---@return integer?
+local function getFromPlayer(player)
+    player = tostring(player)
+
+    local game = playerToGame[player]
+    return game and game.id or nil
+end
 
 ---@param gamemode PocusGameMode
 ---@return integer
@@ -39,7 +49,8 @@ local function join(id, player)
         return false
     end
 
-    playerToGame[players[i]] = game
+    playerToGame[player] = game
+    SetPlayerRoutingBucket(player, game.bucket)
     game.mode.events.playerJoined(id, player)
     return true
 end
@@ -52,10 +63,13 @@ local function leave(player)
     end
 
     playerToGame[player] = nil
+    SetPlayerRoutingBucket(player, 0)
     game.mode.events.playerLeft(game.id, player)
+    TriggerClientEvent('pocus_framework:client:spawn', config.Safezone.coords)
 end
 
 return {
+    getFromPlayer = getFromPlayer,
     create = create,
     join = join,
     leave = leave,

@@ -145,7 +145,7 @@ AddEventHandler('gameEventTriggered', function(event, data)
 
     SetTimeout(DEATH_RESPAWN_DELAY, function()
         if not deathTime then return end
-        spawnPlayer()
+        spawn(SPAWN_COORDS)
     end)
 end)
 
