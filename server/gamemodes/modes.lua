@@ -89,6 +89,7 @@ local function register(data)
         maxPlayers = data.maxPlayers or data.requiredPlayers,
         locked = data.locked or false,
         gameIds = {},
+        queue = {},
         events = setmetatable(data.events, {
             __index = events,
         }),
