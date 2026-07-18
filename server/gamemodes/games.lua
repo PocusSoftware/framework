@@ -33,7 +33,7 @@ local function create(gamemode)
         id = id,
         mode = gamemode,
         bucket = buckets.getAvailable(),
-        players = players,
+        players = {},
     }
 
     gamemode.events.gameStarted(id)

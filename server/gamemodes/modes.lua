@@ -112,7 +112,7 @@ local function join(id, player)
     local gamemode = gamemodes[id]
 
     if not gamemode.locked then
-        for i = 1, gamemode.gameIds do
+        for i = 1, #gamemode.gameIds do
             local gameId = gamemode.gameIds[i]
 
             if games.join(gameId, player) then
@@ -130,7 +130,7 @@ local function join(id, player)
     end
 
     local gameId = games.create(gamemode)
-    gamemodes.gameIds[#gamemodes.gameIds + 1] = gameId
+    gamemode.gameIds[#gamemode.gameIds + 1] = gameId
 
     for i = 1, #players do
         local curPlayer = players[i]
