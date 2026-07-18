@@ -162,7 +162,7 @@ end
 local function mainClothingMenu()
     local data = {
         id = 'main_clothing_menu',
-        title = 'Clothing Menu',
+        title = elib.locale('clothing.title'),
         position = 'top-left',
         onClose = function(keyPressed)
             print('Main clothing menu closed')
@@ -177,56 +177,56 @@ local function mainClothingMenu()
         end,
         options = {
             {
-                label = 'Hair',
-                description = 'Customize your hair style and color',
+                label = elib.locale('clothing.hair.label'),
+                description = elib.locale('clothing.hair.description'),
             },
             {
-                label = 'Torso',
-                description = 'Customize your torso clothing',
+                label = elib.locale('clothing.torso.label'),
+                description = elib.locale('clothing.torso.description'),
             },
             {
-                label = 'Legs',
-                description = 'Customize your legs clothing',
+                label = elib.locale('clothing.legs.label'),
+                description = elib.locale('clothing.legs.description'),
             },
             {
-                label = 'Shoes',
-                description = 'Customize your shoes',
+                label = elib.locale('clothing.shoes.label'),
+                description = elib.locale('clothing.shoes.description'),
             },
             {
-                label = 'Tops',
-                description = 'Customize your tops',
+                label = elib.locale('clothing.tops.label'),
+                description = elib.locale('clothing.tops.description'),
             },
             {
-                label = 'Undershirt',
-                description = 'Customize your undershirt',
+                label = elib.locale('clothing.undershirt.label'),
+                description = elib.locale('clothing.undershirt.description'),
             },
             {
-                label = 'Hats',
-                description = 'Customize your hats',
+                label = elib.locale('clothing.hats.label'),
+                description = elib.locale('clothing.hats.description'),
             },
             {
-                label = 'Glasses',
-                description = 'Customize your glasses',
+                label = elib.locale('clothing.glasses.label'),
+                description = elib.locale('clothing.glasses.description'),
             },
             {
-                label = 'Ears',
-                description = 'Customize your ear accessories',
+                label = elib.locale('clothing.ears.label'),
+                description = elib.locale('clothing.ears.description'),
             },
             {
-                label = 'Watches',
-                description = 'Customize your watches',
+                label = elib.locale('clothing.watches.label'),
+                description = elib.locale('clothing.watches.description'),
             },
             {
-                label = 'Bracelets',
-                description = 'Customize your bracelets',
+                label = elib.locale('clothing.bracelets.label'),
+                description = elib.locale('clothing.bracelets.description'),
             },
             {
-                label = 'Save Appearance',
-                description = 'Save your current appearance',
+                label = elib.locale('clothing.save.label'),
+                description = elib.locale('clothing.save.description'),
             },
             {
-                label = 'Exit',
-                description = 'Exit clothing menu and return to game',
+                label = elib.locale('clothing.exit.label'),
+                description = elib.locale('clothing.exit.description'),
             },
         },
     }
@@ -240,7 +240,7 @@ local function openMainMenu()
     ShowMenu(mainClothingMenu(), function(selected)
         if selected == 1 then
             updateCameraPosition(0.8)
-            local hairMenu = ensureMenu(hairStylesMenu(), 'hair_menu', 'Hair')
+            local hairMenu = ensureMenu(hairStylesMenu(), 'hair_menu', elib.locale('clothing.hair.label'))
             hairMenu.onClose = function(keyPressed)
                 print('Hair menu closed')
                 if keyPressed then
@@ -254,7 +254,7 @@ local function openMainMenu()
             end)
         elseif selected == 2 then
             updateCameraPosition(0.5)
-            local torsoMenu = ensureMenu(builder.Components.torso(), 'torso_menu', 'Torso')
+            local torsoMenu = ensureMenu(builder.Components.torso(), 'torso_menu', elib.locale('clothing.torso.label'))
             torsoMenu.onClose = function(keyPressed)
                 print('Torso menu closed')
                 if keyPressed then
@@ -268,7 +268,7 @@ local function openMainMenu()
             end)
         elseif selected == 3 then
             updateCameraPosition(0.2)
-            local legsMenu = ensureMenu(builder.Components.legs(), 'legs_menu', 'Legs')
+            local legsMenu = ensureMenu(builder.Components.legs(), 'legs_menu', elib.locale('clothing.legs.label'))
             legsMenu.onClose = function(keyPressed)
                 print('Legs menu closed')
                 if keyPressed then
@@ -282,7 +282,7 @@ local function openMainMenu()
             end)
         elseif selected == 4 then
             updateCameraPosition(-0.1)
-            local shoesMenu = ensureMenu(builder.Components.shoes(), 'shoes_menu', 'Shoes')
+            local shoesMenu = ensureMenu(builder.Components.shoes(), 'shoes_menu', elib.locale('clothing.shoes.label'))
             shoesMenu.onClose = function(keyPressed)
                 print('Shoes menu closed')
                 if keyPressed then
@@ -296,7 +296,7 @@ local function openMainMenu()
             end)
         elseif selected == 5 then
             updateCameraPosition(0.5)
-            local topsMenu = ensureMenu(builder.Components.tops(), 'tops_menu', 'Tops')
+            local topsMenu = ensureMenu(builder.Components.tops(), 'tops_menu', elib.locale('clothing.tops.label'))
             topsMenu.onClose = function(keyPressed)
                 print('Tops menu closed')
                 if keyPressed then
@@ -310,7 +310,7 @@ local function openMainMenu()
             end)
         elseif selected == 6 then
             updateCameraPosition(0.5)
-            local undershirtMenu = ensureMenu(builder.Components.undershirt(), 'undershirt_menu', 'Undershirt')
+            local undershirtMenu = ensureMenu(builder.Components.undershirt(), 'undershirt_menu', elib.locale('clothing.undershirt.label'))
             undershirtMenu.onClose = function(keyPressed)
                 print('Undershirt menu closed')
                 if keyPressed then
@@ -324,7 +324,7 @@ local function openMainMenu()
             end)
         elseif selected == 7 then
             updateCameraPosition(0.8)
-            local hatsMenu = ensureMenu(builder.Props.hats(), 'hats_menu', 'Hats')
+            local hatsMenu = ensureMenu(builder.Props.hats(), 'hats_menu', elib.locale('clothing.hats.label'))
             hatsMenu.onClose = function(keyPressed)
                 print('Hats menu closed')
                 if keyPressed then
@@ -338,7 +338,7 @@ local function openMainMenu()
             end)
         elseif selected == 8 then
             updateCameraPosition(0.8)
-            local glassesMenu = ensureMenu(builder.Props.glasses(), 'glasses_menu', 'Glasses')
+            local glassesMenu = ensureMenu(builder.Props.glasses(), 'glasses_menu', elib.locale('clothing.glasses.label'))
             glassesMenu.onClose = function(keyPressed)
                 print('Glasses menu closed')
                 if keyPressed then
@@ -352,7 +352,7 @@ local function openMainMenu()
             end)
         elseif selected == 9 then
             updateCameraPosition(0.8)
-            local earsMenu = ensureMenu(builder.Props.ears(), 'ears_menu', 'Ears')
+            local earsMenu = ensureMenu(builder.Props.ears(), 'ears_menu', elib.locale('clothing.ears.label'))
             earsMenu.onClose = function(keyPressed)
                 print('Ears menu closed')
                 if keyPressed then
@@ -366,7 +366,7 @@ local function openMainMenu()
             end)
         elseif selected == 10 then
             updateCameraPosition(0.3)
-            local watchesMenu = ensureMenu(builder.Props.watches(), 'watches_menu', 'Watches')
+            local watchesMenu = ensureMenu(builder.Props.watches(), 'watches_menu', elib.locale('clothing.watches.label'))
             watchesMenu.onClose = function(keyPressed)
                 print('Watches menu closed')
                 if keyPressed then
@@ -380,7 +380,7 @@ local function openMainMenu()
             end)
         elseif selected == 11 then
             updateCameraPosition(0.3)
-            local braceletsMenu = ensureMenu(builder.Props.bracelets(), 'bracelets_menu', 'Bracelets')
+            local braceletsMenu = ensureMenu(builder.Props.bracelets(), 'bracelets_menu', elib.locale('clothing.bracelets.label'))
             braceletsMenu.onClose = function(keyPressed)
                 print('Bracelets menu closed')
                 if keyPressed then
@@ -409,7 +409,7 @@ RegisterCommand('clothing', function()
     end
 end, false)
 
-RegisterKeyMapping('clothing', 'Open Clothing Menu', 'keyboard', 'F7')
+RegisterKeyMapping('clothing', elib.locale('keybinds.clothing'), 'keyboard', 'F7')
 
 RegisterNetEvent('pocus_framework:client:zoneEntered', function()
     if GetInvokingResource() then return end

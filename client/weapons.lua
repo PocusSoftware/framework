@@ -112,14 +112,14 @@ openWeaponShop = function()
             optionsSize = optionsSize + 1
             options[optionsSize] = {
                 title = weapon.label,
-                description = 'OWNED - Click to manage attachments',
+                description = elib.locale('weapon_shop.owned_description'),
                 onSelect = function() openWeaponAttachments(weapon) end,
             }
         else
             optionsSize = optionsSize + 1
             options[optionsSize] = {
                 title = weapon.label,
-                description = ('Price: $%s'):format(weapon.price),
+                description = elib.locale('weapon_shop.price', weapon.price),
                 onSelect = function() purchaseWeapon(weapon.hash) end,
             }
         end
@@ -127,7 +127,7 @@ openWeaponShop = function()
 
     lib.registerContext({
         id = 'weapon_shop',
-        title = 'Weapon Shop',
+        title = elib.locale('weapon_shop.title'),
         options = options,
     })
     lib.showContext('weapon_shop')
@@ -138,8 +138,8 @@ openWeaponAttachments = function(weapon)
     if not weaponData then return end
     local options = {
         {
-            title = 'Go Back',
-            description = 'Return to weapon shop',
+            title = elib.locale('weapon_shop.go_back'),
+            description = elib.locale('weapon_shop.return_to_shop'),
             onSelect = openWeaponShop,
         },
     }
@@ -165,7 +165,7 @@ openWeaponAttachments = function(weapon)
         optionsSize = optionsSize + 1
         options[optionsSize] = {
             title = attachmentType:gsub('^%l', string.upper),
-            description = 'Select attachment',
+            description = elib.locale('weapon_attachments.select_attachment'),
             onSelect = function()
                 openAttachmentSelector(weapon.hash, attachmentType, values, currentValue)
             end,
@@ -173,7 +173,7 @@ openWeaponAttachments = function(weapon)
     end
     lib.registerContext({
         id = 'weapon_attachments',
-        title = weapon.label .. ' - Attachments',
+        title = elib.locale('weapon_attachments.title', weapon.label),
         menu = 'weapon_shop',
         options = options,
     })
@@ -184,8 +184,8 @@ openAttachmentSelector = function(weaponHash, attachmentType, values, currentVal
     ---@type ContextOption[]
     local options = {
         {
-            title = 'Go Back',
-            description = 'Return to attachments',
+            title = elib.locale('weapon_shop.go_back'),
+            description = elib.locale('weapon_attachments.return_to_attachments'),
             onSelect = function()
                 ---@type WeaponData|false
                 local weapon = getWeaponByHash(weaponHash)
@@ -206,13 +206,13 @@ openAttachmentSelector = function(weaponHash, attachmentType, values, currentVal
         local description
 
         if isSelected then
-            description = 'Currently equipped'
+            description = elib.locale('weapon_attachments.currently_equipped')
         elseif value.owned then
-            description = 'OWNED - Click to equip'
+            description = elib.locale('weapon_attachments.owned_equip')
         elseif value.price and value.price > 0 then
-            description = ('Price: $%s'):format(value.price)
+            description = elib.locale('weapon_shop.price', value.price)
         else
-            description = 'Click to equip'
+            description = elib.locale('weapon_attachments.click_to_equip')
         end
 
         optionsSize = optionsSize + 1
@@ -247,7 +247,7 @@ updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
           success)
             if success then
                 handleAttachmentUpdate(weaponHash)
-                notify('Weapon Attachments', 'Attachment updated successfully',
+                notify(elib.locale('weapon_attachments.notify_title'), elib.locale('weapon_attachments.updated'),
                     'success')
             end
         end, weaponHash, weaponData.attachments)
@@ -258,7 +258,7 @@ purchaseWeapon = function(hash)
         if success then
             SetTimeout(100, function() openWeaponShop() end)
         else
-            notify('Weapon Shop', 'Failed to purchase weapon', 'error')
+            notify(elib.locale('weapon_shop.title'), elib.locale('weapon_shop.purchase_failed'), 'error')
         end
     end, hash)
 end
@@ -266,8 +266,8 @@ end
 purchaseAttachment = function(hash, attachmentType, attachmentHash, price, label)
     elib.callback('pocus_framework:purchaseAttachment', function(success)
         if success then
-            notify('Weapon Attachments',
-                ('Purchased %s for $%s'):format(label, price), 'success')
+            notify(elib.locale('weapon_attachments.notify_title'),
+                elib.locale('weapon_shop.purchased', label, price), 'success')
         end
     end, hash, attachmentType, attachmentHash, price)
 end
@@ -324,7 +324,7 @@ RegisterNetEvent('pocus_framework:client:receiveWeapons', function(weapons)
 end)
 
 RegisterCommand('weaponshop', openWeaponShop, false)
-RegisterKeyMapping('weaponshop', 'Open Weapon Shop', 'keyboard', 'F6')
+RegisterKeyMapping('weaponshop', elib.locale('keybinds.weaponshop'), 'keyboard', 'F6')
 
 elib.onCache('weapon', function(weaponHash)
     if not weaponHash then return end

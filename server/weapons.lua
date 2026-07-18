@@ -47,8 +47,8 @@ local function PurchaseWeapon(source, weaponHash)
     local playerWeapons = dbWeapons.GetPlayerWeapons(src)
     if playerWeapons[weaponHash] then
         elib.notify(src, {
-            title = 'Weapon Shop',
-            description = 'You already own this weapon',
+            title = elib.locale('weapon_shop.title'),
+            description = elib.locale('weapon_shop.already_owned'),
             type = 'error',
         })
         return false
@@ -59,8 +59,8 @@ local function PurchaseWeapon(source, weaponHash)
 
     if currentMoney < weaponInfo.price then
         elib.notify(src, {
-            title = 'Weapon Shop',
-            description = 'Not enough money',
+            title = elib.locale('weapon_shop.title'),
+            description = elib.locale('weapon_shop.not_enough_money'),
             type = 'error',
         })
         return false
@@ -69,10 +69,8 @@ local function PurchaseWeapon(source, weaponHash)
     dbMoney.RemovePlayerMoney(src, weaponInfo.price)
     GiveWeapon(src, weaponHash)
     elib.notify(src, {
-        title = 'Weapon Shop',
-        description = ('Purchased %s for $%s'):format(
-            weaponInfo.label,
-            weaponInfo.price),
+        title = elib.locale('weapon_shop.title'),
+        description = elib.locale('weapon_shop.purchased', weaponInfo.label, weaponInfo.price),
         type = 'success',
     })
     return true
@@ -130,8 +128,8 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
     local currentMoney = dbMoney.GetPlayerMoney(src)
     if not currentMoney or currentMoney < price then
         elib.notify(src, {
-            title = 'Weapon Attachments',
-            description = 'Not enough money',
+            title = elib.locale('weapon_attachments.notify_title'),
+            description = elib.locale('weapon_attachments.not_enough_money'),
             type = 'error',
         })
         return false
@@ -191,17 +189,17 @@ elib.callback.register('pocus_framework:purchaseAttachment', function(source, we
 end)
 
 elib.addCommand('giveweapon', {
-    help = 'Give yourself a weapon',
+    help = elib.locale('commands.giveweapon.help'),
     params = {
         {
             name = 'target',
             type = 'playerId',
-            help = 'Target player\'s server id',
+            help = elib.locale('commands.giveweapon.target_help'),
         },
         {
             name = 'weapon',
             type = 'string',
-            help = 'Weapon to give',
+            help = elib.locale('commands.giveweapon.weapon_help'),
         },
     },
     restricted = 'group.admin',

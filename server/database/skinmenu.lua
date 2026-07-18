@@ -41,8 +41,8 @@ local function savePlayerAppearance(source, appearanceData)
     setAppearance(identifier, appearanceData)
 
     elib.notify(source, {
-        title = 'Success',
-        description = 'Appearance saved successfully!',
+        title = elib.locale('skinmenu.success_title'),
+        description = elib.locale('skinmenu.success'),
         type = 'success',
     })
 end

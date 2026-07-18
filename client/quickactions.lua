@@ -8,7 +8,7 @@ local actionInProgress = { health = false, armour = false }
 ---@param onComplete fun()
 local function performAction(key, progressOpts, onComplete)
     if actionInProgress[key] then
-        elib.notify({ title = 'Action in Progress', description = 'You are already performing an action.', type = 'error' })
+        elib.notify({ title = elib.locale('quickactions.in_progress_title'), description = elib.locale('quickactions.in_progress'), type = 'error' })
         return
     end
 
@@ -17,8 +17,8 @@ local function performAction(key, progressOpts, onComplete)
 
     if remaining > 0 then
         elib.notify({
-            title = 'Cooldown',
-            description = ('%s is on cooldown. Try again in %s seconds.'):format(key, math.ceil(remaining / 1000)),
+            title = elib.locale('quickactions.cooldown_title'),
+            description = elib.locale('quickactions.cooldown', key, math.ceil(remaining / 1000)),
             type = 'error',
         })
         return
@@ -29,7 +29,7 @@ local function performAction(key, progressOpts, onComplete)
     if lib.progressBar(progressOpts) then
         lastUse[key] = currentTime
         onComplete()
-        elib.notify({ title = 'Action Completed', description = ('%s action has been completed successfully.'):format(key), type = 'success' })
+        elib.notify({ title = elib.locale('quickactions.completed_title'), description = elib.locale('quickactions.completed', key), type = 'success' })
     end
 
     actionInProgress[key] = false
@@ -39,7 +39,7 @@ end
 local function setHealth()
     performAction('health', {
         duration = Config.ActionProgressDuration,
-        label = 'Using Medkit',
+        label = elib.locale('quickactions.using_medkit'),
         useWhileDead = false,
         canCancel = true,
         disable = { car = true, combat = true, move = true, sprint = true },
@@ -54,7 +54,7 @@ end
 local function setArmour()
     performAction('armour', {
         duration = Config.ActionProgressDuration,
-        label = 'Putting on Armour',
+        label = elib.locale('quickactions.putting_on_armour'),
         useWhileDead = false,
         canCancel = true,
         disable = { car = true, combat = true, move = true, sprint = true },
@@ -67,14 +67,14 @@ end
 
 elib.addKeybind({
     name = 'health',
-    description = 'Use Medkit',
+    description = elib.locale('keybinds.health'),
     defaultKey = 'F1',
     onPressed = setHealth,
 })
 
 elib.addKeybind({
     name = 'armour',
-    description = 'Use Armour',
+    description = elib.locale('keybinds.armour'),
     defaultKey = 'F2',
     onPressed = setArmour,
 })

@@ -5,29 +5,29 @@ elib.callback.register('pocus_framework:server:getPlayerMoney', function(source)
 end)
 
 elib.addCommand('money', {
-    help = 'View your money',
+    help = elib.locale('commands.money.help'),
 }, function(source)
     local money = dbMoney.GetPlayerMoney(source)
     elib.notify(source, {
-        title = 'Money',
-        description = ('You have $%s'):format(money),
+        title = elib.locale('money.title'),
+        description = elib.locale('money.balance', money),
         type = 'success',
     })
 end)
 
 elib.addCommand('givemoney', {
-    help = 'Give money to a player',
+    help = elib.locale('commands.givemoney.help'),
     restricted = 'group.admin',
     params = {
         {
             name = 'target',
             type = 'playerId',
-            help = 'Target player ID',
+            help = elib.locale('commands.givemoney.target_help'),
         },
         {
             name = 'amount',
             type = 'number',
-            help = 'Amount of money to give',
+            help = elib.locale('commands.givemoney.amount_help'),
             optional = true,
         },
     },
@@ -40,8 +40,8 @@ elib.addCommand('givemoney', {
             print(('[ERROR] Invalid player ID: %s'):format(target))
         else
             elib.notify(source, {
-                title = 'Error',
-                description = 'Invalid player ID',
+                title = elib.locale('money.error_title'),
+                description = elib.locale('money.invalid_player'),
                 type = 'error',
             })
         end
@@ -55,15 +55,15 @@ elib.addCommand('givemoney', {
         print(('[Money] Gave $%s to player %s (now has $%s)'):format(amount, target, money))
     else
         elib.notify(source, {
-            title = 'Money Given',
-            description = ('Gave $%s to player %s (now has $%s)'):format(amount, target, money),
+            title = elib.locale('money.given_title'),
+            description = elib.locale('money.given', amount, target, money),
             type = 'success',
         })
     end
 
     elib.notify(target, {
-        title = 'Money Received',
-        description = ('You received $%s (now have $%s)'):format(amount, money),
+        title = elib.locale('money.received_title'),
+        description = elib.locale('money.received', amount, money),
         type = 'success',
     })
 end)

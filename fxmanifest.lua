@@ -18,13 +18,14 @@ shared_scripts {
     'lib/shared/cache.lua',
     'lib/shared/callback.lua',
     'lib/shared/command.lua',
+    'lib/shared/locale.lua',
     'lib/shared/notify.lua',
     'lib/shared/require.lua',
     'shared/**/*',
     '@ox_lib/init.lua',
 }
 
-files { 'client/**/*' }
+files { 'client/**/*', 'locales/*.json' }
 
 server_scripts { 'lib/server/**/*', 'server/**/*' }
 client_scripts { 'lib/client/**/*', 'client/**/*' }

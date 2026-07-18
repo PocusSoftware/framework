@@ -1,17 +1,17 @@
 local events = elib.require('server.events')
 
 elib.addCommand('startdoubleevent', {
-    help = 'Start a double money/XP event for 20 minutes',
+    help = elib.locale('commands.startdoubleevent.help'),
     restricted = 'group.admin',
 }, events.handleStartCommand)
 
 elib.addCommand('stopdoubleevent', {
-    help = 'Stop the current double money/XP event',
+    help = elib.locale('commands.stopdoubleevent.help'),
     restricted = 'group.admin',
 }, events.handleStopCommand)
 
 elib.addCommand('eventsstatus', {
-    help = 'Check the status of current events',
+    help = elib.locale('commands.eventsstatus.help'),
 }, events.handleStatusCommand)
 
 events.startDoubleEvent()

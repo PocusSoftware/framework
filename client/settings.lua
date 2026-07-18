@@ -46,7 +46,7 @@ local function openTimeMenu()
         local isCurrent = currentTime.hour == opt.hour and currentTime.minute == opt.minute
         options[i] = {
             title = opt.label,
-            description = isCurrent and 'Currently selected' or nil,
+            description = isCurrent and elib.locale('settings.time.currently_selected') or nil,
             icon = isCurrent and 'fas fa-check' or 'fas fa-clock',
             onSelect = function()
                 setTime(opt.hour, opt.minute)
@@ -57,7 +57,7 @@ local function openTimeMenu()
 
     lib.registerContext({
         id = 'time_selection_menu',
-        title = 'Time Settings',
+        title = elib.locale('settings.time.menu_title'),
         menu = 'settings_menu',
         options = options,
     })
@@ -104,8 +104,8 @@ local function toggleRecoil()
     recoil.enabled = not recoil.enabled
     TriggerServerEvent('pocus_framework:server:recoilToggled', recoil.enabled)
     elib.notify({
-        title = 'Recoil',
-        description = recoil.enabled and 'Enabled' or 'Disabled',
+        title = elib.locale('settings.recoil.label'),
+        description = recoil.enabled and elib.locale('settings.recoil.enabled') or elib.locale('settings.recoil.disabled'),
         type = 'success',
     })
 end
@@ -113,11 +113,11 @@ end
 openMenu = function()
     lib.registerContext({
         id = 'settings_menu',
-        title = 'Settings',
+        title = elib.locale('settings.title'),
         options = {
             {
-                title = 'Recoil',
-                description = recoil.enabled and 'Enabled' or 'Disabled',
+                title = elib.locale('settings.recoil.label'),
+                description = recoil.enabled and elib.locale('settings.recoil.enabled') or elib.locale('settings.recoil.disabled'),
                 icon = 'fas fa-gun',
                 onSelect = function()
                     toggleRecoil()
@@ -126,8 +126,8 @@ openMenu = function()
                 end,
             },
             {
-                title = 'Radio Animation',
-                description = radioAnimation.isPlaying and 'Playing' or 'Stopped',
+                title = elib.locale('settings.radio_animation.label'),
+                description = radioAnimation.isPlaying and elib.locale('settings.radio_animation.playing') or elib.locale('settings.radio_animation.stopped'),
                 icon = 'fas fa-music',
                 onSelect = function()
                     toggleRadioAnimation()
@@ -136,8 +136,8 @@ openMenu = function()
                 end,
             },
             {
-                title = 'Time',
-                description = ('Current: %02d:%02d'):format(currentTime.hour, currentTime.minute),
+                title = elib.locale('settings.time.label'),
+                description = elib.locale('settings.time.current', currentTime.hour, currentTime.minute),
                 icon = 'fas fa-clock',
                 onSelect = openTimeMenu,
             },
@@ -149,14 +149,14 @@ end
 
 elib.addKeybind({
     name = 'radio_animation',
-    description = 'Toggle Radio animation',
+    description = elib.locale('keybinds.radio_animation'),
     defaultKey = 'F',
     onPressed = toggleRadioAnimation,
 })
 
 elib.addKeybind({
     name = 'open_settings',
-    description = 'Open settings menu',
+    description = elib.locale('keybinds.open_settings'),
     defaultKey = 'F3',
     onPressed = openMenu,
 })

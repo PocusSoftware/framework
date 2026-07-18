@@ -1,23 +1,22 @@
 local dbStats = elib.require('server.database.stats')
 
 elib.addCommand('stats', {
-    help = 'View your stats',
+    help = elib.locale('commands.stats.help'),
 }, function(source)
     local stats = dbStats.GetPlayerStats(source)
 
     if not stats then
         elib.notify(source, {
-            title = 'Stats',
-            description = 'No stats found',
+            title = elib.locale('stats.title'),
+            description = elib.locale('stats.none'),
             type = 'error',
         })
         return
     end
 
     elib.notify(source, {
-        title = 'Stats',
-        description = ('Kills: %s | Deaths: %s'):format(stats.kills,
-            stats.deaths),
+        title = elib.locale('stats.title'),
+        description = elib.locale('stats.summary', stats.kills, stats.deaths),
         type = 'success',
     })
 end)

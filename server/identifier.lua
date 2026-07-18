@@ -25,16 +25,15 @@ function GetPlayerByIdentifier(license)
 end
 
 elib.addCommand('id', {
-    help = 'Get your permanent id',
+    help = elib.locale('commands.id.help'),
 }, function(source)
     local id = dbFunctions.GetPermanentId(source)
     local license = GetLicense(tostring(source))
     local srcid = GetPlayerByIdentifier(license)
 
     elib.notify(source, {
-        title = 'Identifier',
-        description = ('[%s] Permanent id: %s\n\n Source from id: %s'):format(
-            source, id, srcid),
+        title = elib.locale('identifier.title'),
+        description = elib.locale('identifier.summary', source, id, srcid),
         type = 'success',
     })
 end)
