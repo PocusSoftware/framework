@@ -31,6 +31,7 @@ local events = {
 ---@field maxPlayers integer?
 ---@field locked boolean?
 ---@field spawnPoints PocusSpawnPoints?
+---@field loadout string[]?
 ---@field rounds PocusRoundConfig?
 ---@field events PocusGameModeEvents?
 
@@ -101,6 +102,7 @@ local function register(data)
         maxPlayers = data.maxPlayers or data.requiredPlayers,
         locked = data.locked or false,
         spawnPoints = data.spawnPoints,
+        loadout = data.loadout,
         rounds = data.rounds,
         gameIds = {},
         queue = {},

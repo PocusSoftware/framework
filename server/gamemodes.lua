@@ -27,6 +27,7 @@ modes.register({
         vector4(963.8, -3110.0, 341.3, 0.0),
         vector4(963.8, -3040.0, 341.3, 180.0),
     },
+    loadout = { 'weapon_appistol' },
     rounds = {
         count = DUEL_ROUNDS,
         duration = DUEL_ROUND_DURATION,

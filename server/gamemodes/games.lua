@@ -96,7 +96,7 @@ end
 local function spawnPlayer(game, player)
     local coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
     if coords ~= nil then
-        TriggerClientEvent('pocus_framework:client:spawn', player, coords)
+        TriggerClientEvent('pocus_framework:client:spawn', player, coords, game.mode.loadout, game.mode.rounds ~= nil)
     end
 end
 

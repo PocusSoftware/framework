@@ -2,6 +2,8 @@ local Config = elib.require('shared.config')
 
 local DEATH_RESPAWN_DELAY <const> = 3000
 local LOAD_TIMEOUT <const> = 5000
+local FADE_DURATION <const> = 400
+local COUNTDOWN_STEP <const> = 1000
 local SPAWN_COORDS = Config.Safezone.coords
 local SPAWN_MODEL = `mp_m_freemode_01`
 
@@ -64,8 +66,8 @@ local function awaitFadeOut()
     if IsScreenFadingOut() or IsScreenFadedOut() then
         return
     end
-    DoScreenFadeOut(LOAD_TIMEOUT)
-    local timeout = GetGameTimer() + LOAD_TIMEOUT * 2
+    DoScreenFadeOut(FADE_DURATION)
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
     while not IsScreenFadedOut() and GetGameTimer() < timeout do
         Wait(50)
     end
@@ -75,11 +77,45 @@ local function awaitFadeIn()
     if IsScreenFadingIn() or IsScreenFadedIn() then
         return
     end
-    DoScreenFadeIn(LOAD_TIMEOUT)
-    local timeout = GetGameTimer() + LOAD_TIMEOUT * 2
+    DoScreenFadeIn(FADE_DURATION)
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
     while not IsScreenFadedIn() and GetGameTimer() < timeout do
         Wait(50)
     end
+end
+
+---@param playerPed integer
+---@param loadout string[]
+local function giveLoadout(playerPed, loadout)
+    for i = 1, #loadout do
+        GiveWeaponToPed(playerPed, math.floor(joaat(loadout[i])), 255, false, i == 1)
+    end
+end
+
+local function playRoundCountdown()
+    local scaleform = RequestScaleformMovie('COUNTDOWN')
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
+    while not HasScaleformMovieLoaded(scaleform) and GetGameTimer() < timeout do
+        Wait(0)
+    end
+
+    if not HasScaleformMovieLoaded(scaleform) then
+        return
+    end
+
+    for i = 3, 1, -1 do
+        PushScaleformMovieFunction(scaleform, 'SET_MESSAGE')
+        PushScaleformMovieFunctionParameterInt(i)
+        PopScaleformMovieFunctionVoid()
+
+        local stepEnd = GetGameTimer() + COUNTDOWN_STEP
+        while GetGameTimer() < stepEnd do
+            DrawScaleformMovieFullscreen(scaleform, 255, 255, 255, 255, 0)
+            Wait(0)
+        end
+    end
+
+    SetScaleformMovieAsNoLongerNeeded(scaleform)
 end
 
 ---@param playerPed integer
@@ -100,7 +136,9 @@ local deathTime = nil
 local isSpawning = false
 
 ---@param coords vector3 | vector4
-local function spawn(coords)
+---@param loadout string[]?
+---@param showCountdown boolean?
+local function spawn(coords, loadout, showCountdown)
     if isSpawning then
         return
     end
@@ -119,12 +157,23 @@ local function spawn(coords)
 
     awaitResurrect(playerPed, coords)
 
-    toggleFreeze(false)
-    awaitFadeIn()
+    RemoveAllPedWeapons(playerPed, false)
+    if loadout then
+        giveLoadout(playerPed, loadout)
+    end
+
+    if showCountdown then
+        awaitFadeIn()
+        playRoundCountdown()
+        toggleFreeze(false)
+    else
+        toggleFreeze(false)
+        awaitFadeIn()
+    end
 
     isSpawning = false
 
-    TriggerServerEvent('pocus_framework:server:playerSpawned')
+    TriggerServerEvent('pocus_framework:server:playerSpawned', loadout ~= nil)
     TriggerEvent('pocus_framework:client:playerSpawned')
 end
 
@@ -161,6 +210,6 @@ CreateThread(function()
     spawn(SPAWN_COORDS)
 end)
 
-RegisterNetEvent('pocus_framework:client:spawn', function(coords)
-    spawn(coords)
+RegisterNetEvent('pocus_framework:client:spawn', function(coords, loadout, showCountdown)
+    spawn(coords, loadout, showCountdown)
 end)

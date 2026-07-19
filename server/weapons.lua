@@ -213,8 +213,9 @@ elib.addCommand('giveweapon', {
     GiveWeapon(target, weapon)
 end)
 
-RegisterNetEvent('pocus_framework:server:playerSpawned', function()
+RegisterNetEvent('pocus_framework:server:playerSpawned', function(hasCustomLoadout)
     if GetInvokingResource() then return end
+    if hasCustomLoadout then return end
     LoadPlayerWeapons(source)
 end)
 
