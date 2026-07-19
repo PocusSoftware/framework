@@ -7,7 +7,7 @@ modes.register({
     label = 'FFA',
     requiredPlayers = 1,
     maxPlayers = 100,
-    spawnPoints = config.Safezone.coords,
+    spawnPoints = config.FFA.coords,
     events = {
     },
 })

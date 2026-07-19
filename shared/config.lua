@@ -5,6 +5,10 @@ return {
         scale = 13.5,
     },
 
+    FFA = {
+        coords = vec4(963.8, -3130.0, 341.3, 0.0),
+    },
+
     WeaponShop = {
         weapons = {
             {
