@@ -8,11 +8,21 @@ local events = {
     gameStarted = NOOP,
     ---@type fun(gameId: integer, player: string)
     playerJoined = NOOP,
-    ---@type fun(gameId: integer, player: string)
+    ---@type fun(gameId: integer, player: string, killer: string?)
     playerDied = NOOP,
     ---@type fun(gameId: integer, player: string)
     playerLeft = NOOP,
+    ---@type fun(gameId: integer, round: integer)
+    roundStarted = NOOP,
+    ---@type fun(gameId: integer, round: integer)
+    roundEnded = NOOP,
+    ---@type fun(gameId: integer)
+    matchEnded = NOOP,
 }
+
+---@class PocusRoundConfig
+---@field count integer
+---@field duration integer ms
 
 ---@class PocusGameModeData
 ---@field id string
@@ -20,6 +30,8 @@ local events = {
 ---@field requiredPlayers integer
 ---@field maxPlayers integer?
 ---@field locked boolean?
+---@field spawnPoints PocusSpawnPoints?
+---@field rounds PocusRoundConfig?
 ---@field events PocusGameModeEvents?
 
 ---@class PocusGameMode : PocusGameModeData
@@ -88,6 +100,8 @@ local function register(data)
         requiredPlayers = data.requiredPlayers,
         maxPlayers = data.maxPlayers or data.requiredPlayers,
         locked = data.locked or false,
+        spawnPoints = data.spawnPoints,
+        rounds = data.rounds,
         gameIds = {},
         queue = {},
         events = setmetatable(data.events, {

@@ -145,6 +145,7 @@ AddEventHandler('gameEventTriggered', function(event, data)
     if not IsEntityDead(elib.cache.ped) then return end
 
     deathTime = GetGameTimer()
+    TriggerServerEvent('pocus_framework:server:PlayerDead')
 
     SetTimeout(DEATH_RESPAWN_DELAY, function()
         if not deathTime then return end
