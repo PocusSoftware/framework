@@ -2,132 +2,214 @@ local Config = elib.require('shared.config')
 
 local DEATH_RESPAWN_DELAY <const> = 3000
 local LOAD_TIMEOUT <const> = 5000
+local FADE_DURATION <const> = 400
+local COUNTDOWN_STEP <const> = 1000
 local SPAWN_COORDS = Config.Safezone.coords
 local SPAWN_MODEL = `mp_m_freemode_01`
 
-local deathTime = nil
-local isSpawning = false
+---@param shouldFreeze boolean
+local function toggleFreeze(shouldFreeze)
+    local playerId = elib.cache.playerId
+    local ped = PlayerPedId()
 
-local function freezePlayer()
-    local playerId, ped = elib.cache.playerId, PlayerPedId()
-    SetPlayerControl(playerId, false, 1)
-    SetEntityVisible(ped, false, false)
-    SetEntityCollision(ped, false, false)
-    FreezeEntityPosition(ped, true)
-    SetPlayerInvincible(playerId, true)
-    ClearPedTasksImmediately(ped)
+    SetPlayerControl(playerId, not shouldFreeze, 1)
+    SetEntityVisible(ped, not shouldFreeze, false)
+    SetEntityAlpha(ped, shouldFreeze and 0 or 255, false)
+    SetEntityCollision(ped, not shouldFreeze, not shouldFreeze)
+    FreezeEntityPosition(ped, shouldFreeze)
+    SetPlayerInvincible(playerId, shouldFreeze)
+
+    if shouldFreeze then
+        ClearPedTasksImmediately(ped)
+    end
 end
 
+---@param model integer
+---@return boolean
+local function awaitSetPlayerModel(model)
+    RequestModel(model)
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
 
-local function unfreezePlayer()
-    local playerId, ped = elib.cache.playerId, PlayerPedId()
-    SetPlayerControl(playerId, true, 1)
-    SetEntityVisible(ped, true, false)
-    SetEntityAlpha(ped, 255, false)
-    SetEntityCollision(ped, true, true)
-    FreezeEntityPosition(ped, false)
-    SetPlayerInvincible(playerId, false)
+    while not HasModelLoaded(model) and GetGameTimer() < timeout do
+        Wait(50)
+    end
+
+    if not HasModelLoaded(model) then
+        return false
+    end
+
+    SetPlayerModel(elib.cache.playerId, model)
+    SetModelAsNoLongerNeeded(model)
+
+    return true
 end
 
 ---@param model integer
 ---@return integer
 local function awaitPlayerPed(model)
     local timeout = GetGameTimer() + LOAD_TIMEOUT
-    while GetGameTimer() < timeout do
-        local ped = PlayerPedId()
+    local ped
+
+    repeat
+        ped = PlayerPedId()
         if ped ~= 0 and DoesEntityExist(ped) and GetEntityModel(ped) == model then
             return ped
         end
+
+        Wait(50)
+    until GetGameTimer() < timeout
+
+    return ped
+end
+
+local function awaitFadeOut()
+    if IsScreenFadingOut() or IsScreenFadedOut() then
+        return
+    end
+    DoScreenFadeOut(FADE_DURATION)
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
+    while not IsScreenFadedOut() and GetGameTimer() < timeout do
         Wait(50)
     end
-
-    return PlayerPedId()
 end
-
 
 local function awaitFadeIn()
-    if not IsScreenFadedOut() then return end
-    DoScreenFadeIn(LOAD_TIMEOUT)
-    local timeout = GetGameTimer() + LOAD_TIMEOUT * 2
-    while not IsScreenFadedIn() and GetGameTimer() < timeout do Wait(50) end
+    if IsScreenFadingIn() or IsScreenFadedIn() then
+        return
+    end
+    DoScreenFadeIn(FADE_DURATION)
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
+    while not IsScreenFadedIn() and GetGameTimer() < timeout do
+        Wait(50)
+    end
 end
 
+---@param playerPed integer
+---@param loadout string[]
+local function giveLoadout(playerPed, loadout)
+    for i = 1, #loadout do
+        GiveWeaponToPed(playerPed, math.floor(joaat(loadout[i])), 255, false, i == 1)
+    end
+end
 
-local function spawnPlayer()
-    if isSpawning then return end
-    isSpawning = true
-    freezePlayer()
-
-    RequestModel(SPAWN_MODEL)
+local function playRoundCountdown()
+    local scaleform = RequestScaleformMovie('COUNTDOWN')
     local timeout = GetGameTimer() + LOAD_TIMEOUT
-    while not HasModelLoaded(SPAWN_MODEL) and GetGameTimer() < timeout do Wait(50) end
+    while not HasScaleformMovieLoaded(scaleform) and GetGameTimer() < timeout do
+        Wait(0)
+    end
 
-    if not HasModelLoaded(SPAWN_MODEL) then
-        unfreezePlayer()
-        isSpawning = false
+    if not HasScaleformMovieLoaded(scaleform) then
         return
     end
 
-    SetPlayerModel(elib.cache.playerId, SPAWN_MODEL)
-    SetModelAsNoLongerNeeded(SPAWN_MODEL)
+    for i = 3, 1, -1 do
+        PushScaleformMovieFunction(scaleform, 'SET_MESSAGE')
+        PushScaleformMovieFunctionParameterInt(i)
+        PopScaleformMovieFunctionVoid()
 
-    local playerPed = awaitPlayerPed(SPAWN_MODEL --[[@as integer]])
+        local stepEnd = GetGameTimer() + COUNTDOWN_STEP
+        while GetGameTimer() < stepEnd do
+            DrawScaleformMovieFullscreen(scaleform, 255, 255, 255, 255, 0)
+            Wait(0)
+        end
+    end
 
-    RequestCollisionAtCoord(SPAWN_COORDS.x, SPAWN_COORDS.y, SPAWN_COORDS.z)
-    NetworkResurrectLocalPlayer(SPAWN_COORDS.x, SPAWN_COORDS.y, SPAWN_COORDS.z, SPAWN_COORDS.w or 0.0, 100, false)
+    SetScaleformMovieAsNoLongerNeeded(scaleform)
+end
+
+---@param playerPed integer
+---@param coords vector3 | vector4
+local function awaitResurrect(playerPed, coords)
+    RequestCollisionAtCoord(coords.x, coords.y, coords.z)
+    NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, coords.w or 0.0, 100, false)
     ClearPedTasksImmediately(playerPed)
     SetPedDefaultComponentVariation(playerPed)
-    SetEntityVisible(playerPed, true, false)
-    SetEntityAlpha(playerPed, 255, false)
-    SetEntityCollision(playerPed, true, true)
-    FreezeEntityPosition(playerPed, false)
 
-    timeout = GetGameTimer() + LOAD_TIMEOUT
-    while not HasCollisionLoadedAroundEntity(playerPed) and GetGameTimer() < timeout do Wait(100) end
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
+    while not HasCollisionLoadedAroundEntity(playerPed) and GetGameTimer() < timeout do
+        Wait(50)
+    end
+end
+
+local deathTime = nil
+local isSpawning = false
+
+---@param coords vector3 | vector4
+---@param loadout string[]?
+---@param showCountdown boolean?
+local function spawn(coords, loadout, showCountdown)
+    if isSpawning then
+        return
+    end
+
+    isSpawning = true
+    deathTime = nil
+
+    awaitFadeOut()
+    toggleFreeze(true)
 
     ShutdownLoadingScreen()
-    awaitFadeIn()
-    unfreezePlayer()
+    ShutdownLoadingScreenNui()
 
-    TriggerServerEvent('pocus_framework:server:setBucket', true)
-    TriggerServerEvent('pocus_framework:server:playerSpawned')
-    TriggerEvent('pocus_framework:client:playerSpawned')
+    awaitSetPlayerModel(SPAWN_MODEL --[[@as integer]])
+    local playerPed = awaitPlayerPed(SPAWN_MODEL --[[@as integer]])
 
-    deathTime = nil
+    awaitResurrect(playerPed, coords)
+
+    RemoveAllPedWeapons(playerPed, false)
+    if loadout then
+        giveLoadout(playerPed, loadout)
+    end
+
+    if showCountdown then
+        awaitFadeIn()
+        playRoundCountdown()
+        toggleFreeze(false)
+    else
+        toggleFreeze(false)
+        awaitFadeIn()
+    end
+
     isSpawning = false
+
+    TriggerServerEvent('pocus_framework:server:playerSpawned', loadout ~= nil)
+    TriggerEvent('pocus_framework:client:playerSpawned')
 end
 
----@param resourceName string
-local function onResourceStart(resourceName)
-    if resourceName ~= elib.cache.resource then return end
-    spawnPlayer()
-end
+RegisterCommand('die', function()
+    SetEntityHealth(elib.cache.ped, 0)
+end, false)
 
 ---@param event string
 ---@param data table
-local function onGameEvent(event, data)
+AddEventHandler('gameEventTriggered', function(event, data)
     if event ~= 'CEventNetworkEntityDamage' then return end
 
     local victim = data[1]
     local victimKilled = data[6]
-    if victim ~= elib.cache.ped or not victimKilled or deathTime then return end
+    if deathTime ~= nil or victim ~= elib.cache.ped or victimKilled == nil then
+        return
+    end
     if not IsEntityDead(elib.cache.ped) then return end
 
     deathTime = GetGameTimer()
+    TriggerServerEvent('pocus_framework:server:PlayerDead')
 
-    local function respawnAfterDelay()
+    SetTimeout(DEATH_RESPAWN_DELAY, function()
         if not deathTime then return end
-        spawnPlayer()
+        spawn(SPAWN_COORDS)
+    end)
+end)
+
+CreateThread(function()
+    while not NetworkIsSessionStarted() do
+        Wait(500)
     end
 
-    SetTimeout(DEATH_RESPAWN_DELAY, respawnAfterDelay)
-end
+    spawn(SPAWN_COORDS)
+end)
 
-
-local function killSelf()
-    SetEntityHealth(elib.cache.ped, 0)
-end
-
-AddEventHandler('onClientResourceStart', onResourceStart)
-AddEventHandler('gameEventTriggered', onGameEvent)
-RegisterCommand('die', killSelf, false)
+RegisterNetEvent('pocus_framework:client:spawn', function(coords, loadout, showCountdown)
+    spawn(coords, loadout, showCountdown)
+end)

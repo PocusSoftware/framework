@@ -2,6 +2,7 @@ local Config = elib.require('server.config')
 local dbMoney = elib.require('server.database.money')
 local dbStats = elib.require('server.database.stats')
 local dbXP = elib.require('server.database.xp')
+local games = elib.require('server.gamemodes.games')
 
 local hitEntities = {}
 
@@ -25,6 +26,8 @@ local function HandlePlayerDeath(killer, victim)
     dbStats.AddPlayerKill(killer)
     dbStats.AddPlayerDeath(victim)
     dbXP.AddPlayerXP(killer, math.random(xpMin, xpMax))
+
+    games.reportDeath(victim, killer)
 end
 
 RegisterNetEvent('pocus_framework:server:EntityDamaged', function(victimNetId, _, hitCoords)
@@ -86,4 +89,5 @@ end)
 
 RegisterNetEvent('pocus_framework:server:PlayerDead', function()
     if GetInvokingResource() then return end
+    games.reportDeath(source, nil)
 end)

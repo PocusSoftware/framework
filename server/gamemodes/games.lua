@@ -1,0 +1,235 @@
+local config = elib.require('shared.config')
+local buckets = elib.require('server.gamemodes.buckets')
+local spawns = elib.require('server.gamemodes.spawns')
+
+---@class PocusGame
+---@field id integer
+---@field mode PocusGameMode
+---@field bucket integer
+---@field players string[]
+---@field spawnIndex table<string, integer>
+---@field round integer?
+---@field roundToken integer?
+---@field deathHandledForRound integer?
+---@field pendingDeath { round: integer, victim: string, killer: string? }?
+local gameApi = {}
+
+local nextGameId = 0
+---@type table<integer, PocusGame>
+local games = {}
+---@type table<string, PocusGame>
+local playerToGame = {}
+
+---@param player unknown
+---@return integer?
+local function getFromPlayer(player)
+    player = tostring(player)
+
+    local game = playerToGame[player]
+    return game and game.id or nil
+end
+
+---@param id integer
+---@return string[]?
+local function getPlayers(id)
+    local game = games[id]
+    return game and game.players or nil
+end
+
+-- Multiple sources can report the same death (an attacker's weapon-hit
+-- report and the victim's own generic death report). Buffer briefly so a
+-- report that names a killer always wins over one that doesn't, regardless
+-- of which arrives first.
+local DEATH_RESOLVE_DELAY <const> = 300
+
+---@param id integer
+local function resolveDeath(id)
+    local game = games[id]
+    local pending = game and game.pendingDeath
+    if game == nil or pending == nil then
+        return
+    end
+
+    game.pendingDeath = nil
+    game.deathHandledForRound = pending.round
+
+    game.mode.events.playerDied(id, pending.victim, pending.killer)
+end
+
+---@param victim unknown
+---@param killer unknown
+local function reportDeath(victim, killer)
+    victim = tostring(victim)
+    killer = killer and tostring(killer) or nil
+
+    local game = playerToGame[victim]
+    if game == nil then
+        return
+    end
+
+    if game.round == nil then
+        game.mode.events.playerDied(game.id, victim, killer)
+        return
+    end
+
+    if game.deathHandledForRound == game.round then
+        return
+    end
+
+    local pending = game.pendingDeath
+    if pending ~= nil and pending.round == game.round then
+        if killer ~= nil then
+            pending.killer = killer
+        end
+        return
+    end
+
+    game.pendingDeath = { round = game.round, victim = victim, killer = killer }
+
+    SetTimeout(DEATH_RESOLVE_DELAY, function()
+        resolveDeath(game.id)
+    end)
+end
+
+---@param game PocusGame
+---@param player string
+local function spawnPlayer(game, player)
+    local coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
+    if coords ~= nil then
+        TriggerClientEvent('pocus_framework:client:spawn', player, coords, game.mode.loadout, game.mode.rounds ~= nil)
+    end
+end
+
+local startRound
+local endRound
+
+---@param id integer
+function startRound(id)
+    local game = games[id]
+    if game == nil then
+        return
+    end
+
+    game.round = (game.round or 0) + 1
+    game.roundToken = (game.roundToken or 0) + 1
+    game.deathHandledForRound = nil
+    game.pendingDeath = nil
+    local token = game.roundToken
+
+    for i = 1, #game.players do
+        spawnPlayer(game, game.players[i])
+    end
+
+    game.mode.events.roundStarted(id, game.round)
+
+    SetTimeout(game.mode.rounds.duration, function()
+        local currentGame = games[id]
+        if currentGame == nil or currentGame.roundToken ~= token then
+            return
+        end
+        endRound(id)
+    end)
+end
+
+---@param id integer
+function endRound(id)
+    local game = games[id]
+    if game == nil then
+        return
+    end
+
+    game.mode.events.roundEnded(id, game.round)
+
+    if game.round >= game.mode.rounds.count then
+        game.mode.events.matchEnded(id)
+        return
+    end
+
+    startRound(id)
+end
+
+---@param gamemode PocusGameMode
+---@return integer
+local function create(gamemode)
+    nextGameId += 1
+
+    local id = nextGameId
+    games[id] = {
+        id = id,
+        mode = gamemode,
+        bucket = buckets.getAvailable(),
+        players = {},
+        spawnIndex = {},
+    }
+
+    gamemode.events.gameStarted(id)
+
+    if gamemode.rounds then
+        startRound(id)
+    end
+
+    return id
+end
+
+---@param id integer
+---@param player unknown
+---@return boolean
+local function join(id, player)
+    player = tostring(player)
+
+    local game = games[id]
+    if game == nil or #game.players >= game.mode.maxPlayers then
+        print(('player %s could not join'):format(player))
+        return false
+    end
+
+    print(('switching player %s bucket and making them join'):format(player))
+    playerToGame[player] = game
+
+    local index = #game.players + 1
+    game.players[index] = player
+    game.spawnIndex[player] = index
+
+    SetPlayerRoutingBucket(player, game.bucket)
+    game.mode.events.playerJoined(id, player)
+
+    if game.mode.spawnPoints then
+        spawnPlayer(game, player)
+    end
+
+    return true
+end
+
+---@param player unknown
+local function leave(player)
+    player = tostring(player)
+
+    local game = playerToGame[player]
+    if game == nil then
+        return
+    end
+
+    playerToGame[player] = nil
+    game.spawnIndex[player] = nil
+
+    for i = 1, #game.players do
+        if game.players[i] == player then
+            table.remove(game.players, i)
+            break
+        end
+    end
+
+    SetPlayerRoutingBucket(player, 0)
+    game.mode.events.playerLeft(game.id, player)
+    TriggerClientEvent('pocus_framework:client:spawn', player, config.Safezone.coords)
+end
+
+return {
+    getFromPlayer = getFromPlayer,
+    getPlayers = getPlayers,
+    create = create,
+    join = join,
+    leave = leave,
+    endRound = endRound,
+    reportDeath = reportDeath,
+}
