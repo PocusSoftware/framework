@@ -34,10 +34,14 @@ local events = {
 ---@field loadout string[]?
 ---@field rounds PocusRoundConfig?
 ---@field events PocusGameModeEvents?
+---@field noCrits boolean? Normalizes headshot damage down to bodyshot damage (no crit bonus).
+---@field headshotOnly boolean? Ignores non-headshot damage entirely (no health loss, no kills).
 
 ---@class PocusGameMode : PocusGameModeData
 ---@field maxPlayers integer
 ---@field locked boolean
+---@field noCrits boolean
+---@field headshotOnly boolean
 ---@field gameIds PocusGame[]
 ---@field queue { [integer]: string, [string]: integer }
 local gamemodeApi = {}
@@ -104,6 +108,8 @@ local function register(data)
         spawnPoints = data.spawnPoints,
         loadout = data.loadout,
         rounds = data.rounds,
+        noCrits = data.noCrits or false,
+        headshotOnly = data.headshotOnly or false,
         gameIds = {},
         queue = {},
         events = setmetatable(data.events, {

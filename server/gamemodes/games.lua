@@ -36,10 +36,13 @@ local function getPlayers(id)
     return game and game.players or nil
 end
 
--- Multiple sources can report the same death (an attacker's weapon-hit
--- report and the victim's own generic death report). Buffer briefly so a
--- report that names a killer always wins over one that doesn't, regardless
--- of which arrives first.
+---@param id integer
+---@return PocusGameMode?
+local function getMode(id)
+    local game = games[id]
+    return game and game.mode or nil
+end
+
 local DEATH_RESOLVE_DELAY <const> = 300
 
 ---@param id integer
@@ -96,7 +99,7 @@ end
 local function spawnPlayer(game, player)
     local coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
     if coords ~= nil then
-        TriggerClientEvent('pocus_framework:client:spawn', player, coords, game.mode.loadout, game.mode.rounds ~= nil)
+        TriggerClientEvent('pocus_framework:client:spawn', player, coords, game.mode.loadout, game.mode.rounds ~= nil, game.mode.noCrits)
     end
 end
 
@@ -227,6 +230,7 @@ end
 return {
     getFromPlayer = getFromPlayer,
     getPlayers = getPlayers,
+    getMode = getMode,
     create = create,
     join = join,
     leave = leave,

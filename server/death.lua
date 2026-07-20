@@ -3,6 +3,7 @@ local dbMoney = elib.require('server.database.money')
 local dbStats = elib.require('server.database.stats')
 local dbXP = elib.require('server.database.xp')
 local games = elib.require('server.gamemodes.games')
+local damageRules = elib.require('server.gamemodes.damage')
 
 local hitEntities = {}
 
@@ -29,6 +30,27 @@ local function HandlePlayerDeath(killer, victim)
 
     games.reportDeath(victim, killer)
 end
+
+AddEventHandler('weaponDamageEvent', function(_, data)
+    local hitGlobalIds = data.hitGlobalIds
+    if not hitGlobalIds or #hitGlobalIds == 0 then return end
+
+    local victim = NetworkGetEntityFromNetworkId(hitGlobalIds[1])
+    if not victim or victim == 0 or not DoesEntityExist(victim) then return end
+
+    local victimSrc = NetworkGetEntityOwner(victim)
+    if not victimSrc or victimSrc <= 0 then return end
+
+    local gameId = games.getFromPlayer(victimSrc)
+    if not gameId then return end
+
+    local mode = games.getMode(gameId)
+    if not mode or not mode.headshotOnly then return end
+
+    if not damageRules.isHeadshot(victim, data.hitComponent) then
+        CancelEvent()
+    end
+end)
 
 RegisterNetEvent('pocus_framework:server:EntityDamaged', function(victimNetId, _, hitCoords)
     if GetInvokingResource() then return end

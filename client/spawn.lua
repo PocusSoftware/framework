@@ -138,7 +138,8 @@ local isSpawning = false
 ---@param coords vector3 | vector4
 ---@param loadout string[]?
 ---@param showCountdown boolean?
-local function spawn(coords, loadout, showCountdown)
+---@param noCrits boolean?
+local function spawn(coords, loadout, showCountdown, noCrits)
     if isSpawning then
         return
     end
@@ -156,6 +157,7 @@ local function spawn(coords, loadout, showCountdown)
     local playerPed = awaitPlayerPed(SPAWN_MODEL --[[@as integer]])
 
     awaitResurrect(playerPed, coords)
+    SetPedSuffersCriticalHits(playerPed, not noCrits)
 
     RemoveAllPedWeapons(playerPed, false)
     if loadout then
@@ -210,6 +212,6 @@ CreateThread(function()
     spawn(SPAWN_COORDS)
 end)
 
-RegisterNetEvent('pocus_framework:client:spawn', function(coords, loadout, showCountdown)
-    spawn(coords, loadout, showCountdown)
+RegisterNetEvent('pocus_framework:client:spawn', function(coords, loadout, showCountdown, noCrits)
+    spawn(coords, loadout, showCountdown, noCrits)
 end)
