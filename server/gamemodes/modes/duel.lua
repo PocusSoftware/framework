@@ -13,8 +13,8 @@ modes.register({
     requiredPlayers = 2,
     locked = true,
     spawnPoints = {
-        vector4(963.8, -3110.0, 341.3, 0.0),
-        vector4(963.8, -3040.0, 341.3, 180.0),
+        vector4(942.6111, -3075.3169, 341.2969, 308.1449),
+        vector4(942.6111, -3075.3169, 341.2969, 308.1449),
     },
     loadout = { 'weapon_appistol' },
     rounds = {
