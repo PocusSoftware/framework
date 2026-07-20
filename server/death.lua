@@ -47,7 +47,7 @@ AddEventHandler('weaponDamageEvent', function(_, data)
     local mode = games.getMode(gameId)
     if not mode or not mode.headshotOnly then return end
 
-    if not damageRules.isHeadshot(victim, data.hitComponent) then
+    if not damageRules.isHeadshot(data.hitComponent) then
         CancelEvent()
     end
 end)
