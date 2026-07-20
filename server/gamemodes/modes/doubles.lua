@@ -11,7 +11,7 @@ modes.register({
         { vector4(942.6111, -3075.3169, 341.2969, 308.1449), vector4(942.6111, -3075.3169, 341.2969, 308.1449) },
     },
     events = {
-        playerLeft = function(gameId, player)
+        playerLeft = function(gameId)
             local players = games.getPlayers(gameId)
             if players == nil then
                 return

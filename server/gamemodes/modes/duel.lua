@@ -26,7 +26,7 @@ modes.register({
             duelWins[gameId] = {}
         end,
 
-        playerLeft = function(gameId, player)
+        playerLeft = function(gameId)
             duelWins[gameId] = nil
 
             local players = games.getPlayers(gameId)
