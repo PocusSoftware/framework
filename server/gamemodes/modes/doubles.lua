@@ -1,4 +1,5 @@
 local modes = elib.require('server.gamemodes.modes')
+local games = elib.require('server.gamemodes.games')
 
 modes.register({
     id = 'doubles',
@@ -10,5 +11,17 @@ modes.register({
         { vector4(942.6111, -3075.3169, 341.2969, 308.1449), vector4(942.6111, -3075.3169, 341.2969, 308.1449) },
     },
     events = {
+        playerLeft = function(gameId, player)
+            local players = games.getPlayers(gameId)
+            if players == nil then
+                return
+            end
+
+            for i = 1, #players do
+                local remaining = players[i]
+                elib.notify(remaining, { title = 'Match Ended', description = 'A player left the match.', type = 'error' })
+                games.leave(remaining)
+            end
+        end,
     },
 })

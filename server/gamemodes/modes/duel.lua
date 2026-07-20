@@ -26,6 +26,21 @@ modes.register({
             duelWins[gameId] = {}
         end,
 
+        playerLeft = function(gameId, player)
+            duelWins[gameId] = nil
+
+            local players = games.getPlayers(gameId)
+            if players == nil then
+                return
+            end
+
+            for i = 1, #players do
+                local remaining = players[i]
+                elib.notify(remaining, { title = 'Duel Ended', description = 'Your opponent left the match.', type = 'error' })
+                games.leave(remaining)
+            end
+        end,
+
         playerDied = function(gameId, player, killer)
             local wins = duelWins[gameId]
 

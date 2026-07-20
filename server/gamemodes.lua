@@ -4,11 +4,7 @@ local games = elib.require('server.gamemodes.games')
 RegisterCommand('join', function(source, args)
     print(('player %s wants to join gamemode %s'):format(source, args[1]))
 
-    if games.getFromPlayer(source) then
-        print(('player %s is already in a game'):format(source))
-        return
-    end
-
+    modes.leave(source)
     modes.join(args[1], source)
 end, false)
 
