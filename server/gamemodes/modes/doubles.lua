@@ -19,7 +19,7 @@ modes.register({
 
             for i = 1, #players do
                 local remaining = players[i]
-                elib.notify(remaining, { title = 'Match Ended', description = 'A player left the match.', type = 'error' })
+                elib.notify(remaining, { title = elib.locale('doubles.match_ended_title'), description = elib.locale('doubles.match_ended'), type = 'error' })
                 games.leave(remaining)
             end
         end,

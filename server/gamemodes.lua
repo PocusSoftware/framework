@@ -1,14 +1,25 @@
 local modes = elib.require('server.gamemodes.modes')
 local games = elib.require('server.gamemodes.games')
 
-RegisterCommand('join', function(source, args)
-    print(('player %s wants to join gamemode %s'):format(source, args[1]))
+elib.addCommand('join', {
+    help = elib.locale('commands.join.help'),
+    params = {
+        {
+            name = 'gamemode',
+            type = 'string',
+            help = elib.locale('commands.join.gamemode_help'),
+        },
+    },
+}, function(source, args)
+    print(('player %s wants to join gamemode %s'):format(source, args.gamemode))
 
     modes.leave(source)
-    modes.join(args[1], source)
-end, false)
+    modes.join(args.gamemode, source)
+end)
 
-RegisterCommand('leave', function(source)
+elib.addCommand('leave', {
+    help = elib.locale('commands.leave.help'),
+}, function(source)
     print(('player %s wants to leave gamemode'):format(source))
 
     local gameId = games.getFromPlayer(source)
@@ -19,7 +30,7 @@ RegisterCommand('leave', function(source)
 
     print(('player %s is leaving game %s'):format(source, gameId))
     games.leave(source)
-end, false)
+end)
 
 exports('registerGamemode', modes.register)
 exports('joinGamemode', modes.join)

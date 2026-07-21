@@ -18,7 +18,12 @@
         },
         "startdoubleevent": { "help": "Start a double money/XP event for 20 minutes" },
         "stopdoubleevent": { "help": "Stop the current double money/XP event" },
-        "eventsstatus": { "help": "Check the status of current events" }
+        "eventsstatus": { "help": "Check the status of current events" },
+        "join": {
+            "help": "Join a gamemode queue",
+            "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, headshot, bodyshot)"
+        },
+        "leave": { "help": "Leave your current gamemode" }
     },
 
     "keybinds": {
@@ -132,6 +137,26 @@
         "completed": "%s action has been completed successfully.",
         "using_medkit": "Using Medkit",
         "putting_on_armour": "Putting on Armour"
+    },
+
+    "duel": {
+        "opponent_left_title": "Duel Ended",
+        "opponent_left": "Your opponent left the match.",
+        "round_won_title": "Round Won",
+        "round_won": "You won the round!",
+        "round_lost_title": "Round Lost",
+        "round_lost": "You lost the round.",
+        "draw_title": "Duel Over",
+        "draw": "Draw, %d - %d.",
+        "won_title": "Duel Won!",
+        "won": "You won %d - %d!",
+        "lost_title": "Duel Lost",
+        "lost": "You lost %d - %d."
+    },
+
+    "doubles": {
+        "match_ended_title": "Match Ended",
+        "match_ended": "A player left the match."
     },
 
     "events": {
