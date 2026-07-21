@@ -10,12 +10,15 @@ end
 
 ---@param source integer
 ---@param weaponHash string|integer
----@param ammo integer|nil
----@param attachments table|nil
-local function GiveWeapon(source, weaponHash, ammo, attachments)
+---@param opts { ammo: integer?, attachments: table? }?
+local function GiveWeapon(source, weaponHash, opts)
     local src = source
     if not src or src == 0 then return end
     if not weaponHash or not WeaponData[weaponHash] then return end
+
+    opts = opts or {}
+    local ammo = opts.ammo
+    local attachments = opts.attachments
     if not ammo or ammo >= 255 then ammo = 255 end
     if not attachments then attachments = {} end
 
@@ -86,12 +89,23 @@ local function UpdateWeaponAttachments(source, weaponHash, attachments)
     if not weaponHash or not attachments then return false end
 
     local playerWeapons = dbWeapons.GetPlayerWeapons(src)
-    if not playerWeapons[weaponHash] then return false end
+    local weaponEntry = playerWeapons[weaponHash]
+    if not weaponEntry then return false end
 
-    playerWeapons[weaponHash].attachments = attachments
+    local ownedAttachments = weaponEntry.ownedAttachments or {}
+    for attachmentType, attachmentHash in pairs(attachments) do
+        if attachmentHash ~= -1 then
+            local owned = ownedAttachments[attachmentType]
+            if not owned or not owned[tostring(attachmentHash)] then
+                return false
+            end
+        end
+    end
+
+    weaponEntry.attachments = attachments
     dbWeapons.SavePlayerWeapons(src, playerWeapons)
     TriggerClientEvent('pocus_framework:client:weaponAttachmentsUpdated', src, weaponHash,
-        attachments, playerWeapons[weaponHash].ownedAttachments)
+        weaponEntry.attachments, weaponEntry.ownedAttachments)
     return true
 end
 
