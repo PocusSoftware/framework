@@ -13,13 +13,6 @@ elib.callback.register('pocus_framework:server:getAppearance',
         return result
     end)
 
-elib.callback.register('pocus_framework:server:requestAppearance',
-    function(
-      _,
-      license)
-        return dbSkinmenu.loadPlayerAppearance(license, true)
-    end)
-
 RegisterNetEvent('pocus_framework:server:setCustomBucket', function(bucket)
     if GetInvokingResource() then return end
     local src = source
