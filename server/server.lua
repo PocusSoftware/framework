@@ -43,9 +43,8 @@ RegisterNetEvent('pocus_framework:server:playerSpawned', function()
     if GetInvokingResource() then return end
     local src = source
     local ped = GetPlayerPed(src)
-    SetPedConfigFlag(ped, PED_FLAG.CAN_LOSE_PROPS_ON_DAMAGE, false)
-    for i = 1, #PED_FLAG do
-        local flag = PED_FLAG[i]
+    for _, flag in pairs(PED_FLAG) do
         SetPedConfigFlag(ped, flag, true)
     end
+    SetPedConfigFlag(ped, PED_FLAG.CAN_LOSE_PROPS_ON_DAMAGE, false)
 end)
