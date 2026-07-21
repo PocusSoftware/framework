@@ -12,7 +12,7 @@ local function handleEntityDamage(args)
     if attacker ~= elib.cache.ped then return end
     if victim == 0 then return end
 
-    TriggerServerEvent('pocus_framework:server:EntityDamaged',
+    TriggerServerEvent('pocus_framework:server:entityDamaged',
         NetworkGetNetworkIdFromEntity(victim),
         args[7],
         GetEntityCoords(victim)
@@ -57,4 +57,4 @@ AddEventHandler('gameEventTriggered', function(name, args)
     handleEntityDamage(args)
 end)
 
-RegisterNetEvent('pocus_framework:client:ShowDamage', onShowDamage)
+RegisterNetEvent('pocus_framework:client:damageDealt', onShowDamage)

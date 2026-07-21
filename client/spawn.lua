@@ -10,7 +10,7 @@ local SPAWN_MODEL = `mp_m_freemode_01`
 ---@param shouldFreeze boolean
 local function toggleFreeze(shouldFreeze)
     local playerId = elib.cache.playerId
-    local ped = PlayerPedId()
+    local ped = elib.cache.ped
 
     SetPlayerControl(playerId, not shouldFreeze, 1)
     SetEntityVisible(ped, not shouldFreeze, false)
@@ -135,14 +135,16 @@ end
 local deathTime = nil
 local isSpawning = false
 
----@param coords vector3 | vector4
----@param loadout string[]?
----@param showCountdown boolean?
----@param noCrits boolean?
-local function spawn(coords, loadout, showCountdown, noCrits)
+---@param opts { coords: vector3 | vector4, loadout: string[]?, showCountdown: boolean?, noCrits: boolean? }
+local function spawn(opts)
     if isSpawning then
         return
     end
+
+    local coords = opts.coords
+    local loadout = opts.loadout
+    local showCountdown = opts.showCountdown
+    local noCrits = opts.noCrits
 
     isSpawning = true
     deathTime = nil
@@ -196,11 +198,11 @@ AddEventHandler('gameEventTriggered', function(event, data)
     if not IsEntityDead(elib.cache.ped) then return end
 
     deathTime = GetGameTimer()
-    TriggerServerEvent('pocus_framework:server:PlayerDead')
+    TriggerServerEvent('pocus_framework:server:playerDied')
 
     SetTimeout(DEATH_RESPAWN_DELAY, function()
         if not deathTime then return end
-        spawn(SPAWN_COORDS)
+        spawn({ coords = SPAWN_COORDS })
     end)
 end)
 
@@ -209,9 +211,7 @@ CreateThread(function()
         Wait(500)
     end
 
-    spawn(SPAWN_COORDS)
+    spawn({ coords = SPAWN_COORDS })
 end)
 
-RegisterNetEvent('pocus_framework:client:spawn', function(coords, loadout, showCountdown, noCrits)
-    spawn(coords, loadout, showCountdown, noCrits)
-end)
+RegisterNetEvent('pocus_framework:client:spawn', spawn)

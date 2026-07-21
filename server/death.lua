@@ -7,16 +7,31 @@ local damageRules = elib.require('server.gamemodes.damage')
 
 local hitEntities = {}
 
+---@type table<number, boolean>
+local deathHandled = {}
+
 ---@param killer number
 ---@param victim number
 local function HandlePlayerDeath(killer, victim)
     if killer == 0 or victim == 0 then return end
+    if deathHandled[victim] then return end
 
     local killerPed = GetPlayerPed(tostring(killer))
     local victimPed = GetPlayerPed(tostring(victim))
 
     if not killerPed or not victimPed or killerPed == 0 or victimPed == 0 then return end
     if GetEntityHealth(victimPed) > 0 then return end
+
+    local victimGameId = games.getFromPlayer(victim)
+    if victimGameId == nil or victimGameId ~= games.getFromPlayer(killer) then return end
+
+    deathHandled[victim] = true
+
+    if killer == victim then
+        dbStats.AddPlayerDeath(victim)
+        games.reportDeath(victim, nil)
+        return
+    end
 
     local moneyMin = Config.Rewards.kill.money.min or 100
     local moneyMax = Config.Rewards.kill.money.max or 500
@@ -52,7 +67,7 @@ AddEventHandler('weaponDamageEvent', function(_, data)
     end
 end)
 
-RegisterNetEvent('pocus_framework:server:EntityDamaged', function(victimNetId, _, hitCoords)
+RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _, hitCoords)
     if GetInvokingResource() then return end
     local attackerSrc = source
     local victim = NetworkGetEntityFromNetworkId(victimNetId)
@@ -96,7 +111,7 @@ RegisterNetEvent('pocus_framework:server:EntityDamaged', function(victimNetId, _
         time = os.time(),
     }
 
-    TriggerClientEvent('pocus_framework:client:ShowDamage', attackerSrc, damage, isArmorHit, hitCoords)
+    TriggerClientEvent('pocus_framework:client:damageDealt', attackerSrc, damage, isArmorHit, hitCoords)
 
     if currentHealth <= 0 then
         hitEntities[victim] = nil
@@ -109,7 +124,15 @@ RegisterNetEvent('pocus_framework:server:EntityDamaged', function(victimNetId, _
     end
 end)
 
-RegisterNetEvent('pocus_framework:server:PlayerDead', function()
+RegisterNetEvent('pocus_framework:server:playerDied', function()
     if GetInvokingResource() then return end
-    games.reportDeath(source, nil)
+    local victim = source
+    if deathHandled[victim] then return end
+    deathHandled[victim] = true
+    games.reportDeath(victim, nil)
+end)
+
+RegisterNetEvent('pocus_framework:server:playerSpawned', function()
+    if GetInvokingResource() then return end
+    deathHandled[source] = nil
 end)
