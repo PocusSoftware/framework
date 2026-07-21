@@ -9,7 +9,7 @@ return {
 
     Safezone = {
         markerType = 28,
-        color = { r = 139, g = 69, b = 119, a = 50 },
+        color = { r = 139, g = 69, b = 119, a = 180 },
     },
 
     Leaderboard = {
