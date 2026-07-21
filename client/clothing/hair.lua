@@ -55,18 +55,18 @@ local function hairStylesMenu()
 
             if selected == 2 then
                 SetPedComponentVariation(
-                    PlayerPedId(),
+                    elib.cache.ped,
                     Clothing.Components.HAIR,
                     scrollIndex,
                     math.floor(currentHair.texture),
                     math.floor(currentHair.palette)
                 )
             elseif selected == 3 then
-                SetPedHeadBlendData(PlayerPedId(), 0, 0, 0, 0, 0, 0, 0, 0, 0, e)
+                SetPedHeadBlendData(elib.cache.ped, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
                 SetPedHairColor(
-                    PlayerPedId(),
+                    elib.cache.ped,
                     hairColors[scrollIndex or 1].value,
-                    GetPedHairHighlightColor(ped)
+                    GetPedHairHighlightColor(elib.cache.ped)
                 )
             end
         end,
