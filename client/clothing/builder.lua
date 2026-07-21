@@ -151,9 +151,9 @@ local function createPropMenu(config)
         onSideScroll = function(_, scrollIndex)
             local selectedValue = options[scrollIndex + 1].value
             if selectedValue >= 0 then
-                SetPedPropIndex(PlayerPedId(), configPropId, selectedValue, 0, true)
+                SetPedPropIndex(elib.cache.ped, configPropId, selectedValue, 0, true)
             else
-                ClearPedProp(PlayerPedId(), configPropId)
+                ClearPedProp(elib.cache.ped, configPropId)
             end
         end,
         options = {
@@ -188,7 +188,7 @@ local function createComponentMenu(config)
         end,
         onSideScroll = function(_, scrollIndex)
             local currentComponent = Clothing.GetCurrentComponent(configComponentId)
-            SetPedComponentVariation(PlayerPedId(), configComponentId,
+            SetPedComponentVariation(elib.cache.ped, configComponentId,
                 scrollIndex, math.floor(currentComponent.texture), math.floor(currentComponent.palette))
         end,
         options = {

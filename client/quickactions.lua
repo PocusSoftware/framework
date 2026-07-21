@@ -61,7 +61,7 @@ local function setArmour()
         anim = { dict = 'oddjobs@basejump@ig_15', clip = 'puton_parachute' },
         prop = { model = `prop_bodyarmour_03`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
     }, function()
-        SetPedArmour(elib.cache.ped, GetPlayerMaxArmour(PlayerId()))
+        SetPedArmour(elib.cache.ped, GetPlayerMaxArmour(elib.cache.playerId))
     end)
 end
 

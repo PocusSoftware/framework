@@ -46,7 +46,7 @@ end
 
 ---@param heightOffset number|nil
 local function createClothingCamera(heightOffset)
-    local playerPed = PlayerPedId()
+    local playerPed = elib.cache.ped
     local coords = GetEntityCoords(playerPed)
 
     heightOffset = heightOffset or 0.5
@@ -65,7 +65,7 @@ end
 local function updateCameraPosition(heightOffset)
     if not clothingCamera then return end
 
-    local playerPed = PlayerPedId()
+    local playerPed = elib.cache.ped
     local coords = GetEntityCoords(playerPed)
     heightOffset = heightOffset or 0.5
     local camCoords = GetOffsetFromEntityInWorldCoords(playerPed, 0.0, 2.0,
@@ -87,7 +87,7 @@ end
 
 
 local function enterClothingMode()
-    local playerPed = PlayerPedId()
+    local playerPed = elib.cache.ped
     originalPosition = GetEntityCoords(playerPed)
 
     TriggerServerEvent('pocus_framework:server:setCustomBucket', elib.cache.serverId + 10)
@@ -96,7 +96,7 @@ local function enterClothingMode()
 
     SetEntityAlpha(playerPed, 255, false)
     FreezeEntityPosition(playerPed, true)
-    SetPlayerControl(PlayerId(), false, 0)
+    SetPlayerControl(elib.cache.playerId, false, 0)
 
     createClothingCamera(0.5)
     isInClothingMenu = true
@@ -105,11 +105,11 @@ end
 
 
 local function exitClothingMode()
-    local playerPed = PlayerPedId()
+    local playerPed = elib.cache.ped
     destroyClothingCamera()
     SetEntityAlpha(playerPed, 255, false)
     FreezeEntityPosition(playerPed, false)
-    SetPlayerControl(PlayerId(), true, 0)
+    SetPlayerControl(elib.cache.playerId, true, 0)
 
     if originalPosition then
         SetEntityCoords(playerPed, originalPosition.x, originalPosition.y,
@@ -123,7 +123,7 @@ end
 
 
 local function saveAppearance()
-    local playerPed = PlayerPedId()
+    local playerPed = elib.cache.ped
     local appearance = {
         face = {
             shape = GetPedHeadBlendData(playerPed),

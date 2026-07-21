@@ -75,7 +75,7 @@ end
 
 ---@return PlayerAppearance
 local function initializeAppearance()
-    local playerPed = PlayerPedId()
+    local playerPed = elib.cache.ped
     ---@type PlayerAppearance
     local currentAppearance = {
         face = {
@@ -152,7 +152,7 @@ end
 
 ---@param appearance PlayerAppearance
 local function applyAppearance(appearance)
-    local playerPed = PlayerPedId()
+    local playerPed = elib.cache.ped
     print('Applying appearance to player:', playerPed)
     print('Appearance structure:', json.encode(appearance))
 
