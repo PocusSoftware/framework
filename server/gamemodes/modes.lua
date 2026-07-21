@@ -82,8 +82,9 @@ function gamemodeApi:getPlayers()
         queue[i - requiredPlayers] = queue[i]
     end
 
-    for i = 1, requiredPlayers do
-        self.queue[queueSize - i] = nil
+    local remaining = queueSize - requiredPlayers
+    for i = remaining + 1, queueSize do
+        self.queue[i] = nil
     end
 
     return gamePlayers
@@ -133,6 +134,11 @@ local function join(id, player)
     player = tostring(player)
 
     local gamemode = gamemodes[id]
+    if gamemode == nil then
+        print(('player %s tried to join unknown gamemode %s'):format(player, id))
+        return
+    end
+
     print(('player %s is joining gamemode %s'):format(player, id))
 
     if not gamemode.locked then
