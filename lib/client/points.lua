@@ -34,14 +34,15 @@ local pointId = 0
 ---@type CPoint?
 local closestPoint
 
-local nearbyThread
+local nearbyRunning = false
 local nearbyList = {}
 local nearbyCount = 0
 
 local function startNearby()
-    if nearbyThread then return end
+    if nearbyRunning then return end
+    nearbyRunning = true
 
-    nearbyThread = CreateThread(function()
+    CreateThread(function()
         while nearbyCount > 0 do
             for i = 1, nearbyCount do
                 local point = nearbyList[i]
@@ -51,7 +52,7 @@ local function startNearby()
             end
             Wait(0)
         end
-        nearbyThread = nil
+        nearbyRunning = false
     end)
 end
 
