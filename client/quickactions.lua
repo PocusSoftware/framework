@@ -1,12 +1,41 @@
 local Config = elib.require('client.config')
 
+local SKEL_R_HAND <const> = 0xDEAD
+
 local lastUse = { health = 0, armour = 0 }
 local actionInProgress = { health = false, armour = false }
 
----@param key 'health'|'armour'
----@param progressOpts table
----@param onComplete fun()
-local function performAction(key, progressOpts, onComplete)
+---@param model number
+---@param pos vector3
+---@param rot vector3
+---@return integer
+local function attachHeldProp(model, pos, rot)
+    RequestModel(model)
+    while not HasModelLoaded(model) do
+        Wait(0)
+    end
+
+    local ped = elib.cache.ped
+    local prop = CreateObject(model, 0.0, 0.0, 0.0, true, true, false)
+    local boneIndex = GetPedBoneIndex(ped, SKEL_R_HAND)
+
+    AttachEntityToEntity(prop, ped, boneIndex, pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, true, true, false, true, 2, true)
+    SetModelAsNoLongerNeeded(model)
+
+    return prop
+end
+
+---@param prop integer?
+local function removeHeldProp(prop)
+    if prop and DoesEntityExist(prop) then
+        DeleteEntity(prop)
+    end
+end
+
+---@param opts { key: 'health'|'armour', progress: table, prop: { model: number, pos: vector3, rot: vector3 }?, onComplete: fun() }
+local function performAction(opts)
+    local key = opts.key
+
     if actionInProgress[key] then
         elib.notify({ title = elib.locale('quickactions.in_progress_title'), description = elib.locale('quickactions.in_progress'), type = 'error' })
         return
@@ -26,9 +55,18 @@ local function performAction(key, progressOpts, onComplete)
 
     actionInProgress[key] = true
 
-    if lib.progressBar(progressOpts) then
+    local prop
+    if opts.prop then
+        prop = attachHeldProp(opts.prop.model, opts.prop.pos, opts.prop.rot)
+    end
+
+    local completed = lib.progressBar(opts.progress)
+
+    removeHeldProp(prop)
+
+    if completed then
         lastUse[key] = currentTime
-        onComplete()
+        opts.onComplete()
         elib.notify({ title = elib.locale('quickactions.completed_title'), description = elib.locale('quickactions.completed', key), type = 'success' })
     end
 
@@ -37,32 +75,40 @@ end
 
 
 local function setHealth()
-    performAction('health', {
-        duration = Config.ActionProgressDuration,
-        label = elib.locale('quickactions.using_medkit'),
-        useWhileDead = false,
-        canCancel = true,
-        disable = { car = true, combat = true, move = true, sprint = true },
-        anim = { dict = 'anim@heists@narcotics@funding@gang_idle', clip = 'gang_chatting_idle01' },
+    performAction({
+        key = 'health',
+        progress = {
+            duration = Config.ActionProgressDuration,
+            label = elib.locale('quickactions.using_medkit'),
+            useWhileDead = false,
+            canCancel = true,
+            disable = { car = true, combat = true, move = true, sprint = true },
+            anim = { dict = 'anim@heists@narcotics@funding@gang_idle', clip = 'gang_chatting_idle01' },
+        },
         prop = { model = `prop_ld_health_pack`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
-    }, function()
-        SetEntityHealth(elib.cache.ped, GetEntityMaxHealth(elib.cache.ped))
-    end)
+        onComplete = function()
+            SetEntityHealth(elib.cache.ped, GetEntityMaxHealth(elib.cache.ped))
+        end,
+    })
 end
 
 
 local function setArmour()
-    performAction('armour', {
-        duration = Config.ActionProgressDuration,
-        label = elib.locale('quickactions.putting_on_armour'),
-        useWhileDead = false,
-        canCancel = true,
-        disable = { car = true, combat = true, move = true, sprint = true },
-        anim = { dict = 'oddjobs@basejump@ig_15', clip = 'puton_parachute' },
+    performAction({
+        key = 'armour',
+        progress = {
+            duration = Config.ActionProgressDuration,
+            label = elib.locale('quickactions.putting_on_armour'),
+            useWhileDead = false,
+            canCancel = true,
+            disable = { car = true, combat = true, move = true, sprint = true },
+            anim = { dict = 'oddjobs@basejump@ig_15', clip = 'puton_parachute' },
+        },
         prop = { model = `prop_bodyarmour_03`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
-    }, function()
-        SetPedArmour(elib.cache.ped, GetPlayerMaxArmour(elib.cache.playerId))
-    end)
+        onComplete = function()
+            SetPedArmour(elib.cache.ped, GetPlayerMaxArmour(elib.cache.playerId))
+        end,
+    })
 end
 
 elib.addKeybind({
