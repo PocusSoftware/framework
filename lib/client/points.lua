@@ -26,9 +26,6 @@ local elib = _G.elib
 
 ---@type table<number, CPoint>
 local points = {}
-
--- monotonic id counter: O(1) and collision-free across remove/re-add, unlike
--- `#points + 1` which is O(n) on a sparse table and can reuse a live id.
 local pointId = 0
 
 ---@type CPoint?
@@ -46,7 +43,7 @@ local function startNearby()
         while nearbyCount > 0 do
             for i = 1, nearbyCount do
                 local point = nearbyList[i]
-                if point and point.nearby then
+                if point?.nearby then
                     point:nearby()
                 end
             end
@@ -57,7 +54,7 @@ local function startNearby()
 end
 
 local function removePoint(self)
-    if closestPoint and closestPoint.id == self.id then
+    if closestPoint?.id == self.id then
         closestPoint = nil
     end
     points[self.id] = nil
@@ -94,7 +91,7 @@ CreateThread(function()
                 if dist2 <= point.radius2 then
                     local dist = math.sqrt(dist2)
                     point.currentDistance = dist
-                    nextCount = nextCount + 1
+                    nextCount += 1
                     nearbyList[nextCount] = point
 
                     if not newClosest or dist < newClosest.currentDistance then
@@ -146,9 +143,7 @@ function elib.points.new(...)
             distance = args[2],
         }
         if args[3] then
-            for k, v in pairs(args[3]) do
-                self[k] = v
-            end
+            table.clone(args[3], self)
         end
     end
 

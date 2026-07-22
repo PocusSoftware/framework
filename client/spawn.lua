@@ -141,10 +141,7 @@ local function spawn(opts)
         return
     end
 
-    local coords = opts.coords
-    local loadout = opts.loadout
-    local showCountdown = opts.showCountdown
-    local noCrits = opts.noCrits
+    local coords, loadout, showCountdown, noCrits in opts
 
     isSpawning = true
     deathTime = nil

@@ -26,21 +26,21 @@ local function getFromPlayer(player)
     player = tostring(player)
 
     local game = playerToGame[player]
-    return game and game.id or nil
+    return game?.id
 end
 
 ---@param id integer
 ---@return string[]?
 local function getPlayers(id)
     local game = games[id]
-    return game and game.players or nil
+    return game?.players
 end
 
 ---@param id integer
 ---@return PocusGameMode?
 local function getMode(id)
     local game = games[id]
-    return game and game.mode or nil
+    return game?.mode
 end
 
 local DEATH_RESOLVE_DELAY <const> = 300
@@ -48,7 +48,7 @@ local DEATH_RESOLVE_DELAY <const> = 300
 ---@param id integer
 local function resolveDeath(id)
     local game = games[id]
-    local pending = game and game.pendingDeath
+    local pending = game?.pendingDeath
     if game == nil or pending == nil then
         return
     end

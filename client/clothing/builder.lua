@@ -105,7 +105,7 @@ local function buildPropOptions(propId, noLabel)
     local maxDrawables = Clothing.GetPropDrawableCount(propId) - 1
 
     for i = -1, maxDrawables do
-        optionsSize = optionsSize + 1
+        optionsSize += 1
         options[optionsSize] = {
             label = i == -1 and noLabel or i,
             value = i,
@@ -123,7 +123,7 @@ local function buildComponentOptions(componentId)
     local maxDrawables = Clothing.GetDrawableCount(componentId) - 1
 
     for i = 0, maxDrawables do
-        optionsSize = optionsSize + 1
+        optionsSize += 1
         options[optionsSize] = {
             label = i,
             value = i,

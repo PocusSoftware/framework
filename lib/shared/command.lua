@@ -93,8 +93,7 @@ if elib.isServer then
             type(commandName) == 'string' and commandName or commandName[1]
         ))
 
-        local restricted = properties.restricted
-        local params = properties.params
+        local restricted, params in properties
         local nativeRestricted = type(restricted) == 'boolean' and restricted or false
 
         local function handler(source, args, raw)

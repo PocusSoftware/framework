@@ -35,7 +35,7 @@ function Clothing.GetDrawableCount(componentId)
     local count = 0
     for i = 0, GetNumberOfPedDrawableVariations(elib.cache.ped, componentId), 1 do
         if IsPedComponentVariationValid(elib.cache.ped, componentId, i, _) then
-            count = count + 1
+            count += 1
         end
     end
     return count
@@ -48,7 +48,7 @@ function Clothing.GetTextureCount(componentId, drawableId)
     local count = 0
     for i = 0, GetNumberOfPedDrawableVariations(elib.cache.ped, componentId), 1 do
         if IsPedComponentVariationValid(elib.cache.ped, componentId, drawableId, i) then
-            count = count + 1
+            count += 1
         end
     end
     return count

@@ -90,9 +90,7 @@ function elib.setLocale(key)
         mergeDict(locales, loadLocaleFile(lang))
     end
 
-    for k in pairs(dict) do
-        dict[k] = nil
-    end
+    table.wipe(dict)
 
     for k, v in pairs(flattenDict(locales, {})) do
         if type(v) == 'string' then

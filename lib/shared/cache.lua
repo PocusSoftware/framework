@@ -7,8 +7,7 @@ local Wait = Wait
 local tostring = tostring
 
 local elib = _G.elib
-local resourceName = elib.resourceName
-local isServer = elib.isServer
+local resourceName, isServer in elib
 local cacheListeners = {}
 
 local function emitCacheChange(key, value, oldValue)

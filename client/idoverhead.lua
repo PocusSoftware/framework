@@ -60,9 +60,8 @@ end)
 
 CreateThread(function()
     while true do
-        local mumbleConnected = MumbleIsConnected()
         for player, entry in pairs(tags) do
-            local talking = mumbleConnected and isTalking(player)
+            local talking = isTalking(player)
             if entry.talking ~= talking then
                 entry.talking = talking
                 SetMpGamerTagVisibility(entry.tag, 5, talking)

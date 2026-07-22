@@ -1,6 +1,5 @@
 fx_version 'cerulean'
 use_experimental_fxv2_oal 'yes'
-lua54 'yes'
 node_version '22'
 game 'gta5'
 

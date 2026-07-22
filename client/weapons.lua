@@ -89,9 +89,9 @@ local function handleAttachmentUpdate(weaponHash)
     if currentWeapon == weaponHashNum then
         ---@type WeaponData|false
         local weaponData = getWeaponByHash(weaponHash)
-        if weaponData and weaponData.attachments then
+        if weaponData?.attachments then
             SetTimeout(50,
-                function() applyWeaponAttachments(weaponHash, weaponData.attachments) end)
+                function() applyWeaponAttachments(weaponHash, weaponData?.attachments) end)
         end
     end
 end
@@ -109,14 +109,14 @@ openWeaponShop = function()
     for i = 1, #Config.WeaponShop.weapons do
         local weapon = Config.WeaponShop.weapons[i]
         if playerWeapons[weapon.hash] then
-            optionsSize = optionsSize + 1
+            optionsSize += 1
             options[optionsSize] = {
                 title = weapon.label,
                 description = elib.locale('weapon_shop.owned_description'),
                 onSelect = function() openWeaponAttachments(weapon) end,
             }
         else
-            optionsSize = optionsSize + 1
+            optionsSize += 1
             options[optionsSize] = {
                 title = weapon.label,
                 description = elib.locale('weapon_shop.price', weapon.price),
@@ -154,7 +154,7 @@ openWeaponAttachments = function(weapon)
               weaponData.ownedAttachments[attachmentType] and
               weaponData.ownedAttachments[attachmentType][tostring(attachment.hash)]
 
-            valuesSize = valuesSize + 1
+            valuesSize += 1
             values[valuesSize] = {
                 label = attachment.label,
                 value = attachment.hash,
@@ -162,7 +162,7 @@ openWeaponAttachments = function(weapon)
                 owned = isOwned,
             }
         end
-        optionsSize = optionsSize + 1
+        optionsSize += 1
         options[optionsSize] = {
             title = attachmentType:gsub('^%l', string.upper),
             description = elib.locale('weapon_attachments.select_attachment'),
@@ -215,7 +215,7 @@ openAttachmentSelector = function(weaponHash, attachmentType, values, currentVal
             description = elib.locale('weapon_attachments.click_to_equip')
         end
 
-        optionsSize = optionsSize + 1
+        optionsSize += 1
         options[optionsSize] = {
             title = value.label,
             description = description,

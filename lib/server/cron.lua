@@ -191,7 +191,7 @@ function cron.add(expression, callback)
 
     assert(nextRun, ('Cron expression has no future occurrences: %s'):format(expression))
 
-    jobId = jobId + 1
+    jobId += 1
     jobs[jobId] = { parsed = parsed, callback = callback, nextRun = nextRun }
 
     return jobId
