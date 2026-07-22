@@ -28,7 +28,7 @@ local function registerTags(_)
             local ped = GetPlayerPed(player)
             local existing = tags[player]
             local inRange = ped == elib.cache.ped or
-              (#(myCoords - GetEntityCoords(ped)) <= MAX_TAG_DISTANCE and HasEntityClearLosToEntity(elib.cache.ped, ped, 1))
+              #(myCoords - GetEntityCoords(ped)) <= MAX_TAG_DISTANCE
 
             if not inRange then
                 removeTag(player)
