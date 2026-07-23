@@ -23,7 +23,24 @@
             "help": "Join a gamemode queue",
             "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, headshot, bodyshot)"
         },
-        "leave": { "help": "Leave your current gamemode" }
+        "leave": { "help": "Leave your current gamemode" },
+        "radio": {
+            "help": "Tune into a radio frequency, or leave it with no argument",
+            "frequency_help": "Frequency to tune into"
+        },
+        "mute": {
+            "help": "Toggle voice mute for a player",
+            "target_help": "Target player's server id"
+        }
+    },
+
+    "voice": {
+        "radio_off": "Radio off",
+        "radio_tuned": "Tuned to %d",
+        "muted_admin": "Muted player %d",
+        "unmuted_admin": "Unmuted player %d",
+        "muted_target": "You have been muted",
+        "unmuted_target": "You have been unmuted"
     },
 
     "keybinds": {
