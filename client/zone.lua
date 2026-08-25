@@ -17,21 +17,21 @@ RegisterNetEvent('pocus_framework:client:zoneExited', function()
     enablePvP(true)
 end)
 
+local safezoneCheckpoint = nil
+
 CreateThread(function()
     local coords = SharedConfig.Safezone.coords
     local scale = SharedConfig.Safezone.scale
     local color = ClientConfig.Safezone.color
-    local markerType = ClientConfig.Safezone.markerType
+    local checkpointType = ClientConfig.Safezone.checkpointType
 
-    while true do
-        local distance = #(GetEntityCoords(elib.cache.ped) - coords.xyz)
+    safezoneCheckpoint = CreateCheckpoint(checkpointType, coords.x, coords.y, coords.z, coords.x, coords.y, coords.z, scale, color.r, color.g, color.b, color.a, 0)
+end)
 
-        if distance <= scale then
-            DrawMarker(markerType, coords.x, coords.y, coords.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, scale, scale, scale, color.r, color.g, color.b, color.a, false, false, 2, false, nil, nil,
-                false)
-            Wait(0)
-        else
-            Wait(1000)
-        end
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= elib.cache.resource then return end
+
+    if safezoneCheckpoint then
+        DeleteCheckpoint(safezoneCheckpoint)
     end
 end)

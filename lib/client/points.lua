@@ -1,9 +1,9 @@
 local CreateThread = CreateThread
 local GetEntityCoords = GetEntityCoords
 local Wait = Wait
-local PlayerPedId = PlayerPedId
 local pairs = pairs
 local type = type
+local sqrt = math.sqrt
 
 local elib = _G.elib
 
@@ -72,7 +72,7 @@ end
 
 CreateThread(function()
     while true do
-        local ped = PlayerPedId()
+        local ped = elib.cache.ped
         if ped and ped ~= 0 then
             local coords = GetEntityCoords(ped)
             local px, py, pz = coords.x, coords.y, coords.z
@@ -89,7 +89,7 @@ CreateThread(function()
                 local dist2 = dx * dx + dy * dy + dz * dz
 
                 if dist2 <= point.radius2 then
-                    local dist = math.sqrt(dist2)
+                    local dist = sqrt(dist2)
                     point.currentDistance = dist
                     nextCount += 1
                     nearbyList[nextCount] = point
