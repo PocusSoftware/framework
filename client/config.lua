@@ -8,7 +8,7 @@ return {
     },
 
     Safezone = {
-        markerType = 28,
+        checkpointType = 45,
         color = { r = 139, g = 69, b = 119, a = 180 },
     },
 
