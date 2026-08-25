@@ -20,11 +20,11 @@ shared_scripts {
     'lib/shared/locale.lua',
     'lib/shared/notify.lua',
     'lib/shared/require.lua',
-    'shared/**/*',
+    'shared/**/*.lua',
     '@ox_lib/init.lua',
 }
 
 files { 'client/**/*', 'locales/*.json' }
 
-server_scripts { 'lib/server/**/*', 'server/**/*' }
-client_scripts { 'lib/client/**/*', 'client/**/*' }
+server_scripts { 'lib/server/**/*.lua', 'server/**/*.lua' }
+client_scripts { 'lib/client/**/*.lua', 'client/**/*.lua' }
