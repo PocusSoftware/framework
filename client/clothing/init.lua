@@ -196,9 +196,9 @@ local function requestAndApplyAppearance(waitForFreemode)
     applyAppearance(appearance)
 end
 
-CreateThread(function()
-    requestAndApplyAppearance(true)
-end)
+-- CreateThread(function()
+--     requestAndApplyAppearance(true)
+-- end)
 
 RegisterNetEvent('pocus_framework:client:playerSpawned', function()
     local invoking = GetInvokingResource()
