@@ -196,10 +196,6 @@ local function requestAndApplyAppearance(waitForFreemode)
     applyAppearance(appearance)
 end
 
--- CreateThread(function()
---     requestAndApplyAppearance(true)
--- end)
-
 RegisterNetEvent('pocus_framework:client:playerSpawned', function()
     local invoking = GetInvokingResource()
     if invoking and invoking ~= elib.cache.resource then return end
