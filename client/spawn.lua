@@ -7,10 +7,10 @@ local COUNTDOWN_STEP <const> = 1000
 local SPAWN_COORDS = Config.Safezone.coords
 local SPAWN_MODEL = `mp_m_freemode_01`
 
+---@param ped integer
 ---@param shouldFreeze boolean
-local function toggleFreeze(shouldFreeze)
+local function toggleFreeze(ped, shouldFreeze)
     local playerId = elib.cache.playerId
-    local ped = elib.cache.ped
 
     SetPlayerControl(playerId, not shouldFreeze, 1)
     SetEntityVisible(ped, not shouldFreeze, false)
@@ -147,7 +147,7 @@ local function spawn(opts)
     deathTime = nil
 
     awaitFadeOut()
-    toggleFreeze(true)
+    toggleFreeze(PlayerPedId(), true)
 
     ShutdownLoadingScreen()
     ShutdownLoadingScreenNui()
@@ -166,9 +166,9 @@ local function spawn(opts)
     if showCountdown then
         awaitFadeIn()
         playRoundCountdown()
-        toggleFreeze(false)
+        toggleFreeze(playerPed, false)
     else
-        toggleFreeze(false)
+        toggleFreeze(playerPed, false)
         awaitFadeIn()
     end
 
