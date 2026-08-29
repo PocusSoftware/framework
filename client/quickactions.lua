@@ -84,6 +84,7 @@ local function setHealth()
             disable = { car = true, combat = true, move = true, sprint = true },
             anim = { dict = 'anim@heists@narcotics@funding@gang_idle', clip = 'gang_chatting_idle01' },
         },
+        ---@diagnostic disable-next-line: assign-type-mismatch
         prop = { model = `prop_ld_health_pack`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
         onComplete = function()
             SetEntityHealth(lib.cache.ped, GetEntityMaxHealth(lib.cache.ped))
@@ -102,6 +103,7 @@ local function setArmour()
             disable = { car = true, combat = true, move = true, sprint = true },
             anim = { dict = 'oddjobs@basejump@ig_15', clip = 'puton_parachute' },
         },
+        ---@diagnostic disable-next-line: assign-type-mismatch
         prop = { model = `prop_bodyarmour_03`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
         onComplete = function()
             SetPedArmour(lib.cache.ped, GetPlayerMaxArmour(lib.cache.playerId))
