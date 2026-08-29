@@ -84,6 +84,21 @@ local function destroyClothingCamera()
     end
 end
 
+local IK_PART_HEAD <const> = 1
+local IK_HEAD_LOOK_BONE <const> = 12844
+
+local function suppressPedIdleMovement()
+    local playerPed = lib.cache.ped
+
+    CreateThread(function()
+        while isInClothingMenu do
+            SetIkTarget(playerPed, IK_PART_HEAD, playerPed, IK_HEAD_LOOK_BONE, 0.0, 0.0, 0.0, 0, -1, -1)
+            ForcePedMotionState(playerPed, `MotionState_None`, false, 1, true)
+            Wait(0)
+        end
+    end)
+end
+
 local function enterClothingMode()
     local playerPed = lib.cache.ped
     originalPosition = GetEntityCoords(playerPed)
@@ -98,6 +113,7 @@ local function enterClothingMode()
 
     createClothingCamera(0.5)
     isInClothingMenu = true
+    suppressPedIdleMovement()
 end
 
 local function exitClothingMode()
@@ -106,6 +122,7 @@ local function exitClothingMode()
     SetEntityAlpha(playerPed, 255, false)
     FreezeEntityPosition(playerPed, false)
     SetPlayerControl(lib.cache.playerId, true, 0)
+    SetIkTarget(playerPed, IK_PART_HEAD, 0, -1, 0.0, 0.0, 0.0, 0, -1, -1)
 
     if originalPosition then
         SetEntityCoords(playerPed, originalPosition.x, originalPosition.y,
