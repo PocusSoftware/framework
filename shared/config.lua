@@ -78,11 +78,6 @@ return {
             },
             ['scope'] = {
                 { label = 'Scope', hash = `COMPONENT_AT_SCOPE_MEDIUM`, price = 750 },
-                {
-                    label = 'Advanced Scope',
-                    hash = `COMPONENT_AT_SCOPE_MAX`,
-                    price = 1500,
-                },
             },
             ['grip'] = {
                 { label = 'Grip', hash = `COMPONENT_AT_AR_AFGRIP`, price = 300 },
@@ -99,39 +94,6 @@ return {
                     price = 600,
                 },
             },
-            ['muzzle'] = {
-                {
-                    label = 'Flat Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_01`,
-                    price = 200,
-                },
-                {
-                    label = 'Tactical Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_02`,
-                    price = 250,
-                },
-                { label = 'Fat Muzzle', hash = `COMPONENT_AT_MUZZLE_03`, price = 300 },
-                {
-                    label = 'Precision Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_04`,
-                    price = 350,
-                },
-                {
-                    label = 'Heavy Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_05`,
-                    price = 400,
-                },
-            },
-            ['barrel'] = {
-                {
-                    label = 'Heavy Barrel',
-                    hash = `COMPONENT_AT_CR_BARREL_02`,
-                    price = 500,
-                },
-            },
-            ['compensator'] = {
-                { label = 'Compensator', hash = `COMPONENT_AT_AR_COMP`, price = 400 },
-            },
         },
         ['weapon_assaultrifle'] = {
             ['flashlight'] = {
@@ -144,17 +106,12 @@ return {
             ['suppressor'] = {
                 {
                     label = 'Tactical Suppressor',
-                    hash = `COMPONENT_AT_AR_SUPP`,
+                    hash = `COMPONENT_AT_AR_SUPP_02`,
                     price = 500,
                 },
             },
             ['scope'] = {
                 { label = 'Scope', hash = `COMPONENT_AT_SCOPE_MACRO`, price = 750 },
-                {
-                    label = 'Advanced Scope',
-                    hash = `COMPONENT_AT_SCOPE_MAX`,
-                    price = 1500,
-                },
             },
             ['grip'] = {
                 { label = 'Grip', hash = `COMPONENT_AT_AR_AFGRIP`, price = 300 },
@@ -171,39 +128,6 @@ return {
                     price = 800,
                 },
             },
-            ['muzzle'] = {
-                {
-                    label = 'Flat Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_01`,
-                    price = 200,
-                },
-                {
-                    label = 'Tactical Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_02`,
-                    price = 250,
-                },
-                { label = 'Fat Muzzle', hash = `COMPONENT_AT_MUZZLE_03`, price = 300 },
-                {
-                    label = 'Precision Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_04`,
-                    price = 350,
-                },
-                {
-                    label = 'Heavy Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_05`,
-                    price = 400,
-                },
-            },
-            ['barrel'] = {
-                {
-                    label = 'Heavy Barrel',
-                    hash = `COMPONENT_AT_AR_BARREL_02`,
-                    price = 500,
-                },
-            },
-            ['compensator'] = {
-                { label = 'Compensator', hash = `COMPONENT_AT_AR_COMP`, price = 400 },
-            },
         },
         ['weapon_smg'] = {
             ['flashlight'] = {
@@ -219,7 +143,7 @@ return {
             ['scope'] = {
                 {
                     label = 'Scope',
-                    hash = `COMPONENT_AT_SCOPE_MACRO_02_SMG_MK2`,
+                    hash = `COMPONENT_AT_SCOPE_MACRO_02`,
                     price = 600,
                 },
             },
@@ -234,22 +158,6 @@ return {
                     hash = `COMPONENT_SMG_CLIP_03`,
                     price = 500,
                 },
-            },
-            ['muzzle'] = {
-                {
-                    label = 'Flat Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_01`,
-                    price = 200,
-                },
-                {
-                    label = 'Tactical Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_02`,
-                    price = 250,
-                },
-                { label = 'Fat Muzzle', hash = `COMPONENT_AT_MUZZLE_03`, price = 300 },
-            },
-            ['compensator'] = {
-                { label = 'Compensator', hash = `COMPONENT_AT_PI_COMP`, price = 400 },
             },
         },
         ['weapon_combatpistol'] = {
@@ -270,21 +178,6 @@ return {
                     price = 250,
                 },
             },
-            ['muzzle'] = {
-                {
-                    label = 'Flat Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_01`,
-                    price = 150,
-                },
-                {
-                    label = 'Tactical Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_02`,
-                    price = 200,
-                },
-            },
-            ['compensator'] = {
-                { label = 'Compensator', hash = `COMPONENT_AT_PI_COMP`, price = 300 },
-            },
         },
         ['weapon_appistol'] = {
             ['flashlight'] = {
@@ -304,21 +197,6 @@ return {
                     price = 250,
                 },
             },
-            ['muzzle'] = {
-                {
-                    label = 'Flat Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_01`,
-                    price = 150,
-                },
-                {
-                    label = 'Tactical Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_02`,
-                    price = 200,
-                },
-            },
-            ['compensator'] = {
-                { label = 'Compensator', hash = `COMPONENT_AT_PI_COMP`, price = 300 },
-            },
         },
         ['weapon_pistol'] = {
             ['flashlight'] = {
@@ -329,7 +207,7 @@ return {
                 },
             },
             ['suppressor'] = {
-                { label = 'Suppressor', hash = `COMPONENT_AT_PI_SUPP`, price = 300 },
+                { label = 'Suppressor', hash = `COMPONENT_AT_PI_SUPP_02`, price = 300 },
             },
             ['magazine'] = {
                 {
@@ -338,27 +216,12 @@ return {
                     price = 250,
                 },
             },
-            ['muzzle'] = {
-                {
-                    label = 'Flat Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_01`,
-                    price = 150,
-                },
-                {
-                    label = 'Tactical Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_02`,
-                    price = 200,
-                },
-            },
-            ['compensator'] = {
-                { label = 'Compensator', hash = `COMPONENT_AT_PI_COMP`, price = 300 },
-            },
         },
         ['weapon_sniperrifle'] = {
             ['suppressor'] = {
                 {
                     label = 'Tactical Suppressor',
-                    hash = `COMPONENT_AT_SR_SUPP`,
+                    hash = `COMPONENT_AT_AR_SUPP_02`,
                     price = 600,
                 },
             },
@@ -367,32 +230,6 @@ return {
                     label = 'Advanced Scope',
                     hash = `COMPONENT_AT_SCOPE_MAX`,
                     price = 1500,
-                },
-            },
-            ['magazine'] = {
-                {
-                    label = 'Extended Magazine',
-                    hash = `COMPONENT_HEAVYSNIPER_MK2_CLIP_02`,
-                    price = 500,
-                },
-            },
-            ['muzzle'] = {
-                {
-                    label = 'Flat Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_01`,
-                    price = 300,
-                },
-                {
-                    label = 'Tactical Muzzle',
-                    hash = `COMPONENT_AT_MUZZLE_02`,
-                    price = 350,
-                },
-            },
-            ['barrel'] = {
-                {
-                    label = 'Heavy Barrel',
-                    hash = `COMPONENT_AT_SR_BARREL_02`,
-                    price = 600,
                 },
             },
         },
