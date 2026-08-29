@@ -61,6 +61,10 @@ else
         return handler
     end
 
+    function lib.cache.set(key, value)
+        setCacheValue(cache, key, value)
+    end
+
     local function trackCacheState()
         while true do
             local playerId = PlayerId()

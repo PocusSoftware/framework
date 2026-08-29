@@ -196,8 +196,7 @@ local function requestAndApplyAppearance(waitForFreemode)
     applyAppearance(appearance)
 end
 
-RegisterNetEvent('pocus_framework:client:playerSpawned', function()
-    local invoking = GetInvokingResource()
-    if invoking and invoking ~= lib.cache.resource then return end
+lib.onCache('spawned', function(spawned)
+    if not spawned then return end
     requestAndApplyAppearance(true)
 end)

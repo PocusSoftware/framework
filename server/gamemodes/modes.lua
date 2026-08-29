@@ -193,6 +193,10 @@ local function leave(player)
     games.leave(player)
 end
 
+AddEventHandler('playerDropped', function()
+    leave(source)
+end)
+
 AddEventHandler('onResourceStop', function(resource)
     local resourceGamemodes = resourceToGamemodes[resource]
     if resourceGamemodes == nil then

@@ -7,14 +7,11 @@ local damageRules = lib.require('server.gamemodes.damage')
 
 local hitEntities = {}
 
----@type table<number, boolean>
-local deathHandled = {}
-
 ---@param killer number
 ---@param victim number
 local function HandlePlayerDeath(killer, victim)
     if killer == 0 or victim == 0 then return end
-    if deathHandled[victim] then return end
+    if lib.state.get(victim, 'deathHandled') then return end
 
     local killerPed = GetPlayerPed(tostring(killer))
     local victimPed = GetPlayerPed(tostring(victim))
@@ -25,7 +22,7 @@ local function HandlePlayerDeath(killer, victim)
     local victimGameId = games.getFromPlayer(victim)
     if victimGameId == nil or victimGameId ~= games.getFromPlayer(killer) then return end
 
-    deathHandled[victim] = true
+    lib.state.set(victim, 'deathHandled', true)
 
     if killer == victim then
         dbStats.AddPlayerDeath(victim)
@@ -127,12 +124,12 @@ end)
 RegisterNetEvent('pocus_framework:server:playerDied', function()
     if GetInvokingResource() then return end
     local victim = source
-    if deathHandled[victim] then return end
-    deathHandled[victim] = true
+    if lib.state.get(victim, 'deathHandled') then return end
+    lib.state.set(victim, 'deathHandled', true)
     games.reportDeath(victim, nil)
 end)
 
 RegisterNetEvent('pocus_framework:server:playerSpawned', function()
     if GetInvokingResource() then return end
-    deathHandled[source] = nil
+    lib.state.set(source, 'deathHandled', nil)
 end)
