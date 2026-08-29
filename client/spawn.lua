@@ -209,6 +209,7 @@ CreateThread(function()
         Wait(500)
     end
 
+    OnesyncEnableRemoteAttachmentSanitization(true)
     spawn({ coords = SPAWN_COORDS })
 end)
 
