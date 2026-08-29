@@ -1,6 +1,7 @@
 local Config = lib.require('client.config')
 
 local SKEL_R_HAND <const> = 0xDEAD
+local HELD_PROP_MODELS <const> = { [`prop_ld_health_pack`] = true, [`prop_bodyarmour_03`] = true }
 
 local lastUse = { health = 0, armour = 0 }
 local actionInProgress = { health = false, armour = false }
@@ -124,3 +125,14 @@ lib.addKeybind({
     defaultKey = 'F2',
     onPressed = setArmour,
 })
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= lib.cache.resource then return end
+
+    local ped = lib.cache.ped
+    for _, obj in ipairs(GetGamePool('CObject')) do
+        if HELD_PROP_MODELS[GetEntityModel(obj)] and GetEntityAttachedTo(obj) == ped then
+            DeleteEntity(obj)
+        end
+    end
+end)

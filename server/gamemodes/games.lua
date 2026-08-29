@@ -108,6 +108,17 @@ local function spawnPlayer(game, player)
     end
 end
 
+---@param bucket integer
+local function sweepBucketObjects(bucket)
+    local objects = GetAllObjects()
+    for i = 1, #objects do
+        local obj = objects[i]
+        if GetEntityRoutingBucket(obj) == bucket then
+            DeleteEntity(obj)
+        end
+    end
+end
+
 local startRound
 local endRound
 
@@ -147,6 +158,7 @@ function endRound(id)
     end
 
     game.mode.events.roundEnded(id, game.round)
+    sweepBucketObjects(game.bucket)
 
     if game.round >= game.mode.rounds.count then
         game.mode.events.matchEnded(id)
