@@ -5,7 +5,19 @@ local dbXP = lib.require('server.database.xp')
 local games = lib.require('server.gamemodes.games')
 local damageRules = lib.require('server.gamemodes.damage')
 
+---@type table<number, { health: number, armor: number, time: number }>
 local hitEntities = {}
+
+---@enum PedFlag
+local PED_FLAG = {
+    DONT_ACTIVATE_RAGDOLL_FROM_ANY_PED_IMPACT = 89,
+    DONT_ACTIVATE_RAGDOLL_FROM_ELECTROCUTION = 110,
+    DISABLE_BLOOD_POOL_CREATION = 153,
+    CAN_LOSE_PROPS_ON_DAMAGE = 228,
+    DISABLE_HELMET_ARMOR = 438,
+    IGNORE_BEING_ON_FIRE = 430,
+    PED_FLAG_BLOCK_ELECTRIC_WEAPON_DAMAGE = 461,
+}
 
 ---@param killer number
 ---@param victim number
@@ -131,5 +143,12 @@ end)
 
 RegisterNetEvent('pocus_framework:server:playerSpawned', function()
     if GetInvokingResource() then return end
-    lib.state.set(source, 'deathHandled', nil)
+    local src = source
+    lib.state.set(src, 'deathHandled', nil)
+
+    local ped = GetPlayerPed(src)
+    for _, flag in pairs(PED_FLAG) do
+        SetPedConfigFlag(ped, flag, true)
+    end
+    SetPedConfigFlag(ped, PED_FLAG.CAN_LOSE_PROPS_ON_DAMAGE, false)
 end)

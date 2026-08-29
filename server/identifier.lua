@@ -1,11 +1,26 @@
+---@type table<string, number>
 local players = {}
 local dbFunctions = lib.require('server.database.functions')
+local dbServer = lib.require('server.database.server')
 
 AddEventHandler('playerJoining', function()
     local src = source
     local license = GetPlayerIdentifierByType(src, 'license')
     if license then
         players[license] = src
+    end
+
+    if not dbFunctions.GetPermanentIdNoAutoInsert(src) then
+        dbFunctions.CreatePermanentId(src)
+        dbServer.CreatePlayerSkills(src)
+        local permanentId = dbFunctions.GetPermanentId(src)
+        if permanentId then
+            print('Player ' ..
+                src ..
+                ' has been assigned a permanent ID: ' .. permanentId)
+        else
+            print('Player ' .. src .. ' failed to get permanent ID')
+        end
     end
 end)
 
