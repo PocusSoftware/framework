@@ -1,4 +1,4 @@
-local stats = elib.require('server.database.stats')
+local stats = lib.require('server.database.stats')
 
 ---@class LeaderboardKillEntry
 ---@field rank integer

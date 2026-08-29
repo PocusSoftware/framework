@@ -2,7 +2,7 @@ local CreateColshapeSphere = CreateColshapeSphere
 local DeleteColshape = DeleteColshape
 local AddEventHandler = AddEventHandler
 
-local elib = _G.elib
+local lib = _G.lib
 
 ---@class ColshapeSphereProperties
 ---@field coords vector3|vector4
@@ -32,11 +32,11 @@ AddEventHandler('onColshapeExit', function(entity, shapeId)
     if shape?.onExit then shape.onExit(entity) end
 end)
 
-elib.colshapes = {}
+lib.colshapes = {}
 
 ---@param data ColshapeSphereProperties
 ---@return CColshape
-function elib.colshapes.newSphere(data)
+function lib.colshapes.newSphere(data)
     local coords = data.coords
 
     ---@class CColshape

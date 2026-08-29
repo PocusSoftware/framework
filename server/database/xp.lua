@@ -1,5 +1,5 @@
-local dbEvents = elib.require('server.events')
-local stats = elib.require('server.database.stats')
+local dbEvents = lib.require('server.events')
+local stats = lib.require('server.database.stats')
 
 ---@param source number
 ---@return number

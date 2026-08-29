@@ -5,7 +5,7 @@ local pairs = pairs
 local type = type
 local sqrt = math.sqrt
 
-local elib = _G.elib
+local lib = _G.lib
 
 ---@class PointProperties
 ---@field coords vector3
@@ -72,7 +72,7 @@ end
 
 CreateThread(function()
     while true do
-        local ped = elib.cache.ped
+        local ped = lib.cache.ped
         if ped and ped ~= 0 then
             local coords = GetEntityCoords(ped)
             local px, py, pz = coords.x, coords.y, coords.z
@@ -126,12 +126,12 @@ CreateThread(function()
     end
 end)
 
-elib.points = {}
+lib.points = {}
 
 ---@overload fun(data: PointProperties): CPoint
 ---@overload fun(coords: vector3, distance: number, data?: PointProperties): CPoint
 ---@return CPoint
-function elib.points.new(...)
+function lib.points.new(...)
     local args = { ... }
     local self
 
@@ -160,7 +160,7 @@ function elib.points.new(...)
 end
 
 ---@return table<number, CPoint>
-function elib.points.getAllPoints() return points end
+function lib.points.getAllPoints() return points end
 
 ---@return CPoint?
-function elib.points.getClosestPoint() return closestPoint end
+function lib.points.getClosestPoint() return closestPoint end

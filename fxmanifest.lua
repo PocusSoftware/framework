@@ -21,7 +21,6 @@ shared_scripts {
     'lib/shared/notify.lua',
     'lib/shared/require.lua',
     'shared/**/*.lua',
-    '@ox_lib/init.lua',
 }
 
 files { 'client/**/*', 'locales/*.json' }

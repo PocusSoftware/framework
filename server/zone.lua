@@ -1,5 +1,5 @@
-local Config = elib.require('shared.config')
-local games = elib.require('server.gamemodes.games')
+local Config = lib.require('shared.config')
+local games = lib.require('server.gamemodes.games')
 
 local playersInSafezone = {}
 
@@ -22,7 +22,7 @@ local function onExit(entity)
     TriggerClientEvent('pocus_framework:client:zoneExited', src)
 end
 
-elib.colshapes.newSphere({
+lib.colshapes.newSphere({
     coords = Config.Safezone.coords,
     radius = Config.Safezone.scale,
     onEnter = onEnter,

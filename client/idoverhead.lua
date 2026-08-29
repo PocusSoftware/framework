@@ -4,7 +4,7 @@ local MAX_TAG_DISTANCE = 20.0
 ---@param player integer
 ---@return boolean
 local function isTalking(player)
-    if player == elib.cache.playerId then return false end
+    if player == lib.cache.playerId then return false end
     return NetworkIsPlayerTalking(player)
 end
 
@@ -18,8 +18,8 @@ end
 
 ---@param _ table
 local function registerTags(_)
-    local serverPlayers = elib.callback.await('pocus_framework:server:GetPlayers')
-    local myCoords = GetEntityCoords(elib.cache.ped)
+    local serverPlayers = lib.callback.await('pocus_framework:server:GetPlayers')
+    local myCoords = GetEntityCoords(lib.cache.ped)
 
     for netId, permId in pairs(serverPlayers) do
         local player = GetPlayerFromServerId(tonumber(netId) --[[@as integer]])
@@ -27,7 +27,7 @@ local function registerTags(_)
         if player ~= -1 then
             local ped = GetPlayerPed(player)
             local existing = tags[player]
-            local inRange = ped == elib.cache.ped or
+            local inRange = ped == lib.cache.ped or
               #(myCoords - GetEntityCoords(ped)) <= MAX_TAG_DISTANCE
 
             if not inRange then

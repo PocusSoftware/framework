@@ -1,15 +1,15 @@
-local dbFunctions = elib.require('server.database.functions')
-local dbServer = elib.require('server.database.server')
+local dbFunctions = lib.require('server.database.functions')
+local dbServer = lib.require('server.database.server')
 
 -- add_ace group.admin command.setgroup allow
-elib.addCommand('setgroup', {
+lib.addCommand('setgroup', {
     restricted = true,
     params = {
         { name = 'targetId', type = 'playerId' },
         { name = 'group', type = 'string' },
     },
 }, function(_, args)
-    elib.ace.addPrincipal(args.targetId, ('group.%s'):format(args.group))
+    lib.ace.addPrincipal(args.targetId, ('group.%s'):format(args.group))
     print(('Set player %d to group %s'):format(args.targetId, args.group))
 end)
 

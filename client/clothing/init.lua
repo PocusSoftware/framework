@@ -75,7 +75,7 @@ end
 
 ---@return PlayerAppearance
 local function initializeAppearance()
-    local playerPed = elib.cache.ped
+    local playerPed = lib.cache.ped
     ---@type PlayerAppearance
     local currentAppearance = {
         face = {
@@ -152,7 +152,7 @@ end
 
 ---@param appearance PlayerAppearance
 local function applyAppearance(appearance)
-    local playerPed = elib.cache.ped
+    local playerPed = lib.cache.ped
     print('Applying appearance to player:', playerPed)
     print('Appearance structure:', json.encode(appearance))
 
@@ -191,13 +191,13 @@ local function requestAndApplyAppearance(waitForFreemode)
         awaitFreemodePed(5000)
     end
 
-    local rawAppearance = elib.callback.await('pocus_framework:server:getAppearance')
+    local rawAppearance = lib.callback.await('pocus_framework:server:getAppearance')
     local appearance = normalizeAppearance(rawAppearance)
     applyAppearance(appearance)
 end
 
 RegisterNetEvent('pocus_framework:client:playerSpawned', function()
     local invoking = GetInvokingResource()
-    if invoking and invoking ~= elib.cache.resource then return end
+    if invoking and invoking ~= lib.cache.resource then return end
     requestAndApplyAppearance(true)
 end)

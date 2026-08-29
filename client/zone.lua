@@ -1,19 +1,19 @@
-local SharedConfig = elib.require('shared.config')
-local ClientConfig = elib.require('client.config')
+local SharedConfig = lib.require('shared.config')
+local ClientConfig = lib.require('client.config')
 
 ---@param state boolean
 local function enablePvP(state)
-    SetCanAttackFriendly(elib.cache.ped, state, false)
+    SetCanAttackFriendly(lib.cache.ped, state, false)
     NetworkSetFriendlyFireOption(state)
 end
 
 RegisterNetEvent('pocus_framework:client:zoneEntered', function()
-    SetEntityAlpha(elib.cache.ped, 100, false)
+    SetEntityAlpha(lib.cache.ped, 100, false)
     enablePvP(false)
 end)
 
 RegisterNetEvent('pocus_framework:client:zoneExited', function()
-    SetEntityAlpha(elib.cache.ped, 255, false)
+    SetEntityAlpha(lib.cache.ped, 255, false)
     enablePvP(true)
 end)
 
@@ -29,7 +29,7 @@ CreateThread(function()
 end)
 
 AddEventHandler('onResourceStop', function(resource)
-    if resource ~= elib.cache.resource then return end
+    if resource ~= lib.cache.resource then return end
 
     if safezoneCheckpoint then
         DeleteCheckpoint(safezoneCheckpoint)

@@ -4,10 +4,10 @@ local CreateVoiceChannel = CreateVoiceChannel
 local RemovePlayerFromVoiceChannel = RemovePlayerFromVoiceChannel
 local SetPlayerMutedInVoiceChannel = SetPlayerMutedInVoiceChannel
 
-local elib = _G.elib
-local Config = elib.require('shared.config')
+local lib = _G.lib
+local Config = lib.require('shared.config')
 
-elib.voice = {}
+lib.voice = {}
 
 local SPATIAL <const> = 1
 local NON_SPATIAL <const> = 0
@@ -33,7 +33,7 @@ local function getRadioChannel(frequency)
 end
 
 ---@param source integer
-function elib.voice.tuneOut(source)
+function lib.voice.tuneOut(source)
     local frequency = playerFrequency[source]
     if not frequency then return end
 
@@ -43,9 +43,9 @@ end
 
 ---@param source integer
 ---@param frequency integer
-function elib.voice.tuneIn(source, frequency)
+function lib.voice.tuneIn(source, frequency)
     if playerFrequency[source] == frequency then return end
-    elib.voice.tuneOut(source)
+    lib.voice.tuneOut(source)
 
     local channelId = getRadioChannel(frequency)
     AddPlayerToVoiceChannel(channelId, source)
@@ -58,13 +58,13 @@ end
 
 ---@param source integer
 ---@return integer?
-function elib.voice.getFrequency(source)
+function lib.voice.getFrequency(source)
     return playerFrequency[source]
 end
 
 ---@param source integer
 ---@param muted boolean
-function elib.voice.setMuted(source, muted)
+function lib.voice.setMuted(source, muted)
     mutedPlayers[source] = muted or nil
     SetPlayerMutedInVoiceChannel(localChannel, source, muted)
 
@@ -76,7 +76,7 @@ end
 
 ---@param source integer
 ---@return boolean
-function elib.voice.isMuted(source)
+function lib.voice.isMuted(source)
     return mutedPlayers[source] == true
 end
 
@@ -86,44 +86,44 @@ end)
 
 AddEventHandler('playerDropped', function()
     RemovePlayerFromVoiceChannel(localChannel, source)
-    elib.voice.tuneOut(source)
+    lib.voice.tuneOut(source)
     mutedPlayers[source] = nil
 end)
 
-elib.addCommand('radio', {
-    help = elib.locale('commands.radio.help'),
+lib.addCommand('radio', {
+    help = lib.locale('commands.radio.help'),
     params = {
-        { name = 'frequency', type = 'number', optional = true, help = elib.locale('commands.radio.frequency_help') },
+        { name = 'frequency', type = 'number', optional = true, help = lib.locale('commands.radio.frequency_help') },
     },
 }, function(source, args)
     if not args.frequency then
-        elib.voice.tuneOut(source)
-        elib.notify(source, { description = elib.locale('voice.radio_off'), type = 'info' })
+        lib.voice.tuneOut(source)
+        lib.notify(source, { description = lib.locale('voice.radio_off'), type = 'info' })
         return
     end
 
-    elib.voice.tuneIn(source, args.frequency)
-    elib.notify(source, { description = elib.locale('voice.radio_tuned', args.frequency), type = 'success' })
+    lib.voice.tuneIn(source, args.frequency)
+    lib.notify(source, { description = lib.locale('voice.radio_tuned', args.frequency), type = 'success' })
 end)
 
-elib.addCommand('mute', {
-    help = elib.locale('commands.mute.help'),
+lib.addCommand('mute', {
+    help = lib.locale('commands.mute.help'),
     restricted = 'group.admin',
     params = {
-        { name = 'target', type = 'playerId', help = elib.locale('commands.mute.target_help') },
+        { name = 'target', type = 'playerId', help = lib.locale('commands.mute.target_help') },
     },
 }, function(source, args)
     local target = args.target
-    local muted = not elib.voice.isMuted(target)
+    local muted = not lib.voice.isMuted(target)
 
-    elib.voice.setMuted(target, muted)
+    lib.voice.setMuted(target, muted)
 
-    elib.notify(source, {
-        description = elib.locale(muted and 'voice.muted_admin' or 'voice.unmuted_admin', target),
+    lib.notify(source, {
+        description = lib.locale(muted and 'voice.muted_admin' or 'voice.unmuted_admin', target),
         type = 'success',
     })
-    elib.notify(target, {
-        description = elib.locale(muted and 'voice.muted_target' or 'voice.unmuted_target'),
+    lib.notify(target, {
+        description = lib.locale(muted and 'voice.muted_target' or 'voice.unmuted_target'),
         type = muted and 'error' or 'info',
     })
 end)

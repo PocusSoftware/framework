@@ -1,4 +1,4 @@
-local Config = elib.require('client.config')
+local Config = lib.require('client.config')
 
 local SKEL_R_HAND <const> = 0xDEAD
 
@@ -15,7 +15,7 @@ local function attachHeldProp(model, pos, rot)
         Wait(0)
     end
 
-    local ped = elib.cache.ped
+    local ped = lib.cache.ped
     local prop = CreateObject(model, 0.0, 0.0, 0.0, true, true, false)
     local boneIndex = GetPedBoneIndex(ped, SKEL_R_HAND)
 
@@ -37,7 +37,7 @@ local function performAction(opts)
     local key = opts.key
 
     if actionInProgress[key] then
-        elib.notify({ title = elib.locale('quickactions.in_progress_title'), description = elib.locale('quickactions.in_progress'), type = 'error' })
+        lib.notify({ title = lib.locale('quickactions.in_progress_title'), description = lib.locale('quickactions.in_progress'), type = 'error' })
         return
     end
 
@@ -45,9 +45,9 @@ local function performAction(opts)
     local remaining = Config.ActioncooldownTime - (currentTime - lastUse[key])
 
     if remaining > 0 then
-        elib.notify({
-            title = elib.locale('quickactions.cooldown_title'),
-            description = elib.locale('quickactions.cooldown', key, math.ceil(remaining / 1000)),
+        lib.notify({
+            title = lib.locale('quickactions.cooldown_title'),
+            description = lib.locale('quickactions.cooldown', key, math.ceil(remaining / 1000)),
             type = 'error',
         })
         return
@@ -67,19 +67,18 @@ local function performAction(opts)
     if completed then
         lastUse[key] = currentTime
         opts.onComplete()
-        elib.notify({ title = elib.locale('quickactions.completed_title'), description = elib.locale('quickactions.completed', key), type = 'success' })
+        lib.notify({ title = lib.locale('quickactions.completed_title'), description = lib.locale('quickactions.completed', key), type = 'success' })
     end
 
     actionInProgress[key] = false
 end
-
 
 local function setHealth()
     performAction({
         key = 'health',
         progress = {
             duration = Config.ActionProgressDuration,
-            label = elib.locale('quickactions.using_medkit'),
+            label = lib.locale('quickactions.using_medkit'),
             useWhileDead = false,
             canCancel = true,
             disable = { car = true, combat = true, move = true, sprint = true },
@@ -87,18 +86,17 @@ local function setHealth()
         },
         prop = { model = `prop_ld_health_pack`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
         onComplete = function()
-            SetEntityHealth(elib.cache.ped, GetEntityMaxHealth(elib.cache.ped))
+            SetEntityHealth(lib.cache.ped, GetEntityMaxHealth(lib.cache.ped))
         end,
     })
 end
-
 
 local function setArmour()
     performAction({
         key = 'armour',
         progress = {
             duration = Config.ActionProgressDuration,
-            label = elib.locale('quickactions.putting_on_armour'),
+            label = lib.locale('quickactions.putting_on_armour'),
             useWhileDead = false,
             canCancel = true,
             disable = { car = true, combat = true, move = true, sprint = true },
@@ -106,21 +104,21 @@ local function setArmour()
         },
         prop = { model = `prop_bodyarmour_03`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
         onComplete = function()
-            SetPedArmour(elib.cache.ped, GetPlayerMaxArmour(elib.cache.playerId))
+            SetPedArmour(lib.cache.ped, GetPlayerMaxArmour(lib.cache.playerId))
         end,
     })
 end
 
-elib.addKeybind({
+lib.addKeybind({
     name = 'health',
-    description = elib.locale('keybinds.health'),
+    description = lib.locale('keybinds.health'),
     defaultKey = 'F1',
     onPressed = setHealth,
 })
 
-elib.addKeybind({
+lib.addKeybind({
     name = 'armour',
-    description = elib.locale('keybinds.armour'),
+    description = lib.locale('keybinds.armour'),
     defaultKey = 'F2',
     onPressed = setArmour,
 })

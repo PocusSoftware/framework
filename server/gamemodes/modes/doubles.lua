@@ -1,5 +1,5 @@
-local modes = elib.require('server.gamemodes.modes')
-local games = elib.require('server.gamemodes.games')
+local modes = lib.require('server.gamemodes.modes')
+local games = lib.require('server.gamemodes.games')
 
 modes.register({
     id = 'doubles',
@@ -19,7 +19,7 @@ modes.register({
 
             for i = 1, #players do
                 local remaining = players[i]
-                elib.notify(remaining, { title = elib.locale('doubles.match_ended_title'), description = elib.locale('doubles.match_ended'), type = 'error' })
+                lib.notify(remaining, { title = lib.locale('doubles.match_ended_title'), description = lib.locale('doubles.match_ended'), type = 'error' })
                 games.leave(remaining)
             end
         end,

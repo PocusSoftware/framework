@@ -6,8 +6,8 @@ local PlayerPedId = PlayerPedId
 local Wait = Wait
 local tostring = tostring
 
-local elib = _G.elib
-local resourceName, isServer in elib
+local lib = _G.lib
+local resourceName, isServer in lib
 local cacheListeners = {}
 
 local function emitCacheChange(key, value, oldValue)
@@ -32,9 +32,9 @@ if isServer then
         resource = resourceName,
     }
 
-    elib.cache = cache
+    lib.cache = cache
 
-    function elib.onCache(key)
+    function lib.onCache(key)
         error(('onCache is not available on the server (key=%s)'):format(tostring(key)), 2)
     end
 else
@@ -50,9 +50,9 @@ else
     }
 
     cache.weapon = getSelectedWeapon(cache.ped)
-    elib.cache = cache
+    lib.cache = cache
 
-    function elib.onCache(key, handler)
+    function lib.onCache(key, handler)
         if not cacheListeners[key] then
             cacheListeners[key] = {}
         end

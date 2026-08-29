@@ -1,5 +1,5 @@
 local players = {}
-local dbFunctions = elib.require('server.database.functions')
+local dbFunctions = lib.require('server.database.functions')
 
 AddEventHandler('playerJoining', function()
     local src = source
@@ -24,16 +24,16 @@ function GetPlayerByIdentifier(license)
     return players[license] or false
 end
 
-elib.addCommand('id', {
-    help = elib.locale('commands.id.help'),
+lib.addCommand('id', {
+    help = lib.locale('commands.id.help'),
 }, function(source)
     local id = dbFunctions.GetPermanentId(source)
     local license = GetLicense(tostring(source))
     local srcid = GetPlayerByIdentifier(license)
 
-    elib.notify(source, {
-        title = elib.locale('identifier.title'),
-        description = elib.locale('identifier.summary', source, id, srcid),
+    lib.notify(source, {
+        title = lib.locale('identifier.title'),
+        description = lib.locale('identifier.summary', source, id, srcid),
         type = 'success',
     })
 end)

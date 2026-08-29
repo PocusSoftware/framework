@@ -179,7 +179,7 @@ end
 
 startTicker()
 
-local elib = _G.elib
+local lib = _G.lib
 local cron = {}
 
 ---@param expression string
@@ -206,4 +206,4 @@ function cron.clear()
     jobs = {}
 end
 
-elib.cron = cron
+lib.cron = cron

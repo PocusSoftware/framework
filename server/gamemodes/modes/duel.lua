@@ -1,5 +1,5 @@
-local modes = elib.require('server.gamemodes.modes')
-local games = elib.require('server.gamemodes.games')
+local modes = lib.require('server.gamemodes.modes')
+local games = lib.require('server.gamemodes.games')
 
 local DUEL_ROUNDS = 3
 local DUEL_ROUND_DURATION = 2 * 60000
@@ -36,7 +36,7 @@ modes.register({
 
             for i = 1, #players do
                 local remaining = players[i]
-                elib.notify(remaining, { title = elib.locale('duel.opponent_left_title'), description = elib.locale('duel.opponent_left'), type = 'error' })
+                lib.notify(remaining, { title = lib.locale('duel.opponent_left_title'), description = lib.locale('duel.opponent_left'), type = 'error' })
                 games.leave(remaining)
             end
         end,
@@ -46,8 +46,8 @@ modes.register({
 
             if wins and killer and killer ~= player then
                 wins[killer] = (wins[killer] or 0) + 1
-                elib.notify(killer, { title = elib.locale('duel.round_won_title'), description = elib.locale('duel.round_won'), type = 'success' })
-                elib.notify(player, { title = elib.locale('duel.round_lost_title'), description = elib.locale('duel.round_lost'), type = 'error' })
+                lib.notify(killer, { title = lib.locale('duel.round_won_title'), description = lib.locale('duel.round_won'), type = 'success' })
+                lib.notify(player, { title = lib.locale('duel.round_lost_title'), description = lib.locale('duel.round_lost'), type = 'error' })
             end
 
             games.endRound(gameId)
@@ -66,16 +66,16 @@ modes.register({
             local scoreA, scoreB = wins[playerA] or 0, wins[playerB] or 0
 
             if scoreA == scoreB then
-                elib.notify(playerA, { title = elib.locale('duel.draw_title'), description = elib.locale('duel.draw', scoreA, scoreB), type = 'info' })
-                elib.notify(playerB, { title = elib.locale('duel.draw_title'), description = elib.locale('duel.draw', scoreB, scoreA), type = 'info' })
+                lib.notify(playerA, { title = lib.locale('duel.draw_title'), description = lib.locale('duel.draw', scoreA, scoreB), type = 'info' })
+                lib.notify(playerB, { title = lib.locale('duel.draw_title'), description = lib.locale('duel.draw', scoreB, scoreA), type = 'info' })
             else
                 local winner, winnerScore, loser, loserScore = playerA, scoreA, playerB, scoreB
                 if scoreB > scoreA then
                     winner, winnerScore, loser, loserScore = playerB, scoreB, playerA, scoreA
                 end
 
-                elib.notify(winner, { title = elib.locale('duel.won_title'), description = elib.locale('duel.won', winnerScore, loserScore), type = 'success' })
-                elib.notify(loser, { title = elib.locale('duel.lost_title'), description = elib.locale('duel.lost', loserScore, winnerScore), type = 'error' })
+                lib.notify(winner, { title = lib.locale('duel.won_title'), description = lib.locale('duel.won', winnerScore, loserScore), type = 'success' })
+                lib.notify(loser, { title = lib.locale('duel.lost_title'), description = lib.locale('duel.lost', loserScore, winnerScore), type = 'error' })
             end
 
             games.leave(playerA)

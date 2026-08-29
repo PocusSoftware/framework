@@ -3,7 +3,7 @@ local GetPlayerIdentifiers = GetPlayerIdentifiers
 local ExecuteCommand = ExecuteCommand
 local tostring = tostring
 
-local elib = _G.elib
+local lib = _G.lib
 local ace = {}
 
 ---@param source integer
@@ -43,4 +43,4 @@ function ace.removePrincipal(source, group)
     ExecuteCommand(('remove_principal player.%s %s'):format(source, group))
 end
 
-elib.ace = ace
+lib.ace = ace

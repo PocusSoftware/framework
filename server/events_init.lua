@@ -1,18 +1,18 @@
-local events = elib.require('server.events')
+local events = lib.require('server.events')
 
-elib.addCommand('startdoubleevent', {
-    help = elib.locale('commands.startdoubleevent.help'),
+lib.addCommand('startdoubleevent', {
+    help = lib.locale('commands.startdoubleevent.help'),
     restricted = 'group.admin',
 }, events.handleStartCommand)
 
-elib.addCommand('stopdoubleevent', {
-    help = elib.locale('commands.stopdoubleevent.help'),
+lib.addCommand('stopdoubleevent', {
+    help = lib.locale('commands.stopdoubleevent.help'),
     restricted = 'group.admin',
 }, events.handleStopCommand)
 
-elib.addCommand('eventsstatus', {
-    help = elib.locale('commands.eventsstatus.help'),
+lib.addCommand('eventsstatus', {
+    help = lib.locale('commands.eventsstatus.help'),
 }, events.handleStatusCommand)
 
 events.startDoubleEvent()
-elib.cron.add('0 */2 * * *', events.startDoubleEvent)
+lib.cron.add('0 */2 * * *', events.startDoubleEvent)

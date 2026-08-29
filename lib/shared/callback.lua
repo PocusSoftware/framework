@@ -61,7 +61,7 @@ end
 
 local callback = {}
 
-if elib.isServer then
+if lib.isServer then
     ---@param name string
     ---@return fun(name: string): string
     local function createErrorHandler(name)
@@ -243,7 +243,7 @@ else
     end
 end
 
-elib.callback = setmetatable(callback, {
+lib.callback = setmetatable(callback, {
     __call = function(_, ...)
         return callback.trigger(...)
     end,

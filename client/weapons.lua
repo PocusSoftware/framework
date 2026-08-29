@@ -1,4 +1,4 @@
-local Config = elib.require('shared.config')
+local Config = lib.require('shared.config')
 
 local playerWeapons = {}
 
@@ -52,21 +52,21 @@ end
 ---@param desc string
 ---@param type string
 local function notify(title, desc, type)
-    elib.notify({ title = title, description = desc, type = type })
+    lib.notify({ title = title, description = desc, type = type })
 end
 
 ---@param weaponHash string
 ---@param attachments WeaponAttachments
 local function applyWeaponAttachments(weaponHash, attachments)
     local weaponHashNum = math.floor(joaat(weaponHash))
-    if not HasPedGotWeapon(elib.cache.ped, weaponHashNum, false) then return end
+    if not HasPedGotWeapon(lib.cache.ped, weaponHashNum, false) then return end
 
     local weaponAttachments = getWeaponAttachments(weaponHash)
     for _, attachmentData in pairs(weaponAttachments) do
         for _, attachment in pairs(attachmentData) do
             local componentHash = attachment.hash
-            if HasPedGotWeaponComponent(elib.cache.ped, weaponHashNum, componentHash) then
-                RemoveWeaponComponentFromPed(elib.cache.ped, weaponHashNum, componentHash)
+            if HasPedGotWeaponComponent(lib.cache.ped, weaponHashNum, componentHash) then
+                RemoveWeaponComponentFromPed(lib.cache.ped, weaponHashNum, componentHash)
             end
         end
     end
@@ -76,7 +76,7 @@ local function applyWeaponAttachments(weaponHash, attachments)
             local componentHash = type(attachmentHash) == 'string' and
               math.floor(joaat(attachmentHash)) or attachmentHash
             if DoesWeaponTakeWeaponComponent(weaponHashNum, componentHash) then
-                GiveWeaponComponentToPed(elib.cache.ped, weaponHashNum, componentHash)
+                GiveWeaponComponentToPed(lib.cache.ped, weaponHashNum, componentHash)
             end
         end
     end
@@ -84,7 +84,7 @@ end
 
 ---@param weaponHash string
 local function handleAttachmentUpdate(weaponHash)
-    local currentWeapon = GetSelectedPedWeapon(elib.cache.ped)
+    local currentWeapon = GetSelectedPedWeapon(lib.cache.ped)
     local weaponHashNum = math.floor(joaat(weaponHash))
     if currentWeapon == weaponHashNum then
         ---@type WeaponData|false
@@ -112,14 +112,14 @@ openWeaponShop = function()
             optionsSize += 1
             options[optionsSize] = {
                 title = weapon.label,
-                description = elib.locale('weapon_shop.owned_description'),
+                description = lib.locale('weapon_shop.owned_description'),
                 onSelect = function() openWeaponAttachments(weapon) end,
             }
         else
             optionsSize += 1
             options[optionsSize] = {
                 title = weapon.label,
-                description = elib.locale('weapon_shop.price', weapon.price),
+                description = lib.locale('weapon_shop.price', weapon.price),
                 onSelect = function() purchaseWeapon(weapon.hash) end,
             }
         end
@@ -127,7 +127,7 @@ openWeaponShop = function()
 
     lib.registerContext({
         id = 'weapon_shop',
-        title = elib.locale('weapon_shop.title'),
+        title = lib.locale('weapon_shop.title'),
         options = options,
     })
     lib.showContext('weapon_shop')
@@ -138,8 +138,8 @@ openWeaponAttachments = function(weapon)
     if not weaponData then return end
     local options = {
         {
-            title = elib.locale('weapon_shop.go_back'),
-            description = elib.locale('weapon_shop.return_to_shop'),
+            title = lib.locale('weapon_shop.go_back'),
+            description = lib.locale('weapon_shop.return_to_shop'),
             onSelect = openWeaponShop,
         },
     }
@@ -165,7 +165,7 @@ openWeaponAttachments = function(weapon)
         optionsSize += 1
         options[optionsSize] = {
             title = attachmentType:gsub('^%l', string.upper),
-            description = elib.locale('weapon_attachments.select_attachment'),
+            description = lib.locale('weapon_attachments.select_attachment'),
             onSelect = function()
                 openAttachmentSelector(weapon.hash, attachmentType, values, currentValue)
             end,
@@ -173,7 +173,7 @@ openWeaponAttachments = function(weapon)
     end
     lib.registerContext({
         id = 'weapon_attachments',
-        title = elib.locale('weapon_attachments.title', weapon.label),
+        title = lib.locale('weapon_attachments.title', weapon.label),
         menu = 'weapon_shop',
         options = options,
     })
@@ -184,8 +184,8 @@ openAttachmentSelector = function(weaponHash, attachmentType, values, currentVal
     ---@type ContextOption[]
     local options = {
         {
-            title = elib.locale('weapon_shop.go_back'),
-            description = elib.locale('weapon_attachments.return_to_attachments'),
+            title = lib.locale('weapon_shop.go_back'),
+            description = lib.locale('weapon_attachments.return_to_attachments'),
             onSelect = function()
                 ---@type WeaponData|false
                 local weapon = getWeaponByHash(weaponHash)
@@ -206,13 +206,13 @@ openAttachmentSelector = function(weaponHash, attachmentType, values, currentVal
         local description
 
         if isSelected then
-            description = elib.locale('weapon_attachments.currently_equipped')
+            description = lib.locale('weapon_attachments.currently_equipped')
         elseif value.owned then
-            description = elib.locale('weapon_attachments.owned_equip')
+            description = lib.locale('weapon_attachments.owned_equip')
         elseif value.price and value.price > 0 then
-            description = elib.locale('weapon_shop.price', value.price)
+            description = lib.locale('weapon_shop.price', value.price)
         else
-            description = elib.locale('weapon_attachments.click_to_equip')
+            description = lib.locale('weapon_attachments.click_to_equip')
         end
 
         optionsSize += 1
@@ -242,32 +242,32 @@ updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
     local weaponData = getWeaponByHash(weaponHash)
     if not weaponData then return end
     weaponData.attachments[attachmentType] = attachmentHash
-    elib.callback('pocus_framework:updateWeaponAttachments',
+    lib.callback('pocus_framework:updateWeaponAttachments',
         function(
           success)
             if success then
                 handleAttachmentUpdate(weaponHash)
-                notify(elib.locale('weapon_attachments.notify_title'), elib.locale('weapon_attachments.updated'),
+                notify(lib.locale('weapon_attachments.notify_title'), lib.locale('weapon_attachments.updated'),
                     'success')
             end
         end, weaponHash, weaponData.attachments)
 end
 
 purchaseWeapon = function(hash)
-    elib.callback('pocus_framework:purchaseWeapon', function(success)
+    lib.callback('pocus_framework:purchaseWeapon', function(success)
         if success then
             SetTimeout(100, function() openWeaponShop() end)
         else
-            notify(elib.locale('weapon_shop.title'), elib.locale('weapon_shop.purchase_failed'), 'error')
+            notify(lib.locale('weapon_shop.title'), lib.locale('weapon_shop.purchase_failed'), 'error')
         end
     end, hash)
 end
 
 purchaseAttachment = function(hash, attachmentType, attachmentHash, price, label)
-    elib.callback('pocus_framework:purchaseAttachment', function(success)
+    lib.callback('pocus_framework:purchaseAttachment', function(success)
         if success then
-            notify(elib.locale('weapon_attachments.notify_title'),
-                elib.locale('weapon_shop.purchased', label, price), 'success')
+            notify(lib.locale('weapon_attachments.notify_title'),
+                lib.locale('weapon_shop.purchased', label, price), 'success')
         end
     end, hash, attachmentType, attachmentHash, price)
 end
@@ -311,8 +311,8 @@ RegisterNetEvent('pocus_framework:client:receiveWeapons', function(weapons)
         end
 
         local weaponHashNum = math.floor(joaat(weaponHash))
-        if not HasPedGotWeapon(elib.cache.ped, weaponHashNum, false) then
-            GiveWeaponToPed(elib.cache.ped, weaponHashNum, 255, false, false)
+        if not HasPedGotWeapon(lib.cache.ped, weaponHashNum, false) then
+            GiveWeaponToPed(lib.cache.ped, weaponHashNum, 255, false, false)
         end
 
         if weapon.attachments then
@@ -324,13 +324,13 @@ RegisterNetEvent('pocus_framework:client:receiveWeapons', function(weapons)
 end)
 
 RegisterCommand('weaponshop', openWeaponShop, false)
-RegisterKeyMapping('weaponshop', elib.locale('keybinds.weaponshop'), 'keyboard', 'F6')
+RegisterKeyMapping('weaponshop', lib.locale('keybinds.weaponshop'), 'keyboard', 'F6')
 
-elib.onCache('weapon', function(weaponHash)
+lib.onCache('weapon', function(weaponHash)
     if not weaponHash then return end
 
     if weaponHash ~= `WEAPON_UNARMED` and weaponHash ~= 0 then
-        SetPedInfiniteAmmo(elib.cache.ped, true, weaponHash)
+        SetPedInfiniteAmmo(lib.cache.ped, true, weaponHash)
     end
 
     for hash, weapon in pairs(playerWeapons) do

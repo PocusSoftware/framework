@@ -1,7 +1,7 @@
 local RegisterCommand = RegisterCommand
 local type = type
 
-if elib.isServer then
+if lib.isServer then
     local IsPlayerAceAllowed = IsPlayerAceAllowed
     local DoesPlayerExist = DoesPlayerExist
     local tonumber = tonumber
@@ -81,7 +81,7 @@ if elib.isServer then
     ---@param commandName string|string[]
     ---@param properties CommandProperties|false|fun(source: integer, args: table, raw: string)
     ---@param cb? fun(source: integer, args: table, raw: string)
-    function elib.addCommand(commandName, properties, cb)
+    function lib.addCommand(commandName, properties, cb)
         if type(properties) == 'function' then
             cb = properties
             properties = {}
@@ -122,7 +122,7 @@ if elib.isServer then
 else
     ---@param commandName string
     ---@param cb fun()
-    function elib.addCommand(commandName, cb)
+    function lib.addCommand(commandName, cb)
         assert(type(cb) == 'function', ('addCommand: missing callback for command "%s"'):format(commandName))
         RegisterCommand(commandName, cb, false)
     end

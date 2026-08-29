@@ -1,4 +1,4 @@
-local dbLeaderboard = elib.require('server.database.leaderboard')
+local dbLeaderboard = lib.require('server.database.leaderboard')
 
 local UPDATE_INTERVAL <const> = 30000
 
@@ -8,7 +8,6 @@ local function updateLeaderboards()
         deaths = dbLeaderboard.GetTopDeaths(),
     }, true)
 end
-
 
 local function pollLeaderboards()
     while true do

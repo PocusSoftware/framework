@@ -1,9 +1,9 @@
-local Config = elib.require('server.config')
-local dbMoney = elib.require('server.database.money')
-local dbStats = elib.require('server.database.stats')
-local dbXP = elib.require('server.database.xp')
-local games = elib.require('server.gamemodes.games')
-local damageRules = elib.require('server.gamemodes.damage')
+local Config = lib.require('server.config')
+local dbMoney = lib.require('server.database.money')
+local dbStats = lib.require('server.database.stats')
+local dbXP = lib.require('server.database.xp')
+local games = lib.require('server.gamemodes.games')
+local damageRules = lib.require('server.gamemodes.damage')
 
 local hitEntities = {}
 

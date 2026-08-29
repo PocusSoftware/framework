@@ -1,4 +1,4 @@
-local Config = elib.require('shared.config')
+local Config = lib.require('shared.config')
 
 local DEATH_RESPAWN_DELAY <const> = 3000
 local LOAD_TIMEOUT <const> = 5000
@@ -10,7 +10,7 @@ local SPAWN_MODEL = `mp_m_freemode_01`
 ---@param ped integer
 ---@param shouldFreeze boolean
 local function toggleFreeze(ped, shouldFreeze)
-    local playerId = elib.cache.playerId
+    local playerId = lib.cache.playerId
 
     SetPlayerControl(playerId, not shouldFreeze, 1)
     SetEntityVisible(ped, not shouldFreeze, false)
@@ -38,7 +38,7 @@ local function awaitSetPlayerModel(model)
         return false
     end
 
-    SetPlayerModel(elib.cache.playerId, model)
+    SetPlayerModel(lib.cache.playerId, model)
     SetModelAsNoLongerNeeded(model)
 
     return true
@@ -179,7 +179,7 @@ local function spawn(opts)
 end
 
 RegisterCommand('die', function()
-    SetEntityHealth(elib.cache.ped, 0)
+    SetEntityHealth(lib.cache.ped, 0)
 end, false)
 
 ---@param event string
@@ -189,10 +189,10 @@ AddEventHandler('gameEventTriggered', function(event, data)
 
     local victim = data[1]
     local victimKilled = data[6]
-    if deathTime ~= nil or victim ~= elib.cache.ped or victimKilled == nil then
+    if deathTime ~= nil or victim ~= lib.cache.ped or victimKilled == nil then
         return
     end
-    if not IsEntityDead(elib.cache.ped) then return end
+    if not IsEntityDead(lib.cache.ped) then return end
 
     deathTime = GetGameTimer()
     TriggerServerEvent('pocus_framework:server:playerDied')

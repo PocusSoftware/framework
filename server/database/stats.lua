@@ -1,4 +1,4 @@
-local functions = elib.require('server.database.functions')
+local functions = lib.require('server.database.functions')
 
 ---@type table<string, table>
 local cache = {}

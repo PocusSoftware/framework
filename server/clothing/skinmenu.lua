@@ -1,4 +1,4 @@
-local dbSkinmenu = elib.require('server.database.skinmenu')
+local dbSkinmenu = lib.require('server.database.skinmenu')
 
 RegisterNetEvent('pocus_framework:server:saveAppearance', function(appearanceData)
     if GetInvokingResource() then return end
@@ -7,7 +7,7 @@ RegisterNetEvent('pocus_framework:server:saveAppearance', function(appearanceDat
     dbSkinmenu.savePlayerAppearance(source, appearanceData)
 end)
 
-elib.callback.register('pocus_framework:server:getAppearance',
+lib.callback.register('pocus_framework:server:getAppearance',
     function(source)
         local result = dbSkinmenu.loadPlayerAppearance(source, false)
         return result

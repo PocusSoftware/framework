@@ -3,7 +3,7 @@ local IsPauseMenuActive = IsPauseMenuActive
 local RegisterKeyMapping = RegisterKeyMapping
 local INPUT_HASH_FLAG <const> = 0x80000000
 
-local elib = _G.elib
+local lib = _G.lib
 local registeredKeybinds = {}
 
 local keybindProto = {
@@ -43,13 +43,13 @@ local function addKeybind(options)
     local keybind = setmetatable(options, keybindMeta)
     registeredKeybinds[keybind.name] = keybind
 
-    elib.addCommand(('+' .. keybind.name), function()
+    lib.addCommand(('+' .. keybind.name), function()
         if keybind.disabled or IsPauseMenuActive() then return end
         keybind.isPressed = true
         if keybind.onPressed then keybind:onPressed() end
     end)
 
-    elib.addCommand(('-' .. keybind.name), function()
+    lib.addCommand(('-' .. keybind.name), function()
         if keybind.disabled or IsPauseMenuActive() then return end
         keybind.isPressed = false
         if keybind.onReleased then keybind:onReleased() end
@@ -64,4 +64,4 @@ local function addKeybind(options)
     return keybind
 end
 
-elib.addKeybind = addKeybind
+lib.addKeybind = addKeybind

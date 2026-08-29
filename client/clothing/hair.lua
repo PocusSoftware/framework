@@ -55,18 +55,18 @@ local function hairStylesMenu()
 
             if selected == 2 then
                 SetPedComponentVariation(
-                    elib.cache.ped,
+                    lib.cache.ped,
                     Clothing.Components.HAIR,
                     scrollIndex,
                     math.floor(currentHair.texture),
                     math.floor(currentHair.palette)
                 )
             elseif selected == 3 then
-                SetPedHeadBlendData(elib.cache.ped, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
+                SetPedHeadBlendData(lib.cache.ped, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
                 SetPedHairColor(
-                    elib.cache.ped,
+                    lib.cache.ped,
                     hairColors[scrollIndex or 1].value,
-                    GetPedHairHighlightColor(elib.cache.ped)
+                    GetPedHairHighlightColor(lib.cache.ped)
                 )
             end
         end,
@@ -83,7 +83,7 @@ local function hairStylesMenu()
             {
                 label = 'Hair Color',
                 values = hairColors,
-                defaultIndex = math.floor(math.max(GetPedHairColor(elib.cache.ped) + 1, 1)),
+                defaultIndex = math.floor(math.max(GetPedHairColor(lib.cache.ped) + 1, 1)),
             },
         },
     }

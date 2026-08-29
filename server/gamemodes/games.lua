@@ -1,6 +1,6 @@
-local config = elib.require('shared.config')
-local buckets = elib.require('server.gamemodes.buckets')
-local spawns = elib.require('server.gamemodes.spawns')
+local config = lib.require('shared.config')
+local buckets = lib.require('server.gamemodes.buckets')
+local spawns = lib.require('server.gamemodes.spawns')
 
 ---@class PocusGame
 ---@field id integer
