@@ -7,8 +7,4 @@ return {
         },
     },
 
-    Safezone = {
-        modelHash = `base_platform`,
-    },
-
 }
