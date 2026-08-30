@@ -97,11 +97,11 @@ RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _
     end
 
     local damage = 0
-    local isArmorHit = false
+    local hitType = 'health'
 
     if currentArmor < hitEntities[victimNetId].armor then
         damage = hitEntities[victimNetId].armor - currentArmor
-        isArmorHit = true
+        hitType = 'armor'
     else
         damage = hitEntities[victimNetId].health - currentHealth
     end
@@ -120,7 +120,7 @@ RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _
         time = os.time(),
     }
 
-    TriggerClientEvent('pocus_framework:client:damageDealt', attackerSrc, damage, isArmorHit, hitCoords)
+    TriggerClientEvent('pocus_framework:client:damageDealt', attackerSrc, damage, hitType, hitCoords)
 
     if currentHealth <= 0 then
         hitEntities[victimNetId] = nil

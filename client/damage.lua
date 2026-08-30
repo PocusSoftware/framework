@@ -2,8 +2,10 @@ local DAMAGE_DISPLAY_MS <const> = 1000
 local TEXT_SCALE <const> = 0.35
 local TEXT_FONT <const> = 4
 
-local ARMOR_HIT_COLOR = { r = 133, g = 5, b = 237, a = 255 }
-local HEALTH_HIT_COLOR = { r = 222, g = 37, b = 232, a = 255 }
+local HIT_COLORS <const> = {
+    armor = { r = 133, g = 5, b = 237, a = 255 },
+    health = { r = 222, g = 37, b = 232, a = 255 },
+}
 
 ---@param args table
 local function handleEntityDamage(args)
@@ -20,11 +22,11 @@ local function handleEntityDamage(args)
 end
 
 ---@param damage number
----@param isArmorHit boolean
+---@param hitType 'armor'|'health'
 ---@param hitCoords vector3
-local function displayDamageText(damage, isArmorHit, hitCoords)
+local function displayDamageText(damage, hitType, hitCoords)
     local startTime = GetGameTimer()
-    local color = isArmorHit and ARMOR_HIT_COLOR or HEALTH_HIT_COLOR
+    local color = HIT_COLORS[hitType]
     local damageStr = tostring(damage)
 
     while GetGameTimer() - startTime < DAMAGE_DISPLAY_MS do
@@ -43,12 +45,12 @@ local function displayDamageText(damage, isArmorHit, hitCoords)
 end
 
 ---@param damage number
----@param isArmorHit boolean
+---@param hitType 'armor'|'health'
 ---@param hitCoords vector3
-local function onShowDamage(damage, isArmorHit, hitCoords)
+local function onShowDamage(damage, hitType, hitCoords)
     if GetInvokingResource() then return end
     CreateThread(function()
-        displayDamageText(damage, isArmorHit, hitCoords)
+        displayDamageText(damage, hitType, hitCoords)
     end)
 end
 
