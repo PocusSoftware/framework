@@ -1,6 +1,7 @@
 {
-  "editor.defaultFormatter": "sumneko.lua",
+  "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
   "files.insertFinalNewline": true,
   "Lua.diagnostics.disable": [
     "undefined-global",

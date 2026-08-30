@@ -5,6 +5,65 @@ jobs:
     name: Lint Resource
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
       - name: Lint
         uses: Red40-Development/fivem-lua-lint-action@v3
+
+  nui_lint:
+    name: NUI - Lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./nui
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Lint
+        run: bun run lint
+
+  nui_format:
+    name: NUI - Format
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./nui
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Check
+        run: bun run fmt:check
+
+  nui_build:
+    name: NUI - Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./nui
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build
+        run: bun run build

@@ -23,7 +23,8 @@ shared_scripts {
     'shared/**/*.lua',
 }
 
-files { 'client/**/*', 'locales/*.json' }
+files { 'client/**/*', 'nui/dist/**/*', 'locales/*.json' }
 
 server_scripts { 'lib/server/**/*.lua', 'server/**/*.lua' }
 client_scripts { 'lib/client/**/*.lua', 'client/**/*.lua' }
+ui_page 'nui/dist/index.html'
