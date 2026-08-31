@@ -1,10 +1,11 @@
 <script lang="ts">
+import { onMount } from 'svelte';
 import { NuiCallbackType, NuiMessageType } from '../nui/types.ts';
 import { debugNuiCallback } from './callbacks.ts';
 import { debugNuiMessage } from './messages.ts';
 
-$effect(() => {
-    return debugNuiCallback(NuiCallbackType.UiLoaded, (_) => {
+onMount(() => {
+    debugNuiCallback(NuiCallbackType.UiLoaded, (_) => {
         setTimeout(() => {
             debugNuiMessage({
                 type: NuiMessageType.KillFeedEntry,

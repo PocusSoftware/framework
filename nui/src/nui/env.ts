@@ -2,7 +2,7 @@ interface NuiWindow extends Window {
     GetParentResourceName(): string;
 }
 
-function isNui(window: Window): window is NuiWindow {
+export function isNui(window: Window): window is NuiWindow {
     return 'invokeNative' in window;
 }
 
