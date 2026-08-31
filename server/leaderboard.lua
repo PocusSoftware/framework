@@ -16,9 +16,5 @@ local function pollLeaderboards()
     end
 end
 
+updateLeaderboards()
 CreateThread(pollLeaderboards)
-
-AddEventHandler('onResourceStart', function(resourceName)
-    if GetCurrentResourceName() ~= resourceName then return end
-    updateLeaderboards()
-end)
