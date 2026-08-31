@@ -1,10 +1,9 @@
 <script lang="ts">
-import { onMount } from 'svelte';
 import { NuiCallbackType, NuiMessageType } from '../nui/types.ts';
 import { debugNuiCallback } from './callbacks.ts';
 import { debugNuiMessage } from './messages.ts';
 
-onMount(() => {
+$effect(() => {
     debugNuiCallback(NuiCallbackType.UiLoaded, (_) => {
         setTimeout(() => {
             debugNuiMessage({

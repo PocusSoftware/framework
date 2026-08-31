@@ -1,5 +1,4 @@
 <script lang="ts">
-import { onMount } from 'svelte';
 import KillFeed from './components/KillFeed.svelte';
 import Debug from './debug/Debug.svelte';
 import { sendNuiCallback } from './nui/callbacks.ts';
@@ -11,8 +10,8 @@ onNuiMessage(NuiMessageType.ClientLoaded, async () => {
     await sendNuiCallback(NuiCallbackType.UiLoaded, null);
 });
 
-onMount(async () => {
-    await sendNuiCallback(NuiCallbackType.UiLoaded, null);
+$effect(() => {
+    sendNuiCallback(NuiCallbackType.UiLoaded, null);
 });
 </script>
 

@@ -1,4 +1,3 @@
-import { onDestroy, onMount } from 'svelte';
 import type { NuiMessage, NuiMessageData, NuiMessageType } from './types.ts';
 
 function isNuiMessage<T extends NuiMessageType>(
@@ -23,6 +22,8 @@ export function onNuiMessage<T extends NuiMessageType>(
         }
     }
 
-    onMount(() => window.addEventListener('message', listener));
-    onDestroy(() => window.removeEventListener('message', listener));
+    $effect(() => {
+        window.addEventListener('message', listener);
+        return () => window.removeEventListener('message', listener);
+    });
 }
