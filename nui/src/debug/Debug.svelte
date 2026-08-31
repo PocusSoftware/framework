@@ -4,7 +4,7 @@ import { debugNuiCallback } from './callbacks.ts';
 import { debugNuiMessage } from './messages.ts';
 
 $effect(() => {
-    debugNuiCallback(NuiCallbackType.UiLoaded, (_) => {
+    return debugNuiCallback(NuiCallbackType.UiLoaded, (_) => {
         setTimeout(() => {
             debugNuiMessage({
                 type: NuiMessageType.KillFeedEntry,

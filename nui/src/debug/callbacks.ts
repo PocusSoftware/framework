@@ -19,6 +19,10 @@ export function debugNuiCallback<T extends NuiCallbackType>(
     handler: Handlers[T],
 ) {
     handlers[type] = handler;
+
+    return () => {
+        delete handlers[type];
+    };
 }
 
 export function emitNuiCallback<T extends NuiCallbackType>(
