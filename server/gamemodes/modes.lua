@@ -174,6 +174,12 @@ local function join(id, player)
     end
 end
 
+---@param id string
+---@return PocusGameMode?
+local function getMode(id)
+    return gamemodes[id]
+end
+
 ---@param player unknown
 local function leave(player)
     player = tostring(player)
@@ -213,4 +219,5 @@ return {
     register = register,
     join = join,
     leave = leave,
+    getMode = getMode,
 }
