@@ -75,7 +75,8 @@
         "health": "Use Medkit",
         "armour": "Use Armour",
         "weaponshop": "Open Weapon Shop",
-        "clothing": "Open Clothing Menu"
+        "clothing": "Open Clothing Menu",
+        "progress_cancel": "Cancel current action"
     },
 
     "clothing": {

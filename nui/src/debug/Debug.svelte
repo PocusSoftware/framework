@@ -34,6 +34,18 @@ onMount(() => {
                 });
             }, 1000);
         }, 1000);
+
+        debugNuiMessage({
+            type: NuiMessageType.ProgressBar,
+            data: { active: true, label: 'Using Medkit', duration: 4000 },
+        });
+        setTimeout(() => {
+            debugNuiMessage({
+                type: NuiMessageType.ProgressBar,
+                data: { active: false },
+            });
+        }, 4000);
+
         return true;
     });
 });

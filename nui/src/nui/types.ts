@@ -13,11 +13,16 @@ export interface NuiCallbackReturn {
 export enum NuiMessageType {
     ClientLoaded = 'loaded',
     KillFeedEntry = 'killFeedEntry',
+    ProgressBar = 'progressBar',
 }
 
 interface KillFeedPlayer {
     name: string;
 }
+
+export type ProgressBarData =
+    | { active: true; label: string; duration: number }
+    | { active: false };
 
 export interface NuiMessageData {
     [NuiMessageType.ClientLoaded]: null;
@@ -26,6 +31,7 @@ export interface NuiMessageData {
         victim: KillFeedPlayer;
         killer: KillFeedPlayer;
     };
+    [NuiMessageType.ProgressBar]: ProgressBarData;
 }
 
 export interface NuiMessage<T extends NuiMessageType> {
