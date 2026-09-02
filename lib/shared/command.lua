@@ -2,7 +2,6 @@ local RegisterCommand = RegisterCommand
 local type = type
 
 if lib.isServer then
-    local IsPlayerAceAllowed = IsPlayerAceAllowed
     local DoesPlayerExist = DoesPlayerExist
     local tonumber = tonumber
     local table_concat = table.concat
@@ -17,26 +16,6 @@ if lib.isServer then
     ---@field help? string
     ---@field restricted? boolean|string|string[]
     ---@field params? CommandParam[]
-
-    ---@param source integer
-    ---@param restricted boolean|string|string[]|nil
-    ---@return boolean
-    local function isAllowed(source, restricted)
-        if not restricted or type(restricted) == 'boolean' then return true end
-        if source == 0 then return true end
-
-        if type(restricted) == 'string' then
-            return IsPlayerAceAllowed(tostring(source), restricted)
-        end
-
-        for i = 1, #restricted do
-            if IsPlayerAceAllowed(tostring(source), restricted[i]) then
-                return true
-            end
-        end
-
-        return false
-    end
 
     ---@param params CommandParam[]
     ---@param rawArgs string[]
@@ -94,11 +73,8 @@ if lib.isServer then
         ))
 
         local restricted, params in properties
-        local nativeRestricted = type(restricted) == 'boolean' and restricted or false
 
         local function handler(source, args, raw)
-            if not isAllowed(source, restricted) then return end
-
             if params and #params > 0 then
                 local ok, parsed = parseParams(params, args)
                 if not ok then
@@ -113,10 +89,10 @@ if lib.isServer then
 
         if type(commandName) == 'table' then
             for i = 1, #commandName do
-                RegisterCommand(commandName[i], handler, nativeRestricted)
+                RegisterCommand(commandName[i], handler, restricted or false)
             end
         else
-            RegisterCommand(commandName, handler, nativeRestricted)
+            RegisterCommand(commandName, handler, restricted or false)
         end
     end
 else

@@ -2,12 +2,12 @@ local events = lib.require('server.events')
 
 lib.addCommand('startdoubleevent', {
     help = lib.locale('commands.startdoubleevent.help'),
-    restricted = 'group.admin',
+    restricted = true,
 }, events.handleStartCommand)
 
 lib.addCommand('stopdoubleevent', {
     help = lib.locale('commands.stopdoubleevent.help'),
-    restricted = 'group.admin',
+    restricted = true,
 }, events.handleStopCommand)
 
 lib.addCommand('eventsstatus', {

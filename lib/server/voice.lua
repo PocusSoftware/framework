@@ -108,7 +108,7 @@ end)
 
 lib.addCommand('mute', {
     help = lib.locale('commands.mute.help'),
-    restricted = 'group.admin',
+    restricted = true,
     params = {
         { name = 'target', type = 'playerId', help = lib.locale('commands.mute.target_help') },
     },

@@ -3,6 +3,7 @@
   "editor.formatOnSave": true,
   "editor.formatOnSaveMode": "file",
   "files.insertFinalNewline": true,
+  "svelte.enable-ts-plugin": true,
   "Lua.diagnostics.disable": [
     "undefined-global",
     "err-nonstandard-symbol",

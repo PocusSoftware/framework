@@ -17,7 +17,7 @@ end)
 
 lib.addCommand('givemoney', {
     help = lib.locale('commands.givemoney.help'),
-    restricted = 'group.admin',
+    restricted = true,
     params = {
         {
             name = 'target',

@@ -216,7 +216,7 @@ lib.addCommand('giveweapon', {
             help = lib.locale('commands.giveweapon.weapon_help'),
         },
     },
-    restricted = 'group.admin',
+    restricted = true,
 }, function(_, args)
     local target = args.target
     local weapon = args.weapon
