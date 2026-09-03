@@ -50,3 +50,5 @@ function lib.require(modulePath)
     moduleCache[modulePath] = result
     return result
 end
+
+_ENV.require = require
