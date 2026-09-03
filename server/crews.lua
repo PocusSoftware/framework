@@ -1,6 +1,6 @@
-local functions = lib.require('server.database.functions')
-local modes = lib.require('server.gamemodes.modes')
-local games = lib.require('server.gamemodes.games')
+local functions = require('server.database.functions')
+local modes = require('server.gamemodes.modes')
+local games = require('server.gamemodes.games')
 
 local SetResourceKvpNoSync = SetResourceKvpNoSync
 local DeleteResourceKvpNoSync = DeleteResourceKvpNoSync

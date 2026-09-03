@@ -1,7 +1,7 @@
 ---@type table<string, number>
 local players = {}
-local dbFunctions = lib.require('server.database.functions')
-local dbServer = lib.require('server.database.server')
+local dbFunctions = require('server.database.functions')
+local dbServer = require('server.database.server')
 
 AddEventHandler('playerJoining', function()
     local src = source

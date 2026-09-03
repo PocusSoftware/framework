@@ -1,9 +1,9 @@
-local Config = lib.require('server.config')
-local dbMoney = lib.require('server.database.money')
-local dbStats = lib.require('server.database.stats')
-local dbXP = lib.require('server.database.xp')
-local games = lib.require('server.gamemodes.games')
-local damageRules = lib.require('server.gamemodes.damage')
+local Config = require('server.config')
+local dbMoney = require('server.database.money')
+local dbStats = require('server.database.stats')
+local dbXP = require('server.database.xp')
+local games = require('server.gamemodes.games')
+local damageRules = require('server.gamemodes.damage')
 
 ---@type table<number, { health: number, armor: number, time: number }>
 local hitEntities = {}

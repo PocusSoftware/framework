@@ -1,5 +1,5 @@
-local modes = lib.require('server.gamemodes.modes')
-local games = lib.require('server.gamemodes.games')
+local modes = require('server.gamemodes.modes')
+local games = require('server.gamemodes.games')
 
 local ARENA <const> = vector4(942.6111, -3075.3169, 341.2969, 308.1449)
 

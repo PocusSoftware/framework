@@ -1,4 +1,4 @@
-local dbStats = lib.require('server.database.stats')
+local dbStats = require('server.database.stats')
 
 lib.addCommand('stats', {
     help = lib.locale('commands.stats.help'),

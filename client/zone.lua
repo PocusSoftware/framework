@@ -1,5 +1,5 @@
-local SharedConfig = lib.require('shared.config')
-local ClientConfig = lib.require('client.config')
+local SharedConfig = require('shared.config')
+local ClientConfig = require('client.config')
 
 ---@param state boolean
 local function enablePvP(state)

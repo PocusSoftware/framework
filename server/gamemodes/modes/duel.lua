@@ -1,5 +1,5 @@
-local modes = lib.require('server.gamemodes.modes')
-local games = lib.require('server.gamemodes.games')
+local modes = require('server.gamemodes.modes')
+local games = require('server.gamemodes.games')
 
 local DUEL_ROUNDS = 3
 local DUEL_ROUND_DURATION = 2 * 60000

@@ -1,4 +1,4 @@
-local games = lib.require('server.gamemodes.games')
+local games = require('server.gamemodes.games')
 
 local NOOP <const> = function() end
 

@@ -1,6 +1,6 @@
-local config = lib.require('shared.config')
-local buckets = lib.require('server.gamemodes.buckets')
-local spawns = lib.require('server.gamemodes.spawns')
+local config = require('shared.config')
+local buckets = require('server.gamemodes.buckets')
+local spawns = require('server.gamemodes.spawns')
 
 ---@class PocusGame
 ---@field id integer

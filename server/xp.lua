@@ -1,4 +1,4 @@
-local dbXP = lib.require('server.database.xp')
+local dbXP = require('server.database.xp')
 
 lib.addCommand('xp', {
     help = lib.locale('commands.xp.help'),

@@ -1,4 +1,4 @@
-local stats = lib.require('server.database.stats')
+local stats = require('server.database.stats')
 
 ---@param source string
 local function CreatePlayerSkills(source)

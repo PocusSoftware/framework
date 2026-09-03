@@ -1,4 +1,4 @@
-local dbSkinmenu = lib.require('server.database.skinmenu')
+local dbSkinmenu = require('server.database.skinmenu')
 
 RegisterNetEvent('pocus_framework:server:saveAppearance', function(appearanceData)
     if GetInvokingResource() then return end

@@ -1,4 +1,4 @@
-local Config = lib.require('client.config')
+local Config = require('client.config')
 
 local SKEL_R_HAND <const> = 0xDEAD
 local HELD_PROP_MODELS <const> = { [`prop_ld_health_pack`] = true, [`prop_bodyarmour_03`] = true }

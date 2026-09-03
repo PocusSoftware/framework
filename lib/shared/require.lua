@@ -51,4 +51,4 @@ function lib.require(modulePath)
     return result
 end
 
-_ENV.require = require
+_ENV.require = lib.require

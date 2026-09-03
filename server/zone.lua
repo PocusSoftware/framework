@@ -1,5 +1,5 @@
-local Config = lib.require('shared.config')
-local games = lib.require('server.gamemodes.games')
+local Config = require('shared.config')
+local games = require('server.gamemodes.games')
 
 local function onEnter(entity)
     local src = NetworkGetEntityOwner(entity)

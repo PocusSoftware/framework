@@ -1,4 +1,4 @@
-local dbFunctions = lib.require('server.database.functions')
+local dbFunctions = require('server.database.functions')
 
 ---@param source string
 ---@return string|nil

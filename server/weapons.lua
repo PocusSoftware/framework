@@ -1,6 +1,6 @@
-local dbMoney = lib.require('server.database.money')
-local dbWeapons = lib.require('server.database.weapons')
-local Config = lib.require('shared.config')
+local dbMoney = require('server.database.money')
+local dbWeapons = require('server.database.weapons')
+local Config = require('shared.config')
 
 local WeaponData = {}
 for i = 1, #Config.WeaponShop.weapons do

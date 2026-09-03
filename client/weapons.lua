@@ -1,4 +1,4 @@
-local Config = lib.require('shared.config')
+local Config = require('shared.config')
 
 local playerWeapons = {}
 

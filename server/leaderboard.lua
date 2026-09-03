@@ -1,4 +1,4 @@
-local dbLeaderboard = lib.require('server.database.leaderboard')
+local dbLeaderboard = require('server.database.leaderboard')
 
 local UPDATE_INTERVAL <const> = 30000
 

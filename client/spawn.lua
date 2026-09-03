@@ -1,4 +1,4 @@
-local Config = lib.require('shared.config')
+local Config = require('shared.config')
 
 local DEATH_RESPAWN_DELAY <const> = 3000
 local LOAD_TIMEOUT <const> = 5000

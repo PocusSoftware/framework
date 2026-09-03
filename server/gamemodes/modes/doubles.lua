@@ -1,5 +1,5 @@
-local modes = lib.require('server.gamemodes.modes')
-local games = lib.require('server.gamemodes.games')
+local modes = require('server.gamemodes.modes')
+local games = require('server.gamemodes.games')
 
 modes.register({
     id = 'doubles',

@@ -1,5 +1,5 @@
-local dbEvents = lib.require('server.events')
-local stats = lib.require('server.database.stats')
+local dbEvents = require('server.events')
+local stats = require('server.database.stats')
 
 ---@param src number
 ---@param amount number

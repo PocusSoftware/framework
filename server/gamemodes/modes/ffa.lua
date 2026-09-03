@@ -1,5 +1,5 @@
-local modes = lib.require('server.gamemodes.modes')
-local config = lib.require('shared.config')
+local modes = require('server.gamemodes.modes')
+local config = require('shared.config')
 
 modes.register({
     id = 'ffa',

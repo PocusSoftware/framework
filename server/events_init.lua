@@ -1,4 +1,4 @@
-local events = lib.require('server.events')
+local events = require('server.events')
 
 lib.addCommand('startdoubleevent', {
     help = lib.locale('commands.startdoubleevent.help'),

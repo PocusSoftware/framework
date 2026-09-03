@@ -1,12 +1,12 @@
-local Config = lib.require('client.config')
+local Config = require('client.config')
 
 local isInClothingMenu = false
 local originalPosition = nil
 local clothingCamera = nil
 local InZone = false
 
-local builder = lib.require('client.clothing.builder')
-local hairStylesMenu = lib.require('client.clothing.hair')
+local builder = require('client.clothing.builder')
+local hairStylesMenu = require('client.clothing.hair')
 
 ---@class ClothingMenuOption
 ---@field label string
