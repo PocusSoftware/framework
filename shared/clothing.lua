@@ -318,8 +318,8 @@ function Clothing.CaptureAppearance(ped)
             color = GetPedHairColor(targetPed),
             highlights = GetPedHairHighlightColor(targetPed),
         },
-        body = {},
-        props = {},
+        body = {} --[[@as BodyAppearance]],
+        props = {} --[[@as PropAppearance]],
     }
 
     for name, componentId in pairs(Clothing.BodyComponents) do
