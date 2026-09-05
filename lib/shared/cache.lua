@@ -1,6 +1,7 @@
 local CreateThread = CreateThread
 local GetPlayerServerId = GetPlayerServerId
 local GetSelectedPedWeapon = GetSelectedPedWeapon
+local NetworkIsSessionStarted = NetworkIsSessionStarted
 local PlayerId = PlayerId
 local PlayerPedId = PlayerPedId
 local Wait = Wait
@@ -67,13 +68,9 @@ else
 
     local function trackCacheState()
         while true do
-            local playerId = PlayerId()
             local ped = PlayerPedId()
-            local serverId = GetPlayerServerId(playerId)
             local weapon = getSelectedWeapon(ped)
 
-            setCacheValue(cache, 'playerId', playerId)
-            setCacheValue(cache, 'serverId', serverId)
             setCacheValue(cache, 'ped', ped)
             setCacheValue(cache, 'weapon', weapon)
 
@@ -82,4 +79,12 @@ else
     end
 
     CreateThread(trackCacheState)
+
+    CreateThread(function()
+        while not NetworkIsSessionStarted() do
+            Wait(500)
+        end
+
+        setCacheValue(cache, 'serverId', GetPlayerServerId(PlayerId()))
+    end)
 end

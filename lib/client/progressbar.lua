@@ -31,14 +31,26 @@ local function loadAnimDict(dict)
     end
 end
 
-local function disableControlsTick(disable)
+local function flattenDisabledControls(disable)
+    local flat = {}
+    local count = 0
+
     for key, enabled in pairs(disable) do
         local controls = enabled and DISABLE_CONTROLS[key]
         if controls then
             for i = 1, #controls do
-                DisableControlAction(0, controls[i], true)
+                count += 1
+                flat[count] = controls[i]
             end
         end
+    end
+
+    return count > 0 and flat or nil
+end
+
+local function disableControlsTick(controls)
+    for i = 1, #controls do
+        DisableControlAction(0, controls[i], true)
     end
 end
 
@@ -91,10 +103,12 @@ local function progressBar(options)
 
     SendNUIMessage({ type = 'progressBar', data = { active = true, label = options.label or '', duration = options.duration } })
 
+    local disabledControls = options.disable and flattenDisabledControls(options.disable)
+
     CreateThread(function()
         while active do
-            if options.disable then
-                disableControlsTick(options.disable)
+            if disabledControls then
+                disableControlsTick(disabledControls)
             end
 
             if not options.useWhileDead and IsPedDeadOrDying(ped, true) then

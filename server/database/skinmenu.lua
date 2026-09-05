@@ -1,3 +1,5 @@
+local functions = require('server.database.functions')
+
 ---@type table<string, table|false>
 local cache = {}
 
@@ -16,7 +18,7 @@ end
 local function setAppearance(license, data)
     cache[license] = data
     SetResourceKvpNoSync('appearance:' .. license, json.encode(data))
-    FlushResourceKvp()
+    functions.scheduleFlush()
 end
 
 ---@param source integer

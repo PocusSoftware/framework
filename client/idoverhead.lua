@@ -4,6 +4,19 @@ local MP_TAG_AUDIO_ICON <const> = 4
 local tags = {}
 local MAX_TAG_DISTANCE = 20.0
 
+---@type table<string, integer>
+local serverPlayers = {}
+
+RegisterNetEvent('pocus_framework:client:playerIdentified', function(netId, permId)
+    if GetInvokingResource() then return end
+    serverPlayers[tostring(netId)] = permId
+end)
+
+RegisterNetEvent('pocus_framework:client:playerRemoved', function(netId)
+    if GetInvokingResource() then return end
+    serverPlayers[tostring(netId)] = nil
+end)
+
 ---@type { name: string, public: boolean, members: table<integer, boolean> }?
 local myCrew = nil
 
@@ -22,14 +35,8 @@ local function removeTag(player)
     end
 end
 
-local function refreshMyCrew()
-    local crew = lib.callback.await('pocus_framework:server:GetMyCrew')
-    local name = crew and crew.name or nil
-
-    if myCrew and myCrew.name == name then
-        return
-    end
-
+---@param crew { name: string, public: boolean, members: integer[] }?
+local function applyCrewUpdate(crew)
     if crew then
         local members = {}
         for i = 1, #crew.members do
@@ -45,6 +52,11 @@ local function refreshMyCrew()
     end
 end
 
+RegisterNetEvent('pocus_framework:client:crewUpdated', function(crew)
+    if GetInvokingResource() then return end
+    applyCrewUpdate(crew)
+end)
+
 ---@param permId integer
 ---@return boolean isCrewmate, string crewName, boolean crewIsPrivate
 local function crewInfoFor(permId)
@@ -54,9 +66,7 @@ local function crewInfoFor(permId)
     return false, '', false
 end
 
----@param _ table
-local function registerTags(_)
-    local serverPlayers = lib.callback.await('pocus_framework:server:GetPlayers')
+local function registerTags()
     local myCoords = GetEntityCoords(lib.cache.ped)
 
     for netId, permId in pairs(serverPlayers) do
@@ -89,10 +99,17 @@ end
 
 CreateThread(function()
     SetMpGamerTagsVisibleDistance(20)
+    applyCrewUpdate(lib.callback.await('pocus_framework:server:GetMyCrew'))
+
+    local initialPlayers = lib.callback.await('pocus_framework:server:GetPlayers') or {}
+    for netId, permId in pairs(initialPlayers) do
+        if serverPlayers[tostring(netId)] == nil then
+            serverPlayers[tostring(netId)] = permId
+        end
+    end
 
     while true do
-        refreshMyCrew()
-        registerTags(GetActivePlayers())
+        registerTags()
         for player in pairs(tags) do
             if GetPlayerServerId(player) == -1 then
                 tags[player] = nil

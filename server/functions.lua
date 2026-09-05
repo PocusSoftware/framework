@@ -1,9 +1,29 @@
 local dbFunctions = require('server.database.functions')
 
----@param source string
+local GetPlayerIdentifierByType = GetPlayerIdentifierByType
+local tostring = tostring
+
+---@type table<string, string>
+local licenseCache = {}
+
+---@param source string|integer
 ---@return string|nil
 function GetLicense(source)
-    return GetPlayerIdentifierByType(source, 'license')
+    local key = tostring(source)
+    local license = licenseCache[key]
+    if license then return license end
+
+    license = GetPlayerIdentifierByType(source, 'license')
+    if license then
+        licenseCache[key] = license
+    end
+
+    return license
+end
+
+---@param source string|integer
+function ClearLicenseCache(source)
+    licenseCache[tostring(source)] = nil
 end
 
 -- add_ace group.admin command.setgroup allow

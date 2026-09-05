@@ -318,7 +318,9 @@ function Clothing.CaptureAppearance(ped)
             color = GetPedHairColor(targetPed),
             highlights = GetPedHairHighlightColor(targetPed),
         },
+        ---@diagnostic disable-next-line: missing-fields
         body = {} --[[@as BodyAppearance]],
+        ---@diagnostic disable-next-line: missing-fields
         props = {} --[[@as PropAppearance]],
     }
 
@@ -483,7 +485,7 @@ function Clothing.BuildComponentOptions(componentId, ped)
     local total = Clothing.GetDrawableCount(componentId, targetPed)
 
     for globalDrawable = 0, total - 1 do
-        options[#options + 1] = {
+        options[globalDrawable + 1] = {
             label = globalDrawable,
             value = Clothing.GetComponentFromGlobal(componentId, globalDrawable, 0, 0, targetPed),
         }
@@ -508,7 +510,7 @@ function Clothing.BuildPropOptions(propId, noLabel, ped)
     local total = Clothing.GetPropDrawableCount(propId, targetPed)
 
     for globalDrawable = 0, total - 1 do
-        options[#options + 1] = {
+        options[globalDrawable + 2] = {
             label = globalDrawable,
             value = Clothing.GetPropFromGlobal(propId, globalDrawable, 0, targetPed),
         }

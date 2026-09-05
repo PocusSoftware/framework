@@ -72,54 +72,62 @@ end
 
 CreateThread(function()
     while true do
-        local ped = lib.cache.ped
-        if ped and ped ~= 0 then
-            local coords = GetEntityCoords(ped)
-            local px, py, pz = coords.x, coords.y, coords.z
+        if next(points) then
+            local ped = lib.cache.ped
+            if ped and ped ~= 0 then
+                local coords = GetEntityCoords(ped)
+                local px, py, pz = coords.x, coords.y, coords.z
 
-            closestPoint = nil
-            local nextCount = 0
-            local newClosest
+                closestPoint = nil
+                local nextCount = 0
+                local newClosest
 
-            for _, point in pairs(points) do
-                local pc = point.coords
-                local dx = px - pc.x
-                local dy = py - pc.y
-                local dz = pz - pc.z
-                local dist2 = dx * dx + dy * dy + dz * dz
+                for _, point in pairs(points) do
+                    local pc = point.coords
+                    local dx = px - pc.x
+                    local dy = py - pc.y
+                    local dz = pz - pc.z
+                    local dist2 = dx * dx + dy * dy + dz * dz
 
-                if dist2 <= point.radius2 then
-                    local dist = sqrt(dist2)
-                    point.currentDistance = dist
-                    nextCount += 1
-                    nearbyList[nextCount] = point
+                    if dist2 <= point.radius2 then
+                        local dist = sqrt(dist2)
+                        point.currentDistance = dist
+                        nextCount += 1
+                        nearbyList[nextCount] = point
 
-                    if not newClosest or dist < newClosest.currentDistance then
-                        if newClosest then newClosest.isClosest = nil end
-                        point.isClosest = true
-                        newClosest = point
+                        if not newClosest or dist < newClosest.currentDistance then
+                            if newClosest then newClosest.isClosest = nil end
+                            point.isClosest = true
+                            newClosest = point
+                        end
+
+                        if not point.inside then
+                            point.inside = true
+                            if point.onEnter then point:onEnter() end
+                        end
+                    elseif point.inside then
+                        if point.onExit then point:onExit() end
+                        point.inside = nil
+                        point.currentDistance = nil
                     end
+                end
 
-                    if not point.inside then
-                        point.inside = true
-                        if point.onEnter then point:onEnter() end
-                    end
-                elseif point.inside then
-                    if point.onExit then point:onExit() end
-                    point.inside = nil
-                    point.currentDistance = nil
+                for i = nextCount + 1, nearbyCount do
+                    nearbyList[i] = nil
+                end
+                nearbyCount = nextCount
+                closestPoint = newClosest
+
+                if nearbyCount > 0 then
+                    startNearby()
                 end
             end
-
-            for i = nextCount + 1, nearbyCount do
+        elseif nearbyCount > 0 then
+            for i = 1, nearbyCount do
                 nearbyList[i] = nil
             end
-            nearbyCount = nextCount
-            closestPoint = newClosest
-
-            if nearbyCount > 0 then
-                startNearby()
-            end
+            nearbyCount = 0
+            closestPoint = nil
         end
 
         Wait(300)

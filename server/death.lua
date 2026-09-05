@@ -59,6 +59,8 @@ AddEventHandler('weaponDamageEvent', function(_, data)
     local hitGlobalIds = data.hitGlobalIds
     if not hitGlobalIds or #hitGlobalIds == 0 then return end
 
+    if not games.hasPlayersInGames() then return end
+
     local victim = NetworkGetEntityFromNetworkId(hitGlobalIds[1])
     if not victim or victim == 0 or not DoesEntityExist(victim) then return end
 
@@ -87,38 +89,31 @@ RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _
     local maxHealth = GetEntityMaxHealth(victim)
     local currentHealth = GetEntityHealth(victim)
     local currentArmor = GetPedArmour(victim)
+    local now = os.time()
 
-    if not hitEntities[victimNetId] then
-        hitEntities[victimNetId] = {
-            health = currentHealth,
-            armor = currentArmor,
-            time = os.time(),
-        }
+    local last = hitEntities[victimNetId]
+    if not last then
+        last = { health = currentHealth, armor = currentArmor, time = now }
+        hitEntities[victimNetId] = last
     end
 
-    local damage = 0
+    local damage
     local hitType = 'health'
 
-    if currentArmor < hitEntities[victimNetId].armor then
-        damage = hitEntities[victimNetId].armor - currentArmor
+    if currentArmor < last.armor then
+        damage = last.armor - currentArmor
         hitType = 'armor'
     else
-        damage = hitEntities[victimNetId].health - currentHealth
+        damage = last.health - currentHealth
     end
 
-    if os.time() - hitEntities[victimNetId].time > 30 then
-        hitEntities[victimNetId] = nil
-    end
-
-    if not damage or damage == 0 then
+    if damage == 0 then
         damage = maxHealth - currentHealth
     end
 
-    hitEntities[victimNetId] = {
-        health = currentHealth,
-        armor = currentArmor,
-        time = os.time(),
-    }
+    last.health = currentHealth
+    last.armor = currentArmor
+    last.time = now
 
     TriggerClientEvent('pocus_framework:client:damageDealt', attackerSrc, damage, hitType, hitCoords)
 

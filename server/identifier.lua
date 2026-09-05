@@ -10,10 +10,12 @@ AddEventHandler('playerJoining', function()
         players[license] = src
     end
 
+    local permanentId
+
     if not dbFunctions.GetPermanentIdNoAutoInsert(src) then
         dbFunctions.CreatePermanentId(src)
         dbServer.CreatePlayerSkills(src)
-        local permanentId = dbFunctions.GetPermanentId(src)
+        permanentId = dbFunctions.GetPermanentId(src)
         if permanentId then
             print('Player ' ..
                 src ..
@@ -21,6 +23,12 @@ AddEventHandler('playerJoining', function()
         else
             print('Player ' .. src .. ' failed to get permanent ID')
         end
+    else
+        permanentId = dbFunctions.GetPermanentId(src)
+    end
+
+    if permanentId then
+        TriggerClientEvent('pocus_framework:client:playerIdentified', -1, src, permanentId)
     end
 end)
 
@@ -30,6 +38,8 @@ AddEventHandler('playerDropped', function()
     if license then
         players[license] = nil
     end
+
+    TriggerClientEvent('pocus_framework:client:playerRemoved', -1, src)
 end)
 
 ---@param license string|nil

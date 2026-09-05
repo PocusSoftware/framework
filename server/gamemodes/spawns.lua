@@ -1,6 +1,6 @@
----@alias PocusSpawnPoints vector4 | vector4[] | vector4[][]
+---@alias SpawnPoints vector4 | vector4[] | vector4[][]
 
----@param spawnPoints PocusSpawnPoints?
+---@param spawnPoints SpawnPoints?
 ---@param index integer
 ---@return vector4?
 local function resolve(spawnPoints, index)

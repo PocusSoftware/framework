@@ -2,9 +2,9 @@ local config = require('shared.config')
 local buckets = require('server.gamemodes.buckets')
 local spawns = require('server.gamemodes.spawns')
 
----@class PocusGame
+---@class Game
 ---@field id integer
----@field mode PocusGameMode
+---@field mode GameMode
 ---@field bucket integer
 ---@field players string[]
 ---@field spawnIndex table<string, integer>
@@ -15,9 +15,9 @@ local spawns = require('server.gamemodes.spawns')
 local gameApi = {}
 
 local nextGameId = 0
----@type table<integer, PocusGame>
+---@type table<integer, Game>
 local games = {}
----@type table<string, PocusGame>
+---@type table<string, Game>
 local playerToGame = {}
 
 ---@param player unknown
@@ -29,6 +29,11 @@ local function getFromPlayer(player)
     return game?.id
 end
 
+---@return boolean
+local function hasPlayersInGames()
+    return next(playerToGame) ~= nil
+end
+
 ---@param id integer
 ---@return string[]?
 local function getPlayers(id)
@@ -37,7 +42,7 @@ local function getPlayers(id)
 end
 
 ---@param id integer
----@return PocusGameMode?
+---@return GameMode?
 local function getMode(id)
     local game = games[id]
     return game?.mode
@@ -94,7 +99,7 @@ local function reportDeath(victim, killer)
     end)
 end
 
----@param game PocusGame
+---@param game Game
 ---@param player string
 local function spawnPlayer(game, player)
     local coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
@@ -168,7 +173,7 @@ function endRound(id)
     startRound(id)
 end
 
----@param gamemode PocusGameMode
+---@param gamemode GameMode
 ---@return integer
 local function create(gamemode)
     nextGameId += 1
@@ -246,6 +251,7 @@ end
 
 return {
     getFromPlayer = getFromPlayer,
+    hasPlayersInGames = hasPlayersInGames,
     getPlayers = getPlayers,
     getMode = getMode,
     create = create,

@@ -33,11 +33,13 @@ local function hairStylesMenu()
 
     ---@type HairMenuValueOption[]
     local hairColors = {}
+    local hairColorCount = 0
     for t = 0, GetNumHairColors() - 1 do
-        table.insert(hairColors, {
+        hairColorCount += 1
+        hairColors[hairColorCount] = {
             label = 'Color ' .. t,
             value = t,
-        })
+        }
     end
 
     ---@type HairMenuData

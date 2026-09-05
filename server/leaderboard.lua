@@ -3,10 +3,9 @@ local dbLeaderboard = require('server.database.leaderboard')
 local UPDATE_INTERVAL <const> = 30000
 
 local function updateLeaderboards()
-    GlobalState:set('leaderboards', {
-        kills = dbLeaderboard.GetTopKills(),
-        deaths = dbLeaderboard.GetTopDeaths(),
-    }, true)
+    if not dbLeaderboard.TakeChanged() then return end
+
+    GlobalState:set('leaderboards', dbLeaderboard.GetLeaderboards(), true)
 end
 
 local function pollLeaderboards()
