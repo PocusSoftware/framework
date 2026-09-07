@@ -1,15 +1,15 @@
 local rawPrint = print
-local GetConvarInt = GetConvarInt
 local convarName = ('%s_debug'):format(lib.resourceName)
 
-lib.debug = GetConvarInt(convarName, 0) == 1
+local function noop() end
 
-AddConvarChangeListener(convarName, function(name)
-    lib.debug = GetConvarInt(name, 0) == 1
+local function updateDebug()
+    lib.debug = GetConvarBool(convarName, false)
+    _G.print = lib.debug and rawPrint or noop
+end
+
+AddConvarChangeListener(convarName, function()
+    updateDebug()
 end)
 
-_G.print = function(...)
-    if lib.debug then
-        rawPrint(...)
-    end
-end
+updateDebug()
