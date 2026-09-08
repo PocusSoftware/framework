@@ -208,6 +208,15 @@
         "match_ended": "A player left the Crew Fight match."
     },
 
+    "gungame": {
+        "weapon_upgraded_title": "Weapon Upgraded",
+        "weapon_upgraded": "You upgraded to the %s!",
+        "won_title": "Gun Game Won!",
+        "won": "You reached the final weapon and won!",
+        "match_ended_title": "Match Ended",
+        "match_ended": "The Gun Game match has ended."
+    },
+
     "crew": {
         "created_title": "Crew Created",
         "created": "Crew \"%s\" created.",
