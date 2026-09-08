@@ -1,8 +1,10 @@
+local Config = require('client.config')
+
 local MP_TAG_CREW_TAG <const> = 1
 local MP_TAG_AUDIO_ICON <const> = 4
 
 local tags = {}
-local MAX_TAG_DISTANCE = 20.0
+local MAX_TAG_DISTANCE <const> = Config.IdOverhead.maxTagDistance
 
 ---@type table<string, integer>
 local serverPlayers = {}
@@ -98,7 +100,7 @@ local function registerTags()
 end
 
 CreateThread(function()
-    SetMpGamerTagsVisibleDistance(20)
+    SetMpGamerTagsVisibleDistance(MAX_TAG_DISTANCE)
     applyCrewUpdate(lib.callback.await('pocus_framework:server:GetMyCrew'))
 
     local initialPlayers = lib.callback.await('pocus_framework:server:GetPlayers') or {}

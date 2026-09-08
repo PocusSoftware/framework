@@ -1,3 +1,5 @@
+local config = require('server.config')
+
 ---@enum EventState
 local EVENT_STATE = {
     INACTIVE = 1,
@@ -11,8 +13,8 @@ local STATE_LABELS = {
     [EVENT_STATE.PAUSED] = lib.locale('events.state_paused'),
 }
 
-local MULTIPLIER <const> = 2.0
-local DURATION_MS <const> = 1200000 -- 20 minutes
+local MULTIPLIER <const> = config.Events.multiplier
+local DURATION_MS <const> = config.Events.duration -- ms
 
 local eventState = EVENT_STATE.INACTIVE
 

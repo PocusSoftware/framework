@@ -1,7 +1,6 @@
 local modes = require('server.gamemodes.modes')
 local games = require('server.gamemodes.games')
-
-local ARENA <const> = vector4(942.6111, -3075.3169, 341.2969, 308.1449)
+local config = require('shared.config')
 
 modes.register({
     id = 'crewfight',
@@ -10,8 +9,8 @@ modes.register({
     maxPlayers = 10,
     locked = true,
     spawnPoints = {
-        { ARENA, ARENA, ARENA, ARENA, ARENA },
-        { ARENA, ARENA, ARENA, ARENA, ARENA },
+        config.Arenas.crewfight.teamA,
+        config.Arenas.crewfight.teamB,
     },
     events = {
         playerLeft = function(gameId)

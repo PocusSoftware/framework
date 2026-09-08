@@ -1,10 +1,11 @@
 local stats = require('server.database.stats')
+local config = require('server.config')
 
 local table_sort = table.sort
 local math_min = math.min
 local math_floor = math.floor
 
-local TOP_COUNT <const> = 10
+local TOP_COUNT <const> = config.Leaderboard.topCount
 local KEY_PREFIX_LEN <const> = #'stats:'
 
 ---@class LeaderboardKillEntry

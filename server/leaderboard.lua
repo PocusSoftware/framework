@@ -1,6 +1,7 @@
 local dbLeaderboard = require('server.database.leaderboard')
+local config = require('server.config')
 
-local UPDATE_INTERVAL <const> = 30000
+local UPDATE_INTERVAL <const> = config.Leaderboard.updateInterval
 
 local function updateLeaderboards()
     if not dbLeaderboard.TakeChanged() then return end

@@ -1,11 +1,9 @@
-local DAMAGE_DISPLAY_MS <const> = 1000
-local TEXT_SCALE <const> = 0.35
-local TEXT_FONT <const> = 4
+local Config = require('client.config')
 
-local HIT_COLORS <const> = {
-    armor = { r = 133, g = 5, b = 237, a = 255 },
-    health = { r = 222, g = 37, b = 232, a = 255 },
-}
+local DAMAGE_DISPLAY_MS <const> = Config.Damage.displayDuration
+local TEXT_SCALE <const> = Config.Damage.textScale
+local TEXT_FONT <const> = Config.Damage.textFont
+local HIT_COLORS <const> = Config.Damage.hitColors
 
 ---@param args table
 local function handleEntityDamage(args)

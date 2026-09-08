@@ -1,6 +1,7 @@
 local functions = require('server.database.functions')
 local modes = require('server.gamemodes.modes')
 local games = require('server.gamemodes.games')
+local config = require('server.config')
 
 local SetResourceKvpNoSync = SetResourceKvpNoSync
 local DeleteResourceKvpNoSync = DeleteResourceKvpNoSync
@@ -8,9 +9,9 @@ local FlushResourceKvp = FlushResourceKvp
 local GetGameTimer = GetGameTimer
 local json = json
 
-local MAX_MEMBERS <const> = 5
-local FIGHT_SIZE <const> = 5
-local CHALLENGE_TIMEOUT <const> = 60000 -- ms
+local MAX_MEMBERS <const> = config.Crews.maxMembers
+local FIGHT_SIZE <const> = config.Crews.fightSize
+local CHALLENGE_TIMEOUT <const> = config.Crews.challengeTimeout -- ms
 
 ---@class Crew
 ---@field id integer

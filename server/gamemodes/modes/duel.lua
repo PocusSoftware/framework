@@ -1,8 +1,7 @@
 local modes = require('server.gamemodes.modes')
 local games = require('server.gamemodes.games')
-
-local DUEL_ROUNDS = 3
-local DUEL_ROUND_DURATION = 2 * 60000
+local config = require('shared.config')
+local serverConfig = require('server.config')
 
 ---@type table<integer, table<string, integer>>
 local duelWins = {}
@@ -12,14 +11,11 @@ modes.register({
     label = '1 vs. 1',
     requiredPlayers = 2,
     locked = true,
-    spawnPoints = {
-        vector4(942.6111, -3075.3169, 341.2969, 308.1449),
-        vector4(942.6111, -3075.3169, 341.2969, 308.1449),
-    },
+    spawnPoints = config.Arenas.duel,
     loadout = { 'weapon_appistol' },
     rounds = {
-        count = DUEL_ROUNDS,
-        duration = DUEL_ROUND_DURATION,
+        count = serverConfig.Duel.rounds,
+        duration = serverConfig.Duel.roundDuration,
     },
     events = {
         gameStarted = function(gameId)

@@ -1,11 +1,12 @@
 local Config = require('shared.config')
+local ClientConfig = require('client.config')
 
-local DEATH_RESPAWN_DELAY <const> = 3000
-local LOAD_TIMEOUT <const> = 5000
-local FADE_DURATION <const> = 400
-local COUNTDOWN_STEP <const> = 1000
+local DEATH_RESPAWN_DELAY <const> = ClientConfig.Spawn.deathRespawnDelay
+local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
+local FADE_DURATION <const> = ClientConfig.Spawn.fadeDuration
+local COUNTDOWN_STEP <const> = ClientConfig.Spawn.countdownStep
 local SPAWN_COORDS = Config.Safezone.coords
-local SPAWN_MODEL = `mp_m_freemode_01`
+local SPAWN_MODEL = ClientConfig.Spawn.model
 
 ---@param ped integer
 ---@param shouldFreeze boolean
