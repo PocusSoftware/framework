@@ -420,6 +420,76 @@ function Clothing.ApplyProp(ped, propId, variation)
     )
 end
 
+---@param raw unknown
+---@return ClothingComponentVariation
+function Clothing.SanitizeComponent(raw)
+    if type(raw) ~= 'table' then
+        return { collection = '', drawable = 0, texture = 0, palette = 0 }
+    end
+
+    return {
+        collection = normalizeCollectionName(raw.collection),
+        drawable = math.max(0, normalizeInteger(raw.drawable, 0)),
+        texture = math.max(0, normalizeInteger(raw.texture, 0)),
+        palette = math.max(0, normalizeInteger(raw.palette, 0)),
+    }
+end
+
+---@param raw unknown
+---@return ClothingPropVariation
+function Clothing.SanitizeProp(raw)
+    if type(raw) ~= 'table' then
+        return emptyPropVariation()
+    end
+
+    local drawable = normalizeInteger(raw.drawable, -1)
+    if drawable < 0 then
+        return emptyPropVariation()
+    end
+
+    return {
+        collection = normalizeCollectionName(raw.collection),
+        drawable = drawable,
+        texture = math.max(0, normalizeInteger(raw.texture, 0)),
+    }
+end
+
+---@param raw unknown
+---@return PlayerAppearance?
+function Clothing.SanitizeAppearance(raw)
+    if type(raw) ~= 'table' then
+        return nil
+    end
+
+    local hair = type(raw.hair) == 'table' and raw.hair or nil
+
+    ---@type PlayerAppearance
+    local appearance = {
+        hair = {
+            style = Clothing.SanitizeComponent(hair and hair.style),
+            color = math.max(0, normalizeInteger(hair and hair.color, 0)),
+            highlights = math.max(0, normalizeInteger(hair and hair.highlights, 0)),
+        },
+        ---@diagnostic disable-next-line: missing-fields
+        body = {},
+        ---@diagnostic disable-next-line: missing-fields
+        props = {},
+        face = { shape = nil, features = {}, overlays = {} },
+    }
+
+    local body = type(raw.body) == 'table' and raw.body or nil
+    for name in pairs(Clothing.BodyComponents) do
+        appearance.body[name] = Clothing.SanitizeComponent(body and body[name])
+    end
+
+    local props = type(raw.props) == 'table' and raw.props or nil
+    for name in pairs(Clothing.PropSlots) do
+        appearance.props[name] = Clothing.SanitizeProp(props and props[name])
+    end
+
+    return appearance
+end
+
 ---@param appearance PlayerAppearance
 ---@param ped integer|nil
 function Clothing.ApplyAppearance(appearance, ped)
