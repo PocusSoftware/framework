@@ -5,6 +5,12 @@ local config = require('shared.config')
 local WEAPONS <const> = config.GunGame.weapons
 local MAX_LEVEL <const> = #WEAPONS
 
+---@type table<integer, integer>
+local WEAPON_HASHES <const> = {}
+for i = 1, MAX_LEVEL do
+    WEAPON_HASHES[i] = joaat(WEAPONS[i].hash) & 0xFFFFFFFF
+end
+
 ---@type table<integer, table<string, integer>>
 local playerLevels = {}
 
@@ -56,33 +62,35 @@ modes.register({
             end
         end,
 
-        playerDied = function(gameId, victim, killer)
+        ---@param weapon number? the hash of the weapon that dealt the fatal blow, corroborated server-side
+        playerDied = function(gameId, victim, killer, weapon)
             local levels = playerLevels[gameId]
             if levels == nil then
                 return
             end
 
             if killer and killer ~= victim then
-                local level = (levels[killer] or 1) + 1
+                local killerLevel = levels[killer] or 1
 
-                if level > MAX_LEVEL then
-                    local players = games.getPlayers(gameId)
-                    if players then
-                        endMatch(gameId, killer, players)
+                if weapon == WEAPON_HASHES[killerLevel] then
+                    local level = killerLevel + 1
+
+                    if level > MAX_LEVEL then
+                        local players = games.getPlayers(gameId)
+                        if players then
+                            endMatch(gameId, killer, players)
+                        end
+                        return
                     end
-                    return
-                end
 
-                levels[killer] = level
-                TriggerClientEvent('pocus_framework:client:gunGameWeaponUpgraded', killer, WEAPONS[level].hash)
-                lib.notify(killer, { title = lib.locale('gungame.weapon_upgraded_title'), description = lib.locale('gungame.weapon_upgraded', WEAPONS[level].label), type = 'success' })
+                    levels[killer] = level
+                    TriggerClientEvent('pocus_framework:client:gunGameWeaponUpgraded', killer, WEAPONS[level].hash)
+                    lib.notify(killer, { title = lib.locale('gungame.weapon_upgraded_title'), description = lib.locale('gungame.weapon_upgraded', WEAPONS[level].label), type = 'success' })
+                end
             end
 
             local victimLevel = levels[victim] or 1
-            TriggerClientEvent('pocus_framework:client:spawn', victim, {
-                coords = config.GunGame.coords,
-                loadout = { WEAPONS[victimLevel].hash },
-            })
+            games.respawn(gameId, victim, { WEAPONS[victimLevel].hash })
         end,
     },
 })

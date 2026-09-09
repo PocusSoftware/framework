@@ -8,6 +8,11 @@ local damageRules = require('server.gamemodes.damage')
 ---@type table<number, { health: number, armor: number, time: number }>
 local hitEntities = {}
 
+---@type table<number, { attacker: number, weapon: number, time: number }> last engine-reported hit per victim src, used to corroborate client-reported kills
+local lastHit = {}
+
+local HIT_CORROBORATION_WINDOW <const> = 2000 -- ms
+
 ---@enum PedFlag
 local PED_FLAG = {
     DONT_ACTIVATE_RAGDOLL_FROM_ANY_PED_IMPACT = 89,
@@ -21,7 +26,8 @@ local PED_FLAG = {
 
 ---@param killer number
 ---@param victim number
-local function HandlePlayerDeath(killer, victim)
+---@param weapon number?
+local function HandlePlayerDeath(killer, victim, weapon)
     if killer == 0 or victim == 0 then return end
     if lib.state.get(victim, 'deathHandled') then return end
 
@@ -52,7 +58,7 @@ local function HandlePlayerDeath(killer, victim)
     dbStats.AddPlayerDeath(victim)
     dbXP.AddPlayerXP(killer, math.random(xpMin, xpMax))
 
-    games.reportDeath(victim, killer)
+    games.reportDeath(victim, killer, weapon)
 end
 
 AddEventHandler('weaponDamageEvent', function(_, data)
@@ -63,6 +69,7 @@ AddEventHandler('weaponDamageEvent', function(_, data)
 
     local victim = NetworkGetEntityFromNetworkId(hitGlobalIds[1])
     if not victim or victim == 0 or not DoesEntityExist(victim) then return end
+    if not IsPedAPlayer(victim) then return end
 
     local victimSrc = NetworkGetEntityOwner(victim)
     if not victimSrc or victimSrc <= 0 then return end
@@ -70,10 +77,16 @@ AddEventHandler('weaponDamageEvent', function(_, data)
     local gameId = games.getFromPlayer(victimSrc)
     if not gameId then return end
 
-    local mode = games.getMode(gameId)
-    if not mode or not mode.headshotOnly then return end
+    local attacker = NetworkGetEntityFromNetworkId(data.parentGlobalId)
+    if attacker and attacker ~= 0 then
+        local attackerSrc = NetworkGetEntityOwner(attacker)
+        if attackerSrc and attackerSrc > 0 then
+            lastHit[victimSrc] = { attacker = attackerSrc, weapon = data.weaponType & 0xFFFFFFFF, time = GetGameTimer() }
+        end
+    end
 
-    if not damageRules.isHeadshot(data.hitComponent) then
+    local mode = games.getMode(gameId)
+    if mode and mode.headshotOnly and not damageRules.isHeadshot(data.hitComponent) then
         CancelEvent()
     end
 end)
@@ -123,7 +136,15 @@ RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _
         local victimSrc = NetworkGetEntityOwner(victim)
 
         if victimSrc and victimSrc > 0 then
-            HandlePlayerDeath(attackerSrc, victimSrc)
+            local hit = lastHit[victimSrc]
+            lastHit[victimSrc] = nil
+
+            local killer, weapon = victimSrc, nil
+            if hit and hit.attacker == attackerSrc and GetGameTimer() - hit.time < HIT_CORROBORATION_WINDOW then
+                killer, weapon = hit.attacker, hit.weapon
+            end
+
+            HandlePlayerDeath(killer, victimSrc, weapon)
         end
     end
 end)
@@ -139,9 +160,12 @@ end)
 RegisterNetEvent('pocus_framework:server:playerSpawned', function()
     if GetInvokingResource() then return end
     local src = source
-    lib.state.set(src, 'deathHandled', nil)
 
     local ped = GetPlayerPed(src)
+    if ped == 0 or GetEntityHealth(ped) <= 0 then return end
+
+    lib.state.set(src, 'deathHandled', nil)
+
     for _, flag in pairs(PED_FLAG) do
         SetPedConfigFlag(ped, flag, true)
     end

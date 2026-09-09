@@ -8,7 +8,7 @@ local events = {
     gameStarted = NOOP,
     ---@type fun(gameId: integer, player: string)
     playerJoined = NOOP,
-    ---@type fun(gameId: integer, player: string, killer: string?)
+    ---@type fun(gameId: integer, player: string, killer: string?, weapon: number?)
     playerDied = NOOP,
     ---@type fun(gameId: integer, player: string)
     playerLeft = NOOP,

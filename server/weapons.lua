@@ -1,6 +1,7 @@
 local dbMoney = require('server.database.money')
 local dbWeapons = require('server.database.weapons')
 local Config = require('shared.config')
+local games = require('server.gamemodes.games')
 
 local WeaponData = {}
 for i = 1, #Config.WeaponShop.weapons do
@@ -225,10 +226,11 @@ lib.addCommand('giveweapon', {
     GiveWeapon(target, weapon)
 end)
 
-RegisterNetEvent('pocus_framework:server:playerSpawned', function(hasCustomLoadout)
+RegisterNetEvent('pocus_framework:server:playerSpawned', function()
     if GetInvokingResource() then return end
-    if hasCustomLoadout then return end
-    LoadPlayerWeapons(source)
+    local src = source
+    if games.getFromPlayer(src) then return end
+    LoadPlayerWeapons(src)
 end)
 
 AddEventHandler('onResourceStart', function(resourceName)
