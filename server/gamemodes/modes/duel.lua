@@ -15,7 +15,7 @@ modes.register({
     loadout = { 'weapon_appistol' },
     rounds = {
         count = serverConfig.Duel.rounds,
-        duration = serverConfig.Duel.roundDuration,
+        duration = serverConfig.Duel.roundDuration * 1000,
     },
     events = {
         gameStarted = function(gameId)

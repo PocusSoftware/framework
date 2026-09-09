@@ -9,22 +9,22 @@ return {
 
     Duel = {
         rounds = 3,
-        roundDuration = 2 * 60000,
+        roundDuration = 120, -- seconds
     },
 
     Crews = {
         maxMembers = 5,
         fightSize = 5,
-        challengeTimeout = 60000, -- ms
+        challengeTimeout = 60, -- seconds
     },
 
     Events = {
         multiplier = 2.0,
-        duration = 1200000, -- 20 minutes
+        duration = 20, -- minutes
     },
 
     Leaderboard = {
-        updateInterval = 30000,
+        updateInterval = 30, -- seconds
         topCount = 10,
     },
 

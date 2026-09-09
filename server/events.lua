@@ -14,7 +14,7 @@ local STATE_LABELS = {
 }
 
 local MULTIPLIER <const> = config.Events.multiplier
-local DURATION_MS <const> = config.Events.duration -- ms
+local DURATION_MS <const> = config.Events.duration * 60000
 
 local eventState = EVENT_STATE.INACTIVE
 

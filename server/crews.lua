@@ -11,7 +11,7 @@ local json = json
 
 local MAX_MEMBERS <const> = config.Crews.maxMembers
 local FIGHT_SIZE <const> = config.Crews.fightSize
-local CHALLENGE_TIMEOUT <const> = config.Crews.challengeTimeout -- ms
+local CHALLENGE_TIMEOUT <const> = config.Crews.challengeTimeout * 1000
 
 ---@class Crew
 ---@field id integer
