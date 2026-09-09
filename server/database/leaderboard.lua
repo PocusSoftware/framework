@@ -6,19 +6,16 @@ local math_min = math.min
 local math_floor = math.floor
 
 local TOP_COUNT <const> = config.Leaderboard.topCount
-local KEY_PREFIX_LEN <const> = #'stats:'
 
 ---@class LeaderboardKillEntry
 ---@field rank integer
 ---@field name string
 ---@field kills integer
----@field license string
 
 ---@class LeaderboardDeathEntry
 ---@field rank integer
 ---@field name string
 ---@field deaths integer
----@field license string
 
 ---@class Leaderboards
 ---@field kills LeaderboardKillEntry[]
@@ -38,22 +35,21 @@ local function GetLeaderboards()
     local killEntries, killCount = {}, 0
     local deathEntries, deathCount = {}, 0
 
-    stats.forEach(function(key, data)
+    stats.forEach(function(_, data)
         local kills = data.kills or 0
         local deaths = data.deaths or 0
         if kills <= 0 and deaths <= 0 then return end
 
         local name = data.name or 'Unknown'
-        local license = key:sub(KEY_PREFIX_LEN + 1)
 
         if kills > 0 then
             killCount += 1
-            killEntries[killCount] = { name = name, kills = math_floor(tonumber(kills) or 0), license = license }
+            killEntries[killCount] = { name = name, kills = math_floor(tonumber(kills) or 0) }
         end
 
         if deaths > 0 then
             deathCount += 1
-            deathEntries[deathCount] = { name = name, deaths = deaths, license = license }
+            deathEntries[deathCount] = { name = name, deaths = deaths }
         end
     end)
 
@@ -64,14 +60,14 @@ local function GetLeaderboards()
     local kills = {}
     for i = 1, math_min(TOP_COUNT, killCount) do
         local e = killEntries[i]
-        kills[i] = { rank = i, name = e.name, kills = e.kills, license = e.license }
+        kills[i] = { rank = i, name = e.name, kills = e.kills }
     end
 
     ---@type LeaderboardDeathEntry[]
     local deaths = {}
     for i = 1, math_min(TOP_COUNT, deathCount) do
         local e = deathEntries[i]
-        deaths[i] = { rank = i, name = e.name, deaths = e.deaths, license = e.license }
+        deaths[i] = { rank = i, name = e.name, deaths = e.deaths }
     end
 
     return { kills = kills, deaths = deaths }
