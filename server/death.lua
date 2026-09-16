@@ -5,13 +5,13 @@ local dbXP = require('server.database.xp')
 local games = require('server.gamemodes.games')
 local damageRules = require('server.gamemodes.damage')
 
----@type table<number, { health: number, armor: number, time: number }>
+---@type table<integer, { health: number, armor: number, time: number }>
 local hitEntities = {}
 
----@type table<number, { attacker: number, weapon: number, time: number }> last engine-reported hit per victim src, used to corroborate client-reported kills
+---@type table<integer, { attacker: integer, weapon: integer, time: integer }> last engine-reported hit per victim src, used to corroborate client-reported kills
 local lastHit = {}
 
-local HIT_CORROBORATION_WINDOW <const> = 2000 -- ms
+local HIT_CORROBORATION_WINDOW: integer <const> = 2000 -- ms
 
 ---@enum PedFlag
 local PED_FLAG = {
@@ -24,9 +24,9 @@ local PED_FLAG = {
     PED_FLAG_BLOCK_ELECTRIC_WEAPON_DAMAGE = 461,
 }
 
----@param killer number
----@param victim number
----@param weapon number?
+---@param killer integer
+---@param victim integer
+---@param weapon integer?
 local function HandlePlayerDeath(killer, victim, weapon)
     if killer == 0 or victim == 0 then return end
     if lib.state.get(victim, 'deathHandled') then return end
