@@ -1,3 +1,5 @@
+-- TEMP: this is a Temporary implementation to test the Money System, will replaced with a proper #nui
+
 ---@param money integer
 local function UpdateMoneyDisplay(money)
     SetMultiplayerBankCash()
