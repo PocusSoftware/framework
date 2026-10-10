@@ -1,6 +1,6 @@
 local LoadResourceFile = LoadResourceFile
-local elib = _G.elib
-local resourceName = elib.resourceName
+local lib = _G.lib
+local resourceName = lib.resourceName
 local moduleCache = {}
 local moduleState = {}
 
@@ -22,7 +22,7 @@ local function loadModule(filePath)
     return chunk
 end
 
-function elib.require(modulePath)
+function lib.require(modulePath)
     local cached = moduleCache[modulePath]
     if cached ~= nil then return cached end
 
@@ -50,3 +50,5 @@ function elib.require(modulePath)
     moduleCache[modulePath] = result
     return result
 end
+
+_ENV.require = lib.require

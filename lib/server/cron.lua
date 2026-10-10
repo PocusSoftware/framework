@@ -179,7 +179,7 @@ end
 
 startTicker()
 
-local elib = _G.elib
+local lib = _G.lib
 local cron = {}
 
 ---@param expression string
@@ -191,7 +191,7 @@ function cron.add(expression, callback)
 
     assert(nextRun, ('Cron expression has no future occurrences: %s'):format(expression))
 
-    jobId = jobId + 1
+    jobId += 1
     jobs[jobId] = { parsed = parsed, callback = callback, nextRun = nextRun }
 
     return jobId
@@ -206,4 +206,4 @@ function cron.clear()
     jobs = {}
 end
 
-elib.cron = cron
+lib.cron = cron

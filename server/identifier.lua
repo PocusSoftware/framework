@@ -1,11 +1,34 @@
+---@type table<string, number>
 local players = {}
-local dbFunctions = elib.require('server.database.functions')
+local dbFunctions = require('server.database.functions')
+local dbServer = require('server.database.server')
 
 AddEventHandler('playerJoining', function()
     local src = source
     local license = GetPlayerIdentifierByType(src, 'license')
     if license then
         players[license] = src
+    end
+
+    local permanentId
+
+    if not dbFunctions.GetPermanentIdNoAutoInsert(src) then
+        dbFunctions.CreatePermanentId(src)
+        dbServer.CreatePlayerSkills(src)
+        permanentId = dbFunctions.GetPermanentId(src)
+        if permanentId then
+            print('Player ' ..
+                src ..
+                ' has been assigned a permanent ID: ' .. permanentId)
+        else
+            print('Player ' .. src .. ' failed to get permanent ID')
+        end
+    else
+        permanentId = dbFunctions.GetPermanentId(src)
+    end
+
+    if permanentId then
+        TriggerClientEvent('pocus_framework:client:playerIdentified', -1, src, permanentId)
     end
 end)
 
@@ -15,6 +38,8 @@ AddEventHandler('playerDropped', function()
     if license then
         players[license] = nil
     end
+
+    TriggerClientEvent('pocus_framework:client:playerRemoved', -1, src)
 end)
 
 ---@param license string|nil
@@ -24,16 +49,16 @@ function GetPlayerByIdentifier(license)
     return players[license] or false
 end
 
-elib.addCommand('id', {
-    help = elib.locale('commands.id.help'),
+lib.addCommand('id', {
+    help = lib.locale('commands.id.help'),
 }, function(source)
     local id = dbFunctions.GetPermanentId(source)
     local license = GetLicense(tostring(source))
     local srcid = GetPlayerByIdentifier(license)
 
-    elib.notify(source, {
-        title = elib.locale('identifier.title'),
-        description = elib.locale('identifier.summary', source, id, srcid),
+    lib.notify(source, {
+        title = lib.locale('identifier.title'),
+        description = lib.locale('identifier.summary', source, id, srcid),
         type = 'success',
     })
 end)

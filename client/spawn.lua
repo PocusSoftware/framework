@@ -1,16 +1,18 @@
-local Config = elib.require('shared.config')
+local Config = require('shared.config')
+local ClientConfig = require('client.config')
 
-local DEATH_RESPAWN_DELAY <const> = 3000
-local LOAD_TIMEOUT <const> = 5000
-local FADE_DURATION <const> = 400
-local COUNTDOWN_STEP <const> = 1000
+local DEATH_RESPAWN_DELAY <const> = ClientConfig.Spawn.deathRespawnDelay
+local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
+local FADE_DURATION <const> = ClientConfig.Spawn.fadeDuration
+local COUNTDOWN_STEP <const> = ClientConfig.Spawn.countdownStep
 local SPAWN_COORDS = Config.Safezone.coords
-local SPAWN_MODEL = `mp_m_freemode_01`
+--TEMP: make this static to be either male or female model, no config. hmmm maybe a skinmenu rework.
+local SPAWN_MODEL = ClientConfig.Spawn.model
 
+---@param ped integer
 ---@param shouldFreeze boolean
-local function toggleFreeze(shouldFreeze)
-    local playerId = elib.cache.playerId
-    local ped = elib.cache.ped
+local function toggleFreeze(ped, shouldFreeze)
+    local playerId = lib.cache.playerId
 
     SetPlayerControl(playerId, not shouldFreeze, 1)
     SetEntityVisible(ped, not shouldFreeze, false)
@@ -38,7 +40,7 @@ local function awaitSetPlayerModel(model)
         return false
     end
 
-    SetPlayerModel(elib.cache.playerId, model)
+    SetPlayerModel(lib.cache.playerId, model)
     SetModelAsNoLongerNeeded(model)
 
     return true
@@ -141,16 +143,13 @@ local function spawn(opts)
         return
     end
 
-    local coords = opts.coords
-    local loadout = opts.loadout
-    local showCountdown = opts.showCountdown
-    local noCrits = opts.noCrits
+    local coords, loadout, showCountdown, noCrits in opts
 
     isSpawning = true
     deathTime = nil
 
     awaitFadeOut()
-    toggleFreeze(true)
+    toggleFreeze(PlayerPedId(), true)
 
     ShutdownLoadingScreen()
     ShutdownLoadingScreenNui()
@@ -169,20 +168,20 @@ local function spawn(opts)
     if showCountdown then
         awaitFadeIn()
         playRoundCountdown()
-        toggleFreeze(false)
+        toggleFreeze(playerPed, false)
     else
-        toggleFreeze(false)
+        toggleFreeze(playerPed, false)
         awaitFadeIn()
     end
 
     isSpawning = false
 
     TriggerServerEvent('pocus_framework:server:playerSpawned', loadout ~= nil)
-    TriggerEvent('pocus_framework:client:playerSpawned')
+    lib.cache.set('spawned', true)
 end
 
 RegisterCommand('die', function()
-    SetEntityHealth(elib.cache.ped, 0)
+    SetEntityHealth(lib.cache.ped, 0)
 end, false)
 
 ---@param event string
@@ -192,12 +191,13 @@ AddEventHandler('gameEventTriggered', function(event, data)
 
     local victim = data[1]
     local victimKilled = data[6]
-    if deathTime ~= nil or victim ~= elib.cache.ped or victimKilled == nil then
+    if deathTime ~= nil or victim ~= lib.cache.ped or victimKilled == nil then
         return
     end
-    if not IsEntityDead(elib.cache.ped) then return end
+    if not IsEntityDead(lib.cache.ped) then return end
 
     deathTime = GetGameTimer()
+    lib.cache.set('spawned', false)
     TriggerServerEvent('pocus_framework:server:playerDied')
 
     SetTimeout(DEATH_RESPAWN_DELAY, function()
@@ -211,6 +211,7 @@ CreateThread(function()
         Wait(500)
     end
 
+    OnesyncEnableRemoteAttachmentSanitization(true)
     spawn({ coords = SPAWN_COORDS })
 end)
 

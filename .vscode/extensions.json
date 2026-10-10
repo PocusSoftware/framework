@@ -1,6 +1,7 @@
 {
   "recommendations": [
     "EditorConfig.EditorConfig",
-    "sumneko.lua"
+    "sumneko.lua",
+    "oxc.oxc-vscode"
   ]
 }

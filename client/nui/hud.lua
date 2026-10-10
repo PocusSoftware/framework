@@ -1,3 +1,5 @@
+-- TEMP: this is a Temporary implementation to test the Money System, will replaced with a proper #nui
+
 ---@param money integer
 local function UpdateMoneyDisplay(money)
     SetMultiplayerBankCash()
@@ -7,12 +9,14 @@ local function UpdateMoneyDisplay(money)
     -- StatSetInt('MP0_WALLET_BALANCE', money or 0, true)
 end
 
-elib.callback.register('pocus_framework:client:updateMoney', function(money)
+lib.callback.register('pocus_framework:client:updateMoney', function(money)
     UpdateMoneyDisplay(money)
 end)
 
-AddEventHandler('pocus_framework:client:playerSpawned', function()
-    local money = elib.callback.await('pocus_framework:server:getPlayerMoney')
+lib.onCache('spawned', function(spawned)
+    if not spawned then return end
+
+    local money = lib.callback.await('pocus_framework:server:getPlayerMoney')
     print('Player spawned with money: ' .. tostring(money))
     if money then
         print('Updating money display on spawn.')

@@ -1,15 +1,15 @@
-local DAMAGE_DISPLAY_MS <const> = 1000
-local TEXT_SCALE <const> = 0.35
-local TEXT_FONT <const> = 4
+local Config = require('client.config')
 
-local ARMOR_HIT_COLOR = { r = 133, g = 5, b = 237, a = 255 }
-local HEALTH_HIT_COLOR = { r = 222, g = 37, b = 232, a = 255 }
+local DAMAGE_DISPLAY_MS <const> = Config.Damage.displayDuration
+local TEXT_SCALE <const> = Config.Damage.textScale
+local TEXT_FONT <const> = Config.Damage.textFont
+local HIT_COLORS <const> = Config.Damage.hitColors
 
 ---@param args table
 local function handleEntityDamage(args)
     local victim = args[1]
     local attacker = args[2]
-    if attacker ~= elib.cache.ped then return end
+    if attacker ~= lib.cache.ped then return end
     if victim == 0 then return end
 
     TriggerServerEvent('pocus_framework:server:entityDamaged',
@@ -20,11 +20,11 @@ local function handleEntityDamage(args)
 end
 
 ---@param damage number
----@param isArmorHit boolean
+---@param hitType 'armor'|'health'
 ---@param hitCoords vector3
-local function displayDamageText(damage, isArmorHit, hitCoords)
+local function displayDamageText(damage, hitType, hitCoords)
     local startTime = GetGameTimer()
-    local color = isArmorHit and ARMOR_HIT_COLOR or HEALTH_HIT_COLOR
+    local color = HIT_COLORS[hitType]
     local damageStr = tostring(damage)
 
     while GetGameTimer() - startTime < DAMAGE_DISPLAY_MS do
@@ -43,12 +43,12 @@ local function displayDamageText(damage, isArmorHit, hitCoords)
 end
 
 ---@param damage number
----@param isArmorHit boolean
+---@param hitType 'armor'|'health'
 ---@param hitCoords vector3
-local function onShowDamage(damage, isArmorHit, hitCoords)
+local function onShowDamage(damage, hitType, hitCoords)
     if GetInvokingResource() then return end
     CreateThread(function()
-        displayDamageText(damage, isArmorHit, hitCoords)
+        displayDamageText(damage, hitType, hitCoords)
     end)
 end
 

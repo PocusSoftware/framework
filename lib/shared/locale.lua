@@ -5,8 +5,8 @@ local pairs = pairs
 local type = type
 local print = print
 
-local elib = _G.elib
-local resourceName = elib.resourceName
+local lib = _G.lib
+local resourceName = lib.resourceName
 
 local dict = {}
 
@@ -46,7 +46,7 @@ end
 ---@param str string
 ---@param ... string | number
 ---@return string
-function elib.locale(str, ...)
+function lib.locale(str, ...)
     local lstr = dict[str]
 
     if not lstr then return str end
@@ -56,12 +56,12 @@ function elib.locale(str, ...)
 end
 
 ---@return table<string, string>
-function elib.getLocales()
+function lib.getLocales()
     return dict
 end
 
 ---@return string
-function elib.getLocaleKey()
+function lib.getLocaleKey()
     return GetConvar('pocus:locale', 'en')
 end
 
@@ -82,17 +82,15 @@ local function loadLocaleFile(key)
 end
 
 ---@param key? string
-function elib.setLocale(key)
-    local lang = key or elib.getLocaleKey()
+function lib.setLocale(key)
+    local lang = key or lib.getLocaleKey()
     local locales = loadLocaleFile('en')
 
     if lang ~= 'en' then
         mergeDict(locales, loadLocaleFile(lang))
     end
 
-    for k in pairs(dict) do
-        dict[k] = nil
-    end
+    table.wipe(dict)
 
     for k, v in pairs(flattenDict(locales, {})) do
         if type(v) == 'string' then
@@ -109,7 +107,7 @@ function elib.setLocale(key)
         dict[k] = v
     end
 
-    TriggerEvent('elib:localeChanged', lang)
+    TriggerEvent('lib:localeChanged', lang)
 end
 
-elib.setLocale()
+lib.setLocale()

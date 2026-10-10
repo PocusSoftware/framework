@@ -1,13 +1,13 @@
-local dbXP = elib.require('server.database.xp')
+local dbXP = require('server.database.xp')
 
-elib.addCommand('xp', {
-    help = elib.locale('commands.xp.help'),
+lib.addCommand('xp', {
+    help = lib.locale('commands.xp.help'),
 }, function(source)
     local src = source
     local money = dbXP.GetPlayerXP(src)
-    elib.notify(src, {
-        title = elib.locale('xp.title'),
-        description = elib.locale('xp.balance', money),
+    lib.notify(src, {
+        title = lib.locale('xp.title'),
+        description = lib.locale('xp.balance', money),
         type = 'success',
     })
 end)

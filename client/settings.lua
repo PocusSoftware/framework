@@ -46,7 +46,7 @@ local function openTimeMenu()
         local isCurrent = currentTime.hour == opt.hour and currentTime.minute == opt.minute
         options[i] = {
             title = opt.label,
-            description = isCurrent and elib.locale('settings.time.currently_selected') or nil,
+            description = isCurrent and lib.locale('settings.time.currently_selected') or nil,
             icon = isCurrent and 'fas fa-check' or 'fas fa-clock',
             onSelect = function()
                 setTime(opt.hour, opt.minute)
@@ -57,7 +57,7 @@ local function openTimeMenu()
 
     lib.registerContext({
         id = 'time_selection_menu',
-        title = elib.locale('settings.time.menu_title'),
+        title = lib.locale('settings.time.menu_title'),
         menu = 'settings_menu',
         options = options,
     })
@@ -67,16 +67,16 @@ end
 local function stopRadioAnimation()
     radioAnimation.isPlaying = false
 
-    if not IsEntityPlayingAnim(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then return end
+    if not IsEntityPlayingAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then return end
 
-    StopAnimTask(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 1.0)
+    StopAnimTask(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 1.0)
 end
 
 local function playRadioAnimation()
     RequestAnimDict(radioAnimation.animDict)
     while not HasAnimDictLoaded(radioAnimation.animDict) do Wait(0) end
     radioAnimation.isPlaying = true
-    TaskPlayAnim(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
+    TaskPlayAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
 end
 
 local function toggleRadioAnimation()
@@ -90,8 +90,8 @@ end
 CreateThread(function()
     while true do
         if radioAnimation.isPlaying then
-            if not IsEntityPlayingAnim(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then
-                TaskPlayAnim(elib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
+            if not IsEntityPlayingAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then
+                TaskPlayAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
             end
             Wait(200)
         else
@@ -103,9 +103,9 @@ end)
 local function toggleRecoil()
     recoil.enabled = not recoil.enabled
     TriggerServerEvent('pocus_framework:server:recoilToggled', recoil.enabled)
-    elib.notify({
-        title = elib.locale('settings.recoil.label'),
-        description = recoil.enabled and elib.locale('settings.recoil.enabled') or elib.locale('settings.recoil.disabled'),
+    lib.notify({
+        title = lib.locale('settings.recoil.label'),
+        description = recoil.enabled and lib.locale('settings.recoil.enabled') or lib.locale('settings.recoil.disabled'),
         type = 'success',
     })
 end
@@ -113,11 +113,11 @@ end
 openMenu = function()
     lib.registerContext({
         id = 'settings_menu',
-        title = elib.locale('settings.title'),
+        title = lib.locale('settings.title'),
         options = {
             {
-                title = elib.locale('settings.recoil.label'),
-                description = recoil.enabled and elib.locale('settings.recoil.enabled') or elib.locale('settings.recoil.disabled'),
+                title = lib.locale('settings.recoil.label'),
+                description = recoil.enabled and lib.locale('settings.recoil.enabled') or lib.locale('settings.recoil.disabled'),
                 icon = 'fas fa-gun',
                 onSelect = function()
                     toggleRecoil()
@@ -126,8 +126,8 @@ openMenu = function()
                 end,
             },
             {
-                title = elib.locale('settings.radio_animation.label'),
-                description = radioAnimation.isPlaying and elib.locale('settings.radio_animation.playing') or elib.locale('settings.radio_animation.stopped'),
+                title = lib.locale('settings.radio_animation.label'),
+                description = radioAnimation.isPlaying and lib.locale('settings.radio_animation.playing') or lib.locale('settings.radio_animation.stopped'),
                 icon = 'fas fa-music',
                 onSelect = function()
                     toggleRadioAnimation()
@@ -136,8 +136,8 @@ openMenu = function()
                 end,
             },
             {
-                title = elib.locale('settings.time.label'),
-                description = elib.locale('settings.time.current', currentTime.hour, currentTime.minute),
+                title = lib.locale('settings.time.label'),
+                description = lib.locale('settings.time.current', currentTime.hour, currentTime.minute),
                 icon = 'fas fa-clock',
                 onSelect = openTimeMenu,
             },
@@ -147,16 +147,16 @@ openMenu = function()
     lib.showContext('settings_menu')
 end
 
-elib.addKeybind({
+lib.addKeybind({
     name = 'radio_animation',
-    description = elib.locale('keybinds.radio_animation'),
+    description = lib.locale('keybinds.radio_animation'),
     defaultKey = 'F',
     onPressed = toggleRadioAnimation,
 })
 
-elib.addKeybind({
+lib.addKeybind({
     name = 'open_settings',
-    description = elib.locale('keybinds.open_settings'),
+    description = lib.locale('keybinds.open_settings'),
     defaultKey = 'F3',
     onPressed = openMenu,
 })

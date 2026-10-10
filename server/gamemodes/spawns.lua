@@ -1,6 +1,6 @@
----@alias PocusSpawnPoints vector4 | vector4[] | vector4[][]
+---@alias SpawnPoints vector4 | vector4[] | vector4[][]
 
----@param spawnPoints PocusSpawnPoints?
+---@param spawnPoints SpawnPoints?
 ---@param index integer
 ---@return vector4?
 local function resolve(spawnPoints, index)
@@ -16,6 +16,7 @@ local function resolve(spawnPoints, index)
         return spawnPoints[((index - 1) % #spawnPoints) + 1]
     end
 
+    ---@cast spawnPoints vector4[][]
     local teamCount = #spawnPoints
     local team = spawnPoints[((index - 1) % teamCount) + 1]
     local slot = math.floor((index - 1) / teamCount) + 1

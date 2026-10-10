@@ -1,10 +1,10 @@
-local dbEvents = elib.require('server.events')
-local stats = elib.require('server.database.stats')
+local dbEvents = require('server.events')
+local stats = require('server.database.stats')
 
 ---@param src number
 ---@param amount number
 local function syncClientMoney(src, amount)
-    elib.callback.await('pocus_framework:client:updateMoney', src, amount)
+    lib.callback.await('pocus_framework:client:updateMoney', src, amount)
 end
 
 ---@param source number

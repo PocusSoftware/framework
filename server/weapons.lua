@@ -1,6 +1,7 @@
-local dbMoney = elib.require('server.database.money')
-local dbWeapons = elib.require('server.database.weapons')
-local Config = elib.require('shared.config')
+local dbMoney = require('server.database.money')
+local dbWeapons = require('server.database.weapons')
+local Config = require('shared.config')
+local games = require('server.gamemodes.games')
 
 local WeaponData = {}
 for i = 1, #Config.WeaponShop.weapons do
@@ -49,9 +50,9 @@ local function PurchaseWeapon(source, weaponHash)
 
     local playerWeapons = dbWeapons.GetPlayerWeapons(src)
     if playerWeapons[weaponHash] then
-        elib.notify(src, {
-            title = elib.locale('weapon_shop.title'),
-            description = elib.locale('weapon_shop.already_owned'),
+        lib.notify(src, {
+            title = lib.locale('weapon_shop.title'),
+            description = lib.locale('weapon_shop.already_owned'),
             type = 'error',
         })
         return false
@@ -61,9 +62,9 @@ local function PurchaseWeapon(source, weaponHash)
     if not currentMoney then return false end
 
     if currentMoney < weaponInfo.price then
-        elib.notify(src, {
-            title = elib.locale('weapon_shop.title'),
-            description = elib.locale('weapon_shop.not_enough_money'),
+        lib.notify(src, {
+            title = lib.locale('weapon_shop.title'),
+            description = lib.locale('weapon_shop.not_enough_money'),
             type = 'error',
         })
         return false
@@ -71,9 +72,9 @@ local function PurchaseWeapon(source, weaponHash)
 
     dbMoney.RemovePlayerMoney(src, weaponInfo.price)
     GiveWeapon(src, weaponHash)
-    elib.notify(src, {
-        title = elib.locale('weapon_shop.title'),
-        description = elib.locale('weapon_shop.purchased', weaponInfo.label, weaponInfo.price),
+    lib.notify(src, {
+        title = lib.locale('weapon_shop.title'),
+        description = lib.locale('weapon_shop.purchased', weaponInfo.label, weaponInfo.price),
         type = 'success',
     })
     return true
@@ -141,9 +142,9 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
 
     local currentMoney = dbMoney.GetPlayerMoney(src)
     if not currentMoney or currentMoney < price then
-        elib.notify(src, {
-            title = elib.locale('weapon_attachments.notify_title'),
-            description = elib.locale('weapon_attachments.not_enough_money'),
+        lib.notify(src, {
+            title = lib.locale('weapon_attachments.notify_title'),
+            description = lib.locale('weapon_attachments.not_enough_money'),
             type = 'error',
         })
         return false
@@ -190,33 +191,33 @@ local function LoadPlayerWeapons(source)
     TriggerClientEvent('pocus_framework:client:receiveWeapons', src, playerWeapons)
 end
 
-elib.callback.register('pocus_framework:purchaseWeapon', function(source, weaponHash)
+lib.callback.register('pocus_framework:purchaseWeapon', function(source, weaponHash)
     return PurchaseWeapon(source, weaponHash)
 end)
 
-elib.callback.register('pocus_framework:updateWeaponAttachments', function(source, weaponHash, attachments)
+lib.callback.register('pocus_framework:updateWeaponAttachments', function(source, weaponHash, attachments)
     return UpdateWeaponAttachments(source, weaponHash, attachments)
 end)
 
-elib.callback.register('pocus_framework:purchaseAttachment', function(source, weaponHash, attachmentType, attachmentHash)
+lib.callback.register('pocus_framework:purchaseAttachment', function(source, weaponHash, attachmentType, attachmentHash)
     return PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash)
 end)
 
-elib.addCommand('giveweapon', {
-    help = elib.locale('commands.giveweapon.help'),
+lib.addCommand('giveweapon', {
+    help = lib.locale('commands.giveweapon.help'),
     params = {
         {
             name = 'target',
             type = 'playerId',
-            help = elib.locale('commands.giveweapon.target_help'),
+            help = lib.locale('commands.giveweapon.target_help'),
         },
         {
             name = 'weapon',
             type = 'string',
-            help = elib.locale('commands.giveweapon.weapon_help'),
+            help = lib.locale('commands.giveweapon.weapon_help'),
         },
     },
-    restricted = 'group.admin',
+    restricted = true,
 }, function(_, args)
     local target = args.target
     local weapon = args.weapon
@@ -225,10 +226,11 @@ elib.addCommand('giveweapon', {
     GiveWeapon(target, weapon)
 end)
 
-RegisterNetEvent('pocus_framework:server:playerSpawned', function(hasCustomLoadout)
+RegisterNetEvent('pocus_framework:server:playerSpawned', function()
     if GetInvokingResource() then return end
-    if hasCustomLoadout then return end
-    LoadPlayerWeapons(source)
+    local src = source
+    if games.getFromPlayer(src) then return end
+    LoadPlayerWeapons(src)
 end)
 
 AddEventHandler('onResourceStart', function(resourceName)

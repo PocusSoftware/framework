@@ -1,14 +1,14 @@
-local games = elib.require('server.gamemodes.games')
+local games = require('server.gamemodes.games')
 
 local NOOP <const> = function() end
 
----@class PocusGameModeEvents
+---@class GameModeEvents
 local events = {
     ---@type fun(gameId: integer)
     gameStarted = NOOP,
     ---@type fun(gameId: integer, player: string)
     playerJoined = NOOP,
-    ---@type fun(gameId: integer, player: string, killer: string?)
+    ---@type fun(gameId: integer, player: string, killer: string?, weapon: number?)
     playerDied = NOOP,
     ---@type fun(gameId: integer, player: string)
     playerLeft = NOOP,
@@ -20,29 +20,29 @@ local events = {
     matchEnded = NOOP,
 }
 
----@class PocusRoundConfig
+---@class RoundConfig
 ---@field count integer
 ---@field duration integer ms
 
----@class PocusGameModeData
+---@class GameModeData
 ---@field id string
 ---@field label string
 ---@field requiredPlayers integer
 ---@field maxPlayers integer?
 ---@field locked boolean?
----@field spawnPoints PocusSpawnPoints?
+---@field spawnPoints SpawnPoints?
 ---@field loadout string[]?
----@field rounds PocusRoundConfig?
----@field events PocusGameModeEvents?
+---@field rounds RoundConfig?
+---@field events GameModeEvents?
 ---@field noCrits boolean? Normalizes headshot damage down to bodyshot damage (no crit bonus).
 ---@field headshotOnly boolean? Ignores non-headshot damage entirely (no health loss, no kills).
 
----@class PocusGameMode : PocusGameModeData
+---@class GameMode : GameModeData
 ---@field maxPlayers integer
 ---@field locked boolean
 ---@field noCrits boolean
 ---@field headshotOnly boolean
----@field gameIds PocusGame[]
+---@field gameIds integer[]
 ---@field queue { [integer]: string, [string]: integer }
 local gamemodeApi = {}
 
@@ -90,14 +90,14 @@ function gamemodeApi:getPlayers()
     return gamePlayers
 end
 
----@type table<string, PocusGameMode>
+---@type table<string, GameMode>
 local gamemodes = {}
 ---@type table<string, string>
 local playerToQueue = {}
 ---@type table<string, string[]>
 local resourceToGamemodes = {}
 
----@param data PocusGameModeData
+---@param data GameModeData
 local function register(data)
     local id = data.id
     gamemodes[id] = setmetatable({
@@ -174,6 +174,12 @@ local function join(id, player)
     end
 end
 
+---@param id string
+---@return GameMode?
+local function getMode(id)
+    return gamemodes[id]
+end
+
 ---@param player unknown
 local function leave(player)
     player = tostring(player)
@@ -193,6 +199,10 @@ local function leave(player)
     games.leave(player)
 end
 
+AddEventHandler('playerDropped', function()
+    leave(source)
+end)
+
 AddEventHandler('onResourceStop', function(resource)
     local resourceGamemodes = resourceToGamemodes[resource]
     if resourceGamemodes == nil then
@@ -209,4 +219,5 @@ return {
     register = register,
     join = join,
     leave = leave,
+    getMode = getMode,
 }

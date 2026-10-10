@@ -1,3 +1,5 @@
+local functions = require('server.database.functions')
+
 ---@type table<string, table>
 local cache = {}
 
@@ -16,7 +18,7 @@ end
 local function setWeapons(license, weapons)
     cache[license] = weapons
     SetResourceKvpNoSync('weapons:' .. license, json.encode(weapons))
-    FlushResourceKvp()
+    functions.scheduleFlush()
 end
 
 ---@param license string

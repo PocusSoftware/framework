@@ -1,23 +1,23 @@
-local config = elib.require('shared.config')
-local buckets = elib.require('server.gamemodes.buckets')
-local spawns = elib.require('server.gamemodes.spawns')
+local config = require('shared.config')
+local buckets = require('server.gamemodes.buckets')
+local spawns = require('server.gamemodes.spawns')
 
----@class PocusGame
+---@class Game
 ---@field id integer
----@field mode PocusGameMode
+---@field mode GameMode
 ---@field bucket integer
 ---@field players string[]
 ---@field spawnIndex table<string, integer>
 ---@field round integer?
 ---@field roundToken integer?
 ---@field deathHandledForRound integer?
----@field pendingDeath { round: integer, victim: string, killer: string? }?
+---@field pendingDeath { round: integer, victim: string, killer: string?, weapon: number? }?
 local gameApi = {}
 
 local nextGameId = 0
----@type table<integer, PocusGame>
+---@type table<integer, Game>
 local games = {}
----@type table<string, PocusGame>
+---@type table<string, Game>
 local playerToGame = {}
 
 ---@param player unknown
@@ -26,21 +26,26 @@ local function getFromPlayer(player)
     player = tostring(player)
 
     local game = playerToGame[player]
-    return game and game.id or nil
+    return game?.id
+end
+
+---@return boolean
+local function hasPlayersInGames()
+    return next(playerToGame) ~= nil
 end
 
 ---@param id integer
 ---@return string[]?
 local function getPlayers(id)
     local game = games[id]
-    return game and game.players or nil
+    return game?.players
 end
 
 ---@param id integer
----@return PocusGameMode?
+---@return GameMode?
 local function getMode(id)
     local game = games[id]
-    return game and game.mode or nil
+    return game?.mode
 end
 
 local DEATH_RESOLVE_DELAY <const> = 300
@@ -48,7 +53,7 @@ local DEATH_RESOLVE_DELAY <const> = 300
 ---@param id integer
 local function resolveDeath(id)
     local game = games[id]
-    local pending = game and game.pendingDeath
+    local pending = game?.pendingDeath
     if game == nil or pending == nil then
         return
     end
@@ -56,12 +61,13 @@ local function resolveDeath(id)
     game.pendingDeath = nil
     game.deathHandledForRound = pending.round
 
-    game.mode.events.playerDied(id, pending.victim, pending.killer)
+    game.mode.events.playerDied(id, pending.victim, pending.killer, pending.weapon)
 end
 
 ---@param victim unknown
 ---@param killer unknown
-local function reportDeath(victim, killer)
+---@param weapon number?
+local function reportDeath(victim, killer, weapon)
     victim = tostring(victim)
     killer = killer and tostring(killer) or nil
 
@@ -71,7 +77,7 @@ local function reportDeath(victim, killer)
     end
 
     if game.round == nil then
-        game.mode.events.playerDied(game.id, victim, killer)
+        game.mode.events.playerDied(game.id, victim, killer, weapon)
         return
     end
 
@@ -83,28 +89,53 @@ local function reportDeath(victim, killer)
     if pending ~= nil and pending.round == game.round then
         if killer ~= nil then
             pending.killer = killer
+            pending.weapon = weapon
         end
         return
     end
 
-    game.pendingDeath = { round = game.round, victim = victim, killer = killer }
+    game.pendingDeath = { round = game.round, victim = victim, killer = killer, weapon = weapon }
 
     SetTimeout(DEATH_RESOLVE_DELAY, function()
         resolveDeath(game.id)
     end)
 end
 
----@param game PocusGame
+---@param game Game
 ---@param player string
-local function spawnPlayer(game, player)
+---@param loadoutOverride string[]?
+local function spawnPlayer(game, player, loadoutOverride)
     local coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
     if coords ~= nil then
         TriggerClientEvent('pocus_framework:client:spawn', player, {
             coords = coords,
-            loadout = game.mode.loadout,
+            loadout = loadoutOverride or game.mode.loadout,
             showCountdown = game.mode.rounds ~= nil,
             noCrits = game.mode.noCrits,
         })
+    end
+end
+
+---@param id integer
+---@param player unknown
+---@param loadoutOverride string[]?
+local function respawn(id, player, loadoutOverride)
+    local game = games[id]
+    if game == nil then
+        return
+    end
+
+    spawnPlayer(game, tostring(player), loadoutOverride)
+end
+
+---@param bucket integer
+local function sweepBucketObjects(bucket)
+    local objects = GetAllObjects()
+    for i = 1, #objects do
+        local obj = objects[i]
+        if GetEntityRoutingBucket(obj) == bucket then
+            DeleteEntity(obj)
+        end
     end
 end
 
@@ -147,6 +178,7 @@ function endRound(id)
     end
 
     game.mode.events.roundEnded(id, game.round)
+    sweepBucketObjects(game.bucket)
 
     if game.round >= game.mode.rounds.count then
         game.mode.events.matchEnded(id)
@@ -156,7 +188,7 @@ function endRound(id)
     startRound(id)
 end
 
----@param gamemode PocusGameMode
+---@param gamemode GameMode
 ---@return integer
 local function create(gamemode)
     nextGameId += 1
@@ -234,11 +266,13 @@ end
 
 return {
     getFromPlayer = getFromPlayer,
+    hasPlayersInGames = hasPlayersInGames,
     getPlayers = getPlayers,
     getMode = getMode,
     create = create,
     join = join,
     leave = leave,
+    respawn = respawn,
     endRound = endRound,
     reportDeath = reportDeath,
 }

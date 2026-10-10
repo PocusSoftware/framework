@@ -1,13 +1,13 @@
-local modes = elib.require('server.gamemodes.modes')
-local games = elib.require('server.gamemodes.games')
+local modes = require('server.gamemodes.modes')
+local games = require('server.gamemodes.games')
 
-elib.addCommand('join', {
-    help = elib.locale('commands.join.help'),
+lib.addCommand('join', {
+    help = lib.locale('commands.join.help'),
     params = {
         {
             name = 'gamemode',
             type = 'string',
-            help = elib.locale('commands.join.gamemode_help'),
+            help = lib.locale('commands.join.gamemode_help'),
         },
     },
 }, function(source, args)
@@ -17,8 +17,8 @@ elib.addCommand('join', {
     modes.join(args.gamemode, source)
 end)
 
-elib.addCommand('leave', {
-    help = elib.locale('commands.leave.help'),
+lib.addCommand('leave', {
+    help = lib.locale('commands.leave.help'),
 }, function(source)
     print(('player %s wants to leave gamemode'):format(source))
 

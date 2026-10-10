@@ -23,7 +23,50 @@
             "help": "Join a gamemode queue",
             "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, headshot, bodyshot)"
         },
-        "leave": { "help": "Leave your current gamemode" }
+        "leave": { "help": "Leave your current gamemode" },
+        "radio": {
+            "help": "Tune into a radio frequency, or leave it with no argument",
+            "frequency_help": "Frequency to tune into"
+        },
+        "mute": {
+            "help": "Toggle voice mute for a player",
+            "target_help": "Target player's server id"
+        },
+        "crewcreate": {
+            "help": "Create a new crew",
+            "name_help": "Crew name",
+            "visibility_help": "public or private"
+        },
+        "crewinvite": {
+            "help": "Invite a player to your crew",
+            "target_help": "Target player's server id"
+        },
+        "crewacceptinvite": { "help": "Accept a pending crew invite" },
+        "crewjoin": {
+            "help": "Join a public crew",
+            "name_help": "Crew name"
+        },
+        "crewkick": {
+            "help": "Kick a player from your crew",
+            "target_help": "Target player's server id"
+        },
+        "crewleave": { "help": "Leave your current crew" },
+        "crewinfo": { "help": "View your crew's info" },
+        "crewlist": { "help": "List public crews" },
+        "crewchallenge": {
+            "help": "Challenge another crew to a 5v5 Crew Fight",
+            "name_help": "Target crew name"
+        },
+        "crewacceptchallenge": { "help": "Accept a pending Crew Fight challenge" }
+    },
+
+    "voice": {
+        "radio_off": "Radio off",
+        "radio_tuned": "Tuned to %d",
+        "muted_admin": "Muted player %d",
+        "unmuted_admin": "Unmuted player %d",
+        "muted_target": "You have been muted",
+        "unmuted_target": "You have been unmuted"
     },
 
     "keybinds": {
@@ -32,7 +75,8 @@
         "health": "Use Medkit",
         "armour": "Use Armour",
         "weaponshop": "Open Weapon Shop",
-        "clothing": "Open Clothing Menu"
+        "clothing": "Open Clothing Menu",
+        "progress_cancel": "Cancel current action"
     },
 
     "clothing": {
@@ -157,6 +201,89 @@
     "doubles": {
         "match_ended_title": "Match Ended",
         "match_ended": "A player left the match."
+    },
+
+    "crewfight": {
+        "match_ended_title": "Match Ended",
+        "match_ended": "A player left the Crew Fight match."
+    },
+
+    "gungame": {
+        "weapon_upgraded_title": "Weapon Upgraded",
+        "weapon_upgraded": "You upgraded to the %s!",
+        "won_title": "Gun Game Won!",
+        "won": "You reached the final weapon and won!",
+        "match_ended_title": "Match Ended",
+        "match_ended": "The Gun Game match has ended."
+    },
+
+    "crew": {
+        "created_title": "Crew Created",
+        "created": "Crew \"%s\" created.",
+        "already_in_crew_title": "Already in a Crew",
+        "already_in_crew": "You're already in a crew. Leave it first.",
+        "invalid_name_title": "Invalid Name",
+        "invalid_name": "Crew names must be 3-20 characters (letters and numbers, no spaces).",
+        "name_taken_title": "Name Taken",
+        "name_taken": "A crew with that name already exists.",
+        "invalid_visibility_title": "Invalid Visibility",
+        "invalid_visibility": "Visibility must be \"public\" or \"private\".",
+        "not_in_crew_title": "No Crew",
+        "not_in_crew": "You're not in a crew.",
+        "not_owner_title": "Not the Owner",
+        "not_owner": "Only the crew owner can do that.",
+        "crew_full_title": "Crew Full",
+        "crew_full": "That crew already has %d members.",
+        "target_in_crew_title": "Already in a Crew",
+        "target_in_crew": "That player is already in a crew.",
+        "invited_title": "Invite Sent",
+        "invited": "Invited player %d to your crew.",
+        "invite_received_title": "Crew Invite",
+        "invite_received": "You've been invited to join \"%s\". Use /crewacceptinvite to join.",
+        "no_invite_title": "No Invite",
+        "no_invite": "You don't have a pending crew invite.",
+        "joined_title": "Joined Crew",
+        "joined": "You joined \"%s\".",
+        "crew_not_found_title": "Crew Not Found",
+        "crew_not_found": "No crew found with that name.",
+        "crew_not_public_title": "Crew Not Public",
+        "crew_not_public": "That crew is private.",
+        "not_member_title": "Not a Member",
+        "not_member": "That player isn't in your crew.",
+        "cant_kick_self_title": "Can't Kick Yourself",
+        "cant_kick_self": "Use /crewleave to leave your own crew.",
+        "kicked_title": "Kicked",
+        "kicked": "You kicked player %d from the crew.",
+        "kicked_target_title": "Removed From Crew",
+        "kicked_target": "You were removed from \"%s\".",
+        "left_title": "Left Crew",
+        "left": "You left \"%s\".",
+        "disbanded_title": "Crew Disbanded",
+        "disbanded": "\"%s\" was disbanded.",
+        "promoted_title": "Crew Owner",
+        "promoted": "You are now the owner of \"%s\".",
+        "info_title": "Crew Info",
+        "info": "%s (%s) - %d/%d members, owner: %d",
+        "list_entry": "%s - %d/%d members",
+        "list_title": "Public Crews",
+        "list_empty": "No public crews found.",
+        "not_enough_members_title": "Not Enough Members",
+        "not_enough_members": "Your crew needs %d members to start a Crew Fight.",
+        "target_not_enough_members": "That crew needs %d members to start a Crew Fight.",
+        "same_crew_title": "Invalid Challenge",
+        "same_crew": "You can't challenge your own crew.",
+        "challenge_sent_title": "Challenge Sent",
+        "challenge_sent": "Challenge sent to \"%s\".",
+        "challenge_received_title": "Crew Fight Challenge",
+        "challenge_received": "\"%s\" has challenged your crew to a Crew Fight! Use /crewacceptchallenge to accept.",
+        "no_challenge_title": "No Challenge",
+        "no_challenge": "Your crew has no pending challenge.",
+        "challenge_expired_title": "Challenge Expired",
+        "challenge_expired": "That challenge has expired.",
+        "not_enough_online_title": "Not Enough Players Online",
+        "not_enough_online": "Both crews need %d online members to start.",
+        "match_starting_title": "Crew Fight",
+        "match_starting": "The Crew Fight is starting!"
     },
 
     "events": {

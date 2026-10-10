@@ -1,24 +1,10 @@
 {
-  "editor.defaultFormatter": "sumneko.lua",
+  "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
   "files.insertFinalNewline": true,
-  "Lua.diagnostics.disable": [
-    "undefined-global",
-    "err-nonstandard-symbol",
-    "unknown-symbol"
-  ],
+  "svelte.enable-ts-plugin": true,
   "[lua]": {
-    "editor.defaultFormatter": "sumneko.lua",
-    "editor.formatOnSaveMode": "file"
-  },
-  "[sql]": {
-    "editor.defaultFormatter": "inferrinizzard.prettier-sql-vscode"
-  },
-  "[jsonc]": {
-    "editor.defaultFormatter": "vscode.json-language-features"
-  },
-  "stylua.targetReleaseVersion": "latest",
-  "[xml]": {
-    "editor.defaultFormatter": "redhat.vscode-xml"
+    "editor.defaultFormatter": "sumneko.lua"
   }
 }

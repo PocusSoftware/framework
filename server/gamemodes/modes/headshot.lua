@@ -1,5 +1,5 @@
-local modes = elib.require('server.gamemodes.modes')
-local config = elib.require('shared.config')
+local modes = require('server.gamemodes.modes')
+local config = require('shared.config')
 
 modes.register({
     id = 'headshot',

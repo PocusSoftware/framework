@@ -1,3 +1,18 @@
+local FlushResourceKvp = FlushResourceKvp
+local SetTimeout = SetTimeout
+
+local flushScheduled = false
+
+local function scheduleFlush()
+    if flushScheduled then return end
+    flushScheduled = true
+
+    SetTimeout(0, function()
+        flushScheduled = false
+        FlushResourceKvp()
+    end)
+end
+
 ---@param prefix string
 ---@param callback fun(key: string, data: table)
 local function iterateKvp(prefix, callback)
@@ -90,6 +105,7 @@ local function GetSourceFromPermanentId(id)
 end
 
 return {
+    scheduleFlush = scheduleFlush,
     iterateKvp = iterateKvp,
     CreatePermanentId = CreatePermanentId,
     GetPermanentId = GetPermanentId,

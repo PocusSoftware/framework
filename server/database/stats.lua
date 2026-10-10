@@ -1,7 +1,41 @@
-local functions = elib.require('server.database.functions')
+local functions = require('server.database.functions')
+
+local GetResourceKvpString = GetResourceKvpString
+local SetResourceKvpNoSync = SetResourceKvpNoSync
+local FlushResourceKvp = FlushResourceKvp
+local SetTimeout = SetTimeout
+local json_encode = json.encode
+local json_decode = json.decode
 
 ---@type table<string, table>
 local cache = {}
+
+---@type table<string, true>
+local unsaved = {}
+local writeScheduled = false
+
+local changed = true
+
+---@param license string
+---@param data table
+local function writeRecord(license, data)
+    SetResourceKvpNoSync('stats:' .. license, json_encode(data))
+end
+
+local function writeUnsaved()
+    writeScheduled = false
+
+    for license in pairs(unsaved) do
+        local data = cache[license]
+        if data then
+            writeRecord(license, data)
+        end
+        unsaved[license] = nil
+    end
+
+    changed = true
+    functions.scheduleFlush()
+end
 
 ---@param license string
 ---@param playerName? string
@@ -9,7 +43,7 @@ local cache = {}
 local function getStats(license, playerName)
     if not cache[license] then
         local raw = GetResourceKvpString('stats:' .. license)
-        cache[license] = raw and json.decode(raw) or {
+        cache[license] = raw and json_decode(raw) or {
             name = playerName or 'Unknown',
             kills = 0,
             deaths = 0,
@@ -32,23 +66,29 @@ local function createStats(license, playerName)
         money = 2000,
         xp = 0,
     }
-    SetResourceKvpNoSync('stats:' .. license, json.encode(cache[license]))
+    writeRecord(license, cache[license])
+    changed = true
     FlushResourceKvp()
 end
 
 ---@param license string
 local function saveStats(license)
-    if cache[license] then
-        SetResourceKvpNoSync('stats:' .. license, json.encode(cache[license]))
-        FlushResourceKvp()
-    end
+    if not cache[license] then return end
+
+    unsaved[license] = true
+
+    if writeScheduled then return end
+    writeScheduled = true
+    SetTimeout(0, writeUnsaved)
 end
 
 ---@param license string
 local function unloadStats(license)
     if cache[license] then
-        SetResourceKvpNoSync('stats:' .. license, json.encode(cache[license]))
+        writeRecord(license, cache[license])
+        changed = true
     end
+    unsaved[license] = nil
     cache[license] = nil
 end
 
@@ -74,17 +114,25 @@ end
 ---@field createStats fun(license: string, playerName: string)
 ---@field saveStats fun(license: string)
 ---@field forEach fun(callback: fun(key: string, data: table))
+---@field takeChanged fun(): boolean
 
 ---@param callback fun(key: string, data: table)
 local function forEach(callback)
     functions.iterateKvp('stats:', callback)
 end
 
+---@return boolean
+local function takeChanged()
+    local result = changed
+    changed = false
+    return result
+end
+
 ---@param source string
 local function AddPlayerDeath(source)
     local license = GetLicense(source)
     if not license then return end
-    local data = getStats(license, GetPlayerName(source))
+    local data = cache[license] or getStats(license, GetPlayerName(source))
     data.deaths = (data.deaths or 0) + 1
     saveStats(license)
 end
@@ -93,7 +141,7 @@ end
 local function AddPlayerKill(source)
     local license = GetLicense(source)
     if not license then return end
-    local data = getStats(license, GetPlayerName(source))
+    local data = cache[license] or getStats(license, GetPlayerName(source))
     data.kills = (data.kills or 0) + 1
     saveStats(license)
 end
@@ -103,7 +151,7 @@ end
 local function GetPlayerStats(source)
     local license = GetLicense(source)
     if not license then return { identifier = '', name = 'Unknown', kills = 0, deaths = 0 } end
-    local data = getStats(license, GetPlayerName(source))
+    local data = cache[license] or getStats(license, GetPlayerName(source))
     return {
         identifier = license,
         name = data.name or GetPlayerName(source) or 'Unknown',
@@ -121,5 +169,6 @@ return {
     createStats = createStats,
     saveStats = saveStats,
     forEach = forEach,
+    takeChanged = takeChanged,
     OnPlayerDropped = OnPlayerDropped,
 }

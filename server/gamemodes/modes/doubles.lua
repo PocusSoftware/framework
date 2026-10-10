@@ -1,5 +1,6 @@
-local modes = elib.require('server.gamemodes.modes')
-local games = elib.require('server.gamemodes.games')
+local modes = require('server.gamemodes.modes')
+local games = require('server.gamemodes.games')
+local config = require('shared.config')
 
 modes.register({
     id = 'doubles',
@@ -7,8 +8,8 @@ modes.register({
     requiredPlayers = 4,
     locked = true,
     spawnPoints = {
-        { vector4(942.6111, -3075.3169, 341.2969, 308.1449), vector4(942.6111, -3075.3169, 341.2969, 308.1449) },
-        { vector4(942.6111, -3075.3169, 341.2969, 308.1449), vector4(942.6111, -3075.3169, 341.2969, 308.1449) },
+        config.Arenas.doubles.teamA,
+        config.Arenas.doubles.teamB,
     },
     events = {
         playerLeft = function(gameId)
@@ -19,7 +20,7 @@ modes.register({
 
             for i = 1, #players do
                 local remaining = players[i]
-                elib.notify(remaining, { title = elib.locale('doubles.match_ended_title'), description = elib.locale('doubles.match_ended'), type = 'error' })
+                lib.notify(remaining, { title = lib.locale('doubles.match_ended_title'), description = lib.locale('doubles.match_ended'), type = 'error' })
                 games.leave(remaining)
             end
         end,

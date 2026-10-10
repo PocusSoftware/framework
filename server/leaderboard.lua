@@ -1,14 +1,13 @@
-local dbLeaderboard = elib.require('server.database.leaderboard')
+local dbLeaderboard = require('server.database.leaderboard')
+local config = require('server.config')
 
-local UPDATE_INTERVAL <const> = 30000
+local UPDATE_INTERVAL <const> = config.Leaderboard.updateInterval * 1000
 
 local function updateLeaderboards()
-    GlobalState:set('leaderboards', {
-        kills = dbLeaderboard.GetTopKills(),
-        deaths = dbLeaderboard.GetTopDeaths(),
-    }, true)
-end
+    if not dbLeaderboard.TakeChanged() then return end
 
+    GlobalState:set('leaderboards', dbLeaderboard.GetLeaderboards(), true)
+end
 
 local function pollLeaderboards()
     while true do
@@ -17,9 +16,5 @@ local function pollLeaderboards()
     end
 end
 
+updateLeaderboards()
 CreateThread(pollLeaderboards)
-
-AddEventHandler('onResourceStart', function(resourceName)
-    if GetCurrentResourceName() ~= resourceName then return end
-    updateLeaderboards()
-end)

@@ -1,14 +1,14 @@
 local CreateThread = CreateThread
 local GetPlayerServerId = GetPlayerServerId
 local GetSelectedPedWeapon = GetSelectedPedWeapon
+local NetworkIsSessionStarted = NetworkIsSessionStarted
 local PlayerId = PlayerId
 local PlayerPedId = PlayerPedId
 local Wait = Wait
 local tostring = tostring
 
-local elib = _G.elib
-local resourceName = elib.resourceName
-local isServer = elib.isServer
+local lib = _G.lib
+local resourceName, isServer in lib
 local cacheListeners = {}
 
 local function emitCacheChange(key, value, oldValue)
@@ -33,9 +33,9 @@ if isServer then
         resource = resourceName,
     }
 
-    elib.cache = cache
+    lib.cache = cache
 
-    function elib.onCache(key)
+    function lib.onCache(key)
         error(('onCache is not available on the server (key=%s)'):format(tostring(key)), 2)
     end
 else
@@ -51,9 +51,9 @@ else
     }
 
     cache.weapon = getSelectedWeapon(cache.ped)
-    elib.cache = cache
+    lib.cache = cache
 
-    function elib.onCache(key, handler)
+    function lib.onCache(key, handler)
         if not cacheListeners[key] then
             cacheListeners[key] = {}
         end
@@ -62,15 +62,15 @@ else
         return handler
     end
 
+    function lib.cache.set(key, value)
+        setCacheValue(cache, key, value)
+    end
+
     local function trackCacheState()
         while true do
-            local playerId = PlayerId()
             local ped = PlayerPedId()
-            local serverId = GetPlayerServerId(playerId)
             local weapon = getSelectedWeapon(ped)
 
-            setCacheValue(cache, 'playerId', playerId)
-            setCacheValue(cache, 'serverId', serverId)
             setCacheValue(cache, 'ped', ped)
             setCacheValue(cache, 'weapon', weapon)
 
@@ -79,4 +79,12 @@ else
     end
 
     CreateThread(trackCacheState)
+
+    CreateThread(function()
+        while not NetworkIsSessionStarted() do
+            Wait(500)
+        end
+
+        setCacheValue(cache, 'serverId', GetPlayerServerId(PlayerId()))
+    end)
 end

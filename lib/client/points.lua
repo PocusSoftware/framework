@@ -1,11 +1,11 @@
 local CreateThread = CreateThread
 local GetEntityCoords = GetEntityCoords
 local Wait = Wait
-local PlayerPedId = PlayerPedId
 local pairs = pairs
 local type = type
+local sqrt = math.sqrt
 
-local elib = _G.elib
+local lib = _G.lib
 
 ---@class PointProperties
 ---@field coords vector3
@@ -26,9 +26,6 @@ local elib = _G.elib
 
 ---@type table<number, CPoint>
 local points = {}
-
--- monotonic id counter: O(1) and collision-free across remove/re-add, unlike
--- `#points + 1` which is O(n) on a sparse table and can reuse a live id.
 local pointId = 0
 
 ---@type CPoint?
@@ -46,7 +43,7 @@ local function startNearby()
         while nearbyCount > 0 do
             for i = 1, nearbyCount do
                 local point = nearbyList[i]
-                if point and point.nearby then
+                if point?.nearby then
                     point:nearby()
                 end
             end
@@ -57,7 +54,7 @@ local function startNearby()
 end
 
 local function removePoint(self)
-    if closestPoint and closestPoint.id == self.id then
+    if closestPoint?.id == self.id then
         closestPoint = nil
     end
     points[self.id] = nil
@@ -75,66 +72,74 @@ end
 
 CreateThread(function()
     while true do
-        local ped = PlayerPedId()
-        if ped and ped ~= 0 then
-            local coords = GetEntityCoords(ped)
-            local px, py, pz = coords.x, coords.y, coords.z
+        if next(points) then
+            local ped = lib.cache.ped
+            if ped and ped ~= 0 then
+                local coords = GetEntityCoords(ped)
+                local px, py, pz = coords.x, coords.y, coords.z
 
-            closestPoint = nil
-            local nextCount = 0
-            local newClosest
+                closestPoint = nil
+                local nextCount = 0
+                local newClosest
 
-            for _, point in pairs(points) do
-                local pc = point.coords
-                local dx = px - pc.x
-                local dy = py - pc.y
-                local dz = pz - pc.z
-                local dist2 = dx * dx + dy * dy + dz * dz
+                for _, point in pairs(points) do
+                    local pc = point.coords
+                    local dx = px - pc.x
+                    local dy = py - pc.y
+                    local dz = pz - pc.z
+                    local dist2 = dx * dx + dy * dy + dz * dz
 
-                if dist2 <= point.radius2 then
-                    local dist = math.sqrt(dist2)
-                    point.currentDistance = dist
-                    nextCount = nextCount + 1
-                    nearbyList[nextCount] = point
+                    if dist2 <= point.radius2 then
+                        local dist = sqrt(dist2)
+                        point.currentDistance = dist
+                        nextCount += 1
+                        nearbyList[nextCount] = point
 
-                    if not newClosest or dist < newClosest.currentDistance then
-                        if newClosest then newClosest.isClosest = nil end
-                        point.isClosest = true
-                        newClosest = point
+                        if not newClosest or dist < newClosest.currentDistance then
+                            if newClosest then newClosest.isClosest = nil end
+                            point.isClosest = true
+                            newClosest = point
+                        end
+
+                        if not point.inside then
+                            point.inside = true
+                            if point.onEnter then point:onEnter() end
+                        end
+                    elseif point.inside then
+                        if point.onExit then point:onExit() end
+                        point.inside = nil
+                        point.currentDistance = nil
                     end
+                end
 
-                    if not point.inside then
-                        point.inside = true
-                        if point.onEnter then point:onEnter() end
-                    end
-                elseif point.inside then
-                    if point.onExit then point:onExit() end
-                    point.inside = nil
-                    point.currentDistance = nil
+                for i = nextCount + 1, nearbyCount do
+                    nearbyList[i] = nil
+                end
+                nearbyCount = nextCount
+                closestPoint = newClosest
+
+                if nearbyCount > 0 then
+                    startNearby()
                 end
             end
-
-            for i = nextCount + 1, nearbyCount do
+        elseif nearbyCount > 0 then
+            for i = 1, nearbyCount do
                 nearbyList[i] = nil
             end
-            nearbyCount = nextCount
-            closestPoint = newClosest
-
-            if nearbyCount > 0 then
-                startNearby()
-            end
+            nearbyCount = 0
+            closestPoint = nil
         end
 
         Wait(300)
     end
 end)
 
-elib.points = {}
+lib.points = {}
 
 ---@overload fun(data: PointProperties): CPoint
 ---@overload fun(coords: vector3, distance: number, data?: PointProperties): CPoint
 ---@return CPoint
-function elib.points.new(...)
+function lib.points.new(...)
     local args = { ... }
     local self
 
@@ -146,9 +151,7 @@ function elib.points.new(...)
             distance = args[2],
         }
         if args[3] then
-            for k, v in pairs(args[3]) do
-                self[k] = v
-            end
+            table.clone(args[3], self)
         end
     end
 
@@ -165,7 +168,7 @@ function elib.points.new(...)
 end
 
 ---@return table<number, CPoint>
-function elib.points.getAllPoints() return points end
+function lib.points.getAllPoints() return points end
 
 ---@return CPoint?
-function elib.points.getClosestPoint() return closestPoint end
+function lib.points.getClosestPoint() return closestPoint end

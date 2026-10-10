@@ -1,8 +1,7 @@
 local RegisterCommand = RegisterCommand
 local type = type
 
-if elib.isServer then
-    local IsPlayerAceAllowed = IsPlayerAceAllowed
+if lib.isServer then
     local DoesPlayerExist = DoesPlayerExist
     local tonumber = tonumber
     local table_concat = table.concat
@@ -17,26 +16,6 @@ if elib.isServer then
     ---@field help? string
     ---@field restricted? boolean|string|string[]
     ---@field params? CommandParam[]
-
-    ---@param source integer
-    ---@param restricted boolean|string|string[]|nil
-    ---@return boolean
-    local function isAllowed(source, restricted)
-        if not restricted or type(restricted) == 'boolean' then return true end
-        if source == 0 then return true end
-
-        if type(restricted) == 'string' then
-            return IsPlayerAceAllowed(tostring(source), restricted)
-        end
-
-        for i = 1, #restricted do
-            if IsPlayerAceAllowed(tostring(source), restricted[i]) then
-                return true
-            end
-        end
-
-        return false
-    end
 
     ---@param params CommandParam[]
     ---@param rawArgs string[]
@@ -81,7 +60,7 @@ if elib.isServer then
     ---@param commandName string|string[]
     ---@param properties CommandProperties|false|fun(source: integer, args: table, raw: string)
     ---@param cb? fun(source: integer, args: table, raw: string)
-    function elib.addCommand(commandName, properties, cb)
+    function lib.addCommand(commandName, properties, cb)
         if type(properties) == 'function' then
             cb = properties
             properties = {}
@@ -93,13 +72,9 @@ if elib.isServer then
             type(commandName) == 'string' and commandName or commandName[1]
         ))
 
-        local restricted = properties.restricted
-        local params = properties.params
-        local nativeRestricted = type(restricted) == 'boolean' and restricted or false
+        local restricted, params in properties
 
         local function handler(source, args, raw)
-            if not isAllowed(source, restricted) then return end
-
             if params and #params > 0 then
                 local ok, parsed = parseParams(params, args)
                 if not ok then
@@ -114,16 +89,16 @@ if elib.isServer then
 
         if type(commandName) == 'table' then
             for i = 1, #commandName do
-                RegisterCommand(commandName[i], handler, nativeRestricted)
+                RegisterCommand(commandName[i], handler, restricted or false)
             end
         else
-            RegisterCommand(commandName, handler, nativeRestricted)
+            RegisterCommand(commandName, handler, restricted or false)
         end
     end
 else
     ---@param commandName string
     ---@param cb fun()
-    function elib.addCommand(commandName, cb)
+    function lib.addCommand(commandName, cb)
         assert(type(cb) == 'function', ('addCommand: missing callback for command "%s"'):format(commandName))
         RegisterCommand(commandName, cb, false)
     end

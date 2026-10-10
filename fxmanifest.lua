@@ -1,8 +1,6 @@
 fx_version 'cerulean'
 use_experimental_fxv2_oal 'yes'
-lua54 'yes'
-node_version '22'
-game 'gta5'
+game 'gta5enhanced'
 
 name 'pocus_framework'
 author 'enty@pocus.software'
@@ -18,14 +16,16 @@ shared_scripts {
     'lib/shared/cache.lua',
     'lib/shared/callback.lua',
     'lib/shared/command.lua',
+    'lib/shared/debug.lua',
     'lib/shared/locale.lua',
     'lib/shared/notify.lua',
     'lib/shared/require.lua',
-    'shared/**/*',
-    '@ox_lib/init.lua',
+    'shared/**/*.lua',
 }
 
-files { 'client/**/*', 'locales/*.json' }
+files { 'client/**/*', 'nui/dist/**/*', 'locales/*.json' }
+data_file 'WEAPONINFO_FILE_PATCH' 'client/weapons.meta'
 
-server_scripts { 'lib/server/**/*', 'server/**/*' }
-client_scripts { 'lib/client/**/*', 'client/**/*' }
+server_scripts { 'lib/server/**/*.lua', 'server/**/*.lua' }
+client_scripts { 'lib/client/**/*.lua', 'client/**/*.lua' }
+ui_page 'nui/dist/index.html'

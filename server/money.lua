@@ -1,33 +1,33 @@
-local dbMoney = elib.require('server.database.money')
+local dbMoney = require('server.database.money')
 
-elib.callback.register('pocus_framework:server:getPlayerMoney', function(source)
+lib.callback.register('pocus_framework:server:getPlayerMoney', function(source)
     return dbMoney.GetPlayerMoney(source)
 end)
 
-elib.addCommand('money', {
-    help = elib.locale('commands.money.help'),
+lib.addCommand('money', {
+    help = lib.locale('commands.money.help'),
 }, function(source)
     local money = dbMoney.GetPlayerMoney(source)
-    elib.notify(source, {
-        title = elib.locale('money.title'),
-        description = elib.locale('money.balance', money),
+    lib.notify(source, {
+        title = lib.locale('money.title'),
+        description = lib.locale('money.balance', money),
         type = 'success',
     })
 end)
 
-elib.addCommand('givemoney', {
-    help = elib.locale('commands.givemoney.help'),
-    restricted = 'group.admin',
+lib.addCommand('givemoney', {
+    help = lib.locale('commands.givemoney.help'),
+    restricted = true,
     params = {
         {
             name = 'target',
             type = 'playerId',
-            help = elib.locale('commands.givemoney.target_help'),
+            help = lib.locale('commands.givemoney.target_help'),
         },
         {
             name = 'amount',
             type = 'number',
-            help = elib.locale('commands.givemoney.amount_help'),
+            help = lib.locale('commands.givemoney.amount_help'),
             optional = true,
         },
     },
@@ -39,9 +39,9 @@ elib.addCommand('givemoney', {
         if source == 0 then
             print(('[ERROR] Invalid player ID: %s'):format(target))
         else
-            elib.notify(source, {
-                title = elib.locale('money.error_title'),
-                description = elib.locale('money.invalid_player'),
+            lib.notify(source, {
+                title = lib.locale('money.error_title'),
+                description = lib.locale('money.invalid_player'),
                 type = 'error',
             })
         end
@@ -54,16 +54,16 @@ elib.addCommand('givemoney', {
     if source == 0 then
         print(('[Money] Gave $%s to player %s (now has $%s)'):format(amount, target, money))
     else
-        elib.notify(source, {
-            title = elib.locale('money.given_title'),
-            description = elib.locale('money.given', amount, target, money),
+        lib.notify(source, {
+            title = lib.locale('money.given_title'),
+            description = lib.locale('money.given', amount, target, money),
             type = 'success',
         })
     end
 
-    elib.notify(target, {
-        title = elib.locale('money.received_title'),
-        description = elib.locale('money.received', amount, money),
+    lib.notify(target, {
+        title = lib.locale('money.received_title'),
+        description = lib.locale('money.received', amount, money),
         type = 'success',
     })
 end)

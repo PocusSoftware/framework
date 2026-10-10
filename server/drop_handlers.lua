@@ -1,7 +1,7 @@
-local dbWeapons = elib.require('server.database.weapons')
-local dbStats = elib.require('server.database.stats')
-local dbSkinmenu = elib.require('server.database.skinmenu')
-local dbFunctions = elib.require('server.database.functions')
+local dbWeapons = require('server.database.weapons')
+local dbStats = require('server.database.stats')
+local dbSkinmenu = require('server.database.skinmenu')
+local dbFunctions = require('server.database.functions')
 
 AddEventHandler('playerDropped', function()
     local src = source
@@ -9,4 +9,5 @@ AddEventHandler('playerDropped', function()
     dbStats.OnPlayerDropped(src)
     dbSkinmenu.OnPlayerDropped(src)
     dbFunctions.OnPlayerDropped(src)
+    ClearLicenseCache(src)
 end)

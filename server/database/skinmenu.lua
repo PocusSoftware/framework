@@ -1,3 +1,5 @@
+local functions = require('server.database.functions')
+
 ---@type table<string, table|false>
 local cache = {}
 
@@ -16,7 +18,7 @@ end
 local function setAppearance(license, data)
     cache[license] = data
     SetResourceKvpNoSync('appearance:' .. license, json.encode(data))
-    FlushResourceKvp()
+    functions.scheduleFlush()
 end
 
 ---@param source integer
@@ -40,9 +42,9 @@ local function savePlayerAppearance(source, appearanceData)
 
     setAppearance(identifier, appearanceData)
 
-    elib.notify(source, {
-        title = elib.locale('skinmenu.success_title'),
-        description = elib.locale('skinmenu.success'),
+    lib.notify(source, {
+        title = lib.locale('skinmenu.success_title'),
+        description = lib.locale('skinmenu.success'),
         type = 'success',
     })
 end
