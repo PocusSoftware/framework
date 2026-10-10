@@ -11,7 +11,8 @@ local hitEntities = {}
 ---@type table<integer, { attacker: integer, weapon: integer, time: integer }> last engine-reported hit per victim src, used to corroborate client-reported kills
 local lastHit = {}
 
-local HIT_CORROBORATION_WINDOW: integer <const> = 2000 -- ms
+---@type integer ms
+local HIT_CORROBORATION_WINDOW <const> = 2000
 
 ---@enum PedFlag
 local PED_FLAG = {
