@@ -10,6 +10,8 @@ jobs:
 
       - name: Lint
         uses: Red40-Development/fivem-lua-lint-action@v3
+        with:
+          config_path: .luacheckrc
 
   nui_lint:
     name: NUI - Lint

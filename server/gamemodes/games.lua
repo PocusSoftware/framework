@@ -12,7 +12,7 @@ local spawns = require('server.gamemodes.spawns')
 ---@field roundToken integer?
 ---@field deathHandledForRound integer?
 ---@field pendingDeath { round: integer, victim: string, killer: string?, weapon: number? }?
-local gameApi = {}
+local gameApi = {} -- luacheck: ignore 211 (only anchors the Game class annotation)
 
 local nextGameId = 0
 ---@type table<integer, Game>
