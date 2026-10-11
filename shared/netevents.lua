@@ -1,13 +1,4 @@
---- Names and payload shapes of every pocus_framework net event and server callback.
---- tools/gen_types.lua turns this file into lib/shared/netnames.lua (the lib.SERVER_EVENT,
---- lib.CLIENT_EVENT and lib.CALLBACK enums) and types/netevents.lua (editor types).
----
---- A type is a string: integer, number, string, boolean, vector3, vector4, table, or a
---- union like 'string|number'. A trailing `?` makes it optional. A table of fields
---- instead of a string describes a nested object. `returns` is a LuaLS type used by the
---- editor only. Keep this file plain Lua 5.4.
 return {
-    -- Client to server: lib.emitServer on the client, lib.onServer on the server.
     server = {
         RECOIL_TOGGLED = {
             name = 'pocus_framework:server:recoilToggled',
@@ -31,19 +22,14 @@ return {
         },
         SAVE_APPEARANCE = {
             name = 'pocus_framework:server:saveAppearance',
-            -- Clothing.SanitizeAppearance checks the contents.
             payload = { appearance = 'table' },
         },
-        -- Sent by lib/client/telemetry.lua, which also runs in resources that don't load
-        -- this file, so it repeats the name. tests/telemetry.lua keeps the two in sync.
         CLIENT_ERROR = {
             name = 'pocus_framework:server:clientError',
             payload = { resource = 'string', trace = 'string' },
         },
     },
 
-    -- Server to client: lib.emitClient on the server, lib.onClient on the client.
-    -- Checked when the server sends them, so a bad payload errors on the server console.
     client = {
         SPAWN = {
             name = 'pocus_framework:client:spawn',
@@ -63,7 +49,6 @@ return {
         },
         PLAYER_IDENTIFIED = {
             name = 'pocus_framework:client:playerIdentified',
-            -- serverId comes from `source`, permanentId from KVP (always an integer).
             payload = { serverId = 'number', permanentId = 'integer' },
         },
         PLAYER_REMOVED = {
@@ -108,7 +93,6 @@ return {
         },
     },
 
-    -- Server callbacks: lib.callback.register on the server, .await / .trigger on the client.
     callbacks = {
         GET_PLAYERS = {
             name = 'pocus_framework:server:GetPlayers',
