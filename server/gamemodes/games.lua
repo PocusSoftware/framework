@@ -107,7 +107,7 @@ end
 local function spawnPlayer(game, player, loadoutOverride)
     local coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
     if coords ~= nil then
-        TriggerClientEvent('pocus_framework:client:spawn', player, {
+        lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, {
             coords = coords,
             loadout = loadoutOverride or game.mode.loadout,
             showCountdown = game.mode.rounds ~= nil,
@@ -261,7 +261,7 @@ local function leave(player)
 
     SetPlayerRoutingBucket(player, 0)
     game.mode.events.playerLeft(game.id, player)
-    TriggerClientEvent('pocus_framework:client:spawn', player, { coords = config.Safezone.coords })
+    lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, { coords = config.Safezone.coords })
 end
 
 return {

@@ -5,9 +5,9 @@ local DEATH_RESPAWN_DELAY <const> = ClientConfig.Spawn.deathRespawnDelay
 local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
 local FADE_DURATION <const> = ClientConfig.Spawn.fadeDuration
 local COUNTDOWN_STEP <const> = ClientConfig.Spawn.countdownStep
-local SPAWN_COORDS = Config.Safezone.coords
+local SPAWN_COORDS <const> = Config.Safezone.coords
 --TEMP: make this static to be either male or female model, no config. hmmm maybe a skinmenu rework.
-local SPAWN_MODEL = ClientConfig.Spawn.model
+local SPAWN_MODEL <const> = ClientConfig.Spawn.model
 
 ---@param ped integer
 ---@param shouldFreeze boolean
@@ -176,7 +176,7 @@ local function spawn(opts)
 
     isSpawning = false
 
-    TriggerServerEvent('pocus_framework:server:playerSpawned', loadout ~= nil)
+    lib.emitServer(lib.SERVER_EVENT.PLAYER_SPAWNED, {})
     lib.cache.set('spawned', true)
 end
 
@@ -198,7 +198,7 @@ AddEventHandler('gameEventTriggered', function(event, data)
 
     deathTime = GetGameTimer()
     lib.cache.set('spawned', false)
-    TriggerServerEvent('pocus_framework:server:playerDied')
+    lib.emitServer(lib.SERVER_EVENT.PLAYER_DIED, {})
 
     SetTimeout(DEATH_RESPAWN_DELAY, function()
         if not deathTime then return end
@@ -215,4 +215,4 @@ CreateThread(function()
     spawn({ coords = SPAWN_COORDS })
 end)
 
-RegisterNetEvent('pocus_framework:client:spawn', spawn)
+lib.onClient(lib.CLIENT_EVENT.SPAWN, spawn)

@@ -28,7 +28,7 @@ local ClothingMenuBuilder = {}
 ---@field onSideScroll fun(direction: any, scrollIndex: number)
 ---@field options MenuOption[]
 
-local PROP_CONFIGS = {
+local PROP_CONFIGS <const> = {
     hats = {
         id = 'hats_clothing_menu',
         title = 'Hats',
@@ -61,7 +61,7 @@ local PROP_CONFIGS = {
     },
 }
 
-local COMPONENT_CONFIGS = {
+local COMPONENT_CONFIGS <const> = {
     torso = {
         id = 'torso_clothing_menu',
         title = 'Torso Clothing',

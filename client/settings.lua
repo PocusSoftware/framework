@@ -14,7 +14,7 @@ local radioAnimation = {
     isPlaying = false,
 }
 
-local TIME_OPTIONS = {
+local TIME_OPTIONS <const> = {
     { label = 'Dawn (6:00)', hour = 6, minute = 0 },
     { label = 'Morning (9:00)', hour = 9, minute = 0 },
     { label = 'Noon (12:00)', hour = 12, minute = 0 },
@@ -102,7 +102,7 @@ end)
 
 local function toggleRecoil()
     recoil.enabled = not recoil.enabled
-    TriggerServerEvent('pocus_framework:server:recoilToggled', recoil.enabled)
+    lib.emitServer(lib.SERVER_EVENT.RECOIL_TOGGLED, { enabled = recoil.enabled })
     lib.notify({
         title = lib.locale('settings.recoil.label'),
         description = recoil.enabled and lib.locale('settings.recoil.enabled') or lib.locale('settings.recoil.disabled'),

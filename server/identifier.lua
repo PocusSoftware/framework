@@ -1,4 +1,4 @@
----@type table<string, number>
+---@type table<string, integer>
 local players = {}
 local dbFunctions = require('server.database.functions')
 local dbServer = require('server.database.server')
@@ -28,7 +28,7 @@ AddEventHandler('playerJoining', function()
     end
 
     if permanentId then
-        TriggerClientEvent('pocus_framework:client:playerIdentified', -1, src, permanentId)
+        lib.emitClient(-1, lib.CLIENT_EVENT.PLAYER_IDENTIFIED, { serverId = src, permanentId = permanentId })
     end
 end)
 
@@ -39,11 +39,11 @@ AddEventHandler('playerDropped', function()
         players[license] = nil
     end
 
-    TriggerClientEvent('pocus_framework:client:playerRemoved', -1, src)
+    lib.emitClient(-1, lib.CLIENT_EVENT.PLAYER_REMOVED, { serverId = src })
 end)
 
 ---@param license string|nil
----@return number|false
+---@return integer|false
 function GetPlayerByIdentifier(license)
     if not license then return false end
     return players[license] or false
@@ -69,7 +69,8 @@ AddEventHandler('onResourceStart', function(resourceName)
     for _, player in pairs(GetPlayers()) do
         local license = GetPlayerIdentifierByType(player, 'license')
         if license then
-            players[license] = player
+            -- GetPlayers returns ids as strings; playerJoining stores integers, keep one type.
+            players[license] = tonumber(player) --[[@as integer]]
         end
     end
 end)

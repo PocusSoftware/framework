@@ -7,12 +7,12 @@ local function enablePvP(state)
     NetworkSetFriendlyFireOption(state)
 end
 
-RegisterNetEvent('pocus_framework:client:zoneEntered', function()
+lib.onClient(lib.CLIENT_EVENT.ZONE_ENTERED, function()
     SetEntityAlpha(lib.cache.ped, 100, false)
     enablePvP(false)
 end)
 
-RegisterNetEvent('pocus_framework:client:zoneExited', function()
+lib.onClient(lib.CLIENT_EVENT.ZONE_EXITED, function()
     SetEntityAlpha(lib.cache.ped, 255, false)
     enablePvP(true)
 end)

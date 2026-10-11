@@ -15,7 +15,7 @@ local lastHit = {}
 local HIT_CORROBORATION_WINDOW <const> = 2000
 
 ---@enum PedFlag
-local PED_FLAG = {
+local PED_FLAG <const> = {
     DONT_ACTIVATE_RAGDOLL_FROM_ANY_PED_IMPACT = 89,
     DONT_ACTIVATE_RAGDOLL_FROM_ELECTROCUTION = 110,
     DISABLE_BLOOD_POOL_CREATION = 153,
@@ -87,14 +87,13 @@ AddEventHandler('weaponDamageEvent', function(_, data)
     end
 
     local mode = games.getMode(gameId)
-    if mode and mode.headshotOnly and not damageRules.isHeadshot(data.hitComponent) then
+    if mode?.headshotOnly and not damageRules.isHeadshot(data.hitComponent) then
         CancelEvent()
     end
 end)
 
-RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _, hitCoords)
-    if GetInvokingResource() then return end
-    local attackerSrc = source
+lib.onServer(lib.SERVER_EVENT.ENTITY_DAMAGED, function(attackerSrc, payload)
+    local victimNetId <const>, hitCoords <const> = payload.victimNetId, payload.hitCoords
     local victim = NetworkGetEntityFromNetworkId(victimNetId)
 
     if not victim or victim == 0 then return end
@@ -129,7 +128,7 @@ RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _
     last.armor = currentArmor
     last.time = now
 
-    TriggerClientEvent('pocus_framework:client:damageDealt', attackerSrc, damage, hitType, hitCoords)
+    lib.emitClient(attackerSrc, lib.CLIENT_EVENT.DAMAGE_DEALT, { damage = damage, hitType = hitType, hitCoords = hitCoords })
 
     if currentHealth <= 0 then
         hitEntities[victimNetId] = nil
@@ -141,7 +140,7 @@ RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _
             lastHit[victimSrc] = nil
 
             local killer, weapon = victimSrc, nil
-            if hit and hit.attacker == attackerSrc and GetGameTimer() - hit.time < HIT_CORROBORATION_WINDOW then
+            if hit?.attacker == attackerSrc and GetGameTimer() - hit.time < HIT_CORROBORATION_WINDOW then
                 killer, weapon = hit.attacker, hit.weapon
             end
 
@@ -150,18 +149,13 @@ RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _
     end
 end)
 
-RegisterNetEvent('pocus_framework:server:playerDied', function()
-    if GetInvokingResource() then return end
-    local victim = source
+lib.onServer(lib.SERVER_EVENT.PLAYER_DIED, function(victim)
     if lib.state.get(victim, 'deathHandled') then return end
     lib.state.set(victim, 'deathHandled', true)
     games.reportDeath(victim, nil)
 end)
 
-RegisterNetEvent('pocus_framework:server:playerSpawned', function()
-    if GetInvokingResource() then return end
-    local src = source
-
+lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     local ped = GetPlayerPed(src)
     if ped == 0 or GetEntityHealth(ped) <= 0 then return end
 

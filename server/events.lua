@@ -1,13 +1,13 @@
 local config = require('server.config')
 
 ---@enum EventState
-local EVENT_STATE = {
+local EVENT_STATE <const> = {
     INACTIVE = 1,
     ACTIVE = 2,
     PAUSED = 3,
 }
 
-local STATE_LABELS = {
+local STATE_LABELS <const> = {
     [EVENT_STATE.INACTIVE] = lib.locale('events.state_inactive'),
     [EVENT_STATE.ACTIVE] = lib.locale('events.state_active'),
     [EVENT_STATE.PAUSED] = lib.locale('events.state_paused'),

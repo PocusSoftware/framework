@@ -87,7 +87,7 @@ end
 local function pushCrewToPid(targetPid, crew)
     local src = functions.GetSourceFromPermanentId(targetPid)
     if src then
-        TriggerClientEvent('pocus_framework:client:crewUpdated', src, toClientCrew(crew))
+        lib.emitClient(src, lib.CLIENT_EVENT.CREW_UPDATED, { crew = toClientCrew(crew) })
     end
 end
 
@@ -112,7 +112,7 @@ local function onlineSources(crew, count)
 
         local src = functions.GetSourceFromPermanentId(crew.members[i])
         if src then
-            size = size + 1
+            size += 1
             sources[size] = src
         end
     end
@@ -120,7 +120,7 @@ local function onlineSources(crew, count)
     return sources
 end
 
-lib.callback.register('pocus_framework:server:GetMyCrew', function(source)
+lib.callback.register(lib.CALLBACK.GET_MY_CREW, function(source)
     local pid = functions.GetPermanentId(source)
     local crew = pid and crews[crewOfPid[pid]]
     if not crew then
@@ -161,7 +161,7 @@ lib.addCommand('crewcreate', {
         return
     end
 
-    nextCrewId = nextCrewId + 1
+    nextCrewId += 1
 
     ---@type Crew
     local crew = {
@@ -340,7 +340,7 @@ lib.addCommand('crewleave', {
 }, function(source)
     local pid = functions.GetPermanentId(source)
     local crew = pid and crews[crewOfPid[pid]]
-    if not crew then
+    if not pid or not crew then
         lib.notify(source, { title = lib.locale('crew.not_in_crew_title'), description = lib.locale('crew.not_in_crew'), type = 'error' })
         return
     end
@@ -398,7 +398,7 @@ lib.addCommand('crewlist', {
 
     for _, crew in pairs(crews) do
         if crew.public then
-            count = count + 1
+            count += 1
             entries[count] = lib.locale('crew.list_entry', crew.name, #crew.members, MAX_MEMBERS)
         end
     end
@@ -505,7 +505,9 @@ lib.addCommand('crewacceptchallenge', {
         modes.leave(sourcesB[i])
     end
 
-    local gameId = games.create(modes.getMode('crewfight'))
+    local mode <const> = modes.getMode('crewfight')
+    assert(mode, 'crewfight game mode is not registered')
+    local gameId = games.create(mode)
     for i = 1, FIGHT_SIZE do
         games.join(gameId, sourcesA[i])
         games.join(gameId, sourcesB[i])

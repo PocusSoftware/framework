@@ -37,7 +37,7 @@ local function requestAndApplyAppearance(waitForFreemode)
         awaitFreemodePed(5000)
     end
 
-    local rawAppearance = lib.callback.await('pocus_framework:server:getAppearance')
+    local rawAppearance = lib.callback.await(lib.CALLBACK.GET_APPEARANCE)
     local appearance = normalizeAppearance(rawAppearance)
     applyAppearance(appearance)
 end

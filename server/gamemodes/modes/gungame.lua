@@ -84,7 +84,7 @@ modes.register({
                     end
 
                     levels[killer] = level
-                    TriggerClientEvent('pocus_framework:client:gunGameWeaponUpgraded', killer, WEAPONS[level].hash)
+                    lib.emitClient(killer, lib.CLIENT_EVENT.GUN_GAME_WEAPON_UPGRADED, { weaponHash = WEAPONS[level].hash })
                     lib.notify(killer, { title = lib.locale('gungame.weapon_upgraded_title'), description = lib.locale('gungame.weapon_upgraded', WEAPONS[level].label), type = 'success' })
                 end
             end

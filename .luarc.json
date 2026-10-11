@@ -47,11 +47,29 @@
       "|=",
       "^="
     ],
-    "version": "Lua 5.4"
+    "version": "Lua 5.4",
+    "plugin": "../cfxlua-luals-plugin/plugin.lua"
   },
   "type": {
     "castNumberToInteger": false,
     "weakNilCheck": false,
     "weakUnionCheck": false
+  },
+  "workspace": {
+    "useGitIgnore": false,
+    "ignoreDir": [
+      "nui",
+      "node_modules",
+      ".git",
+      ".github",
+      ".vscode",
+      "tests"
+    ],
+    "library": [
+      "../fivem-lls-addon/library",
+      "../fivem-lls-addon/library/runtime",
+      "../fivem-lls-addon/library/natives/CFX-NATIVE",
+      "../fivem-lls-addon/library/natives/GTAV"
+    ]
   }
 }

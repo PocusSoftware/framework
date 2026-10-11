@@ -3,11 +3,11 @@ local IDLE_WAIT <const> = 500
 
 local locked = false
 
-RegisterNetEvent('pocus_framework:client:firstPersonLocked', function()
+lib.onClient(lib.CLIENT_EVENT.FIRST_PERSON_LOCKED, function()
     locked = true
 end)
 
-RegisterNetEvent('pocus_framework:client:firstPersonUnlocked', function()
+lib.onClient(lib.CLIENT_EVENT.FIRST_PERSON_UNLOCKED, function()
     locked = false
 end)
 

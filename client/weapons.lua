@@ -242,7 +242,7 @@ updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
     local weaponData = getWeaponByHash(weaponHash)
     if not weaponData then return end
     weaponData.attachments[attachmentType] = attachmentHash
-    lib.callback('pocus_framework:updateWeaponAttachments',
+    lib.callback.trigger(lib.CALLBACK.UPDATE_WEAPON_ATTACHMENTS,
         function(
           success)
             if success then
@@ -254,7 +254,7 @@ updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
 end
 
 purchaseWeapon = function(hash)
-    lib.callback('pocus_framework:purchaseWeapon', function(success)
+    lib.callback.trigger(lib.CALLBACK.PURCHASE_WEAPON, function(success)
         if success then
             SetTimeout(100, function() openWeaponShop() end)
         else
@@ -264,46 +264,43 @@ purchaseWeapon = function(hash)
 end
 
 purchaseAttachment = function(hash, attachmentType, attachmentHash, price, label)
-    lib.callback('pocus_framework:purchaseAttachment', function(success)
+    lib.callback.trigger(lib.CALLBACK.PURCHASE_ATTACHMENT, function(success)
         if success then
             notify(lib.locale('weapon_attachments.notify_title'),
                 lib.locale('weapon_shop.purchased', label, price), 'success')
         end
-    end, hash, attachmentType, attachmentHash, price)
+    end, hash, attachmentType, attachmentHash)
 end
 
-RegisterNetEvent('pocus_framework:client:weaponAdded', function(hash, attachments)
-    if GetInvokingResource() then return end
+lib.onClient(lib.CLIENT_EVENT.WEAPON_ADDED, function(payload)
+    local hash <const> = payload.weaponHash
     ---@type WeaponData
     playerWeapons[hash] = {
         hash = hash,
-        attachments = attachments or {},
+        attachments = payload.attachments,
         ownedAttachments = {},
     }
 end)
 
-RegisterNetEvent('pocus_framework:client:weaponRemoved', function(hash)
-    if GetInvokingResource() then return end
-    playerWeapons[hash] = nil
+lib.onClient(lib.CLIENT_EVENT.WEAPON_REMOVED, function(payload)
+    playerWeapons[payload.weaponHash] = nil
 end)
 
-RegisterNetEvent('pocus_framework:client:weaponAttachmentsUpdated',
-    function(hash, attachments, ownedAttachments)
-        if GetInvokingResource() then return end
-        ---@type WeaponData|false
-        local weaponData = getWeaponByHash(hash)
-        if weaponData then
-            weaponData.attachments = attachments
-            if ownedAttachments then
-                weaponData.ownedAttachments = ownedAttachments
-            end
-            handleAttachmentUpdate(hash)
+lib.onClient(lib.CLIENT_EVENT.WEAPON_ATTACHMENTS_UPDATED, function(payload)
+    local hash <const> = payload.weaponHash
+    ---@type WeaponData|false
+    local weaponData = getWeaponByHash(hash)
+    if weaponData then
+        weaponData.attachments = payload.attachments
+        if payload.ownedAttachments then
+            weaponData.ownedAttachments = payload.ownedAttachments
         end
-    end)
+        handleAttachmentUpdate(hash)
+    end
+end)
 
-RegisterNetEvent('pocus_framework:client:receiveWeapons', function(weapons)
-    if GetInvokingResource() then return end
-    playerWeapons = weapons or {}
+lib.onClient(lib.CLIENT_EVENT.WEAPONS_RECEIVED, function(payload)
+    playerWeapons = payload.weapons
 
     for weaponHash, weapon in pairs(playerWeapons) do
         if not weapon.ownedAttachments then
