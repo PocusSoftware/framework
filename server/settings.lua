@@ -1,6 +1,6 @@
 local Settings = {}
 
-lib.onServer('pocus_framework:server:recoilToggled', function(src, payload)
+lib.onServer(lib.SERVER_EVENT.RECOIL_TOGGLED, function(src, payload)
     lib.state.set(src, 'recoilEnabled', payload.enabled)
     TriggerEvent('pocus_framework:server:playerRecoilToggled', src, payload.enabled)
 end)

@@ -4,7 +4,7 @@ local stats = require('server.database.stats')
 ---@param src integer
 ---@param amount number
 local function syncClientMoney(src, amount)
-    TriggerClientEvent('pocus_framework:client:moneyUpdated', src, amount)
+    lib.emitClient(src, lib.CLIENT_EVENT.MONEY_UPDATED, { money = amount })
 end
 
 ---@param source integer

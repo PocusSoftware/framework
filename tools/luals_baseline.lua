@@ -39,8 +39,6 @@ return {
     'server/events.lua [Warning] Cannot assign `number` to parameter `integer`.',
     'server/events.lua [Warning] Cannot assign `number` to parameter `integer`.',
     'server/functions.lua [Warning] Cannot assign `string|integer` to parameter `string`.',
-    'server/gamemodes/games.lua [Warning] Cannot assign `string` to parameter `integer`.',
-    'server/gamemodes/games.lua [Warning] Cannot assign `string` to parameter `integer`.',
     'server/gamemodes/modes/doubles.lua [Warning] Cannot assign `string` to parameter `integer`.',
     'server/gamemodes/modes/duel.lua [Warning] Cannot assign `string` to parameter `integer`.',
     'server/gamemodes/modes/duel.lua [Warning] Cannot assign `string` to parameter `integer`.',

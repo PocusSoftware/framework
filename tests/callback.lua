@@ -10,11 +10,12 @@ _G.RegisterNetEvent = function(name, handler) handlers[name] = handler end
 _G.TriggerClientEvent = function(...) sent[#sent + 1] = table.pack(...) end
 _G.GetInvokingResource = function() end
 _G.print = function() end
-dofile('lib/server/netevent.lua')
+dofile('lib/shared/netevent.lua')
+dofile('lib/shared/netnames.lua')
 dofile('lib/shared/callback.lua')
 
 local calls = 0
-lib.callback.register('pocus_framework:purchaseWeapon', function(_, weaponHash)
+lib.callback.register(lib.CALLBACK.PURCHASE_WEAPON, function(_, weaponHash)
     calls = calls + 1
     return weaponHash == 'weapon_pistol'
 end)

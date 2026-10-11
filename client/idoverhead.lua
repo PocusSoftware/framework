@@ -9,14 +9,12 @@ local MAX_TAG_DISTANCE <const> = Config.IdOverhead.maxTagDistance
 ---@type table<string, integer>
 local serverPlayers = {}
 
-RegisterNetEvent('pocus_framework:client:playerIdentified', function(netId, permId)
-    if GetInvokingResource() then return end
-    serverPlayers[tostring(netId)] = permId
+lib.onClient(lib.CLIENT_EVENT.PLAYER_IDENTIFIED, function(payload)
+    serverPlayers[tostring(payload.serverId)] = payload.permanentId
 end)
 
-RegisterNetEvent('pocus_framework:client:playerRemoved', function(netId)
-    if GetInvokingResource() then return end
-    serverPlayers[tostring(netId)] = nil
+lib.onClient(lib.CLIENT_EVENT.PLAYER_REMOVED, function(payload)
+    serverPlayers[tostring(payload.serverId)] = nil
 end)
 
 ---@type { name: string, public: boolean, members: table<integer, boolean> }?
@@ -54,9 +52,8 @@ local function applyCrewUpdate(crew)
     end
 end
 
-RegisterNetEvent('pocus_framework:client:crewUpdated', function(crew)
-    if GetInvokingResource() then return end
-    applyCrewUpdate(crew)
+lib.onClient(lib.CLIENT_EVENT.CREW_UPDATED, function(payload)
+    applyCrewUpdate(payload.crew)
 end)
 
 ---@param permId integer
@@ -101,9 +98,9 @@ end
 
 CreateThread(function()
     SetMpGamerTagsVisibleDistance(MAX_TAG_DISTANCE)
-    applyCrewUpdate(lib.callback.await('pocus_framework:server:GetMyCrew'))
+    applyCrewUpdate(lib.callback.await(lib.CALLBACK.GET_MY_CREW))
 
-    local initialPlayers = lib.callback.await('pocus_framework:server:GetPlayers') or {}
+    local initialPlayers = lib.callback.await(lib.CALLBACK.GET_PLAYERS) or {}
     for netId, permId in pairs(initialPlayers) do
         if serverPlayers[tostring(netId)] == nil then
             serverPlayers[tostring(netId)] = permId

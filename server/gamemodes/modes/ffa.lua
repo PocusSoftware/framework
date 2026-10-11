@@ -3,11 +3,11 @@ local config = require('shared.config')
 
 local FIRST_PERSON_EVENTS <const> = {
     playerJoined = function(_, player)
-        TriggerClientEvent('pocus_framework:client:firstPersonLocked', player)
+        lib.emitClient(player, lib.CLIENT_EVENT.FIRST_PERSON_LOCKED, {})
     end,
 
     playerLeft = function(_, player)
-        TriggerClientEvent('pocus_framework:client:firstPersonUnlocked', player)
+        lib.emitClient(player, lib.CLIENT_EVENT.FIRST_PERSON_UNLOCKED, {})
     end,
 }
 
