@@ -28,7 +28,7 @@ AddEventHandler('playerJoining', function()
     end
 
     if permanentId then
-        TriggerClientEvent('pocus_framework:client:playerIdentified', -1, src, permanentId)
+        lib.emitClient(-1, lib.CLIENT_EVENT.PLAYER_IDENTIFIED, { serverId = src, permanentId = permanentId })
     end
 end)
 
@@ -39,7 +39,7 @@ AddEventHandler('playerDropped', function()
         players[license] = nil
     end
 
-    TriggerClientEvent('pocus_framework:client:playerRemoved', -1, src)
+    lib.emitClient(-1, lib.CLIENT_EVENT.PLAYER_REMOVED, { serverId = src })
 end)
 
 ---@param license string|nil

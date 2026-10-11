@@ -9,12 +9,14 @@ local function UpdateMoneyDisplay(money)
     -- StatSetInt('MP0_WALLET_BALANCE', money or 0, true)
 end
 
-RegisterNetEvent('pocus_framework:client:moneyUpdated', UpdateMoneyDisplay)
+lib.onClient(lib.CLIENT_EVENT.MONEY_UPDATED, function(payload)
+    UpdateMoneyDisplay(payload.money)
+end)
 
 lib.onCache('spawned', function(spawned)
     if not spawned then return end
 
-    local money = lib.callback.await('pocus_framework:server:getPlayerMoney')
+    local money = lib.callback.await(lib.CALLBACK.GET_PLAYER_MONEY)
     print('Player spawned with money: ' .. tostring(money))
     if money then
         print('Updating money display on spawn.')

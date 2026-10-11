@@ -176,7 +176,7 @@ local function spawn(opts)
 
     isSpawning = false
 
-    lib.emitServer('pocus_framework:server:playerSpawned', {})
+    lib.emitServer(lib.SERVER_EVENT.PLAYER_SPAWNED, {})
     lib.cache.set('spawned', true)
 end
 
@@ -198,7 +198,7 @@ AddEventHandler('gameEventTriggered', function(event, data)
 
     deathTime = GetGameTimer()
     lib.cache.set('spawned', false)
-    lib.emitServer('pocus_framework:server:playerDied', {})
+    lib.emitServer(lib.SERVER_EVENT.PLAYER_DIED, {})
 
     SetTimeout(DEATH_RESPAWN_DELAY, function()
         if not deathTime then return end
@@ -215,4 +215,4 @@ CreateThread(function()
     spawn({ coords = SPAWN_COORDS })
 end)
 
-RegisterNetEvent('pocus_framework:client:spawn', spawn)
+lib.onClient(lib.CLIENT_EVENT.SPAWN, spawn)

@@ -8,7 +8,7 @@ local function onEnter(entity)
     lib.state.set(src, 'inSafezone', true)
     SetPlayerRoutingBucket(src, 1)
     SetRoutingBucketEntityLockdownMode(1, 'strict')
-    TriggerClientEvent('pocus_framework:client:zoneEntered', src)
+    lib.emitClient(src, lib.CLIENT_EVENT.ZONE_ENTERED, {})
 end
 
 local function onExit(entity)
@@ -17,7 +17,7 @@ local function onExit(entity)
 
     lib.state.set(src, 'inSafezone', nil)
     SetPlayerRoutingBucket(src, 0)
-    TriggerClientEvent('pocus_framework:client:zoneExited', src)
+    lib.emitClient(src, lib.CLIENT_EVENT.ZONE_EXITED, {})
 end
 
 lib.colshapes.newSphere({

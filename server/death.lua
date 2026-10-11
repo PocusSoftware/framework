@@ -92,7 +92,7 @@ AddEventHandler('weaponDamageEvent', function(_, data)
     end
 end)
 
-lib.onServer('pocus_framework:server:entityDamaged', function(attackerSrc, payload)
+lib.onServer(lib.SERVER_EVENT.ENTITY_DAMAGED, function(attackerSrc, payload)
     local victimNetId <const>, hitCoords <const> = payload.victimNetId, payload.hitCoords
     local victim = NetworkGetEntityFromNetworkId(victimNetId)
 
@@ -128,7 +128,7 @@ lib.onServer('pocus_framework:server:entityDamaged', function(attackerSrc, paylo
     last.armor = currentArmor
     last.time = now
 
-    TriggerClientEvent('pocus_framework:client:damageDealt', attackerSrc, damage, hitType, hitCoords)
+    lib.emitClient(attackerSrc, lib.CLIENT_EVENT.DAMAGE_DEALT, { damage = damage, hitType = hitType, hitCoords = hitCoords })
 
     if currentHealth <= 0 then
         hitEntities[victimNetId] = nil
@@ -149,13 +149,13 @@ lib.onServer('pocus_framework:server:entityDamaged', function(attackerSrc, paylo
     end
 end)
 
-lib.onServer('pocus_framework:server:playerDied', function(victim)
+lib.onServer(lib.SERVER_EVENT.PLAYER_DIED, function(victim)
     if lib.state.get(victim, 'deathHandled') then return end
     lib.state.set(victim, 'deathHandled', true)
     games.reportDeath(victim, nil)
 end)
 
-lib.onServer('pocus_framework:server:playerSpawned', function(src)
+lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     local ped = GetPlayerPed(src)
     if ped == 0 or GetEntityHealth(ped) <= 0 then return end
 

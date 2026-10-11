@@ -87,7 +87,7 @@ end
 local function pushCrewToPid(targetPid, crew)
     local src = functions.GetSourceFromPermanentId(targetPid)
     if src then
-        TriggerClientEvent('pocus_framework:client:crewUpdated', src, toClientCrew(crew))
+        lib.emitClient(src, lib.CLIENT_EVENT.CREW_UPDATED, { crew = toClientCrew(crew) })
     end
 end
 
@@ -120,7 +120,7 @@ local function onlineSources(crew, count)
     return sources
 end
 
-lib.callback.register('pocus_framework:server:GetMyCrew', function(source)
+lib.callback.register(lib.CALLBACK.GET_MY_CREW, function(source)
     local pid = functions.GetPermanentId(source)
     local crew = pid and crews[crewOfPid[pid]]
     if not crew then

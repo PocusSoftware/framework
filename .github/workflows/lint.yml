@@ -47,8 +47,10 @@ jobs:
             git clone git@github.com:PocusSoftware/cfxlua-luals-plugin.git ../cfxlua-luals-plugin
           git -C ../cfxlua-luals-plugin checkout a4d62075a8593f7ed790a654ea2cd68da58f94d9
 
-      - name: Generated types are current
-        run: lua5.4 tools/gen_types.lua server/netevents.lua | diff -u types/netevents.lua -
+      - name: Generated enums and types are current
+        run: |
+          lua5.4 tools/gen_types.lua
+          git diff --exit-code -- lib/shared/netnames.lua types/netevents.lua
 
       - name: Net event and callback tests
         run: |

@@ -103,7 +103,7 @@ local function enterClothingMode()
     local playerPed = lib.cache.ped
     originalPosition = GetEntityCoords(playerPed)
 
-    lib.emitServer('pocus_framework:server:setCustomBucket', { bucket = lib.cache.serverId + 10 })
+    lib.emitServer(lib.SERVER_EVENT.SET_CUSTOM_BUCKET, { bucket = lib.cache.serverId + 10 })
     SetEntityCoords(playerPed, Config.ClothingMenu.coords.x, Config.ClothingMenu.coords.y, Config.ClothingMenu.coords.z, false, false, false, true)
     SetEntityHeading(playerPed, Config.ClothingMenu.coords.w)
 
@@ -129,7 +129,7 @@ local function exitClothingMode()
             originalPosition.z, false, false, false, true)
     end
 
-    lib.emitServer('pocus_framework:server:setCustomBucket', { bucket = 1 })
+    lib.emitServer(lib.SERVER_EVENT.SET_CUSTOM_BUCKET, { bucket = 1 })
     isInClothingMenu = false
     originalPosition = nil
 end
@@ -138,7 +138,7 @@ local function saveAppearance()
     local playerPed = lib.cache.ped
     local appearance = Clothing.CaptureAppearance(playerPed)
 
-    TriggerServerEvent('pocus_framework:server:saveAppearance', appearance)
+    lib.emitServer(lib.SERVER_EVENT.SAVE_APPEARANCE, { appearance = appearance })
 end
 
 ---@return ClothingMenuData
@@ -393,12 +393,10 @@ end, false)
 
 RegisterKeyMapping('clothing', lib.locale('keybinds.clothing'), 'keyboard', 'F7')
 
-RegisterNetEvent('pocus_framework:client:zoneEntered', function()
-    if GetInvokingResource() then return end
+lib.onClient(lib.CLIENT_EVENT.ZONE_ENTERED, function()
     InZone = true
 end)
 
-RegisterNetEvent('pocus_framework:client:zoneExited', function()
-    if GetInvokingResource() then return end
+lib.onClient(lib.CLIENT_EVENT.ZONE_EXITED, function()
     InZone = false
 end)
