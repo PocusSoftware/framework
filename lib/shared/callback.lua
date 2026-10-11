@@ -73,12 +73,23 @@ if lib.isServer then
         end
     end
 
+    --- Arguments are checked against server/netevents.lua (lib/server/netevent.lua);
+    --- a callback without a schema fails here, at registration.
     ---@param name string
     ---@param cb fun(source: unknown, ...: any): ...
     function callback.register(name, cb)
         local errorHandler = createErrorHandler(name)
+        local validateArgs = lib.callbackValidator(name)
         RegisterNetEvent(getRequestEvent(name), function(nonce, ...)
             local source = source
+
+            local ok, reason = validateArgs(...)
+            if not ok then
+                print(('^3[callback] rejected %s from %s: %s^7'):format(name, source, reason))
+                -- Still answer, or the caller waits for the full timeout.
+                TriggerClientEvent(RESPONSE_EVENT, source, nonce, false, 'invalid arguments')
+                return
+            end
 
             TriggerClientEvent(
                 RESPONSE_EVENT,

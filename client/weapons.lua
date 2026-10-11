@@ -242,7 +242,7 @@ updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
     local weaponData = getWeaponByHash(weaponHash)
     if not weaponData then return end
     weaponData.attachments[attachmentType] = attachmentHash
-    lib.callback('pocus_framework:updateWeaponAttachments',
+    lib.callback.trigger('pocus_framework:updateWeaponAttachments',
         function(
           success)
             if success then
@@ -254,7 +254,7 @@ updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
 end
 
 purchaseWeapon = function(hash)
-    lib.callback('pocus_framework:purchaseWeapon', function(success)
+    lib.callback.trigger('pocus_framework:purchaseWeapon', function(success)
         if success then
             SetTimeout(100, function() openWeaponShop() end)
         else
@@ -264,12 +264,12 @@ purchaseWeapon = function(hash)
 end
 
 purchaseAttachment = function(hash, attachmentType, attachmentHash, price, label)
-    lib.callback('pocus_framework:purchaseAttachment', function(success)
+    lib.callback.trigger('pocus_framework:purchaseAttachment', function(success)
         if success then
             notify(lib.locale('weapon_attachments.notify_title'),
                 lib.locale('weapon_shop.purchased', label, price), 'success')
         end
-    end, hash, attachmentType, attachmentHash, price)
+    end, hash, attachmentType, attachmentHash)
 end
 
 RegisterNetEvent('pocus_framework:client:weaponAdded', function(hash, attachments)

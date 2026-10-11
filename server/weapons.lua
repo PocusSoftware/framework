@@ -224,9 +224,7 @@ lib.addCommand('giveweapon', {
     GiveWeapon(target, weapon)
 end)
 
-RegisterNetEvent('pocus_framework:server:playerSpawned', function()
-    if GetInvokingResource() then return end
-    local src = source
+lib.onServer('pocus_framework:server:playerSpawned', function(src)
     if games.getFromPlayer(src) then return end
     LoadPlayerWeapons(src)
 end)

@@ -9,9 +9,7 @@ local function UpdateMoneyDisplay(money)
     -- StatSetInt('MP0_WALLET_BALANCE', money or 0, true)
 end
 
-lib.callback.register('pocus_framework:client:updateMoney', function(money)
-    UpdateMoneyDisplay(money)
-end)
+RegisterNetEvent('pocus_framework:client:moneyUpdated', UpdateMoneyDisplay)
 
 lib.onCache('spawned', function(spawned)
     if not spawned then return end

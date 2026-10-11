@@ -176,7 +176,7 @@ local function spawn(opts)
 
     isSpawning = false
 
-    TriggerServerEvent('pocus_framework:server:playerSpawned', loadout ~= nil)
+    lib.emitServer('pocus_framework:server:playerSpawned', {})
     lib.cache.set('spawned', true)
 end
 
@@ -198,7 +198,7 @@ AddEventHandler('gameEventTriggered', function(event, data)
 
     deathTime = GetGameTimer()
     lib.cache.set('spawned', false)
-    TriggerServerEvent('pocus_framework:server:playerDied')
+    lib.emitServer('pocus_framework:server:playerDied', {})
 
     SetTimeout(DEATH_RESPAWN_DELAY, function()
         if not deathTime then return end

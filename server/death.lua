@@ -150,18 +150,13 @@ RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _
     end
 end)
 
-RegisterNetEvent('pocus_framework:server:playerDied', function()
-    if GetInvokingResource() then return end
-    local victim = source
+lib.onServer('pocus_framework:server:playerDied', function(victim)
     if lib.state.get(victim, 'deathHandled') then return end
     lib.state.set(victim, 'deathHandled', true)
     games.reportDeath(victim, nil)
 end)
 
-RegisterNetEvent('pocus_framework:server:playerSpawned', function()
-    if GetInvokingResource() then return end
-    local src = source
-
+lib.onServer('pocus_framework:server:playerSpawned', function(src)
     local ped = GetPlayerPed(src)
     if ped == 0 or GetEntityHealth(ped) <= 0 then return end
 
