@@ -31,10 +31,10 @@ local function iterateKvp(prefix, callback)
     EndFindKvp(handle)
 end
 
----@type table<string, number>
+---@type table<string, integer>
 local permIdCache = {}
 
----@param source string
+---@param source string|integer
 local function OnPlayerDropped(source)
     permIdCache[tostring(source)] = nil
 end
@@ -48,7 +48,7 @@ local function getPidCounter()
     return pidCounter
 end
 
----@param source string
+---@param source string|integer
 ---@return integer|nil
 local function CreatePermanentId(source)
     local license = GetLicense(source)
@@ -62,8 +62,8 @@ local function CreatePermanentId(source)
     return pidCounter
 end
 
----@param source string
----@return number|nil
+---@param source string|integer
+---@return integer|nil
 local function GetPermanentId(source)
     local cacheKey = tostring(source)
     local cached = permIdCache[cacheKey]
@@ -85,8 +85,8 @@ local function GetPermanentId(source)
     return pid
 end
 
----@param source string
----@return number|false|nil
+---@param source string|integer
+---@return integer|false|nil
 local function GetPermanentIdNoAutoInsert(source)
     local license = GetLicense(source)
     if not license then return end
@@ -96,8 +96,8 @@ local function GetPermanentIdNoAutoInsert(source)
     return pid
 end
 
----@param id number
----@return number|false|nil
+---@param id integer
+---@return integer|false|nil
 local function GetSourceFromPermanentId(id)
     local license = GetResourceKvpString('pid:' .. id)
     if not license then return end

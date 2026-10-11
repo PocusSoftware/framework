@@ -5,4 +5,6 @@ local function upgradeWeapon(weaponHash)
     GiveWeaponToPed(ped, math.floor(joaat(weaponHash)), 255, false, true)
 end
 
-RegisterNetEvent('pocus_framework:client:gunGameWeaponUpgraded', upgradeWeapon)
+lib.onClient(lib.CLIENT_EVENT.GUN_GAME_WEAPON_UPGRADED, function(payload)
+    upgradeWeapon(payload.weaponHash)
+end)

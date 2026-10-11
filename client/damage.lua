@@ -12,11 +12,10 @@ local function handleEntityDamage(args)
     if attacker ~= lib.cache.ped then return end
     if victim == 0 then return end
 
-    TriggerServerEvent('pocus_framework:server:entityDamaged',
-        NetworkGetNetworkIdFromEntity(victim),
-        args[7],
-        GetEntityCoords(victim)
-    )
+    lib.emitServer(lib.SERVER_EVENT.ENTITY_DAMAGED, {
+        victimNetId = NetworkGetNetworkIdFromEntity(victim),
+        hitCoords = GetEntityCoords(victim),
+    })
 end
 
 ---@param damage number
@@ -46,7 +45,6 @@ end
 ---@param hitType 'armor'|'health'
 ---@param hitCoords vector3
 local function onShowDamage(damage, hitType, hitCoords)
-    if GetInvokingResource() then return end
     CreateThread(function()
         displayDamageText(damage, hitType, hitCoords)
     end)
@@ -57,4 +55,6 @@ AddEventHandler('gameEventTriggered', function(name, args)
     handleEntityDamage(args)
 end)
 
-RegisterNetEvent('pocus_framework:client:damageDealt', onShowDamage)
+lib.onClient(lib.CLIENT_EVENT.DAMAGE_DEALT, function(payload)
+    onShowDamage(payload.damage, payload.hitType --[[@as 'armor'|'health']], payload.hitCoords)
+end)

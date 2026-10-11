@@ -1,13 +1,13 @@
 local dbEvents = require('server.events')
 local stats = require('server.database.stats')
 
----@param src number
+---@param src integer
 ---@param amount number
 local function syncClientMoney(src, amount)
-    lib.callback.await('pocus_framework:client:updateMoney', src, amount)
+    lib.emitClient(src, lib.CLIENT_EVENT.MONEY_UPDATED, { money = amount })
 end
 
----@param source number
+---@param source integer
 ---@return number
 local function getPlayerMoney(source)
     local license = GetLicense(tostring(source))
@@ -15,7 +15,7 @@ local function getPlayerMoney(source)
     return data.money or 0
 end
 
----@param source number
+---@param source integer
 ---@param amount number
 ---@return boolean
 local function addPlayerMoney(source, amount)
@@ -35,7 +35,7 @@ local function addPlayerMoney(source, amount)
     return true
 end
 
----@param source number
+---@param source integer
 ---@param amount number
 ---@return boolean
 local function removePlayerMoney(source, amount)
@@ -51,7 +51,7 @@ local function removePlayerMoney(source, amount)
     return true
 end
 
----@param source number
+---@param source integer
 ---@param amount number
 ---@return boolean
 local function setPlayerMoney(source, amount)

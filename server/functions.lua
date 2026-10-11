@@ -38,7 +38,7 @@ lib.addCommand('setgroup', {
     print(('Set player %d to group %s'):format(args.targetId, args.group))
 end)
 
-lib.callback.register('pocus_framework:server:GetPlayers', function()
+lib.callback.register(lib.CALLBACK.GET_PLAYERS, function()
     local players = {}
     local allPlayers = GetPlayers()
     for i = 1, #allPlayers do

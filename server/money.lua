@@ -1,6 +1,6 @@
 local dbMoney = require('server.database.money')
 
-lib.callback.register('pocus_framework:server:getPlayerMoney', function(source)
+lib.callback.register(lib.CALLBACK.GET_PLAYER_MONEY, function(source)
     return dbMoney.GetPlayerMoney(source)
 end)
 
