@@ -103,7 +103,7 @@ local function enterClothingMode()
     local playerPed = lib.cache.ped
     originalPosition = GetEntityCoords(playerPed)
 
-    TriggerServerEvent('pocus_framework:server:setCustomBucket', lib.cache.serverId + 10)
+    lib.emitServer('pocus_framework:server:setCustomBucket', { bucket = lib.cache.serverId + 10 })
     SetEntityCoords(playerPed, Config.ClothingMenu.coords.x, Config.ClothingMenu.coords.y, Config.ClothingMenu.coords.z, false, false, false, true)
     SetEntityHeading(playerPed, Config.ClothingMenu.coords.w)
 
@@ -129,7 +129,7 @@ local function exitClothingMode()
             originalPosition.z, false, false, false, true)
     end
 
-    TriggerServerEvent('pocus_framework:server:setCustomBucket', 1)
+    lib.emitServer('pocus_framework:server:setCustomBucket', { bucket = 1 })
     isInClothingMenu = false
     originalPosition = nil
 end

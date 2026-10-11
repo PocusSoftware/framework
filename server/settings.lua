@@ -1,13 +1,8 @@
 local Settings = {}
 
-RegisterNetEvent('pocus_framework:server:recoilToggled', function(enabled)
-    if GetInvokingResource() then return end
-
-    local src = source
-    if type(enabled) ~= 'boolean' then return end
-
-    lib.state.set(src, 'recoilEnabled', enabled)
-    TriggerEvent('pocus_framework:server:playerRecoilToggled', src, enabled)
+lib.onServer('pocus_framework:server:recoilToggled', function(src, payload)
+    lib.state.set(src, 'recoilEnabled', payload.enabled)
+    TriggerEvent('pocus_framework:server:playerRecoilToggled', src, payload.enabled)
 end)
 
 ---@param playerId number
