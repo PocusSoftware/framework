@@ -1,5 +1,3 @@
---- Collects script errors from every client (sent by lib/client/telemetry.lua) and from the
---- server console, and hands each one to 'pocus_framework:telemetry:error' listeners.
 local COOLDOWN <const> = 1000 ---@type integer ms
 local STACK_WAIT <const> = 50 ---@type integer ms the runtime prints the stack after the error
 local ERROR_MARK <const> = 'SCRIPT ERROR'
@@ -12,8 +10,6 @@ local SCRIPT_CHANNEL <const> = '^script:([^:]+)$' -- script:<resource>:warning i
 ---@field trace string
 ---@field source? integer player id, client errors only
 
---- Last report per player id (client) or resource name (server), so one erroring loop
---- can't flood the log, and a listener that errors itself can't feed back into this.
 local lastSeen = {} ---@type table<integer|string, integer>
 
 ---@param key integer|string
@@ -33,7 +29,6 @@ end
 lib.onServer(lib.SERVER_EVENT.CLIENT_ERROR, function(src, payload)
     if isThrottled(src) then return end
 
-    -- Citizen.Trace, not print: lib/shared/debug.lua turns print off unless debug is on.
     Citizen.Trace(('^1%s %s (%d) in %s^7\n%s\n'):format(
         CLIENT_TAG, GetPlayerName(src), src, payload.resource:sub(1, 64), payload.trace
     ))
@@ -44,8 +39,6 @@ AddEventHandler('playerDropped', function()
     lastSeen[source] = nil
 end)
 
--- The console listener gets every line the server prints, in order, on the main thread.
--- GET_CONSOLE_BUFFER would need polling and diffing a 1500 line buffer to find new ones.
 ---@type { resource: string, text: string }?
 local pending
 

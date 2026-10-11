@@ -1,8 +1,5 @@
---- Reports client script errors to the server (see server/telemetry.lua). Wraps the
---- callbacks a resource registers (events, commands, threads, timeouts), so load it before
---- the resource's own client scripts. Errors from code it doesn't wrap still only show in F8.
 local RESOURCE <const> = GetCurrentResourceName()
-local EVENT <const> = 'pocus_framework:server:clientError' -- keep in sync with shared/netevents.lua
+local EVENT <const> = 'pocus_framework:server:clientError'
 local MAX_LEN <const> = 2000
 local COOLDOWN <const> = 1000 ---@type integer ms
 
