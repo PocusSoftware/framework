@@ -15,7 +15,7 @@ local lastHit = {}
 local HIT_CORROBORATION_WINDOW <const> = 2000
 
 ---@enum PedFlag
-local PED_FLAG = {
+local PED_FLAG <const> = {
     DONT_ACTIVATE_RAGDOLL_FROM_ANY_PED_IMPACT = 89,
     DONT_ACTIVATE_RAGDOLL_FROM_ELECTROCUTION = 110,
     DISABLE_BLOOD_POOL_CREATION = 153,
@@ -87,7 +87,7 @@ AddEventHandler('weaponDamageEvent', function(_, data)
     end
 
     local mode = games.getMode(gameId)
-    if mode and mode.headshotOnly and not damageRules.isHeadshot(data.hitComponent) then
+    if mode?.headshotOnly and not damageRules.isHeadshot(data.hitComponent) then
         CancelEvent()
     end
 end)
@@ -141,7 +141,7 @@ RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _
             lastHit[victimSrc] = nil
 
             local killer, weapon = victimSrc, nil
-            if hit and hit.attacker == attackerSrc and GetGameTimer() - hit.time < HIT_CORROBORATION_WINDOW then
+            if hit?.attacker == attackerSrc and GetGameTimer() - hit.time < HIT_CORROBORATION_WINDOW then
                 killer, weapon = hit.attacker, hit.weapon
             end
 

@@ -14,7 +14,7 @@ local radioAnimation = {
     isPlaying = false,
 }
 
-local TIME_OPTIONS = {
+local TIME_OPTIONS <const> = {
     { label = 'Dawn (6:00)', hour = 6, minute = 0 },
     { label = 'Morning (9:00)', hour = 9, minute = 0 },
     { label = 'Noon (12:00)', hour = 12, minute = 0 },

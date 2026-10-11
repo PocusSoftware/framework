@@ -5,9 +5,9 @@ local DEATH_RESPAWN_DELAY <const> = ClientConfig.Spawn.deathRespawnDelay
 local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
 local FADE_DURATION <const> = ClientConfig.Spawn.fadeDuration
 local COUNTDOWN_STEP <const> = ClientConfig.Spawn.countdownStep
-local SPAWN_COORDS = Config.Safezone.coords
+local SPAWN_COORDS <const> = Config.Safezone.coords
 --TEMP: make this static to be either male or female model, no config. hmmm maybe a skinmenu rework.
-local SPAWN_MODEL = ClientConfig.Spawn.model
+local SPAWN_MODEL <const> = ClientConfig.Spawn.model
 
 ---@param ped integer
 ---@param shouldFreeze boolean

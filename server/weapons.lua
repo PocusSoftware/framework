@@ -18,8 +18,7 @@ local function GiveWeapon(source, weaponHash, opts)
     if not weaponHash or not WeaponData[weaponHash] then return end
 
     opts = opts or {}
-    local ammo = opts.ammo
-    local attachments = opts.attachments
+    local ammo, attachments in opts
     if not ammo or ammo >= 255 then ammo = 255 end
     if not attachments then attachments = {} end
 
@@ -219,8 +218,7 @@ lib.addCommand('giveweapon', {
     },
     restricted = true,
 }, function(_, args)
-    local target = args.target
-    local weapon = args.weapon
+    local target, weapon in args
     if not target or not weapon then return end
 
     GiveWeapon(target, weapon)
