@@ -340,7 +340,7 @@ lib.addCommand('crewleave', {
 }, function(source)
     local pid = functions.GetPermanentId(source)
     local crew = pid and crews[crewOfPid[pid]]
-    if not crew then
+    if not pid or not crew then
         lib.notify(source, { title = lib.locale('crew.not_in_crew_title'), description = lib.locale('crew.not_in_crew'), type = 'error' })
         return
     end
@@ -505,7 +505,9 @@ lib.addCommand('crewacceptchallenge', {
         modes.leave(sourcesB[i])
     end
 
-    local gameId = games.create(modes.getMode('crewfight'))
+    local mode <const> = modes.getMode('crewfight')
+    assert(mode, 'crewfight game mode is not registered')
+    local gameId = games.create(mode)
     for i = 1, FIGHT_SIZE do
         games.join(gameId, sourcesA[i])
         games.join(gameId, sourcesB[i])
