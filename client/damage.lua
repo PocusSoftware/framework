@@ -12,11 +12,10 @@ local function handleEntityDamage(args)
     if attacker ~= lib.cache.ped then return end
     if victim == 0 then return end
 
-    TriggerServerEvent('pocus_framework:server:entityDamaged',
-        NetworkGetNetworkIdFromEntity(victim),
-        args[7],
-        GetEntityCoords(victim)
-    )
+    lib.emitServer('pocus_framework:server:entityDamaged', {
+        victimNetId = NetworkGetNetworkIdFromEntity(victim),
+        hitCoords = GetEntityCoords(victim),
+    })
 end
 
 ---@param damage number

@@ -22,6 +22,10 @@ return {
             class = 'PlayerSpawned',
             fields = {},
         },
+        ['pocus_framework:server:entityDamaged'] = {
+            class = 'EntityDamaged',
+            fields = { victimNetId = 'integer', hitCoords = 'vector3' },
+        },
     },
 
     callbacks = {

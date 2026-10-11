@@ -92,9 +92,8 @@ AddEventHandler('weaponDamageEvent', function(_, data)
     end
 end)
 
-RegisterNetEvent('pocus_framework:server:entityDamaged', function(victimNetId, _, hitCoords)
-    if GetInvokingResource() then return end
-    local attackerSrc = source
+lib.onServer('pocus_framework:server:entityDamaged', function(attackerSrc, payload)
+    local victimNetId <const>, hitCoords <const> = payload.victimNetId, payload.hitCoords
     local victim = NetworkGetEntityFromNetworkId(victimNetId)
 
     if not victim or victim == 0 then return end
