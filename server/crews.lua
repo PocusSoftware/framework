@@ -112,7 +112,7 @@ local function onlineSources(crew, count)
 
         local src = functions.GetSourceFromPermanentId(crew.members[i])
         if src then
-            size = size + 1
+            size += 1
             sources[size] = src
         end
     end
@@ -161,7 +161,7 @@ lib.addCommand('crewcreate', {
         return
     end
 
-    nextCrewId = nextCrewId + 1
+    nextCrewId += 1
 
     ---@type Crew
     local crew = {
@@ -398,7 +398,7 @@ lib.addCommand('crewlist', {
 
     for _, crew in pairs(crews) do
         if crew.public then
-            count = count + 1
+            count += 1
             entries[count] = lib.locale('crew.list_entry', crew.name, #crew.members, MAX_MEMBERS)
         end
     end

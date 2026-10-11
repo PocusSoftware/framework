@@ -62,7 +62,7 @@ end)
 ---@param permId integer
 ---@return boolean isCrewmate, string crewName, boolean crewIsPrivate
 local function crewInfoFor(permId)
-    if myCrew and myCrew.members[permId] then
+    if myCrew?.members[permId] then
         return true, myCrew.name, not myCrew.public
     end
     return false, '', false

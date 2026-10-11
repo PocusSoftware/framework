@@ -466,9 +466,9 @@ function Clothing.SanitizeAppearance(raw)
     ---@type PlayerAppearance
     local appearance = {
         hair = {
-            style = Clothing.SanitizeComponent(hair and hair.style),
-            color = math.max(0, normalizeInteger(hair and hair.color, 0)),
-            highlights = math.max(0, normalizeInteger(hair and hair.highlights, 0)),
+            style = Clothing.SanitizeComponent(hair?.style),
+            color = math.max(0, normalizeInteger(hair?.color, 0)),
+            highlights = math.max(0, normalizeInteger(hair?.highlights, 0)),
         },
         ---@diagnostic disable-next-line: missing-fields
         body = {},
