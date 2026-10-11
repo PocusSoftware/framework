@@ -15,10 +15,8 @@ lib.callback.register('pocus_framework:server:getAppearance',
         return result
     end)
 
-RegisterNetEvent('pocus_framework:server:setCustomBucket', function(bucket)
-    if GetInvokingResource() then return end
-    local src = source
-    if type(bucket) ~= 'number' then return end
+lib.onServer('pocus_framework:server:setCustomBucket', function(src, payload)
+    local bucket <const> = payload.bucket
     if games.getFromPlayer(src) then return end
     if bucket ~= 1 and bucket ~= (src + 10) then return end
     SetPlayerRoutingBucket(src, bucket)
