@@ -58,11 +58,13 @@ _G.RegisterCommand = function(name, fn, restricted)
     return rawRegisterCommand(name, wrap(fn), restricted)
 end
 
+---@diagnostic disable-next-line: duplicate-set-field
 _G.CreateThread = function(fn)
     return rawCreateThread(wrap(fn))
 end
 Citizen.CreateThread = _G.CreateThread
 
+---@diagnostic disable-next-line: duplicate-set-field
 _G.SetTimeout = function(ms, fn)
     return rawSetTimeout(ms, wrap(fn))
 end
