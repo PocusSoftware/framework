@@ -34,6 +34,12 @@ return {
             -- Clothing.SanitizeAppearance checks the contents.
             payload = { appearance = 'table' },
         },
+        -- Sent by lib/client/telemetry.lua, which also runs in resources that don't load
+        -- this file, so it repeats the name. tests/telemetry.lua keeps the two in sync.
+        CLIENT_ERROR = {
+            name = 'pocus_framework:server:clientError',
+            payload = { resource = 'string', trace = 'string' },
+        },
     },
 
     -- Server to client: lib.emitClient on the server, lib.onClient on the client.
