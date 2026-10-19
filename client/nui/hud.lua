@@ -3,10 +3,8 @@
 ---@param money integer
 local function UpdateMoneyDisplay(money)
     SetMultiplayerBankCash()
-    -- SetMultiplayerWalletCash()
 
     StatSetInt('BANK_BALANCE', money or 0, true)
-    -- StatSetInt('MP0_WALLET_BALANCE', money or 0, true)
 end
 
 lib.onClient(lib.CLIENT_EVENT.MONEY_UPDATED, function(payload)
