@@ -2,8 +2,6 @@
 
 ---@class ServerEventNames
 ---@field CLIENT_ERROR 'pocus_framework:server:clientError'
----@field ENTITY_DAMAGED 'pocus_framework:server:entityDamaged'
----@field PLAYER_DIED 'pocus_framework:server:playerDied'
 ---@field PLAYER_SPAWNED 'pocus_framework:server:playerSpawned'
 ---@field RECOIL_TOGGLED 'pocus_framework:server:recoilToggled'
 ---@field SAVE_APPEARANCE 'pocus_framework:server:saveAppearance'
@@ -12,8 +10,6 @@
 ---@type ServerEventNames
 lib.SERVER_EVENT = {
     CLIENT_ERROR = 'pocus_framework:server:clientError',
-    ENTITY_DAMAGED = 'pocus_framework:server:entityDamaged',
-    PLAYER_DIED = 'pocus_framework:server:playerDied',
     PLAYER_SPAWNED = 'pocus_framework:server:playerSpawned',
     RECOIL_TOGGLED = 'pocus_framework:server:recoilToggled',
     SAVE_APPEARANCE = 'pocus_framework:server:saveAppearance',

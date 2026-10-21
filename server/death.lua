@@ -5,15 +5,6 @@ local dbXP = require('server.database.xp')
 local games = require('server.gamemodes.games')
 local damageRules = require('server.gamemodes.damage')
 
----@type table<integer, { health: number, armor: number, time: number }>
-local hitEntities = {}
-
----@type table<integer, { attacker: integer, weapon: integer, time: integer }> last engine-reported hit per victim src, used to corroborate client-reported kills
-local lastHit = {}
-
----@type integer ms
-local HIT_CORROBORATION_WINDOW <const> = 2000
-
 ---@enum PedFlag
 local PED_FLAG <const> = {
     DONT_ACTIVATE_RAGDOLL_FROM_ANY_PED_IMPACT = 89,
@@ -25,24 +16,33 @@ local PED_FLAG <const> = {
     PED_FLAG_BLOCK_ELECTRIC_WEAPON_DAMAGE = 461,
 }
 
+local ENTITY_TYPE_VEHICLE <const> = 2
+
+---@param ped integer
+---@return integer? src
+local function getPlayerSrc(ped)
+    if ped == 0 or not DoesEntityExist(ped) or not IsPedAPlayer(ped) then return end
+
+    local src <const> = NetworkGetEntityOwner(ped)
+    return src > 0 and src or nil
+end
+
+---@param attacker integer entity handle from onPed* events, 0 when unknown
+---@return integer? src
+local function getAttackerSrc(attacker)
+    if attacker == 0 or not DoesEntityExist(attacker) then return end
+
+    if GetEntityType(attacker) == ENTITY_TYPE_VEHICLE then
+        attacker = GetPedInVehicleSeat(attacker, -1)
+    end
+
+    return getPlayerSrc(attacker)
+end
+
 ---@param killer integer
 ---@param victim integer
 ---@param weapon integer?
-local function HandlePlayerDeath(killer, victim, weapon)
-    if killer == 0 or victim == 0 then return end
-    if lib.state.get(victim, 'deathHandled') then return end
-
-    local killerPed = GetPlayerPed(tostring(killer))
-    local victimPed = GetPlayerPed(tostring(victim))
-
-    if not killerPed or not victimPed or killerPed == 0 or victimPed == 0 then return end
-    if GetEntityHealth(victimPed) > 0 then return end
-
-    local victimGameId = games.getFromPlayer(victim)
-    if victimGameId == nil or victimGameId ~= games.getFromPlayer(killer) then return end
-
-    lib.state.set(victim, 'deathHandled', true)
-
+local function handlePlayerDeath(killer, victim, weapon)
     if killer == victim then
         dbStats.AddPlayerDeath(victim)
         games.reportDeath(victim, nil)
@@ -63,103 +63,55 @@ local function HandlePlayerDeath(killer, victim, weapon)
 end
 
 AddEventHandler('weaponDamageEvent', function(_, data)
+    if not games.hasPlayersInGames() then return end
+
     local hitGlobalIds = data.hitGlobalIds
     if not hitGlobalIds or #hitGlobalIds == 0 then return end
 
-    if not games.hasPlayersInGames() then return end
+    local victimSrc <const> = getPlayerSrc(NetworkGetEntityFromNetworkId(hitGlobalIds[1]))
+    if not victimSrc then return end
 
-    local victim = NetworkGetEntityFromNetworkId(hitGlobalIds[1])
-    if not victim or victim == 0 or not DoesEntityExist(victim) then return end
-    if not IsPedAPlayer(victim) then return end
-
-    local victimSrc = NetworkGetEntityOwner(victim)
-    if not victimSrc or victimSrc <= 0 then return end
-
-    local gameId = games.getFromPlayer(victimSrc)
+    local gameId <const> = games.getFromPlayer(victimSrc)
     if not gameId then return end
 
-    local attacker = NetworkGetEntityFromNetworkId(data.parentGlobalId)
-    if attacker and attacker ~= 0 then
-        local attackerSrc = NetworkGetEntityOwner(attacker)
-        if attackerSrc and attackerSrc > 0 then
-            lastHit[victimSrc] = { attacker = attackerSrc, weapon = data.weaponType & 0xFFFFFFFF, time = GetGameTimer() }
-        end
-    end
-
-    local mode = games.getMode(gameId)
+    local mode <const> = games.getMode(gameId)
     if mode?.headshotOnly and not damageRules.isHeadshot(data.hitComponent) then
         CancelEvent()
     end
 end)
 
-lib.onServer(lib.SERVER_EVENT.ENTITY_DAMAGED, function(attackerSrc, payload)
-    local victimNetId <const>, hitCoords <const> = payload.victimNetId, payload.hitCoords
-    local victim = NetworkGetEntityFromNetworkId(victimNetId)
+AddEventHandler('onPedHealthChanged', function(ped, oldHealth, health, oldArmour, armour, attacker)
+    local armourLost <const> = oldArmour - armour
+    local damage <const> = armourLost + oldHealth - health
+    if damage <= 0 then return end
 
-    if not victim or victim == 0 then return end
-    if not DoesEntityExist(victim) then return end
+    local attackerSrc <const> = getAttackerSrc(attacker)
+    if not attackerSrc then return end
 
-    local maxHealth = GetEntityMaxHealth(victim)
-    local currentHealth = GetEntityHealth(victim)
-    local currentArmor = GetPedArmour(victim)
-    local now = os.time()
-
-    local last = hitEntities[victimNetId]
-    if not last then
-        last = { health = currentHealth, armor = currentArmor, time = now }
-        hitEntities[victimNetId] = last
-    end
-
-    local damage
-    local hitType = 'health'
-
-    if currentArmor < last.armor then
-        damage = last.armor - currentArmor
-        hitType = 'armor'
-    else
-        damage = last.health - currentHealth
-    end
-
-    if damage == 0 then
-        damage = maxHealth - currentHealth
-    end
-
-    last.health = currentHealth
-    last.armor = currentArmor
-    last.time = now
-
-    lib.emitClient(attackerSrc, lib.CLIENT_EVENT.DAMAGE_DEALT, { damage = damage, hitType = hitType, hitCoords = hitCoords })
-
-    if currentHealth <= 0 then
-        hitEntities[victimNetId] = nil
-
-        local victimSrc = NetworkGetEntityOwner(victim)
-
-        if victimSrc and victimSrc > 0 then
-            local hit = lastHit[victimSrc]
-            lastHit[victimSrc] = nil
-
-            local killer, weapon = victimSrc, nil
-            if hit?.attacker == attackerSrc and GetGameTimer() - hit.time < HIT_CORROBORATION_WINDOW then
-                killer, weapon = hit.attacker, hit.weapon
-            end
-
-            HandlePlayerDeath(killer, victimSrc, weapon)
-        end
-    end
+    lib.emitClient(attackerSrc, lib.CLIENT_EVENT.DAMAGE_DEALT, {
+        damage = damage,
+        hitType = armourLost > 0 and 'armor' or 'health',
+        hitCoords = GetEntityCoords(ped),
+    })
 end)
 
-lib.onServer(lib.SERVER_EVENT.PLAYER_DIED, function(victim)
-    if lib.state.get(victim, 'deathHandled') then return end
-    lib.state.set(victim, 'deathHandled', true)
-    games.reportDeath(victim, nil)
+AddEventHandler('onPedDeath', function(ped, attacker, weaponHash)
+    local victimSrc <const> = getPlayerSrc(ped)
+    if not victimSrc then return end
+
+    local gameId <const> = games.getFromPlayer(victimSrc)
+    if not gameId then return end
+
+    local attackerSrc <const> = getAttackerSrc(attacker)
+    local killerSrc <const> = attackerSrc and games.getFromPlayer(attackerSrc) == gameId and attackerSrc or victimSrc
+    local weapon <const> = killerSrc ~= victimSrc and weaponHash ~= 0 and weaponHash & 0xFFFFFFFF or nil
+
+    handlePlayerDeath(killerSrc, victimSrc, weapon)
 end)
 
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     local ped = GetPlayerPed(src)
     if ped == 0 or GetEntityHealth(ped) <= 0 then return end
-
-    lib.state.set(src, 'deathHandled', nil)
 
     for _, flag in pairs(PED_FLAG) do
         SetPedConfigFlag(ped, flag, true)

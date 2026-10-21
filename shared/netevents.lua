@@ -8,17 +8,9 @@ return {
             name = 'pocus_framework:server:setCustomBucket',
             payload = { bucket = 'number' },
         },
-        PLAYER_DIED = {
-            name = 'pocus_framework:server:playerDied',
-            payload = {},
-        },
         PLAYER_SPAWNED = {
             name = 'pocus_framework:server:playerSpawned',
             payload = {},
-        },
-        ENTITY_DAMAGED = {
-            name = 'pocus_framework:server:entityDamaged',
-            payload = { victimNetId = 'integer', hitCoords = 'vector3' },
         },
         SAVE_APPEARANCE = {
             name = 'pocus_framework:server:saveAppearance',

@@ -198,7 +198,6 @@ AddEventHandler('gameEventTriggered', function(event, data)
 
     deathTime = GetGameTimer()
     lib.cache.set('spawned', false)
-    lib.emitServer(lib.SERVER_EVENT.PLAYER_DIED, {})
 
     SetTimeout(DEATH_RESPAWN_DELAY, function()
         if not deathTime then return end
