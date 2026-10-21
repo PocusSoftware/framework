@@ -6,12 +6,6 @@
 ---@field resource string
 ---@field trace string
 
----@class ServerPayload.EntityDamaged
----@field hitCoords vector3
----@field victimNetId integer
-
----@class ServerPayload.PlayerDied
-
 ---@class ServerPayload.PlayerSpawned
 
 ---@class ServerPayload.RecoilToggled
@@ -74,8 +68,6 @@
 ---@class ClientPayload.ZoneExited
 
 ---@overload fun(name: 'pocus_framework:server:clientError', handler: fun(src: integer, payload: ServerPayload.ClientError))
----@overload fun(name: 'pocus_framework:server:entityDamaged', handler: fun(src: integer, payload: ServerPayload.EntityDamaged))
----@overload fun(name: 'pocus_framework:server:playerDied', handler: fun(src: integer, payload: ServerPayload.PlayerDied))
 ---@overload fun(name: 'pocus_framework:server:playerSpawned', handler: fun(src: integer, payload: ServerPayload.PlayerSpawned))
 ---@overload fun(name: 'pocus_framework:server:recoilToggled', handler: fun(src: integer, payload: ServerPayload.RecoilToggled))
 ---@overload fun(name: 'pocus_framework:server:saveAppearance', handler: fun(src: integer, payload: ServerPayload.SaveAppearance))
@@ -85,8 +77,6 @@
 function lib.onServer(name, handler) end
 
 ---@overload fun(name: 'pocus_framework:server:clientError', payload: ServerPayload.ClientError)
----@overload fun(name: 'pocus_framework:server:entityDamaged', payload: ServerPayload.EntityDamaged)
----@overload fun(name: 'pocus_framework:server:playerDied', payload: ServerPayload.PlayerDied)
 ---@overload fun(name: 'pocus_framework:server:playerSpawned', payload: ServerPayload.PlayerSpawned)
 ---@overload fun(name: 'pocus_framework:server:recoilToggled', payload: ServerPayload.RecoilToggled)
 ---@overload fun(name: 'pocus_framework:server:saveAppearance', payload: ServerPayload.SaveAppearance)

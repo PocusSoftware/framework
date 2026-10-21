@@ -5,19 +5,6 @@ local TEXT_SCALE <const> = Config.Damage.textScale
 local TEXT_FONT <const> = Config.Damage.textFont
 local HIT_COLORS <const> = Config.Damage.hitColors
 
----@param args table
-local function handleEntityDamage(args)
-    local victim = args[1]
-    local attacker = args[2]
-    if attacker ~= lib.cache.ped then return end
-    if victim == 0 then return end
-
-    lib.emitServer(lib.SERVER_EVENT.ENTITY_DAMAGED, {
-        victimNetId = NetworkGetNetworkIdFromEntity(victim),
-        hitCoords = GetEntityCoords(victim),
-    })
-end
-
 ---@param damage number
 ---@param hitType 'armor'|'health'
 ---@param hitCoords vector3
@@ -49,11 +36,6 @@ local function onShowDamage(damage, hitType, hitCoords)
         displayDamageText(damage, hitType, hitCoords)
     end)
 end
-
-AddEventHandler('gameEventTriggered', function(name, args)
-    if name ~= 'CEventNetworkEntityDamage' then return end
-    handleEntityDamage(args)
-end)
 
 lib.onClient(lib.CLIENT_EVENT.DAMAGE_DEALT, function(payload)
     onShowDamage(payload.damage, payload.hitType --[[@as 'armor'|'health']], payload.hitCoords)
