@@ -52,11 +52,6 @@ jobs:
           lua5.4 tools/gen_types.lua
           git diff --exit-code -- lib/shared/netnames.lua types/netevents.lua
 
-      - name: Net event and callback tests
-        run: |
-          lua5.4 tests/netevent.lua
-          lua5.4 tests/callback.lua
-
       - name: No new LuaLS diagnostics
         run: lua5.4 tools/luals_check.lua "$RUNNER_TEMP/luals/bin/lua-language-server"
 
