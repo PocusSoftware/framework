@@ -30,6 +30,7 @@ local dbStats = require('server.database.stats')
 ---@field teams table<string, GameTeam>? nil for modes without `teams`
 ---@field playerTeam table<integer, string>
 ---@field roles table<integer, string>
+---@field deathCredit table<integer, integer> victim -> killer for the victim's next death
 local gameApi = {} -- luacheck: ignore 211 (only anchors the Game class annotation)
 
 ---@class GameResult
@@ -399,6 +400,14 @@ local function reportDeath(victim, killer, weapon)
         return
     end
 
+    local credited = game.deathCredit[victim]
+    if credited ~= nil then
+        game.deathCredit[victim] = nil
+        if killer == nil and playerToGame[credited] == game then
+            killer = credited
+        end
+    end
+
     if game.round == nil or game.mode.onDeath ~= 'endRound' then
         handleDeath(game, victim, killer, weapon)
         return
@@ -547,6 +556,8 @@ local function leave(player)
         assignTeam(game, player, nil)
     end
 
+    game.deathCredit[player] = nil
+
     if game.roles[player] ~= nil then
         game.roles[player] = nil
         lib.emitClient(player, lib.CLIENT_EVENT.GAME_ROLE_ASSIGNED, {})
@@ -642,6 +653,7 @@ local function create(gamemode, players, options)
         teams = createTeams(gamemode),
         playerTeam = {},
         roles = {},
+        deathCredit = {},
     }
     games[id] = game
     gamemode.gameIds[#gamemode.gameIds + 1] = id
@@ -810,7 +822,20 @@ local function getPlayersWithRole(id, role)
     return list
 end
 
+--- Credits `killer` with the victim's next death when the game sees no killer itself,
+--- e.g. a crash into another player's trail.
+---@param victim unknown
+---@param killer unknown
+local function creditDeath(victim, killer)
+    victim = toPlayer(victim)
+    local game = playerToGame[victim]
+    if game ~= nil then
+        game.deathCredit[victim] = toPlayer(killer)
+    end
+end
+
 return {
+    creditDeath = creditDeath,
     getTeam = getTeam,
     setTeam = setTeam,
     getTeamPlayers = getTeamPlayers,

@@ -51,6 +51,14 @@ return {
             name = 'pocus_framework:client:gameRoleRevealed',
             payload = { player = 'integer', role = 'string' },
         },
+        TRON_STATE = {
+            name = 'pocus_framework:client:tronState',
+            payload = { round = 'integer?', riders = 'table?' },
+        },
+        TRON_CRASHED = {
+            name = 'pocus_framework:client:tronCrashed',
+            payload = {},
+        },
         XP_UPDATED = {
             name = 'pocus_framework:client:xpUpdated',
             payload = { xp = 'number', level = 'integer', levelXp = 'number', nextLevelXp = 'number' },

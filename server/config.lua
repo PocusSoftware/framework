@@ -17,6 +17,10 @@ return {
             kill = { xp = { min = 10, max = 30 } },
             win = { xp = { min = 100, max = 150 } },
         },
+        tron = {
+            kill = { xp = { min = 15, max = 35 } },
+            win = { xp = { min = 150, max = 200 } },
+        },
         crewfight = {
             kill = { xp = { min = 10, max = 30 } },
             win = { xp = { min = 150, max = 200 } },
@@ -38,6 +42,16 @@ return {
     Doubles = {
         teamSize = 1, -- TEMP: 1v1 for testing with two players, 2 for real doubles
         scoreLimit = 10, -- team kills to win
+    },
+
+    Tron = {
+        rounds = 3,
+        roundDuration = 180, -- seconds
+        tickInterval = 100, -- ms between trail checks
+        crashRadius = 0.8, -- metres a bike may come to a trail
+        ownTrailGrace = 6, -- newest own trail points that can not be hit
+        crashTimeout = 3, -- seconds before a crashed rider who did not die is taken out anyway
+        roundEndDelay = 5, -- seconds between the last crash and the next round, longer than the client respawn
     },
 
     Duel = {
