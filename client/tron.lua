@@ -30,6 +30,8 @@ local riders
 local running = false
 ---@type table<integer, integer> server id -> lives, a change means the rider crashed
 local lives = {}
+---@type table<integer, boolean> server id -> on their bike, only these leave a trail
+local ready = {}
 ---@type table<string, { kind: string, coords: vector3 }>
 local pickups = {}
 ---@type number? game timer when the sudden death dome started shrinking
@@ -47,8 +49,37 @@ local function isSpectating()
 end
 
 local function reset()
-    riders, running, lives, pickups, zoneStart, trails, hasHop = nil, false, {}, {}, nil, {}, false
+    riders, running, lives, ready, pickups, zoneStart, trails, hasHop = nil, false, {}, {}, {}, nil, {}, false
     lib.cache.set('outfit', nil)
+end
+
+---@param ped integer
+---@param invincible boolean
+local function setInvincible(ped, invincible)
+    local vehicle = GetVehiclePedIsIn(ped, false)
+    for _, entity in ipairs({ ped, vehicle }) do
+        if entity ~= 0 then
+            SetEntityInvincible(entity, invincible)
+            if invincible then
+                SetEntityAlpha(entity, 150, false)
+            else
+                ResetEntityAlpha(entity)
+            end
+        end
+    end
+end
+
+--- Every new bike starts invincible for a moment, the server lets it through trails meanwhile.
+local function startInvincibility()
+    local ped = lib.cache.ped
+    local endsAt = GetGameTimer() + RESPAWN_GRACE
+    CreateThread(function()
+        while GetGameTimer() < endsAt and isRiding() do
+            setInvincible(ped, true)
+            Wait(100)
+        end
+        setInvincible(ped, false)
+    end)
 end
 
 lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
@@ -57,27 +88,35 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
         return
     end
 
-    local newRiders, newLives = {}, {}
+    local newRiders, newLives, newReady = {}, {}, {}
     for serverId, color in pairs(payload.riders) do
         local id = tonumber(serverId) --[[@as integer]]
         newRiders[id] = color
         newLives[id] = payload.lives[serverId]
+        newReady[id] = payload.ready[serverId] == true
     end
 
-    -- A rider whose lives changed crashed, their wall goes with the old bike.
+    -- A rider who crashed or just got their new bike starts a fresh wall.
     for serverId in pairs(trails) do
-        if newRiders[serverId] == nil or newLives[serverId] ~= lives[serverId] or not payload.running then
+        if not newReady[serverId] or newLives[serverId] ~= lives[serverId] or not payload.running then
             trails[serverId] = nil
         end
     end
 
-    riders, lives, running = newRiders, newLives, payload.running
+    local me = lib.cache.serverId
+    local justSpawned = newReady[me] and not ready[me]
+
+    riders, lives, ready, running = newRiders, newLives, newReady, payload.running
     pickups = payload.pickups or {}
     zoneStart = payload.zoneElapsed and GetGameTimer() - payload.zoneElapsed or nil
 
-    local color = newRiders[lib.cache.serverId]
+    local color = newRiders[me]
     if color then
         lib.cache.set('outfit', COLORS[color].outfit)
+    end
+
+    if justSpawned then
+        startInvincibility()
     end
 end)
 
@@ -112,36 +151,7 @@ lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
     end
 end)
 
----@param ped integer
----@param invincible boolean
-local function setInvincible(ped, invincible)
-    local vehicle = GetVehiclePedIsIn(ped, false)
-    for _, entity in ipairs({ ped, vehicle }) do
-        if entity ~= 0 then
-            SetEntityInvincible(entity, invincible)
-            if invincible then
-                SetEntityAlpha(entity, 150, false)
-            else
-                ResetEntityAlpha(entity)
-            end
-        end
-    end
-end
 
--- Every new bike starts invincible for a moment, the server lets it through trails meanwhile.
-lib.onCache('spawned', function(spawned)
-    if not spawned or not isRiding() then return end
-
-    local ped = lib.cache.ped
-    local endsAt = GetGameTimer() + RESPAWN_GRACE
-    CreateThread(function()
-        while GetGameTimer() < endsAt and isRiding() do
-            setInvincible(ped, true)
-            Wait(100)
-        end
-        setInvincible(ped, false)
-    end)
-end)
 
 --- Adds the rider's position to their trail once they moved far enough from the last point.
 ---@param serverId integer
@@ -169,7 +179,9 @@ CreateThread(function()
             Wait(IDLE_WAIT)
         else
             for serverId in pairs(riders) do
-                recordPosition(serverId)
+                if ready[serverId] then
+                    recordPosition(serverId)
+                end
             end
             Wait(SAMPLE_INTERVAL)
         end
@@ -227,8 +239,9 @@ end
 local function controlBike()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
 
-    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
-    if vehicle == 0 or not running then return end
+    local ped = lib.cache.ped
+    local vehicle = GetVehiclePedIsIn(ped, false)
+    if vehicle == 0 or not running or not ready[lib.cache.serverId] or IsEntityDead(ped) then return end
 
     if GetEntitySpeed(vehicle) < MIN_SPEED then
         SetVehicleForwardSpeed(vehicle, MIN_SPEED)
