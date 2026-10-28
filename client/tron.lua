@@ -18,8 +18,6 @@ local INPUT_VEH_EXIT <const> = 75
 local INPUT_VEH_HORN <const> = 86
 local MARKER_SPHERE <const> = 28
 local MARKER_PICKUP <const> = 32
--- DrawMarker takes a texture dictionary and name, empty for the plain marker.
-local NO_TEXTURE <const> = ''
 local SHARD_DURATION <const> = 4000
 local SUDDEN_DEATH_RGB <const> = { 255, 60, 60 }
 local PICKUP_COLORS <const> = {
@@ -253,7 +251,9 @@ local function drawPickups()
     for _, pickup in pairs(pickups) do
         local r, g, b = table.unpack(PICKUP_COLORS[pickup.kind] or { 255, 255, 255 })
         local c = pickup.coords
-        DrawMarker(MARKER_PICKUP, c.x, c.y, c.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 1.5, 1.5, r, g, b, 200, true, true, 2, true, NO_TEXTURE, NO_TEXTURE, false)
+        -- No texture dictionary means the plain marker, an empty string crashes the native.
+        ---@diagnostic disable-next-line: param-type-mismatch
+        DrawMarker(MARKER_PICKUP, c.x, c.y, c.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 1.5, 1.5, r, g, b, 200, true, true, 2, true, nil, nil, false)
     end
 end
 
@@ -263,7 +263,8 @@ local function drawZone()
     local progress = math.min((GetGameTimer() - zoneStart) / (SUDDEN_DEATH.shrinkTime * 1000), 1.0)
     local diameter = (SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress) * 2
     local center = TRON.center
-    DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, diameter, diameter, diameter, 255, 40, 40, 60, false, false, 2, false, NO_TEXTURE, NO_TEXTURE, false)
+    ---@diagnostic disable-next-line: param-type-mismatch
+    DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, diameter, diameter, diameter, 255, 40, 40, 60, false, false, 2, false, nil, nil, false)
 end
 
 --- Keeps the bike from ever stopping and fires a stored hop.
