@@ -43,6 +43,7 @@ local events = {
 ---@field playerVehicle PlayerVehicleConfig? Spawned for every player at their spawn point, who is seated once spawned.
 ---@field rounds RoundConfig?
 ---@field events GameModeEvents?
+---@field economy string? Wallet id from `Economies` in server/config.lua. Modes without one have no money.
 ---@field noCrits boolean? Normalizes headshot damage down to bodyshot damage (no crit bonus).
 ---@field headshotOnly boolean? Ignores non-headshot damage entirely (no health loss, no kills).
 
@@ -122,6 +123,7 @@ local function register(data)
         rounds = data.rounds,
         noCrits = data.noCrits or false,
         headshotOnly = data.headshotOnly or false,
+        economy = data.economy,
         gameIds = {},
         queue = {},
         events = setmetatable(data.events, {

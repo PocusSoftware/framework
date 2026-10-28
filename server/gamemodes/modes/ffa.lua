@@ -21,6 +21,7 @@ local function registerFFA(id, label, firstPersonOnly)
         requiredPlayers = 1,
         maxPlayers = 100,
         spawnPoints = config.FFA.coords,
+        economy = 'ffa',
         events = firstPersonOnly and FIRST_PERSON_EVENTS or {},
     })
 end

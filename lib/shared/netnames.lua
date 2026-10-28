@@ -26,10 +26,12 @@ lib.SERVER_EVENT = {
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
 ---@field SPAWN 'pocus_framework:client:spawn'
+---@field WALLET_CHANGED 'pocus_framework:client:walletChanged'
 ---@field WEAPONS_RECEIVED 'pocus_framework:client:receiveWeapons'
 ---@field WEAPON_ADDED 'pocus_framework:client:weaponAdded'
 ---@field WEAPON_ATTACHMENTS_UPDATED 'pocus_framework:client:weaponAttachmentsUpdated'
 ---@field WEAPON_REMOVED 'pocus_framework:client:weaponRemoved'
+---@field XP_UPDATED 'pocus_framework:client:xpUpdated'
 ---@field ZONE_ENTERED 'pocus_framework:client:zoneEntered'
 ---@field ZONE_EXITED 'pocus_framework:client:zoneExited'
 
@@ -44,10 +46,12 @@ lib.CLIENT_EVENT = {
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
     SPAWN = 'pocus_framework:client:spawn',
+    WALLET_CHANGED = 'pocus_framework:client:walletChanged',
     WEAPONS_RECEIVED = 'pocus_framework:client:receiveWeapons',
     WEAPON_ADDED = 'pocus_framework:client:weaponAdded',
     WEAPON_ATTACHMENTS_UPDATED = 'pocus_framework:client:weaponAttachmentsUpdated',
     WEAPON_REMOVED = 'pocus_framework:client:weaponRemoved',
+    XP_UPDATED = 'pocus_framework:client:xpUpdated',
     ZONE_ENTERED = 'pocus_framework:client:zoneEntered',
     ZONE_EXITED = 'pocus_framework:client:zoneExited',
 }

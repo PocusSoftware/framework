@@ -1,70 +1,91 @@
-local dbEvents = require('server.events')
+local config = require('server.config')
 local stats = require('server.database.stats')
 
+local ECONOMIES <const> = config.Economies
+
+---@param wallet string
+---@return boolean
+local function isEconomy(wallet)
+    return ECONOMIES[wallet] ~= nil
+end
+
 ---@param src integer
+---@param wallet string
 ---@param amount number
-local function syncClientMoney(src, amount)
-    lib.emitClient(src, lib.CLIENT_EVENT.MONEY_UPDATED, { money = amount })
+local function syncClientMoney(src, wallet, amount)
+    lib.emitClient(src, lib.CLIENT_EVENT.MONEY_UPDATED, { wallet = wallet, money = amount })
 end
 
 ---@param source integer
----@return number
-local function getPlayerMoney(source)
+---@param wallet string
+---@return table? wallets, string? license
+local function getWallets(source, wallet)
+    if not isEconomy(wallet) then return end
+
     local license = GetLicense(tostring(source))
-    local data = stats.getStats(license)
-    return data.money or 0
+    if not license then return end
+
+    return stats.getStats(license).wallets, license
+end
+
+---@param wallets table
+---@param wallet string
+---@return number
+local function balanceOf(wallets, wallet)
+    return wallets[wallet] or ECONOMIES[wallet].startingMoney
 end
 
 ---@param source integer
+---@param wallet string
+---@return number? nil when the wallet does not exist
+local function getPlayerMoney(source, wallet)
+    local wallets = getWallets(source, wallet)
+    if not wallets then return end
+
+    return balanceOf(wallets, wallet)
+end
+
+---@param source integer
+---@param wallet string
 ---@param amount number
 ---@return boolean
-local function addPlayerMoney(source, amount)
-    local license = GetLicense(tostring(source))
-    local data = stats.getStats(license)
+local function setPlayerMoney(source, wallet, amount)
+    local wallets, license = getWallets(source, wallet)
+    if not wallets or not license then return false end
 
-    local multiplier = dbEvents.getMoneyMultiplier()
-    local adjustedAmount = math.floor(amount * multiplier)
-    local newAmount = (data.money or 0) + adjustedAmount
-
-    print(('[Money] Adding $%s to player %s (multiplier: %sx)'):format(adjustedAmount, source, multiplier))
-    print(('[Money] Player %s new balance: $%s'):format(source, newAmount))
-
-    data.money = newAmount
+    wallets[wallet] = amount
     stats.saveStats(license)
-    syncClientMoney(source, newAmount)
+    syncClientMoney(source, wallet, amount)
     return true
 end
 
 ---@param source integer
+---@param wallet string
 ---@param amount number
 ---@return boolean
-local function removePlayerMoney(source, amount)
-    local license = GetLicense(tostring(source))
-    local data = stats.getStats(license)
-    local current = data.money or 0
+local function addPlayerMoney(source, wallet, amount)
+    local wallets = getWallets(source, wallet)
+    if not wallets then return false end
 
+    return setPlayerMoney(source, wallet, balanceOf(wallets, wallet) + math.floor(amount))
+end
+
+---@param source integer
+---@param wallet string
+---@param amount number
+---@return boolean
+local function removePlayerMoney(source, wallet, amount)
+    local wallets = getWallets(source, wallet)
+    if not wallets then return false end
+
+    local current = balanceOf(wallets, wallet)
     if current < amount then return false end
 
-    data.money = current - amount
-    stats.saveStats(license)
-    syncClientMoney(source, data.money)
-    return true
-end
-
----@param source integer
----@param amount number
----@return boolean
-local function setPlayerMoney(source, amount)
-    local license = GetLicense(tostring(source))
-    local data = stats.getStats(license)
-
-    data.money = amount
-    stats.saveStats(license)
-    syncClientMoney(source, amount)
-    return true
+    return setPlayerMoney(source, wallet, current - amount)
 end
 
 return {
+    IsEconomy = isEconomy,
     GetPlayerMoney = getPlayerMoney,
     AddPlayerMoney = addPlayerMoney,
     RemovePlayerMoney = removePlayerMoney,

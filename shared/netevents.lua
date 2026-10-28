@@ -33,7 +33,15 @@ return {
         },
         MONEY_UPDATED = {
             name = 'pocus_framework:client:moneyUpdated',
-            payload = { money = 'number' },
+            payload = { wallet = 'string', money = 'number' },
+        },
+        WALLET_CHANGED = {
+            name = 'pocus_framework:client:walletChanged',
+            payload = { wallet = 'string?', money = 'number?' },
+        },
+        XP_UPDATED = {
+            name = 'pocus_framework:client:xpUpdated',
+            payload = { xp = 'number', level = 'integer', levelXp = 'number', nextLevelXp = 'number' },
         },
         CREW_UPDATED = {
             name = 'pocus_framework:client:crewUpdated',
@@ -103,8 +111,8 @@ return {
         },
         GET_PLAYER_MONEY = {
             name = 'pocus_framework:server:getPlayerMoney',
-            args = {},
-            returns = 'number',
+            args = { { 'wallet', 'string' } },
+            returns = 'number?',
         },
         PURCHASE_WEAPON = {
             name = 'pocus_framework:purchaseWeapon',

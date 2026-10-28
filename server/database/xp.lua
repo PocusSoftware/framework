@@ -1,59 +1,97 @@
-local dbEvents = require('server.events')
+local config = require('server.config')
 local stats = require('server.database.stats')
+
+local BASE_XP <const> = config.Progression.baseXp
+local STEP_XP <const> = config.Progression.stepXp
+
+---@class LevelInfo
+---@field level integer
+---@field levelXp number XP earned inside the current level
+---@field nextLevelXp integer XP the current level needs to reach the next one
+
+---@param xp number
+---@return LevelInfo
+local function getLevel(xp)
+    local level = 1
+    local needed = BASE_XP
+
+    while xp >= needed do
+        xp -= needed
+        level += 1
+        needed = BASE_XP + (level - 1) * STEP_XP
+    end
+
+    return { level = level, levelXp = xp, nextLevelXp = needed }
+end
+
+---@param src integer
+---@param xp number
+local function syncClientXP(src, xp)
+    local info = getLevel(xp)
+    lib.emitClient(src, lib.CLIENT_EVENT.XP_UPDATED, {
+        xp = xp,
+        level = info.level,
+        levelXp = info.levelXp,
+        nextLevelXp = info.nextLevelXp,
+    })
+end
+
+---@param source integer
+---@return table? data, string? license
+local function getRecord(source)
+    local license = GetLicense(tostring(source))
+    if not license then return end
+
+    return stats.getStats(license), license
+end
 
 ---@param source number
 ---@return number
 local function getPlayerXP(source)
-    local license = GetLicense(tostring(source))
-    local data = stats.getStats(license)
-    return data.xp or 0
-end
-
----@param source number
----@param amount number
----@return boolean
-local function addPlayerXP(source, amount)
-    local license = GetLicense(tostring(source))
-    local data = stats.getStats(license)
-
-    local multiplier = dbEvents.getXPMultiplier()
-    local adjustedAmount = math.floor(amount * multiplier)
-    data.xp = (data.xp or 0) + adjustedAmount
-
-    stats.saveStats(license)
-    return true
-end
-
----@param source number
----@param amount number
----@return boolean
-local function removePlayerXP(source, amount)
-    local license = GetLicense(tostring(source))
-    local data = stats.getStats(license)
-    local current = data.xp or 0
-
-    if current < amount then return false end
-
-    data.xp = current - amount
-    stats.saveStats(license)
-    return true
+    local data = getRecord(source)
+    return data and data.xp or 0
 end
 
 ---@param source number
 ---@param amount number
 ---@return boolean
 local function setPlayerXP(source, amount)
-    local license = GetLicense(tostring(source))
-    local data = stats.getStats(license)
+    local data, license = getRecord(source)
+    if not data or not license then return false end
 
     data.xp = amount
     stats.saveStats(license)
+    syncClientXP(source, amount)
     return true
 end
 
+---@param source number
+---@param amount number
+---@return boolean
+local function addPlayerXP(source, amount)
+    return setPlayerXP(source, getPlayerXP(source) + math.floor(amount))
+end
+
+---@param source number
+---@param amount number
+---@return boolean
+local function removePlayerXP(source, amount)
+    local current = getPlayerXP(source)
+    if current < amount then return false end
+
+    return setPlayerXP(source, current - amount)
+end
+
+---@param source number
+local function syncPlayerXP(source)
+    syncClientXP(source, getPlayerXP(source))
+end
+
 return {
+    GetLevel = getLevel,
     GetPlayerXP = getPlayerXP,
     AddPlayerXP = addPlayerXP,
     RemovePlayerXP = removePlayerXP,
     SetPlayerXP = setPlayerXP,
+    SyncPlayerXP = syncPlayerXP,
 }

@@ -3,11 +3,15 @@
 
     "commands": {
         "xp": { "help": "View your current XP" },
-        "money": { "help": "View your money" },
+        "money": {
+            "help": "View your money",
+            "wallet_help": "Wallet to check, defaults to your current one"
+        },
         "givemoney": {
             "help": "Give money to a player",
             "target_help": "Target player ID",
-            "amount_help": "Amount of money to give"
+            "amount_help": "Amount of money to give",
+            "wallet_help": "Wallet to pay into (e.g. ffa)"
         },
         "id": { "help": "Get your permanent id" },
         "stats": { "help": "View your stats" },
@@ -118,9 +122,11 @@
 
     "money": {
         "title": "Money",
-        "balance": "You have $%s",
+        "balance": "You have $%s (%s wallet)",
+        "no_wallet": "This gamemode has no wallet",
         "error_title": "Error",
         "invalid_player": "Invalid player ID",
+        "invalid_wallet": "Unknown wallet %s",
         "given_title": "Money Given",
         "given": "Gave $%s to player %s (now has $%s)",
         "received_title": "Money Received",
@@ -129,7 +135,7 @@
 
     "xp": {
         "title": "XP",
-        "balance": "You have %s"
+        "balance": "Level %s (%s XP)"
     },
 
     "stats": {
