@@ -62,6 +62,7 @@ if lib.isServer then
     --- resources can replace it with their own id system.
     ---@param id integer
     ---@return integer?
+    ---@diagnostic disable-next-line: duplicate-set-field
     function lib.resolvePlayerId(id)
         if DoesPlayerExist(tostring(id)) then return id end
     end
