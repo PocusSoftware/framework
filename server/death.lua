@@ -2,6 +2,7 @@ local Config = require('server.config')
 local dbMoney = require('server.database.money')
 local dbStats = require('server.database.stats')
 local dbXP = require('server.database.xp')
+local dbEvents = require('server.events')
 local games = require('server.gamemodes.games')
 local damageRules = require('server.gamemodes.damage')
 
@@ -54,10 +55,13 @@ local function handlePlayerDeath(killer, victim, weapon)
     local xpMin = Config.Rewards.kill.xp.min or 10
     local xpMax = Config.Rewards.kill.xp.max or 30
 
-    dbMoney.AddPlayerMoney(killer, math.random(moneyMin, moneyMax))
+    local economy = games.getMode(games.getFromPlayer(killer) --[[@as integer]])?.economy
+    if economy then
+        dbMoney.AddPlayerMoney(killer, economy, math.random(moneyMin, moneyMax) * dbEvents.getMoneyMultiplier())
+    end
     dbStats.AddPlayerKill(killer)
     dbStats.AddPlayerDeath(victim)
-    dbXP.AddPlayerXP(killer, math.random(xpMin, xpMax))
+    dbXP.AddPlayerXP(killer, math.random(xpMin, xpMax) * dbEvents.getXPMultiplier())
 
     games.reportDeath(victim, killer, weapon)
 end

@@ -38,18 +38,52 @@ local function writeUnsaved()
 end
 
 ---@param license string
+local function saveStats(license)
+    if not cache[license] then return end
+
+    unsaved[license] = true
+
+    if writeScheduled then return end
+    writeScheduled = true
+    SetTimeout(0, writeUnsaved)
+end
+
+---@param playerName? string
+---@return table
+local function newRecord(playerName)
+    return {
+        name = playerName or 'Unknown',
+        kills = 0,
+        deaths = 0,
+        xp = 0,
+        wallets = {},
+    }
+end
+
+--- Moves the old global `money` field into the ffa wallet.
+---@param license string
+---@param data table
+local function migrateRecord(license, data)
+    if data.wallets == nil then
+        data.wallets = { ffa = data.money }
+        data.money = nil
+        saveStats(license)
+    end
+end
+
+---@param license string
 ---@param playerName? string
 ---@return table
 local function getStats(license, playerName)
     if not cache[license] then
         local raw = GetResourceKvpString('stats:' .. license)
-        cache[license] = raw and json_decode(raw) or {
-            name = playerName or 'Unknown',
-            kills = 0,
-            deaths = 0,
-            money = 2000,
-            xp = 0,
-        }
+        local data = raw and json_decode(raw)
+        if data then
+            cache[license] = data
+            migrateRecord(license, data)
+        else
+            cache[license] = newRecord(playerName)
+        end
     end
     return cache[license]
 end
@@ -59,27 +93,10 @@ end
 local function createStats(license, playerName)
     if cache[license] then return end
     if GetResourceKvpString('stats:' .. license) then return end
-    cache[license] = {
-        name = playerName or 'Unknown',
-        kills = 0,
-        deaths = 0,
-        money = 2000,
-        xp = 0,
-    }
+    cache[license] = newRecord(playerName)
     writeRecord(license, cache[license])
     changed = true
     FlushResourceKvp()
-end
-
----@param license string
-local function saveStats(license)
-    if not cache[license] then return end
-
-    unsaved[license] = true
-
-    if writeScheduled then return end
-    writeScheduled = true
-    SetTimeout(0, writeUnsaved)
 end
 
 ---@param license string

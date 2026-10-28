@@ -1,16 +1,58 @@
+local config = require('server.config')
 local dbMoney = require('server.database.money')
+local dbXP = require('server.database.xp')
+local games = require('server.gamemodes.games')
 
-lib.callback.register(lib.CALLBACK.GET_PLAYER_MONEY, function(source)
-    return dbMoney.GetPlayerMoney(source)
+local LOBBY_ECONOMY <const> = config.LobbyEconomy
+
+--- The wallet of the player's current mode, or the lobby wallet outside of a game.
+---@param source integer
+---@return string? nil when the current mode has no wallet
+local function getActiveWallet(source)
+    local gameId = games.getFromPlayer(source)
+    if gameId == nil then return LOBBY_ECONOMY end
+
+    return games.getMode(gameId)?.economy
+end
+
+lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
+    local wallet = getActiveWallet(src)
+    lib.emitClient(src, lib.CLIENT_EVENT.WALLET_CHANGED, {
+        wallet = wallet,
+        money = wallet and dbMoney.GetPlayerMoney(src, wallet),
+    })
+    dbXP.SyncPlayerXP(src)
+end)
+
+lib.callback.register(lib.CALLBACK.GET_PLAYER_MONEY, function(source, wallet)
+    return dbMoney.GetPlayerMoney(source, wallet)
 end)
 
 lib.addCommand('money', {
     help = lib.locale('commands.money.help'),
-}, function(source)
-    local money = dbMoney.GetPlayerMoney(source)
+    params = {
+        {
+            name = 'wallet',
+            type = 'string',
+            help = lib.locale('commands.money.wallet_help'),
+            optional = true,
+        },
+    },
+}, function(source, args)
+    local wallet = args.wallet or getActiveWallet(source)
+    local money = wallet and dbMoney.GetPlayerMoney(source, wallet)
+    if not money then
+        lib.notify(source, {
+            title = lib.locale('money.title'),
+            description = lib.locale('money.no_wallet'),
+            type = 'error',
+        })
+        return
+    end
+
     lib.notify(source, {
         title = lib.locale('money.title'),
-        description = lib.locale('money.balance', money),
+        description = lib.locale('money.balance', money, wallet),
         type = 'success',
     })
 end)
@@ -30,10 +72,17 @@ lib.addCommand('givemoney', {
             help = lib.locale('commands.givemoney.amount_help'),
             optional = true,
         },
+        {
+            name = 'wallet',
+            type = 'string',
+            help = lib.locale('commands.givemoney.wallet_help'),
+            optional = true,
+        },
     },
 }, function(source, args)
     local target = args.target
     local amount = args.amount or 10000
+    local wallet = args.wallet or LOBBY_ECONOMY
 
     if not target or not GetPlayerName(target) then
         if source == 0 then
@@ -48,11 +97,23 @@ lib.addCommand('givemoney', {
         return
     end
 
-    dbMoney.AddPlayerMoney(target, amount)
-    local money = dbMoney.GetPlayerMoney(target)
+    if not dbMoney.AddPlayerMoney(target, wallet, amount) then
+        if source == 0 then
+            print(('[ERROR] Unknown wallet: %s'):format(wallet))
+        else
+            lib.notify(source, {
+                title = lib.locale('money.error_title'),
+                description = lib.locale('money.invalid_wallet', wallet),
+                type = 'error',
+            })
+        end
+        return
+    end
+
+    local money = dbMoney.GetPlayerMoney(target, wallet)
 
     if source == 0 then
-        print(('[Money] Gave $%s to player %s (now has $%s)'):format(amount, target, money))
+        print(('[Money] Gave $%s (%s) to player %s (now has $%s)'):format(amount, wallet, target, money))
     else
         lib.notify(source, {
             title = lib.locale('money.given_title'),

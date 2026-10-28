@@ -7,6 +7,20 @@ return {
         },
     },
 
+    -- Wallets a mode can use through `economy`. Balances start at startingMoney.
+    Economies = {
+        ffa = { startingMoney = 2000 },
+    },
+
+    -- Wallet shown and spent from outside of a game (weapon shop, attachments).
+    LobbyEconomy = 'ffa',
+
+    -- XP to go from level n to n + 1 is baseXp + (n - 1) * stepXp.
+    Progression = {
+        baseXp = 1000,
+        stepXp = 250,
+    },
+
     Duel = {
         rounds = 3,
         roundDuration = 120, -- seconds

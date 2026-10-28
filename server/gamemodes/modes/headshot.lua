@@ -7,6 +7,7 @@ modes.register({
     requiredPlayers = 1,
     maxPlayers = 100,
     spawnPoints = config.FFA.coords,
+    economy = 'ffa',
     headshotOnly = true,
     events = {
     },

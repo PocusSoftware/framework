@@ -1,7 +1,11 @@
 local dbMoney = require('server.database.money')
 local dbWeapons = require('server.database.weapons')
 local Config = require('shared.config')
+local serverConfig = require('server.config')
 local games = require('server.gamemodes.games')
+
+-- The shop and attachments are only reachable from the lobby, so they spend the lobby wallet.
+local SHOP_WALLET <const> = serverConfig.LobbyEconomy
 
 local WeaponData = {}
 for i = 1, #Config.WeaponShop.weapons do
@@ -57,7 +61,7 @@ local function PurchaseWeapon(source, weaponHash)
         return false
     end
 
-    local currentMoney = dbMoney.GetPlayerMoney(src)
+    local currentMoney = dbMoney.GetPlayerMoney(src, SHOP_WALLET)
     if not currentMoney then return false end
 
     if currentMoney < weaponInfo.price then
@@ -69,7 +73,7 @@ local function PurchaseWeapon(source, weaponHash)
         return false
     end
 
-    dbMoney.RemovePlayerMoney(src, weaponInfo.price)
+    dbMoney.RemovePlayerMoney(src, SHOP_WALLET, weaponInfo.price)
     GiveWeapon(src, weaponHash)
     lib.notify(src, {
         title = lib.locale('weapon_shop.title'),
@@ -142,7 +146,7 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
         end
     end
 
-    local currentMoney = dbMoney.GetPlayerMoney(src)
+    local currentMoney = dbMoney.GetPlayerMoney(src, SHOP_WALLET)
     if not currentMoney or currentMoney < price then
         lib.notify(src, {
             title = lib.locale('weapon_attachments.notify_title'),
@@ -152,7 +156,7 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
         return false
     end
 
-    dbMoney.RemovePlayerMoney(src, price)
+    dbMoney.RemovePlayerMoney(src, SHOP_WALLET, price)
 
     if not playerWeapons[weaponHash].attachments then
         playerWeapons[weaponHash].attachments = {}
