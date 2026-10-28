@@ -6,6 +6,7 @@
 ---@field RECOIL_TOGGLED 'pocus_framework:server:recoilToggled'
 ---@field SAVE_APPEARANCE 'pocus_framework:server:saveAppearance'
 ---@field SET_CUSTOM_BUCKET 'pocus_framework:server:setCustomBucket'
+---@field TEMP_WEAPON_REQUESTED 'pocus_framework:server:tempWeaponRequested'
 
 ---@type ServerEventNames
 lib.SERVER_EVENT = {
@@ -14,6 +15,7 @@ lib.SERVER_EVENT = {
     RECOIL_TOGGLED = 'pocus_framework:server:recoilToggled',
     SAVE_APPEARANCE = 'pocus_framework:server:saveAppearance',
     SET_CUSTOM_BUCKET = 'pocus_framework:server:setCustomBucket',
+    TEMP_WEAPON_REQUESTED = 'pocus_framework:server:tempWeaponRequested',
 }
 
 ---@class ClientEventNames
