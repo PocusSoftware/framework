@@ -29,6 +29,17 @@
 
 ---@class ClientPayload.FirstPersonUnlocked
 
+---@class ClientPayload.GameRoleAssigned
+---@field role? string
+
+---@class ClientPayload.GameRoleRevealed
+---@field player integer
+---@field role string
+
+---@class ClientPayload.GameTeamAssigned
+---@field label? string
+---@field team? string
+
 ---@class ClientPayload.GunGameWeaponUpgraded
 ---@field weaponHash string
 
@@ -101,6 +112,9 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:damageDealt', handler: fun(payload: ClientPayload.DamageDealt))
 ---@overload fun(name: 'pocus_framework:client:firstPersonLocked', handler: fun(payload: ClientPayload.FirstPersonLocked))
 ---@overload fun(name: 'pocus_framework:client:firstPersonUnlocked', handler: fun(payload: ClientPayload.FirstPersonUnlocked))
+---@overload fun(name: 'pocus_framework:client:gameRoleAssigned', handler: fun(payload: ClientPayload.GameRoleAssigned))
+---@overload fun(name: 'pocus_framework:client:gameRoleRevealed', handler: fun(payload: ClientPayload.GameRoleRevealed))
+---@overload fun(name: 'pocus_framework:client:gameTeamAssigned', handler: fun(payload: ClientPayload.GameTeamAssigned))
 ---@overload fun(name: 'pocus_framework:client:gunGameWeaponUpgraded', handler: fun(payload: ClientPayload.GunGameWeaponUpgraded))
 ---@overload fun(name: 'pocus_framework:client:moneyUpdated', handler: fun(payload: ClientPayload.MoneyUpdated))
 ---@overload fun(name: 'pocus_framework:client:playerIdentified', handler: fun(payload: ClientPayload.PlayerIdentified))
@@ -122,6 +136,9 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:damageDealt', payload: ClientPayload.DamageDealt)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:firstPersonLocked', payload: ClientPayload.FirstPersonLocked)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:firstPersonUnlocked', payload: ClientPayload.FirstPersonUnlocked)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:gameRoleAssigned', payload: ClientPayload.GameRoleAssigned)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:gameRoleRevealed', payload: ClientPayload.GameRoleRevealed)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:gameTeamAssigned', payload: ClientPayload.GameTeamAssigned)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gunGameWeaponUpgraded', payload: ClientPayload.GunGameWeaponUpgraded)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:moneyUpdated', payload: ClientPayload.MoneyUpdated)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerIdentified', payload: ClientPayload.PlayerIdentified)

@@ -8,6 +8,13 @@ local dbStats = require('server.database.stats')
 
 ---@alias GameState 'lobby' | 'running' | 'ended'
 
+---@class GameTeam
+---@field id string
+---@field label string
+---@field spawnPoints SpawnPoints?
+---@field players integer[]
+---@field score integer
+
 ---@class Game
 ---@field id integer
 ---@field mode GameMode
@@ -20,11 +27,17 @@ local dbStats = require('server.database.stats')
 ---@field roundToken integer
 ---@field deathHandledForRound integer?
 ---@field pendingDeath { round: integer, victim: integer, killer: integer?, weapon: number? }?
+---@field teams table<string, GameTeam>? nil for modes without `teams`
+---@field playerTeam table<integer, string>
+---@field roles table<integer, string>
 local gameApi = {} -- luacheck: ignore 211 (only anchors the Game class annotation)
 
 ---@class GameResult
 ---@field winners integer[]? Paid the mode's `win` reward.
 ---@field notify (NotifyOptions | fun(player: integer): NotifyOptions?)? Sent to every player still in the game.
+
+---@class CreateOptions
+---@field teams table<integer, string>? Team id per player, the rest are balanced.
 
 local LOBBY_COUNTDOWN <const> = serverConfig.Gamemodes.lobbyCountdown
 
@@ -65,6 +78,26 @@ end
 local function getMode(id)
     local game = games[id]
     return game?.mode
+end
+
+---@param list integer[]
+---@param value integer
+---@return integer?
+local function indexOf(list, value)
+    for i = 1, #list do
+        if list[i] == value then
+            return i
+        end
+    end
+end
+
+---@param list integer[]
+---@param value integer
+local function removeValue(list, value)
+    local index = indexOf(list, value)
+    if index then
+        table.remove(list, index)
+    end
 end
 
 ---@param id integer
@@ -137,7 +170,16 @@ end
 ---@param player integer
 ---@param loadoutOverride string[]?
 local function spawnPlayer(game, player, loadoutOverride)
-    local coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
+    local teamId = game.playerTeam[player]
+    local team = teamId and game.teams?[teamId]
+
+    local coords
+    if team then
+        coords = spawns.resolve(team.spawnPoints or game.mode.spawnPoints, indexOf(team.players, player) or 1)
+    else
+        coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
+    end
+
     if coords ~= nil then
         local vehicle = spawnPlayerVehicle(game, player, coords)
         lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, {
@@ -177,6 +219,112 @@ local startRound
 local endRound
 local endGame
 
+---@param mode GameMode
+---@return table<string, GameTeam>?
+local function createTeams(mode)
+    local configs = mode.teams
+    if configs == nil then
+        return nil
+    end
+
+    local teams = {}
+    for i = 1, #configs do
+        local teamConfig = configs[i]
+        teams[teamConfig.id] = {
+            id = teamConfig.id,
+            label = teamConfig.label,
+            spawnPoints = teamConfig.spawnPoints,
+            players = {},
+            score = 0,
+        }
+    end
+    return teams
+end
+
+--- The team with the fewest players, in the order the mode lists them.
+---@param game Game
+---@return string
+local function smallestTeam(game)
+    local configs = game.mode.teams --[[@as TeamConfig[] ]]
+    local teams = game.teams --[[@as table<string, GameTeam>]]
+    local best
+    for i = 1, #configs do
+        local team = teams[configs[i].id]
+        if best == nil or #team.players < #best.players then
+            best = team
+        end
+    end
+    return best.id
+end
+
+---@param game Game
+---@param player integer
+---@param teamId string?
+local function assignTeam(game, player, teamId)
+    local teams = game.teams --[[@as table<string, GameTeam>]]
+    local current = game.playerTeam[player]
+    if current ~= nil then
+        removeValue(teams[current].players, player)
+    end
+
+    local team = teamId and teams[teamId]
+    if not team then
+        game.playerTeam[player] = nil
+        lib.emitClient(player, lib.CLIENT_EVENT.GAME_TEAM_ASSIGNED, {})
+        return
+    end
+
+    team.players[#team.players + 1] = player
+    game.playerTeam[player] = team.id
+    lib.emitClient(player, lib.CLIENT_EVENT.GAME_TEAM_ASSIGNED, { team = team.id, label = team.label })
+end
+
+--- Highest score among the teams other than `teamId`.
+---@param game Game
+---@param teamId string
+---@return integer
+local function bestOtherScore(game, teamId)
+    local best = 0
+    for id, team in pairs(game.teams or {}) do
+        if id ~= teamId and team.score > best then
+            best = team.score
+        end
+    end
+    return best
+end
+
+--- Adds to a team's score. Reaching the mode's `scoreLimit` ends the game with that team as winners.
+---@param game Game
+---@param teamId string
+---@param amount integer
+local function scoreTeam(game, teamId, amount)
+    local team = game.teams and game.teams[teamId]
+    if team == nil or game.state ~= 'running' then
+        return
+    end
+
+    team.score += amount
+    game.mode.events.teamScored(game.id, teamId, team.score)
+
+    local scoreLimit = game.mode.scoreLimit
+    if scoreLimit == nil or team.score < scoreLimit or games[game.id] ~= game then
+        return
+    end
+
+    local winnerScore, loserScore = team.score, bestOtherScore(game, teamId)
+    local winners = table.move(team.players, 1, #team.players, 1, {})
+
+    endGame(game.id, {
+        winners = winners,
+        notify = function(player)
+            if game.playerTeam[player] == teamId then
+                return { title = lib.locale('gamemodes.team_won_title'), description = lib.locale('gamemodes.team_won', winnerScore, loserScore), type = 'success' }
+            end
+            return { title = lib.locale('gamemodes.team_lost_title'), description = lib.locale('gamemodes.team_lost', team.label, winnerScore, loserScore), type = 'error' }
+        end,
+    })
+end
+
 --- Counts the death in the mode's stats group, pays the kill reward, lets the mode react,
 --- then applies the mode's `onDeath`.
 ---@param game Game
@@ -185,9 +333,12 @@ local endGame
 ---@param weapon number?
 local function handleDeath(game, victim, killer, weapon)
     local mode = game.mode
+    local killerTeam = killer and game.playerTeam[killer]
+    -- Teammate kills, possible with friendly fire or explosions, never count as kills.
+    local enemyKill = killer ~= nil and killer ~= victim and (killerTeam == nil or killerTeam ~= game.playerTeam[victim])
 
     dbStats.AddPlayerDeath(victim, mode.group)
-    if killer ~= nil and killer ~= victim then
+    if enemyKill then
         dbStats.AddPlayerKill(killer, mode.group)
         rewards.award(mode, killer, 'kill')
     end
@@ -197,6 +348,13 @@ local function handleDeath(game, victim, killer, weapon)
     -- The mode may have ended the game or removed the victim.
     if games[game.id] ~= game or playerToGame[victim] ~= game then
         return
+    end
+
+    if enemyKill and killerTeam ~= nil then
+        scoreTeam(game, killerTeam, 1)
+        if games[game.id] ~= game then
+            return
+        end
     end
 
     local onDeath = mode.onDeath
@@ -348,12 +506,18 @@ end
 
 ---@param game Game
 ---@param player integer
-local function addPlayer(game, player)
+---@param teamId string?
+local function addPlayer(game, player, teamId)
     playerToGame[player] = game
 
     game.players[#game.players + 1] = player
     game.nextSpawnIndex += 1
     game.spawnIndex[player] = game.nextSpawnIndex
+
+    local teams = game.teams
+    if teams then
+        assignTeam(game, player, teamId and teams[teamId] and teamId or smallestTeam(game))
+    end
 
     SetPlayerRoutingBucket(player, game.bucket)
     game.mode.events.playerJoined(game.id, player)
@@ -377,12 +541,15 @@ local function leave(player)
     playerToGame[player] = nil
     game.spawnIndex[player] = nil
     vehicles.deleteOwned(game.id, player)
+    removeValue(game.players, player)
 
-    for i = 1, #game.players do
-        if game.players[i] == player then
-            table.remove(game.players, i)
-            break
-        end
+    if game.playerTeam[player] ~= nil then
+        assignTeam(game, player, nil)
+    end
+
+    if game.roles[player] ~= nil then
+        game.roles[player] = nil
+        lib.emitClient(player, lib.CLIENT_EVENT.GAME_ROLE_ASSIGNED, {})
     end
 
     SetPlayerRoutingBucket(player, 0)
@@ -457,8 +624,9 @@ end
 --- lobby countdown before it starts, otherwise it starts right away.
 ---@param gamemode GameMode
 ---@param players unknown[]
+---@param options CreateOptions?
 ---@return integer
-local function create(gamemode, players)
+local function create(gamemode, players, options)
     nextGameId += 1
 
     local id = nextGameId
@@ -471,14 +639,19 @@ local function create(gamemode, players)
         spawnIndex = {},
         nextSpawnIndex = 0,
         roundToken = 0,
+        teams = createTeams(gamemode),
+        playerTeam = {},
+        roles = {},
     }
     games[id] = game
     gamemode.gameIds[#gamemode.gameIds + 1] = id
 
     gamemode.events.gameCreated(id)
 
+    local teamOf = options?.teams or {}
     for i = 1, #players do
-        addPlayer(game, toPlayer(players[i]))
+        local player = toPlayer(players[i])
+        addPlayer(game, player, teamOf[player])
     end
 
     if not gamemode.lobby then
@@ -534,7 +707,118 @@ local function join(id, player)
     return true
 end
 
+---@param player unknown
+---@return string? teamId
+local function getTeam(player)
+    player = toPlayer(player)
+    local game = playerToGame[player]
+    return game and game.playerTeam[player]
+end
+
+--- Moves a player to another team of their game.
+---@param player unknown
+---@param teamId string
+---@return boolean
+local function setTeam(player, teamId)
+    player = toPlayer(player)
+    local game = playerToGame[player]
+    if game == nil or game.teams == nil or game.teams[teamId] == nil then
+        return false
+    end
+
+    assignTeam(game, player, teamId)
+    return true
+end
+
+---@param id integer
+---@param teamId string
+---@return integer[]?
+local function getTeamPlayers(id, teamId)
+    local team = games[id]?.teams?[teamId]
+    return team?.players
+end
+
+---@param id integer
+---@param teamId string
+---@return integer?
+local function getTeamScore(id, teamId)
+    local team = games[id]?.teams?[teamId]
+    return team?.score
+end
+
+---@param id integer
+---@param teamId string
+---@param amount integer
+local function addTeamScore(id, teamId, amount)
+    local game = games[id]
+    if game ~= nil then
+        scoreTeam(game, teamId, amount)
+    end
+end
+
+--- Gives a player a hidden role. Only the player is told, plus the players in `revealTo`
+--- (e.g. traitors seeing each other).
+---@param player unknown
+---@param role string? nil clears it
+---@param revealTo integer[]?
+---@return boolean
+local function setRole(player, role, revealTo)
+    player = toPlayer(player)
+    local game = playerToGame[player]
+    if game == nil then
+        return false
+    end
+
+    game.roles[player] = role
+    lib.emitClient(player, lib.CLIENT_EVENT.GAME_ROLE_ASSIGNED, { role = role })
+
+    if role ~= nil and revealTo ~= nil then
+        for i = 1, #revealTo do
+            local other = toPlayer(revealTo[i])
+            if other ~= player and playerToGame[other] == game then
+                lib.emitClient(other, lib.CLIENT_EVENT.GAME_ROLE_REVEALED, { player = player, role = role })
+            end
+        end
+    end
+
+    return true
+end
+
+---@param player unknown
+---@return string?
+local function getRole(player)
+    player = toPlayer(player)
+    local game = playerToGame[player]
+    return game and game.roles[player]
+end
+
+---@param id integer
+---@param role string
+---@return integer[]
+local function getPlayersWithRole(id, role)
+    local list = {}
+    local game = games[id]
+    if game == nil then
+        return list
+    end
+
+    for player, playerRole in pairs(game.roles) do
+        if playerRole == role then
+            list[#list + 1] = player
+        end
+    end
+    return list
+end
+
 return {
+    getTeam = getTeam,
+    setTeam = setTeam,
+    getTeamPlayers = getTeamPlayers,
+    getTeamScore = getTeamScore,
+    addTeamScore = addTeamScore,
+    setRole = setRole,
+    getRole = getRole,
+    getPlayersWithRole = getPlayersWithRole,
     spawnVehicle = spawnVehicle,
     getVehicles = getVehicles,
     deleteVehicle = deleteVehicle,

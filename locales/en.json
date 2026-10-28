@@ -33,6 +33,16 @@
             "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, headshot, bodyshot)"
         },
         "leave": { "help": "Leave your current gamemode" },
+        "setteam": {
+            "help": "Move a player to another team of their game",
+            "target_help": "Target player ID",
+            "team_help": "Team id (e.g. a, b)"
+        },
+        "setrole": {
+            "help": "Give a player a hidden role in their game, or clear it",
+            "target_help": "Target player ID",
+            "role_help": "Role name, empty to clear"
+        },
         "radio": {
             "help": "Tune into a radio frequency, or leave it with no argument",
             "frequency_help": "Frequency to tune into"
@@ -201,7 +211,18 @@
     },
 
     "gamemodes": {
-        "lobby_countdown": "The game starts in %s seconds."
+        "lobby_countdown": "The game starts in %s seconds.",
+        "team_title": "Team",
+        "team_assigned": "You are on %s.",
+        "team_won_title": "Victory",
+        "team_won": "Your team won %d - %d!",
+        "team_lost_title": "Defeat",
+        "team_lost": "%s won %d - %d.",
+        "role_title": "Role",
+        "role_assigned": "Your role: %s",
+        "role_revealed": "%s is %s.",
+        "team_invalid": "No team %s here, or the player is not in a team game.",
+        "not_in_game": "That player is not in a game."
     },
 
     "duel": {

@@ -35,7 +35,7 @@ local function getAttackerSrc(attacker)
     return getPlayerSrc(attacker)
 end
 
-AddEventHandler('weaponDamageEvent', function(_, data)
+AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
     if not games.hasPlayersInGames() then return end
 
     local hitGlobalIds = data.hitGlobalIds
@@ -50,6 +50,14 @@ AddEventHandler('weaponDamageEvent', function(_, data)
     local mode <const> = games.getMode(gameId)
     if mode?.headshotOnly and not damageRules.isHeadshot(data.hitComponent) then
         CancelEvent()
+        return
+    end
+
+    if mode?.teams and not mode.friendlyFire then
+        local victimTeam <const> = games.getTeam(victimSrc)
+        if victimTeam and victimTeam == games.getTeam(attackerSrc) and games.getFromPlayer(attackerSrc) == gameId then
+            CancelEvent()
+        end
     end
 end)
 

@@ -29,6 +29,8 @@ local events = {
     matchEnded = NOOP,
     ---@type fun(gameId: integer, vehicle: integer, owner: integer?)
     vehicleSpawned = NOOP,
+    ---@type fun(gameId: integer, team: string, score: integer)
+    teamScored = NOOP,
 }
 
 ---@alias JoinPolicy
@@ -62,6 +64,11 @@ local events = {
 ---@field kill Reward?
 ---@field win Reward?
 
+---@class TeamConfig
+---@field id string
+---@field label string
+---@field spawnPoints vector4[]? Defaults to the mode's `spawnPoints`.
+
 ---@class GameModeData
 ---@field id string
 ---@field label string
@@ -75,6 +82,9 @@ local events = {
 ---@field vehicles VehicleSpawn[]? Spawned when the game (or each round) starts, removed when the round ends.
 ---@field playerVehicle PlayerVehicleConfig? Spawned for every player at their spawn point, who is seated once spawned.
 ---@field rounds RoundConfig?
+---@field teams TeamConfig[]? Players are split over these teams, the smallest team first unless `create` assigns them.
+---@field friendlyFire boolean? Teammates can damage each other. Teammate kills never count as kills.
+---@field scoreLimit integer? With `teams`, the first team to this many kills wins the game.
 ---@field events GameModeEvents?
 ---@field economy string? Wallet id from `Economies` in server/config.lua. Modes without one have no money.
 ---@field group string? Stats and leaderboard group, defaults to the mode id. Related modes share one.
@@ -89,6 +99,7 @@ local events = {
 ---@field onDeath DeathPolicy
 ---@field noCrits boolean
 ---@field headshotOnly boolean
+---@field friendlyFire boolean
 ---@field group string
 ---@field events GameModeEvents
 ---@field gameIds integer[]
@@ -155,6 +166,9 @@ local function register(data)
         vehicles = data.vehicles,
         playerVehicle = data.playerVehicle,
         rounds = data.rounds,
+        teams = data.teams,
+        friendlyFire = data.friendlyFire or false,
+        scoreLimit = data.scoreLimit,
         noCrits = data.noCrits or false,
         headshotOnly = data.headshotOnly or false,
         economy = data.economy,

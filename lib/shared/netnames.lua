@@ -21,6 +21,9 @@ lib.SERVER_EVENT = {
 ---@field DAMAGE_DEALT 'pocus_framework:client:damageDealt'
 ---@field FIRST_PERSON_LOCKED 'pocus_framework:client:firstPersonLocked'
 ---@field FIRST_PERSON_UNLOCKED 'pocus_framework:client:firstPersonUnlocked'
+---@field GAME_ROLE_ASSIGNED 'pocus_framework:client:gameRoleAssigned'
+---@field GAME_ROLE_REVEALED 'pocus_framework:client:gameRoleRevealed'
+---@field GAME_TEAM_ASSIGNED 'pocus_framework:client:gameTeamAssigned'
 ---@field GUN_GAME_WEAPON_UPGRADED 'pocus_framework:client:gunGameWeaponUpgraded'
 ---@field MONEY_UPDATED 'pocus_framework:client:moneyUpdated'
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
@@ -41,6 +44,9 @@ lib.CLIENT_EVENT = {
     DAMAGE_DEALT = 'pocus_framework:client:damageDealt',
     FIRST_PERSON_LOCKED = 'pocus_framework:client:firstPersonLocked',
     FIRST_PERSON_UNLOCKED = 'pocus_framework:client:firstPersonUnlocked',
+    GAME_ROLE_ASSIGNED = 'pocus_framework:client:gameRoleAssigned',
+    GAME_ROLE_REVEALED = 'pocus_framework:client:gameRoleRevealed',
+    GAME_TEAM_ASSIGNED = 'pocus_framework:client:gameTeamAssigned',
     GUN_GAME_WEAPON_UPGRADED = 'pocus_framework:client:gunGameWeaponUpgraded',
     MONEY_UPDATED = 'pocus_framework:client:moneyUpdated',
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
