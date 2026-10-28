@@ -23,8 +23,17 @@ Clothing = {}
 ---@field label integer|string
 ---@field value ClothingPropVariation
 
+---@class FaceBlend
+---@field shapeFirst integer mother's face, 0-45
+---@field shapeSecond integer father's face, 0-45
+---@field skinFirst integer mother's skin, 0-45
+---@field skinSecond integer father's skin, 0-45
+---@field shapeMix number 0 looks like the mother, 1 like the father
+---@field skinMix number
+
 ---@class FaceAppearance
----@field shape unknown
+---@field blend FaceBlend?
+---@field shape unknown?
 ---@field features table<string, number>
 ---@field overlays table<string, number>
 
@@ -113,6 +122,17 @@ Clothing.PropSlots = {
     watches = Clothing.Props.WATCHES,
     bracelets = Clothing.Props.BRACELETS,
 }
+
+Clothing.FACE_COUNT = 46
+
+---@return FaceBlend
+local function defaultFaceBlend()
+    return { shapeFirst = 0, shapeSecond = 0, skinFirst = 0, skinSecond = 0, shapeMix = 0.0, skinMix = 0.0 }
+end
+
+-- The game can not read head blend data back, so the last applied one is kept here.
+---@type FaceBlend
+local currentFaceBlend = defaultFaceBlend()
 
 ---@param model number
 ---@return boolean
@@ -310,6 +330,38 @@ function Clothing.NormalizeProp(propId, raw, ped, fallback)
     }
 end
 
+---@param raw unknown
+---@return FaceBlend
+function Clothing.SanitizeFaceBlend(raw)
+    local blend = defaultFaceBlend()
+    if type(raw) ~= 'table' then
+        return blend
+    end
+
+    for _, key in ipairs({ 'shapeFirst', 'shapeSecond', 'skinFirst', 'skinSecond' }) do
+        blend[key] = math.max(0, math.min(Clothing.FACE_COUNT - 1, normalizeInteger(raw[key], 0)))
+    end
+    for _, key in ipairs({ 'shapeMix', 'skinMix' }) do
+        blend[key] = math.max(0.0, math.min(1.0, tonumber(raw[key]) or 0.0))
+    end
+    return blend
+end
+
+---@return FaceBlend
+function Clothing.GetFaceBlend()
+    return Clothing.SanitizeFaceBlend(currentFaceBlend)
+end
+
+---@param ped integer|nil
+---@param blend FaceBlend
+function Clothing.SetFaceBlend(ped, blend)
+    local targetPed = resolvePed(ped)
+    currentFaceBlend = Clothing.SanitizeFaceBlend(blend)
+
+    local b = currentFaceBlend
+    SetPedHeadBlendData(targetPed, b.shapeFirst, b.shapeSecond, 0, b.skinFirst, b.skinSecond, 0, b.shapeMix, b.skinMix, 0.0, false)
+end
+
 ---@param ped integer|nil
 ---@return PlayerAppearance
 function Clothing.CaptureAppearance(ped)
@@ -317,7 +369,7 @@ function Clothing.CaptureAppearance(ped)
     ---@type PlayerAppearance
     local appearance = {
         face = {
-            shape = GetPedHeadBlendData(targetPed),
+            blend = Clothing.SanitizeFaceBlend(currentFaceBlend),
             features = {},
             overlays = {},
         },
@@ -354,6 +406,10 @@ function Clothing.NormalizeAppearance(raw, ped)
 
     local targetPed = resolvePed(ped)
     local source = raw
+
+    if type(source.face) == 'table' and type(source.face.blend) == 'table' then
+        appearance.face.blend = Clothing.SanitizeFaceBlend(source.face.blend)
+    end
 
     if type(source.hair) == 'table' then
         appearance.hair.style = Clothing.NormalizeComponent(
@@ -482,7 +538,11 @@ function Clothing.SanitizeAppearance(raw)
         body = {},
         ---@diagnostic disable-next-line: missing-fields
         props = {},
-        face = { shape = nil, features = {}, overlays = {} },
+        face = {
+            blend = Clothing.SanitizeFaceBlend(type(raw.face) == 'table' and raw.face.blend),
+            features = {},
+            overlays = {},
+        },
     }
 
     local body = type(raw.body) == 'table' and raw.body or nil
@@ -505,7 +565,7 @@ function Clothing.ApplyAppearance(appearance, ped)
     local normalized = Clothing.NormalizeAppearance(appearance, targetPed)
 
     if isFreemodeModel(GetEntityModel(targetPed)) then
-        SetPedHeadBlendData(targetPed, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
+        Clothing.SetFaceBlend(targetPed, normalized.face.blend or defaultFaceBlend())
     end
     Clothing.ApplyComponent(targetPed, Clothing.Components.HAIR, normalized.hair.style)
     SetPedHairColor(targetPed, normalized.hair.color, normalized.hair.highlights)

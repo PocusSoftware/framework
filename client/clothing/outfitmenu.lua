@@ -1,7 +1,8 @@
--- TEMP: a bare native menu to try clothes on while the skin menu has no UI, mainly to build
--- gamemode outfits with `outfitdump`. Nothing is saved, respawning restores the saved appearance.
--- Opens from F7 in the clothing zone (with Save) or with `outfitmenu` in F8. Up/Down picks a row, Left/Right changes it (Shift: 10 at a time),
--- Enter runs Dump or Close, Backspace closes.
+-- TEMP: a bare native menu for hair, face and clothes while the skin menu has no UI, also used to
+-- build gamemode outfits with `outfitdump`. Opens from F7 in the clothing zone (with Save) or with
+-- `outfitmenu` in F8, where nothing is saved and respawning restores the saved appearance.
+-- Up/Down picks a row, Left/Right changes it (Shift: 10 at a time), Enter runs Save, Dump or Close,
+-- Backspace closes.
 
 local INPUT_SPRINT <const> = 21
 local INPUT_FRONTEND_UP <const> = 172
@@ -23,24 +24,169 @@ local TEXT_SCALE <const> = 0.3
 
 ---@class OutfitMenuRow
 ---@field label string
----@field kind 'component' | 'prop' | 'save' | 'dump' | 'close'
----@field id integer?
----@field field 'drawable' | 'texture' | nil
+---@field kind 'value' | 'save' | 'dump' | 'close'
+---@field read (fun(): number, number, number)? current value, min and max
+---@field write fun(value: number)?
+---@field step number? defaults to 1
+---@field format (fun(value: number, max: number): string)?
+
+---@param value number
+---@param min number
+---@param max number
+---@return number
+local function wrap(value, min, max)
+    if max < min then return min end
+    return (value - min) % (max - min + 1) + min
+end
+
+---@param value number
+---@param max number
+---@return string
+local function ofMax(value, max)
+    return ('%d / %d'):format(value, max)
+end
+
+---@param value number
+---@return string
+local function percent(value)
+    return ('%d%%'):format(math.floor(value * 100 + 0.5))
+end
+
+---@param label string
+---@param componentId integer
+---@return OutfitMenuRow, OutfitMenuRow
+local function componentRows(label, componentId)
+    local function drawableOf(ped)
+        return GetPedDrawableVariation(ped, componentId)
+    end
+
+    return {
+        label = label,
+        kind = 'value',
+        read = function()
+            local ped = lib.cache.ped
+            return drawableOf(ped), 0, math.floor(Clothing.GetDrawableCount(componentId, ped)) - 1
+        end,
+        write = function(drawable)
+            local ped = lib.cache.ped
+            Clothing.ApplyComponent(ped, componentId, Clothing.GetComponentFromGlobal(componentId, math.floor(drawable), 0, 0, ped))
+        end,
+        format = ofMax,
+    }, {
+        label = label .. ' colour',
+        kind = 'value',
+        read = function()
+            local ped = lib.cache.ped
+            local drawable = drawableOf(ped)
+            return GetPedTextureVariation(ped, componentId), 0, math.floor(Clothing.GetTextureCount(componentId, drawable, ped)) - 1
+        end,
+        write = function(texture)
+            local ped = lib.cache.ped
+            Clothing.ApplyComponent(ped, componentId, Clothing.GetComponentFromGlobal(componentId, drawableOf(ped), math.floor(texture), 0, ped))
+        end,
+        format = ofMax,
+    }
+end
+
+---@param label string
+---@param propId integer
+---@return OutfitMenuRow, OutfitMenuRow
+local function propRows(label, propId)
+    return {
+        label = label,
+        kind = 'value',
+        -- Props can be taken off, which is drawable -1.
+        read = function()
+            local ped = lib.cache.ped
+            return GetPedPropIndex(ped, propId), -1, math.floor(Clothing.GetPropDrawableCount(propId, ped)) - 1
+        end,
+        write = function(drawable)
+            local ped = lib.cache.ped
+            Clothing.ApplyProp(ped, propId, Clothing.GetPropFromGlobal(propId, math.floor(drawable), 0, ped))
+        end,
+        format = ofMax,
+    }, {
+        label = label .. ' colour',
+        kind = 'value',
+        read = function()
+            local ped = lib.cache.ped
+            local drawable = GetPedPropIndex(ped, propId)
+            local textures = drawable >= 0 and math.floor(Clothing.GetPropTextureCount(propId, drawable, ped)) or 1
+            return math.max(GetPedPropTextureIndex(ped, propId), 0), 0, textures - 1
+        end,
+        write = function(texture)
+            local ped = lib.cache.ped
+            local drawable = GetPedPropIndex(ped, propId)
+            if drawable < 0 then return end
+            Clothing.ApplyProp(ped, propId, Clothing.GetPropFromGlobal(propId, drawable, math.floor(texture), ped))
+        end,
+        format = ofMax,
+    }
+end
+
+---@param label string
+---@param highlight boolean
+---@return OutfitMenuRow
+local function hairColorRow(label, highlight)
+    return {
+        label = label,
+        kind = 'value',
+        read = function()
+            local ped = lib.cache.ped
+            local value = highlight and GetPedHairHighlightColor(ped) or GetPedHairColor(ped)
+            return value, 0, GetNumHairColors() - 1
+        end,
+        write = function(value)
+            local ped = lib.cache.ped
+            local color, highlights = GetPedHairColor(ped), GetPedHairHighlightColor(ped)
+            if highlight then highlights = value else color = value end
+            SetPedHairColor(ped, math.floor(color), math.floor(highlights))
+        end,
+        format = ofMax,
+    }
+end
+
+---@param label string
+---@param key string field of `FaceBlend`
+---@param isMix boolean
+---@return OutfitMenuRow
+local function faceRow(label, key, isMix)
+    return {
+        label = label,
+        kind = 'value',
+        step = isMix and 0.1 or 1,
+        read = function()
+            return Clothing.GetFaceBlend()[key], 0, isMix and 1.0 or Clothing.FACE_COUNT - 1
+        end,
+        write = function(value)
+            local blend = Clothing.GetFaceBlend()
+            blend[key] = value
+            Clothing.SetFaceBlend(lib.cache.ped, blend)
+        end,
+        format = isMix and percent or ofMax,
+    }
+end
 
 ---@type OutfitMenuRow[]
 local SLOT_ROWS <const> = {}
-for _, slot in ipairs({
-    { label = 'Top', kind = 'component', id = Clothing.Components.TOPS },
-    { label = 'Undershirt', kind = 'component', id = Clothing.Components.UNDERSHIRT },
-    { label = 'Arms', kind = 'component', id = Clothing.Components.TORSO },
-    { label = 'Legs', kind = 'component', id = Clothing.Components.LEGS },
-    { label = 'Shoes', kind = 'component', id = Clothing.Components.SHOES },
-    { label = 'Hat', kind = 'prop', id = Clothing.Props.HATS },
-    { label = 'Glasses', kind = 'prop', id = Clothing.Props.GLASSES },
-}) do
-    SLOT_ROWS[#SLOT_ROWS + 1] = { label = slot.label, kind = slot.kind, id = slot.id, field = 'drawable' }
-    SLOT_ROWS[#SLOT_ROWS + 1] = { label = slot.label .. ' colour', kind = slot.kind, id = slot.id, field = 'texture' }
+local function addRows(...)
+    for _, row in ipairs({ ... }) do
+        SLOT_ROWS[#SLOT_ROWS + 1] = row
+    end
 end
+
+addRows(componentRows('Hair', Clothing.Components.HAIR))
+SLOT_ROWS[#SLOT_ROWS] = nil -- hair has no texture worth picking, its colour rows follow
+addRows(hairColorRow('Hair colour', false), hairColorRow('Hair highlights', true))
+addRows(faceRow('Mother', 'shapeFirst', false), faceRow('Father', 'shapeSecond', false), faceRow('Resemblance', 'shapeMix', true))
+addRows(faceRow('Mother skin', 'skinFirst', false), faceRow('Father skin', 'skinSecond', false), faceRow('Skin mix', 'skinMix', true))
+addRows(componentRows('Top', Clothing.Components.TOPS))
+addRows(componentRows('Undershirt', Clothing.Components.UNDERSHIRT))
+addRows(componentRows('Arms', Clothing.Components.TORSO))
+addRows(componentRows('Legs', Clothing.Components.LEGS))
+addRows(componentRows('Shoes', Clothing.Components.SHOES))
+addRows(propRows('Hat', Clothing.Props.HATS))
+addRows(propRows('Glasses', Clothing.Props.GLASSES))
 
 ---@class OutfitMenuOptions
 ---@field onSave fun()? adds a Save row
@@ -53,72 +199,29 @@ local ROWS = SLOT_ROWS
 ---@type OutfitMenuOptions
 local current = {}
 
---- Current drawable and texture of a slot, plus how many of each it can have.
 ---@param row OutfitMenuRow
----@return integer drawable, integer texture, integer drawables, integer textures
-local function readSlot(row)
-    local ped = lib.cache.ped
-    local id = row.id --[[@as integer]]
+---@param steps integer
+local function changeRow(row, steps)
+    if row.kind ~= 'value' then return end
 
-    if row.kind == 'prop' then
-        local drawable = GetPedPropIndex(ped, id)
-        local textures = drawable >= 0 and Clothing.GetPropTextureCount(id, drawable, ped) or 0
-        return drawable, math.max(GetPedPropTextureIndex(ped, id), 0), math.floor(Clothing.GetPropDrawableCount(id, ped)), math.floor(textures)
-    end
-
-    local drawable = GetPedDrawableVariation(ped, id)
-    return drawable, GetPedTextureVariation(ped, id), math.floor(Clothing.GetDrawableCount(id, ped)), math.floor(Clothing.GetTextureCount(id, drawable, ped))
-end
-
----@param row OutfitMenuRow
----@param drawable integer
----@param texture integer
-local function writeSlot(row, drawable, texture)
-    local ped = lib.cache.ped
-    local id = row.id --[[@as integer]]
-
-    if row.kind == 'prop' then
-        Clothing.ApplyProp(ped, id, Clothing.GetPropFromGlobal(id, drawable, texture, ped))
-    else
-        Clothing.ApplyComponent(ped, id, Clothing.GetComponentFromGlobal(id, drawable, texture, 0, ped))
-    end
-end
-
----@param value integer
----@param min integer
----@param max integer
----@return integer
-local function wrap(value, min, max)
-    if max < min then return min end
-    return (value - min) % (max - min + 1) + min
-end
-
----@param row OutfitMenuRow
----@param step integer
-local function changeRow(row, step)
-    if row.kind ~= 'component' and row.kind ~= 'prop' then return end
-
-    local drawable, texture, drawables, textures = readSlot(row)
-    if row.field == 'texture' then
-        writeSlot(row, drawable, wrap(texture + step, 0, textures - 1))
+    local value, min, max = row.read()
+    local step = row.step or 1
+    if step == 1 then
+        row.write(wrap(value + steps, min, max))
         return
     end
 
-    -- Props can be taken off, which is drawable -1.
-    local min = row.kind == 'prop' and -1 or 0
-    writeSlot(row, wrap(drawable + step, min, drawables - 1), 0)
+    -- Fractional rows clamp instead of wrapping.
+    row.write(math.max(min, math.min(max, value + steps * step)))
 end
 
 ---@param row OutfitMenuRow
 ---@return string
 local function rowValue(row)
-    if row.kind ~= 'component' and row.kind ~= 'prop' then return '' end
+    if row.kind ~= 'value' then return '' end
 
-    local drawable, texture, drawables, textures = readSlot(row)
-    if row.field == 'texture' then
-        return ('%d / %d'):format(texture, math.max(textures - 1, 0))
-    end
-    return ('%d / %d'):format(drawable, drawables - 1)
+    local value, _, max = row.read()
+    return row.format(value, max)
 end
 
 ---@param text string
@@ -141,7 +244,7 @@ end
 local function drawMenu()
     local left = MENU_X - MENU_WIDTH / 2
     DrawRect(MENU_X, MENU_Y - ROW_HEIGHT, MENU_WIDTH, ROW_HEIGHT, 20, 20, 20, 230)
-    drawText('Outfit (not saved)', left + 0.005, MENU_Y - ROW_HEIGHT * 1.45)
+    drawText(current.onSave and 'Appearance' or 'Outfit (not saved)', left + 0.005, MENU_Y - ROW_HEIGHT * 1.45)
 
     for i = 1, #ROWS do
         local row = ROWS[i]
