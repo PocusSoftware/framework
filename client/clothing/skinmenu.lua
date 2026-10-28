@@ -398,6 +398,11 @@ RegisterCommand('clothing', function()
     end
 end, false)
 
+-- Registered here, the outfit menu file is loaded both as a client script and as a module.
+RegisterCommand('outfitmenu', function()
+    outfitMenu.open()
+end, false)
+
 RegisterKeyMapping('clothing', lib.locale('keybinds.clothing'), 'keyboard', 'F7')
 
 lib.onClient(lib.CLIENT_EVENT.ZONE_ENTERED, function()
