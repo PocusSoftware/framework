@@ -168,6 +168,33 @@ local function crash(gameId, player, owner)
     end)
 end
 
+--- Moves a rider on: crashes them when their path since the last point hits a trail,
+--- otherwise extends their own trail.
+---@param gameId integer
+---@param tron TronGame
+---@param player integer
+---@param rider TronRider
+local function advanceRider(gameId, tron, player, rider)
+    local ped = GetPlayerPed(tostring(player))
+    if ped == 0 then return end
+
+    local position = GetEntityCoords(ped)
+    local trail = rider.trail
+    local previous = trail[#trail]
+    if previous and #(position - previous) < POINT_DISTANCE then return end
+
+    local owner = previous and findHitTrail(tron, player, previous, position)
+    if owner then
+        crash(gameId, player, owner)
+        return
+    end
+
+    trail[#trail + 1] = position
+    if #trail > TRAIL_POINTS then
+        table.remove(trail, 1)
+    end
+end
+
 ---@param gameId integer
 ---@param tron TronGame
 local function tick(gameId, tron)
@@ -177,22 +204,7 @@ local function tick(gameId, tron)
 
     for player, rider in pairs(tron.riders) do
         if rider.alive and not rider.crashed then
-            local ped = GetPlayerPed(player)
-            local position = ped ~= 0 and GetEntityCoords(ped)
-            local trail = rider.trail
-            local previous = trail[#trail]
-
-            if position and (previous == nil or #(position - previous) >= POINT_DISTANCE) then
-                local owner = previous and findHitTrail(tron, player, previous, position)
-                if owner then
-                    crash(gameId, player, owner)
-                else
-                    trail[#trail + 1] = position
-                    if #trail > TRAIL_POINTS then
-                        table.remove(trail, 1)
-                    end
-                end
-            end
+            advanceRider(gameId, tron, player, rider)
         end
     end
 end
