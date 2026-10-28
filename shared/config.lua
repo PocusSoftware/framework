@@ -42,16 +42,16 @@ return {
         trailHeight = 1.2, -- metres
         trailPoints = 300, -- points kept per trail, about 30 seconds at full speed
         trailPointDistance = 1.5, -- metres between trail points
-        -- One colour per rider, in join order. `outfit` is worn over the saved appearance during
-        -- the game, fill it with `outfitdump` (F8) while wearing the matching clothes.
+        -- The eight Deadline colours, one per rider in join order. `outfit` is worn over the saved
+        -- appearance during the game, build it in `outfitmenu` (F8) and paste its dump here.
         colors = {
-            { label = 'Cyan', rgb = { 0, 220, 255 }, outfit = nil },
-            { label = 'Orange', rgb = { 255, 120, 0 }, outfit = nil },
-            { label = 'Pink', rgb = { 255, 40, 200 }, outfit = nil },
+            { label = 'Yellow', rgb = { 255, 220, 0 }, outfit = nil },
             { label = 'Green', rgb = { 60, 255, 60 }, outfit = nil },
+            { label = 'Orange', rgb = { 255, 120, 0 }, outfit = nil },
             { label = 'Purple', rgb = { 150, 60, 255 }, outfit = nil },
-            { label = 'Yellow', rgb = { 255, 230, 0 }, outfit = nil },
+            { label = 'Pink', rgb = { 255, 40, 200 }, outfit = nil },
             { label = 'Red', rgb = { 255, 30, 30 }, outfit = nil },
+            { label = 'Blue', rgb = { 30, 110, 255 }, outfit = nil },
             { label = 'White', rgb = { 240, 240, 255 }, outfit = nil },
         },
     },
