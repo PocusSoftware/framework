@@ -262,7 +262,14 @@
         "sudden_death": "Time is up and it is a tie. Stay inside the dome, your next crash is your last.",
         "powerup_boost": "Boost!",
         "powerup_zoned": "Zoned, time slows down.",
-        "powerup_hop": "Hop ready, press E to jump."
+        "powerup_hop": "Hop ready, press ~INPUT_VEH_HORN~ to jump.",
+        "draw_title": "Draw",
+        "out_title": "Out",
+        "out": "No lives left, watch the rest.",
+        "hud_time": "TIME LEFT",
+        "hud_sudden_death": "SUDDEN DEATH",
+        "hud_lives": "%d LIVES",
+        "hud_hop": "~INPUT_VEH_HORN~ Hop"
     },
 
     "gungame": {

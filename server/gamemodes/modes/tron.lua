@@ -57,6 +57,7 @@ end
 ---@field nextPickupId integer
 ---@field nextPickupAt integer
 ---@field zoneStartedAt integer? set while sudden death runs
+---@field endsAt integer? game timer when time runs out
 
 ---@type table<integer, TronGame>
 local tronGames = {}
@@ -99,6 +100,7 @@ local function broadcastState(gameId)
         ready = ready,
         pickups = pickups,
         zoneElapsed = tron.zoneStartedAt and GetGameTimer() - tron.zoneStartedAt,
+        timeLeft = tron.endsAt and not tron.zoneStartedAt and math.max(tron.endsAt - GetGameTimer(), 0) or nil,
     }
     for i = 1, #players do
         lib.emitClient(players[i], lib.CLIENT_EVENT.TRON_STATE, payload)
@@ -320,6 +322,10 @@ local function finish(gameId, winner)
     local tron = tronGames[gameId]
     tron.running = false
 
+    for _, player in ipairs(games.getPlayers(gameId) or {}) do
+        lib.emitClient(player, lib.CLIENT_EVENT.TRON_FINISHED, { winner = winner })
+    end
+
     games.endGame(gameId, {
         winners = winner and { winner } or nil,
         notify = function(player)
@@ -460,6 +466,7 @@ modes.register({
         gameStarted = function(gameId)
             local tron = tronGames[gameId]
             tron.running = true
+            tron.endsAt = GetGameTimer() + MATCH_DURATION
             tron.nextPickupAt = GetGameTimer() + POWERUPS.interval * 1000
 
             -- Everyone is spawned onto the start row now, trails begin once they are there.

@@ -1,4 +1,5 @@
 local Config = require('shared.config')
+local hud = require('client.nativehud')
 
 local TRON <const> = Config.Tron
 local COLORS <const> = TRON.colors
@@ -19,6 +20,8 @@ local MARKER_SPHERE <const> = 28
 local MARKER_PICKUP <const> = 32
 -- DrawMarker takes a texture dictionary and name, empty for the plain marker.
 local NO_TEXTURE <const> = ''
+local SHARD_DURATION <const> = 4000
+local SUDDEN_DEATH_RGB <const> = { 255, 60, 60 }
 local PICKUP_COLORS <const> = {
     boost = { 255, 200, 0 },
     zoned = { 0, 200, 255 },
@@ -36,6 +39,8 @@ local ready = {}
 local pickups = {}
 ---@type number? game timer when the sudden death dome started shrinking
 local zoneStart
+---@type number? game timer when time runs out
+local endsAt
 ---@type table<integer, vector3[]>
 local trails = {}
 local hasHop = false
@@ -49,7 +54,7 @@ local function isSpectating()
 end
 
 local function reset()
-    riders, running, lives, ready, pickups, zoneStart, trails, hasHop = nil, false, {}, {}, {}, nil, {}, false
+    riders, running, lives, ready, pickups, zoneStart, endsAt, trails, hasHop = nil, false, {}, {}, {}, nil, nil, {}, false
     lib.cache.set('outfit', nil)
 end
 
@@ -72,9 +77,9 @@ end
 --- Every new bike starts invincible for a moment, the server lets it through trails meanwhile.
 local function startInvincibility()
     local ped = lib.cache.ped
-    local endsAt = GetGameTimer() + RESPAWN_GRACE
+    local graceEndsAt = GetGameTimer() + RESPAWN_GRACE
     CreateThread(function()
-        while GetGameTimer() < endsAt and isRiding() do
+        while GetGameTimer() < graceEndsAt and isRiding() do
             setInvincible(ped, true)
             Wait(100)
         end
@@ -105,10 +110,19 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
 
     local me = lib.cache.serverId
     local justSpawned = newReady[me] and not ready[me]
+    local justOut = running and lives[me] ~= nil and newLives[me] == nil
+    local suddenDeathStarted = zoneStart == nil and payload.zoneElapsed ~= nil
 
     riders, lives, ready, running = newRiders, newLives, newReady, payload.running
     pickups = payload.pickups or {}
     zoneStart = payload.zoneElapsed and GetGameTimer() - payload.zoneElapsed or nil
+    endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
+
+    if suddenDeathStarted then
+        hud.shard(lib.locale('tron.sudden_death_title'), lib.locale('tron.sudden_death'), SHARD_DURATION)
+    elseif justOut then
+        hud.shard(lib.locale('tron.out_title'), lib.locale('tron.out'), SHARD_DURATION)
+    end
 
     local color = newRiders[me]
     if color then
@@ -129,9 +143,26 @@ lib.onClient(lib.CLIENT_EVENT.TRON_CRASHED, function()
     SetEntityHealth(ped, 0)
 end)
 
+---@param serverId integer
+---@return string
+local function riderName(serverId)
+    return GetPlayerName(GetPlayerFromServerId(serverId))
+end
+
+lib.onClient(lib.CLIENT_EVENT.TRON_FINISHED, function(payload)
+    local winner = payload.winner
+    if winner == nil then
+        hud.shard(lib.locale('tron.draw_title'), lib.locale('tron.draw'), SHARD_DURATION)
+    elseif winner == lib.cache.serverId then
+        hud.shard(lib.locale('tron.won_title'), lib.locale('tron.won'), SHARD_DURATION)
+    else
+        hud.shard(lib.locale('tron.lost_title'), lib.locale('tron.lost', riderName(winner)), SHARD_DURATION)
+    end
+end)
+
 lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
     local kind = payload.kind
-    lib.notify({ title = 'Tron', description = lib.locale('tron.powerup_' .. kind), type = 'info' })
+    hud.feed(lib.locale('tron.powerup_' .. kind))
 
     if kind == 'hop' then
         hasHop = true
@@ -254,6 +285,34 @@ local function controlBike()
     end
 end
 
+---@param ms number
+---@return string
+local function formatTime(ms)
+    local seconds = math.max(math.ceil(ms / 1000), 0)
+    return ('%02d:%02d'):format(seconds // 60, seconds % 60)
+end
+
+--- GTA Online style timer bars: time or sudden death at the bottom, the riders' lives above.
+local function drawHud()
+    if not running then return end
+
+    if zoneStart then
+        hud.timerBar(1, lib.locale('tron.hud_sudden_death'), '', SUDDEN_DEATH_RGB)
+    elseif endsAt then
+        hud.timerBar(1, lib.locale('tron.hud_time'), formatTime(endsAt - GetGameTimer()))
+    end
+
+    local index = 2
+    for serverId, color in pairs(riders --[[@as table<integer, integer>]]) do
+        hud.timerBar(index, riderName(serverId), lib.locale('tron.hud_lives', lives[serverId] or 0), COLORS[color].rgb)
+        index += 1
+    end
+
+    if hasHop and isRiding() then
+        hud.helpText(lib.locale('tron.hud_hop'))
+    end
+end
+
 --- Hides a rider who is out above the arena.
 local function parkSpectator()
     local ped = lib.cache.ped
@@ -275,6 +334,7 @@ CreateThread(function()
             drawTrails(riders)
             drawPickups()
             drawZone()
+            drawHud()
 
             if isRiding() then
                 controlBike()
