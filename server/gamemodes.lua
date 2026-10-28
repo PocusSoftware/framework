@@ -32,6 +32,34 @@ lib.addCommand('leave', {
     games.leave(source)
 end)
 
+-- TEMP: lets two testers share a team or try roles until a mode does it itself.
+lib.addCommand('setteam', {
+    help = lib.locale('commands.setteam.help'),
+    restricted = true,
+    params = {
+        { name = 'target', type = 'playerId', help = lib.locale('commands.setteam.target_help') },
+        { name = 'team', type = 'string', help = lib.locale('commands.setteam.team_help') },
+    },
+}, function(source, args)
+    if not games.setTeam(args.target, args.team) then
+        lib.notify(source, { title = lib.locale('gamemodes.team_title'), description = lib.locale('gamemodes.team_invalid', args.team), type = 'error' })
+    end
+end)
+
+-- TEMP: see setteam.
+lib.addCommand('setrole', {
+    help = lib.locale('commands.setrole.help'),
+    restricted = true,
+    params = {
+        { name = 'target', type = 'playerId', help = lib.locale('commands.setrole.target_help') },
+        { name = 'role', type = 'string', help = lib.locale('commands.setrole.role_help'), optional = true },
+    },
+}, function(source, args)
+    if not games.setRole(args.target, args.role) then
+        lib.notify(source, { title = lib.locale('gamemodes.role_title'), description = lib.locale('gamemodes.not_in_game'), type = 'error' })
+    end
+end)
+
 exports('registerGamemode', modes.register)
 exports('joinGamemode', modes.join)
 exports('leaveGamemode', modes.leave)
@@ -39,3 +67,11 @@ exports('endGame', games.endGame)
 exports('spawnGameVehicle', games.spawnVehicle)
 exports('getGameVehicles', games.getVehicles)
 exports('deleteGameVehicle', games.deleteVehicle)
+exports('getPlayerTeam', games.getTeam)
+exports('setPlayerTeam', games.setTeam)
+exports('getTeamPlayers', games.getTeamPlayers)
+exports('getTeamScore', games.getTeamScore)
+exports('addTeamScore', games.addTeamScore)
+exports('setPlayerRole', games.setRole)
+exports('getPlayerRole', games.getRole)
+exports('getPlayersWithRole', games.getPlayersWithRole)

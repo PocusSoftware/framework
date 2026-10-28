@@ -39,6 +39,18 @@ return {
             name = 'pocus_framework:client:walletChanged',
             payload = { wallet = 'string?', money = 'number?' },
         },
+        GAME_TEAM_ASSIGNED = {
+            name = 'pocus_framework:client:gameTeamAssigned',
+            payload = { team = 'string?', label = 'string?' },
+        },
+        GAME_ROLE_ASSIGNED = {
+            name = 'pocus_framework:client:gameRoleAssigned',
+            payload = { role = 'string?' },
+        },
+        GAME_ROLE_REVEALED = {
+            name = 'pocus_framework:client:gameRoleRevealed',
+            payload = { player = 'integer', role = 'string' },
+        },
         XP_UPDATED = {
             name = 'pocus_framework:client:xpUpdated',
             payload = { xp = 'number', level = 'integer', levelXp = 'number', nextLevelXp = 'number' },

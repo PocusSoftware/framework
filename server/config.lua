@@ -15,9 +15,11 @@ return {
         },
         doubles = {
             kill = { xp = { min = 10, max = 30 } },
+            win = { xp = { min = 100, max = 150 } },
         },
         crewfight = {
             kill = { xp = { min = 10, max = 30 } },
+            win = { xp = { min = 150, max = 200 } },
         },
     },
 
@@ -33,6 +35,12 @@ return {
         lobbyCountdown = 30, -- seconds, for modes with `lobby`
     },
 
+    -- Set teamSize to 1 to play it 1v1.
+    Doubles = {
+        teamSize = 2,
+        scoreLimit = 10, -- team kills to win
+    },
+
     Duel = {
         rounds = 3,
         roundDuration = 120, -- seconds
@@ -40,7 +48,8 @@ return {
 
     Crews = {
         maxMembers = 5,
-        fightSize = 5,
+        fightSize = 5, -- members per crew in a fight, 1 plays it 1v1
+        fightScoreLimit = 20, -- team kills to win a fight
         challengeTimeout = 60, -- seconds
     },
 

@@ -3,16 +3,19 @@ local games = require('server.gamemodes.games')
 local config = require('shared.config')
 local serverConfig = require('server.config')
 
+local TEAM_SIZE <const> = serverConfig.Doubles.teamSize
+
 modes.register({
     id = 'doubles',
-    label = '2 vs. 2',
-    requiredPlayers = 4,
+    label = ('%d vs. %d'):format(TEAM_SIZE, TEAM_SIZE),
+    requiredPlayers = TEAM_SIZE * 2,
     joinPolicy = 'closed',
     rewards = serverConfig.Rewards.doubles,
-    spawnPoints = {
-        config.Arenas.doubles.teamA,
-        config.Arenas.doubles.teamB,
+    teams = {
+        { id = 'a', label = 'Team A', spawnPoints = config.Arenas.doubles.teamA },
+        { id = 'b', label = 'Team B', spawnPoints = config.Arenas.doubles.teamB },
     },
+    scoreLimit = serverConfig.Doubles.scoreLimit,
     events = {
         playerLeft = function(gameId)
             games.endGame(gameId, {
