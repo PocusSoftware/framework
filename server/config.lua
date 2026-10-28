@@ -1,9 +1,23 @@
 return {
 
+    -- Per mode. Money is only paid in modes with an economy.
     Rewards = {
-        kill = {
-            money = { min = 100, max = 500 },
-            xp = { min = 10, max = 30 },
+        ffa = {
+            kill = { money = { min = 100, max = 500 }, xp = { min = 10, max = 30 } },
+        },
+        duel = {
+            kill = { xp = { min = 10, max = 30 } },
+            win = { xp = { min = 100, max = 150 } },
+        },
+        gungame = {
+            kill = { xp = { min = 10, max = 30 } },
+            win = { xp = { min = 150, max = 200 } },
+        },
+        doubles = {
+            kill = { xp = { min = 10, max = 30 } },
+        },
+        crewfight = {
+            kill = { xp = { min = 10, max = 30 } },
         },
     },
 

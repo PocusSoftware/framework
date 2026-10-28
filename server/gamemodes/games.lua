@@ -2,6 +2,8 @@ local config = require('shared.config')
 local buckets = require('server.gamemodes.buckets')
 local spawns = require('server.gamemodes.spawns')
 local vehicles = require('server.gamemodes.vehicles')
+local rewards = require('server.gamemodes.rewards')
+local dbStats = require('server.database.stats')
 
 ---@class Game
 ---@field id integer
@@ -51,6 +53,23 @@ end
 
 local DEATH_RESOLVE_DELAY <const> = 300
 
+--- Counts the death in the mode's stats group, pays the kill reward, then lets the mode react.
+---@param game Game
+---@param victim string
+---@param killer string?
+---@param weapon number?
+local function handleDeath(game, victim, killer, weapon)
+    local mode = game.mode
+
+    dbStats.AddPlayerDeath(victim, mode.group)
+    if killer ~= nil and killer ~= victim then
+        dbStats.AddPlayerKill(killer, mode.group)
+        rewards.award(mode, killer, 'kill')
+    end
+
+    mode.events.playerDied(game.id, victim, killer, weapon)
+end
+
 ---@param id integer
 local function resolveDeath(id)
     local game = games[id]
@@ -62,7 +81,7 @@ local function resolveDeath(id)
     game.pendingDeath = nil
     game.deathHandledForRound = pending.round
 
-    game.mode.events.playerDied(id, pending.victim, pending.killer, pending.weapon)
+    handleDeath(game, pending.victim, pending.killer, pending.weapon)
 end
 
 ---@param victim unknown
@@ -78,7 +97,7 @@ local function reportDeath(victim, killer, weapon)
     end
 
     if game.round == nil then
-        game.mode.events.playerDied(game.id, victim, killer, weapon)
+        handleDeath(game, victim, killer, weapon)
         return
     end
 

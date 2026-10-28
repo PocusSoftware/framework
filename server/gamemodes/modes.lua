@@ -31,6 +31,18 @@ local events = {
 ---@field type VehicleType?
 ---@field plate string?
 
+---@class RewardRange
+---@field min integer
+---@field max integer
+
+---@class Reward
+---@field xp RewardRange?
+---@field money RewardRange? Paid into the mode's `economy` wallet, ignored without one.
+
+---@class GameModeRewards
+---@field kill Reward?
+---@field win Reward?
+
 ---@class GameModeData
 ---@field id string
 ---@field label string
@@ -44,6 +56,8 @@ local events = {
 ---@field rounds RoundConfig?
 ---@field events GameModeEvents?
 ---@field economy string? Wallet id from `Economies` in server/config.lua. Modes without one have no money.
+---@field group string? Stats and leaderboard group, defaults to the mode id. Related modes share one.
+---@field rewards GameModeRewards?
 ---@field noCrits boolean? Normalizes headshot damage down to bodyshot damage (no crit bonus).
 ---@field headshotOnly boolean? Ignores non-headshot damage entirely (no health loss, no kills).
 
@@ -52,6 +66,7 @@ local events = {
 ---@field locked boolean
 ---@field noCrits boolean
 ---@field headshotOnly boolean
+---@field group string
 ---@field gameIds integer[]
 ---@field queue { [integer]: string, [string]: integer }
 local gamemodeApi = {}
@@ -124,6 +139,8 @@ local function register(data)
         noCrits = data.noCrits or false,
         headshotOnly = data.headshotOnly or false,
         economy = data.economy,
+        group = data.group or id,
+        rewards = data.rewards,
         gameIds = {},
         queue = {},
         events = setmetatable(data.events, {
@@ -193,6 +210,20 @@ local function getMode(id)
     return gamemodes[id]
 end
 
+--- Stats groups of every registered mode, without duplicates.
+---@return string[]
+local function getGroups()
+    local groups, seen = {}, {}
+    for _, gamemode in pairs(gamemodes) do
+        local group = gamemode.group
+        if not seen[group] then
+            seen[group] = true
+            groups[#groups + 1] = group
+        end
+    end
+    return groups
+end
+
 ---@param player unknown
 local function leave(player)
     player = tostring(player)
@@ -233,4 +264,5 @@ return {
     join = join,
     leave = leave,
     getMode = getMode,
+    getGroups = getGroups,
 }

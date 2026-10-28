@@ -14,7 +14,11 @@ local cache = {}
 local unsaved = {}
 local writeScheduled = false
 
-local changed = true
+--- Leaderboard group used for the totals over every group.
+local GLOBAL_GROUP <const> = 'global'
+
+---@type table<string, true> groups whose kills or deaths changed since the last takeChanged
+local changedGroups = {}
 
 ---@param license string
 ---@param data table
@@ -33,7 +37,6 @@ local function writeUnsaved()
         unsaved[license] = nil
     end
 
-    changed = true
     functions.scheduleFlush()
 end
 
@@ -57,10 +60,12 @@ local function newRecord(playerName)
         deaths = 0,
         xp = 0,
         wallets = {},
+        groups = {},
     }
 end
 
---- Moves the old global `money` field into the ffa wallet.
+--- Moves the old global `money` field into the ffa wallet. Kills and deaths from before
+--- groups existed stay in the global totals only.
 ---@param license string
 ---@param data table
 local function migrateRecord(license, data)
@@ -69,6 +74,8 @@ local function migrateRecord(license, data)
         data.money = nil
         saveStats(license)
     end
+
+    data.groups = data.groups or {}
 end
 
 ---@param license string
@@ -95,7 +102,6 @@ local function createStats(license, playerName)
     if GetResourceKvpString('stats:' .. license) then return end
     cache[license] = newRecord(playerName)
     writeRecord(license, cache[license])
-    changed = true
     FlushResourceKvp()
 end
 
@@ -103,7 +109,6 @@ end
 local function unloadStats(license)
     if cache[license] then
         writeRecord(license, cache[license])
-        changed = true
     end
     unsaved[license] = nil
     cache[license] = nil
@@ -124,61 +129,88 @@ end
 ---@field deaths integer
 
 ---@class StatsDatabase
----@field AddPlayerDeath fun(source: string)
----@field AddPlayerKill fun(source: string)
----@field GetPlayerStats fun(source: string): PlayerStats
+---@field GLOBAL_GROUP string
+---@field AddPlayerDeath fun(source: string|integer, group: string?)
+---@field AddPlayerKill fun(source: string|integer, group: string?)
+---@field GetPlayerStats fun(source: string|integer, group: string?): PlayerStats
 ---@field getStats fun(license: string, playerName?: string): table
 ---@field createStats fun(license: string, playerName: string)
 ---@field saveStats fun(license: string)
 ---@field forEach fun(callback: fun(key: string, data: table))
----@field takeChanged fun(): boolean
+---@field takeChanged fun(): table<string, true>
 
 ---@param callback fun(key: string, data: table)
 local function forEach(callback)
     functions.iterateKvp('stats:', callback)
 end
 
----@return boolean
+---@return table<string, true>
 local function takeChanged()
-    local result = changed
-    changed = false
+    local result = changedGroups
+    changedGroups = {}
     return result
 end
 
----@param source string
-local function AddPlayerDeath(source)
+--- Adds one to `field` in the global totals and, when given, in the group.
+---@param source string|integer
+---@param group string?
+---@param field 'kills'|'deaths'
+local function increment(source, group, field)
+    source = tostring(source)
     local license = GetLicense(source)
     if not license then return end
     local data = cache[license] or getStats(license, GetPlayerName(source))
-    data.deaths = (data.deaths or 0) + 1
+
+    data[field] = (data[field] or 0) + 1
+    changedGroups[GLOBAL_GROUP] = true
+
+    if group then
+        local groupStats = data.groups[group]
+        if not groupStats then
+            groupStats = { kills = 0, deaths = 0 }
+            data.groups[group] = groupStats
+        end
+
+        groupStats[field] = (groupStats[field] or 0) + 1
+        changedGroups[group] = true
+    end
+
     saveStats(license)
 end
 
----@param source string
-local function AddPlayerKill(source)
-    local license = GetLicense(source)
-    if not license then return end
-    local data = cache[license] or getStats(license, GetPlayerName(source))
-    data.kills = (data.kills or 0) + 1
-    saveStats(license)
+---@param source string|integer
+---@param group string?
+local function AddPlayerDeath(source, group)
+    increment(source, group, 'deaths')
 end
 
----@param source string
+---@param source string|integer
+---@param group string?
+local function AddPlayerKill(source, group)
+    increment(source, group, 'kills')
+end
+
+--- Global totals, or the totals of one group.
+---@param source string|integer
+---@param group string?
 ---@return PlayerStats
-local function GetPlayerStats(source)
+local function GetPlayerStats(source, group)
+    source = tostring(source)
     local license = GetLicense(source)
     if not license then return { identifier = '', name = 'Unknown', kills = 0, deaths = 0 } end
     local data = cache[license] or getStats(license, GetPlayerName(source))
+    local totals = group and data.groups[group] or not group and data or {}
     return {
         identifier = license,
         name = data.name or GetPlayerName(source) or 'Unknown',
-        kills = data.kills or 0,
-        deaths = data.deaths or 0,
+        kills = totals.kills or 0,
+        deaths = totals.deaths or 0,
     }
 end
 
 ---@type StatsDatabase
 return {
+    GLOBAL_GROUP = GLOBAL_GROUP,
     AddPlayerDeath = AddPlayerDeath,
     AddPlayerKill = AddPlayerKill,
     GetPlayerStats = GetPlayerStats,

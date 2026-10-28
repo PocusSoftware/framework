@@ -141,7 +141,8 @@
     "stats": {
         "title": "Stats",
         "none": "No stats found",
-        "summary": "Kills: %s | Deaths: %s"
+        "summary": "Kills: %s | Deaths: %s",
+        "group_summary": "%s: Kills: %s | Deaths: %s"
     },
 
     "identifier": {

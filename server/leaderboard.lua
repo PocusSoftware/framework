@@ -1,20 +1,40 @@
 local dbLeaderboard = require('server.database.leaderboard')
+local modes = require('server.gamemodes.modes')
 local config = require('server.config')
 
 local UPDATE_INTERVAL <const> = config.Leaderboard.updateInterval * 1000
+local GLOBAL_GROUP <const> = dbLeaderboard.GLOBAL_GROUP
 
+---@type table<string, true>
+local published = {}
+
+--- Publishes `leaderboards:<group>` for every group that changed or was never published.
 local function updateLeaderboards()
-    if not dbLeaderboard.TakeChanged() then return end
+    local changed = dbLeaderboard.TakeChanged()
 
-    GlobalState:set('leaderboards', dbLeaderboard.GetLeaderboards(), true)
-end
+    local groups = modes.getGroups()
+    groups[#groups + 1] = GLOBAL_GROUP
 
-local function pollLeaderboards()
-    while true do
-        Wait(UPDATE_INTERVAL)
-        updateLeaderboards()
+    local stale = {}
+    for i = 1, #groups do
+        local group = groups[i]
+        if changed[group] or not published[group] then
+            stale[#stale + 1] = group
+        end
+    end
+
+    dbLeaderboard.Rebuild(stale)
+
+    for i = 1, #stale do
+        local group = stale[i]
+        published[group] = true
+        GlobalState:set('leaderboards:' .. group, dbLeaderboard.GetLeaderboards(group), true)
     end
 end
 
-updateLeaderboards()
-CreateThread(pollLeaderboards)
+CreateThread(function()
+    while true do
+        updateLeaderboards()
+        Wait(UPDATE_INTERVAL)
+    end
+end)

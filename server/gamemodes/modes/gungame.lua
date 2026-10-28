@@ -1,6 +1,7 @@
 local modes = require('server.gamemodes.modes')
 local games = require('server.gamemodes.games')
 local config = require('shared.config')
+local serverConfig = require('server.config')
 
 local WEAPONS <const> = config.GunGame.weapons
 local MAX_LEVEL <const> = #WEAPONS
@@ -43,6 +44,7 @@ modes.register({
     maxPlayers = 16,
     spawnPoints = config.GunGame.coords,
     loadout = { WEAPONS[1].hash },
+    rewards = serverConfig.Rewards.gungame,
     events = {
         gameStarted = function(gameId)
             playerLevels[gameId] = {}
