@@ -51,9 +51,13 @@ Clothing = {}
 ---@field watches ClothingPropVariation
 ---@field bracelets ClothingPropVariation
 
+---@class GameOutfitGlobal
+---@field drawable integer global drawable id, as clothing sites list them
+---@field texture integer?
+
 ---@class GameOutfit
----@field components table<integer, ClothingComponentInput>? component id -> variation
----@field props table<integer, ClothingPropInput>? prop id -> variation
+---@field components table<integer, ClothingComponentInput | GameOutfitGlobal>? component id -> variation
+---@field props table<integer, ClothingPropInput | GameOutfitGlobal>? prop id -> variation
 
 ---@class PlayerAppearance
 ---@field face FaceAppearance

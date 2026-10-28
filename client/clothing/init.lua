@@ -43,16 +43,23 @@ local function requestAndApplyAppearance(waitForFreemode)
 end
 
 --- A gamemode outfit set through `lib.cache.set('outfit', ...)`, worn over the saved appearance.
+--- Entries without a `collection` use the global drawable id, as clothing sites list them.
 ---@param outfit GameOutfit
 local function applyOutfit(outfit)
     local playerPed = lib.cache.ped
 
     for componentId, variation in pairs(outfit.components or {}) do
-        Clothing.ApplyComponent(playerPed, componentId, variation)
+        if type(variation) == 'table' and variation.collection == nil then
+            variation = Clothing.GetComponentFromGlobal(componentId, variation.drawable, variation.texture, 0, playerPed)
+        end
+        Clothing.ApplyComponent(playerPed, componentId, variation --[[@as ClothingComponentInput]])
     end
 
     for propId, variation in pairs(outfit.props or {}) do
-        Clothing.ApplyProp(playerPed, propId, variation)
+        if type(variation) == 'table' and variation.collection == nil then
+            variation = Clothing.GetPropFromGlobal(propId, variation.drawable, variation.texture, playerPed)
+        end
+        Clothing.ApplyProp(playerPed, propId, variation --[[@as ClothingPropInput]])
     end
 end
 
