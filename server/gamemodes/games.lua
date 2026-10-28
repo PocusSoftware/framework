@@ -1,6 +1,7 @@
 local config = require('shared.config')
 local buckets = require('server.gamemodes.buckets')
 local spawns = require('server.gamemodes.spawns')
+local vehicles = require('server.gamemodes.vehicles')
 
 ---@class Game
 ---@field id integer
@@ -101,17 +102,85 @@ local function reportDeath(victim, killer, weapon)
     end)
 end
 
+---@param id integer
+---@param data VehicleSpawn
+---@param owner unknown?
+---@return integer?
+local function spawnVehicle(id, data, owner)
+    local game = games[id]
+    if game == nil then
+        return nil
+    end
+
+    owner = owner and tostring(owner) or nil
+
+    local vehicle = vehicles.spawn(game, data, owner)
+    if vehicle ~= nil then
+        game.mode.events.vehicleSpawned(id, vehicle, owner)
+    end
+
+    return vehicle
+end
+
+---@param id integer
+---@return integer[]
+local function getVehicles(id)
+    return vehicles.getAll(id)
+end
+
+---@param id integer
+---@param vehicle integer
+local function deleteVehicle(id, vehicle)
+    vehicles.delete(id, vehicle)
+end
+
+---@param game Game
+local function spawnModeVehicles(game)
+    local list = game.mode.vehicles
+    if list == nil then
+        return
+    end
+
+    for i = 1, #list do
+        spawnVehicle(game.id, list[i])
+    end
+end
+
+---@param game Game
+---@param player string
+---@param coords vector4
+---@return integer? netId
+local function spawnPlayerVehicle(game, player, coords)
+    local vehicleConfig = game.mode.playerVehicle
+    if vehicleConfig == nil then
+        return nil
+    end
+
+    vehicles.deleteOwned(game.id, player)
+
+    local vehicle = spawnVehicle(game.id, {
+        model = vehicleConfig.model,
+        type = vehicleConfig.type,
+        plate = vehicleConfig.plate,
+        coords = coords,
+    }, player)
+
+    return vehicle and NetworkGetNetworkIdFromEntity(vehicle) or nil
+end
+
 ---@param game Game
 ---@param player string
 ---@param loadoutOverride string[]?
 local function spawnPlayer(game, player, loadoutOverride)
     local coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
     if coords ~= nil then
+        local vehicle = spawnPlayerVehicle(game, player, coords)
         lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, {
             coords = coords,
             loadout = loadoutOverride or game.mode.loadout,
             showCountdown = game.mode.rounds ~= nil,
             noCrits = game.mode.noCrits,
+            vehicle = vehicle,
         })
     end
 end
@@ -155,6 +224,8 @@ function startRound(id)
     game.pendingDeath = nil
     local token = game.roundToken
 
+    spawnModeVehicles(game)
+
     for i = 1, #game.players do
         spawnPlayer(game, game.players[i])
     end
@@ -178,6 +249,7 @@ function endRound(id)
     end
 
     game.mode.events.roundEnded(id, game.round)
+    vehicles.deleteAll(id)
     sweepBucketObjects(game.bucket)
 
     if game.round >= game.mode.rounds.count then
@@ -206,6 +278,8 @@ local function create(gamemode)
 
     if gamemode.rounds then
         startRound(id)
+    else
+        spawnModeVehicles(games[id])
     end
 
     return id
@@ -251,6 +325,7 @@ local function leave(player)
 
     playerToGame[player] = nil
     game.spawnIndex[player] = nil
+    vehicles.deleteOwned(game.id, player)
 
     for i = 1, #game.players do
         if game.players[i] == player then
@@ -259,12 +334,19 @@ local function leave(player)
         end
     end
 
+    if #game.players == 0 then
+        vehicles.deleteAll(game.id)
+    end
+
     SetPlayerRoutingBucket(player, 0)
     game.mode.events.playerLeft(game.id, player)
     lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, { coords = config.Safezone.coords })
 end
 
 return {
+    spawnVehicle = spawnVehicle,
+    getVehicles = getVehicles,
+    deleteVehicle = deleteVehicle,
     getFromPlayer = getFromPlayer,
     hasPlayersInGames = hasPlayersInGames,
     getPlayers = getPlayers,
