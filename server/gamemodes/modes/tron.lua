@@ -15,7 +15,8 @@ local TRAIL_POINTS <const> = TRON.trailPoints
 local POINT_DISTANCE <const> = TRON.trailPointDistance
 local TRAIL_HEIGHT <const> = TRON.trailHeight
 
---- Start positions in a row across the platform, facing the arena heading.
+--- Start positions in a row across the platform, facing the arena heading. They fill from the
+--- centre outwards (0, +1, -1, +2, ...), so small games start in the middle.
 ---@return vector4[]
 local function startPositions()
     local center = TRON.center
@@ -24,7 +25,8 @@ local function startPositions()
 
     local positions = {}
     for i = 1, #COLORS do
-        local offset = (i - (#COLORS + 1) / 2) * TRON.spacing
+        local step = i // 2
+        local offset = (i % 2 == 0 and step or -step) * TRON.spacing
         local point = center.xyz + right * offset
         positions[i] = vec4(point.x, point.y, point.z, center.w)
     end
@@ -313,7 +315,7 @@ modes.register({
             lib.emitClient(player, lib.CLIENT_EVENT.TRON_STATE, {})
 
             local players = games.getPlayers(gameId) or {}
-            if tron.round ~= nil and #players < 2 then
+            if #players < 2 then
                 games.endGame(gameId, {
                     notify = { title = lib.locale('tron.match_ended_title'), description = lib.locale('tron.match_ended'), type = 'error' },
                 })
