@@ -23,7 +23,7 @@ local myCrew = nil
 ---@param player integer
 ---@return boolean
 local function isTalking(player)
-    if player == lib.cache.playerId then return false end
+    if player == PlayerId() or not NetworkIsPlayerActive(player) then return false end
     return NetworkIsPlayerTalking(player)
 end
 
@@ -110,8 +110,8 @@ CreateThread(function()
     while true do
         registerTags()
         for player in pairs(tags) do
-            if GetPlayerServerId(player) == -1 then
-                tags[player] = nil
+            if not NetworkIsPlayerActive(player) then
+                removeTag(player)
             end
         end
         Wait(5000)

@@ -47,7 +47,8 @@ else
         ped = PlayerPedId(),
         playerId = PlayerId(),
         resource = resourceName,
-        serverId = GetPlayerServerId(PlayerId()),
+        -- The player has no server id until the session started, see the thread below.
+        serverId = NetworkIsSessionStarted() and GetPlayerServerId(PlayerId()) or nil,
     }
 
     cache.weapon = getSelectedWeapon(cache.ped)
@@ -85,6 +86,8 @@ else
             Wait(500)
         end
 
+        -- The local player index can change once the session started.
+        setCacheValue(cache, 'playerId', PlayerId())
         setCacheValue(cache, 'serverId', GetPlayerServerId(PlayerId()))
     end)
 end
