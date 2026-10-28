@@ -221,6 +221,7 @@
         "role_title": "Role",
         "role_assigned": "Your role: %s",
         "role_revealed": "%s is %s.",
+        "team_score": "Team A %d - %d Team B",
         "team_invalid": "No team %s here, or the player is not in a team game.",
         "not_in_game": "That player is not in a game."
     },
@@ -241,11 +242,13 @@
     },
 
     "doubles": {
+        "title": "Doubles",
         "match_ended_title": "Match Ended",
         "match_ended": "A player left the match."
     },
 
     "crewfight": {
+        "title": "Crew Fight",
         "match_ended_title": "Match Ended",
         "match_ended": "A player left the Crew Fight match."
     },
