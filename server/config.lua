@@ -35,9 +35,8 @@ return {
         lobbyCountdown = 30, -- seconds, for modes with `lobby`
     },
 
-    -- Set teamSize to 1 to play it 1v1.
     Doubles = {
-        teamSize = 2,
+        teamSize = 1, -- TEMP: 1v1 for testing with two players, 2 for real doubles
         scoreLimit = 10, -- team kills to win
     },
 
@@ -48,7 +47,7 @@ return {
 
     Crews = {
         maxMembers = 5,
-        fightSize = 5, -- members per crew in a fight, 1 plays it 1v1
+        fightSize = 1, -- TEMP: 1v1 for testing with two players, 5 for real crew fights
         fightScoreLimit = 20, -- team kills to win a fight
         challengeTimeout = 60, -- seconds
     },
