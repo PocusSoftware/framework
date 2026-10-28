@@ -29,12 +29,6 @@ return {
     -- Wallet shown and spent from outside of a game (weapon shop, attachments).
     LobbyEconomy = 'ffa',
 
-    -- XP to go from level n to n + 1 is baseXp + (n - 1) * stepXp.
-    Progression = {
-        baseXp = 1000,
-        stepXp = 250,
-    },
-
     Gamemodes = {
         lobbyCountdown = 30, -- seconds, for modes with `lobby`
     },

@@ -81,6 +81,7 @@
     "keybinds": {
         "radio_animation": "Toggle Radio animation",
         "open_settings": "Open settings menu",
+        "rank_bar": "Show Rank Bar",
         "health": "Use Medkit",
         "armour": "Use Armour",
         "weaponshop": "Open Weapon Shop",

@@ -1,4 +1,4 @@
-local config = require('server.config')
+local config = require('shared.config')
 local stats = require('server.database.stats')
 
 local BASE_XP <const> = config.Progression.baseXp

@@ -1,15 +1,16 @@
 -- TEMP: this is a Temporary implementation to test the Money System, will replaced with a proper #nui
 local ClientConfig = require('client.config')
+local Config = require('shared.config')
 
 local RANK_BAR_COMPONENT <const> = 19 -- MP_RANK_BAR
 local RANK_BAR_COLOUR <const> = 116 -- HUD_COLOUR_FREEMODE
+local RANK_BAR_LOSS_COLOUR <const> = 6 -- HUD_COLOUR_RED
 local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
+local BASE_XP <const> = Config.Progression.baseXp
+local STEP_XP <const> = Config.Progression.stepXp
 
 ---@type string?
 local activeWallet
-
----@type number? last synced XP, nil until the first sync after joining
-local lastXp
 
 ---@param money integer
 local function UpdateMoneyDisplay(money)
@@ -36,6 +37,8 @@ end)
 
 ---@return boolean
 local function awaitRankBar()
+    if HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT) then return true end
+
     RequestScaleformScriptHudMovie(RANK_BAR_COMPONENT)
 
     local timeout = GetGameTimer() + LOAD_TIMEOUT
@@ -46,36 +49,76 @@ local function awaitRankBar()
     return HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT)
 end
 
---- Shows the GTA rank bar filling from `previousXp` to the current XP inside the current level.
----@param progression ClientPayload.XpUpdated
----@param previousXp number
-local function showRankBar(progression, previousXp)
-    if not awaitRankBar() then return end
+--- Total XP needed to reach `level`.
+---@param level integer
+---@return integer
+local function levelFloor(level)
+    local n = level - 1
+    return n * BASE_XP + STEP_XP * n * (n - 1) // 2
+end
 
-    local xp, level, levelXp, nextLevelXp in progression
-    local levelStartXp = math.floor(xp - levelXp)
-
+--- Queues one rank bar for `level`, filling from `fromXp` to `toXp` (total XP).
+--- Bars queued back to back play one after another.
+---@param level integer
+---@param fromXp number
+---@param toXp number
+---@param colour integer
+local function drawRankBar(level, fromXp, toXp, colour)
     BeginScaleformScriptHudMovieMethod(RANK_BAR_COMPONENT, 'SET_COLOUR')
-    ScaleformMovieMethodAddParamInt(RANK_BAR_COLOUR)
+    ScaleformMovieMethodAddParamInt(colour)
     EndScaleformMovieMethod()
 
     BeginScaleformScriptHudMovieMethod(RANK_BAR_COMPONENT, 'SET_RANK_SCORES')
-    ScaleformMovieMethodAddParamInt(levelStartXp)
-    ScaleformMovieMethodAddParamInt(levelStartXp + math.floor(nextLevelXp))
-    -- After a level up the bar starts empty at the new level.
-    ScaleformMovieMethodAddParamInt(math.floor(math.max(previousXp, levelStartXp)))
-    ScaleformMovieMethodAddParamInt(math.floor(xp))
+    ScaleformMovieMethodAddParamInt(levelFloor(level))
+    ScaleformMovieMethodAddParamInt(levelFloor(level + 1))
+    ScaleformMovieMethodAddParamInt(math.floor(fromXp))
+    ScaleformMovieMethodAddParamInt(math.floor(toXp))
     ScaleformMovieMethodAddParamInt(level)
     ScaleformMovieMethodAddParamInt(100)
     EndScaleformMovieMethod()
 end
 
+--- Animates the bar from `previous` to `current`, one bar per level crossed.
+---@param previous ClientPayload.XpUpdated
+---@param current ClientPayload.XpUpdated
+local function showRankChange(previous, current)
+    if not awaitRankBar() then return end
+
+    if current.xp < previous.xp then
+        local level = current.level
+        drawRankBar(level, math.min(previous.xp, levelFloor(level + 1)), current.xp, RANK_BAR_LOSS_COLOUR)
+        return
+    end
+
+    local fromXp = previous.xp
+    for level = previous.level, current.level - 1 do
+        drawRankBar(level, fromXp, levelFloor(level + 1), RANK_BAR_COLOUR)
+        fromXp = levelFloor(level + 1)
+    end
+
+    drawRankBar(current.level, fromXp, current.xp, RANK_BAR_COLOUR)
+end
+
+---@type ClientPayload.XpUpdated? last synced progression, nil until the first sync after joining
+local progression
+
 lib.onClient(lib.CLIENT_EVENT.XP_UPDATED, function(payload)
-    local previousXp = lastXp
-    lastXp = payload.xp
+    local previous = progression
+    progression = payload
     lib.cache.set('progression', payload)
 
-    if previousXp and payload.xp > previousXp then
-        showRankBar(payload, previousXp)
+    if previous and payload.xp ~= previous.xp then
+        showRankChange(previous, payload)
     end
 end)
+
+lib.addKeybind({
+    name = 'rank_bar',
+    description = lib.locale('keybinds.rank_bar'),
+    defaultKey = 'Z',
+    onPressed = function()
+        if progression and awaitRankBar() then
+            drawRankBar(progression.level, progression.xp, progression.xp, RANK_BAR_COLOUR)
+        end
+    end,
+})
