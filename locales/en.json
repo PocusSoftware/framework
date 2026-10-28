@@ -3,6 +3,11 @@
 
     "commands": {
         "xp": { "help": "View your current XP" },
+        "givexp": {
+            "help": "Give XP to a player",
+            "target_help": "Target player ID",
+            "amount_help": "Amount of XP to give"
+        },
         "money": {
             "help": "View your money",
             "wallet_help": "Wallet to check, defaults to your current one"
@@ -135,7 +140,11 @@
 
     "xp": {
         "title": "XP",
-        "balance": "Level %s (%s XP)"
+        "balance": "Level %s (%s XP)",
+        "error_title": "Error",
+        "invalid_player": "Invalid player ID",
+        "given_title": "XP Given",
+        "given": "Gave %s XP to player %s (now has %s)"
     },
 
     "stats": {
