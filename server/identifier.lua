@@ -60,13 +60,9 @@ end
 lib.addCommand('id', {
     help = lib.locale('commands.id.help'),
 }, function(source)
-    local id = dbFunctions.GetPermanentId(source)
-    local license = GetLicense(tostring(source))
-    local srcid = GetPlayerByIdentifier(license)
-
     lib.notify(source, {
         title = lib.locale('identifier.title'),
-        description = lib.locale('identifier.summary', source, id, srcid),
+        description = lib.locale('identifier.summary', dbFunctions.GetPermanentId(source), source),
         type = 'success',
     })
 end)

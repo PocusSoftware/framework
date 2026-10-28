@@ -157,7 +157,7 @@
 
     "identifier": {
         "title": "Identifier",
-        "summary": "[%s] Permanent id: %s\n\n Source from id: %s"
+        "summary": "Your id: %s (server id %s)"
     },
 
     "skinmenu": {
