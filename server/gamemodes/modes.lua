@@ -18,11 +18,18 @@ local events = {
     roundEnded = NOOP,
     ---@type fun(gameId: integer)
     matchEnded = NOOP,
+    ---@type fun(gameId: integer, vehicle: integer, owner: string?)
+    vehicleSpawned = NOOP,
 }
 
 ---@class RoundConfig
 ---@field count integer
 ---@field duration integer ms
+
+---@class PlayerVehicleConfig
+---@field model string | integer
+---@field type VehicleType?
+---@field plate string?
 
 ---@class GameModeData
 ---@field id string
@@ -32,6 +39,8 @@ local events = {
 ---@field locked boolean?
 ---@field spawnPoints SpawnPoints?
 ---@field loadout string[]?
+---@field vehicles VehicleSpawn[]? Spawned when the game (or each round) starts, removed when the round ends.
+---@field playerVehicle PlayerVehicleConfig? Spawned for every player at their spawn point, who is seated once spawned.
 ---@field rounds RoundConfig?
 ---@field events GameModeEvents?
 ---@field noCrits boolean? Normalizes headshot damage down to bodyshot damage (no crit bonus).
@@ -108,6 +117,8 @@ local function register(data)
         locked = data.locked or false,
         spawnPoints = data.spawnPoints,
         loadout = data.loadout,
+        vehicles = data.vehicles,
+        playerVehicle = data.playerVehicle,
         rounds = data.rounds,
         noCrits = data.noCrits or false,
         headshotOnly = data.headshotOnly or false,

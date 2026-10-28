@@ -47,6 +47,7 @@
 ---@field loadout? table
 ---@field noCrits? boolean
 ---@field showCountdown? boolean
+---@field vehicle? number
 
 ---@class ClientPayload.WeaponsReceived
 ---@field weapons table

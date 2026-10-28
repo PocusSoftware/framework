@@ -134,16 +134,32 @@ local function awaitResurrect(playerPed, coords)
     end
 end
 
+---@param playerPed integer
+---@param netId integer
+local function awaitSeat(playerPed, netId)
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
+
+    while not NetworkDoesEntityExistWithNetworkId(netId) and GetGameTimer() < timeout do
+        Wait(50)
+    end
+
+    if not NetworkDoesEntityExistWithNetworkId(netId) then
+        return
+    end
+
+    SetPedIntoVehicle(playerPed, NetToVeh(netId), -1)
+end
+
 local deathTime = nil
 local isSpawning = false
 
----@param opts { coords: vector3 | vector4, loadout: string[]?, showCountdown: boolean?, noCrits: boolean? }
+---@param opts { coords: vector3 | vector4, loadout: string[]?, showCountdown: boolean?, noCrits: boolean?, vehicle: integer? }
 local function spawn(opts)
     if isSpawning then
         return
     end
 
-    local coords, loadout, showCountdown, noCrits in opts
+    local coords, loadout, showCountdown, noCrits, vehicle in opts
 
     isSpawning = true
     deathTime = nil
@@ -159,6 +175,10 @@ local function spawn(opts)
 
     awaitResurrect(playerPed, coords)
     SetPedSuffersCriticalHits(playerPed, not noCrits)
+
+    if vehicle then
+        awaitSeat(playerPed, vehicle)
+    end
 
     RemoveAllPedWeapons(playerPed, false)
     if loadout then

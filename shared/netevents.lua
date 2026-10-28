@@ -25,7 +25,7 @@ return {
     client = {
         SPAWN = {
             name = 'pocus_framework:client:spawn',
-            payload = { coords = 'vector3|vector4', loadout = 'table?', showCountdown = 'boolean?', noCrits = 'boolean?' },
+            payload = { coords = 'vector3|vector4', loadout = 'table?', showCountdown = 'boolean?', noCrits = 'boolean?', vehicle = 'number?' },
         },
         DAMAGE_DEALT = {
             name = 'pocus_framework:client:damageDealt',
