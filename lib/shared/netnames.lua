@@ -32,6 +32,7 @@ lib.SERVER_EVENT = {
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
 ---@field SPAWN 'pocus_framework:client:spawn'
 ---@field TRON_CRASHED 'pocus_framework:client:tronCrashed'
+---@field TRON_FINISHED 'pocus_framework:client:tronFinished'
 ---@field TRON_POWERUP 'pocus_framework:client:tronPowerup'
 ---@field TRON_STATE 'pocus_framework:client:tronState'
 ---@field WALLET_CHANGED 'pocus_framework:client:walletChanged'
@@ -58,6 +59,7 @@ lib.CLIENT_EVENT = {
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
     SPAWN = 'pocus_framework:client:spawn',
     TRON_CRASHED = 'pocus_framework:client:tronCrashed',
+    TRON_FINISHED = 'pocus_framework:client:tronFinished',
     TRON_POWERUP = 'pocus_framework:client:tronPowerup',
     TRON_STATE = 'pocus_framework:client:tronState',
     WALLET_CHANGED = 'pocus_framework:client:walletChanged',
