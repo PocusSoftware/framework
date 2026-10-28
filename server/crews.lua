@@ -507,11 +507,13 @@ lib.addCommand('crewacceptchallenge', {
 
     local mode <const> = modes.getMode('crewfight')
     assert(mode, 'crewfight game mode is not registered')
-    local gameId = games.create(mode)
+    -- Alternating the crews puts each crew on its own side of the spawn points.
+    local players = {}
     for i = 1, FIGHT_SIZE do
-        games.join(gameId, sourcesA[i])
-        games.join(gameId, sourcesB[i])
+        players[#players + 1] = sourcesA[i]
+        players[#players + 1] = sourcesB[i]
     end
+    games.create(mode, players)
 
     for i = 1, FIGHT_SIZE do
         lib.notify(sourcesA[i], { title = lib.locale('crew.match_starting_title'), description = lib.locale('crew.match_starting'), type = 'success' })

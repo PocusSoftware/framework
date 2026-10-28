@@ -8,7 +8,7 @@ modes.register({
     label = 'Crew Fight (5v5)',
     requiredPlayers = 10,
     maxPlayers = 10,
-    locked = true,
+    joinPolicy = 'closed',
     rewards = serverConfig.Rewards.crewfight,
     spawnPoints = {
         config.Arenas.crewfight.teamA,
@@ -16,21 +16,9 @@ modes.register({
     },
     events = {
         playerLeft = function(gameId)
-            local players = games.getPlayers(gameId)
-            if players == nil then
-                return
-            end
-
-            local matchPlayers = {}
-            for i = 1, #players do
-                matchPlayers[i] = players[i]
-            end
-
-            for i = 1, #matchPlayers do
-                local remaining = matchPlayers[i]
-                lib.notify(remaining, { title = lib.locale('crewfight.match_ended_title'), description = lib.locale('crewfight.match_ended'), type = 'error' })
-                games.leave(remaining)
-            end
+            games.endGame(gameId, {
+                notify = { title = lib.locale('crewfight.match_ended_title'), description = lib.locale('crewfight.match_ended'), type = 'error' },
+            })
         end,
     },
 })

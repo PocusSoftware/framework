@@ -12,10 +12,18 @@ local FIRST_PERSON_EVENTS <const> = {
     end,
 }
 
+---@class FFAOptions
+---@field firstPersonOnly boolean?
+---@field noCrits boolean?
+---@field headshotOnly boolean?
+
+--- All FFA variants share the ffa wallet, stats group and rewards.
 ---@param id string
 ---@param label string
----@param firstPersonOnly boolean?
-local function registerFFA(id, label, firstPersonOnly)
+---@param options FFAOptions?
+local function registerFFA(id, label, options)
+    options = options or {}
+
     modes.register({
         id = id,
         label = label,
@@ -25,9 +33,13 @@ local function registerFFA(id, label, firstPersonOnly)
         economy = 'ffa',
         group = 'ffa',
         rewards = serverConfig.Rewards.ffa,
-        events = firstPersonOnly and FIRST_PERSON_EVENTS or {},
+        noCrits = options.noCrits,
+        headshotOnly = options.headshotOnly,
+        events = options.firstPersonOnly and FIRST_PERSON_EVENTS or nil,
     })
 end
 
 registerFFA('ffa', 'FFA')
-registerFFA('fpsffa', 'First Person FFA', true)
+registerFFA('fpsffa', 'First Person FFA', { firstPersonOnly = true })
+registerFFA('bodyshot', 'Bodyshot', { noCrits = true })
+registerFFA('headshot', 'Headshot Only', { headshotOnly = true })

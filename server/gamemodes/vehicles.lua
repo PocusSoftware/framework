@@ -7,12 +7,12 @@
 ---@field plate string?
 ---@field locked boolean? Locks the doors so players can not enter.
 
----@type table<integer, table<integer, string | false>> gameId -> vehicle -> owner (false when unowned)
+---@type table<integer, table<integer, integer | false>> gameId -> vehicle -> owner (false when unowned)
 local gameVehicles = {}
 
 ---@param game { id: integer, bucket: integer }
 ---@param data VehicleSpawn
----@param owner string?
+---@param owner integer?
 ---@return integer? vehicle
 local function spawn(game, data, owner)
     local model <const> = data.model
@@ -78,7 +78,7 @@ local function deleteAll(gameId)
 end
 
 ---@param gameId integer
----@param owner string
+---@param owner integer
 local function deleteOwned(gameId, owner)
     local registry = gameVehicles[gameId]
     if registry == nil then
@@ -93,7 +93,7 @@ local function deleteOwned(gameId, owner)
 end
 
 ---@param gameId integer
----@param owner string
+---@param owner integer
 ---@return integer?
 local function getOwned(gameId, owner)
     local registry = gameVehicles[gameId]

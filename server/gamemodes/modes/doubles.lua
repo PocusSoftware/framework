@@ -7,7 +7,7 @@ modes.register({
     id = 'doubles',
     label = '2 vs. 2',
     requiredPlayers = 4,
-    locked = true,
+    joinPolicy = 'closed',
     rewards = serverConfig.Rewards.doubles,
     spawnPoints = {
         config.Arenas.doubles.teamA,
@@ -15,16 +15,9 @@ modes.register({
     },
     events = {
         playerLeft = function(gameId)
-            local players = games.getPlayers(gameId)
-            if players == nil then
-                return
-            end
-
-            for i = 1, #players do
-                local remaining = players[i]
-                lib.notify(remaining, { title = lib.locale('doubles.match_ended_title'), description = lib.locale('doubles.match_ended'), type = 'error' })
-                games.leave(remaining)
-            end
+            games.endGame(gameId, {
+                notify = { title = lib.locale('doubles.match_ended_title'), description = lib.locale('doubles.match_ended'), type = 'error' },
+            })
         end,
     },
 })

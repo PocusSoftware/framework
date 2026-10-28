@@ -4,23 +4,42 @@ local NOOP <const> = function() end
 
 ---@class GameModeEvents
 local events = {
+    --- Before the first players join, set up per-game state here.
+    ---@type fun(gameId: integer)
+    gameCreated = NOOP,
+    --- After the lobby countdown, or right after creation without a lobby.
     ---@type fun(gameId: integer)
     gameStarted = NOOP,
-    ---@type fun(gameId: integer, player: string)
+    --- After every player left. `result` is nil when the game emptied out.
+    ---@type fun(gameId: integer, result: GameResult?)
+    gameEnded = NOOP,
+    ---@type fun(gameId: integer, player: integer)
     playerJoined = NOOP,
-    ---@type fun(gameId: integer, player: string, killer: string?, weapon: number?)
+    --- Runs before `onDeath` is applied.
+    ---@type fun(gameId: integer, player: integer, killer: integer?, weapon: number?)
     playerDied = NOOP,
-    ---@type fun(gameId: integer, player: string)
+    ---@type fun(gameId: integer, player: integer)
     playerLeft = NOOP,
     ---@type fun(gameId: integer, round: integer)
     roundStarted = NOOP,
     ---@type fun(gameId: integer, round: integer)
     roundEnded = NOOP,
+    --- After the last round. Call `endGame` with the result, or the game ends without one.
     ---@type fun(gameId: integer)
     matchEnded = NOOP,
-    ---@type fun(gameId: integer, vehicle: integer, owner: string?)
+    ---@type fun(gameId: integer, vehicle: integer, owner: integer?)
     vehicleSpawned = NOOP,
 }
+
+---@alias JoinPolicy
+---| 'open' Players can join any time while there is room.
+---| 'lobby' Players can join only during the lobby countdown.
+---| 'closed' Only the players the game was created with.
+
+---@alias DeathPolicy
+---| 'respawn' Respawns the player at their spawn point.
+---| 'endRound' Ends the round. Only one death per round counts.
+---| 'none' The mode handles it in `playerDied`.
 
 ---@class RoundConfig
 ---@field count integer
@@ -48,7 +67,9 @@ local events = {
 ---@field label string
 ---@field requiredPlayers integer
 ---@field maxPlayers integer?
----@field locked boolean?
+---@field joinPolicy JoinPolicy? Defaults to `open`.
+---@field lobby boolean? Waits `Gamemodes.lobbyCountdown` seconds before the game starts.
+---@field onDeath DeathPolicy? Defaults to `endRound` with rounds, `respawn` otherwise.
 ---@field spawnPoints SpawnPoints?
 ---@field loadout string[]?
 ---@field vehicles VehicleSpawn[]? Spawned when the game (or each round) starts, removed when the round ends.
@@ -63,53 +84,49 @@ local events = {
 
 ---@class GameMode : GameModeData
 ---@field maxPlayers integer
----@field locked boolean
+---@field joinPolicy JoinPolicy
+---@field lobby boolean
+---@field onDeath DeathPolicy
 ---@field noCrits boolean
 ---@field headshotOnly boolean
 ---@field group string
+---@field events GameModeEvents
 ---@field gameIds integer[]
----@field queue { [integer]: string, [string]: integer }
+---@field queue integer[]
 local gamemodeApi = {}
 
----@param player string
+---@param player integer
 function gamemodeApi:enqueue(player)
-    local index = #self.queue + 1
-    self.queue[index] = player
-    self.queue[player] = index
+    self.queue[#self.queue + 1] = player
 end
 
----@param player string
+---@param player integer
 function gamemodeApi:dequeue(player)
-    local index = self.queue[player]
-    if index == nil then
-        return
+    local queue = self.queue
+    for i = 1, #queue do
+        if queue[i] == player then
+            table.remove(queue, i)
+            return
+        end
     end
-    self.queue[player] = nil
-    self.queue[index] = nil
 end
 
----@return string[]?
-function gamemodeApi:getPlayers()
+--- Takes the first `requiredPlayers` players out of the queue once there are enough.
+---@return integer[]?
+function gamemodeApi:takePlayers()
     local queue = self.queue
-    local queueSize = #queue
     local requiredPlayers = self.requiredPlayers
 
-    if queueSize < requiredPlayers then
+    if #queue < requiredPlayers then
         return nil
     end
 
-    local gamePlayers = {}
-    for i = 1, requiredPlayers do
-        gamePlayers[i] = queue[i]
-    end
+    local queueSize = #queue
+    local gamePlayers = table.move(queue, 1, requiredPlayers, 1, {})
+    table.move(queue, requiredPlayers + 1, queueSize, 1)
 
-    for i = requiredPlayers + 1, queueSize do
-        queue[i - requiredPlayers] = queue[i]
-    end
-
-    local remaining = queueSize - requiredPlayers
-    for i = remaining + 1, queueSize do
-        self.queue[i] = nil
+    for i = queueSize - requiredPlayers + 1, queueSize do
+        queue[i] = nil
     end
 
     return gamePlayers
@@ -117,7 +134,7 @@ end
 
 ---@type table<string, GameMode>
 local gamemodes = {}
----@type table<string, string>
+---@type table<integer, string>
 local playerToQueue = {}
 ---@type table<string, string[]>
 local resourceToGamemodes = {}
@@ -130,7 +147,9 @@ local function register(data)
         label = data.label,
         requiredPlayers = data.requiredPlayers,
         maxPlayers = data.maxPlayers or data.requiredPlayers,
-        locked = data.locked or false,
+        joinPolicy = data.joinPolicy or 'open',
+        lobby = data.lobby or false,
+        onDeath = data.onDeath or (data.rounds and 'endRound' or 'respawn'),
         spawnPoints = data.spawnPoints,
         loadout = data.loadout,
         vehicles = data.vehicles,
@@ -143,7 +162,7 @@ local function register(data)
         rewards = data.rewards,
         gameIds = {},
         queue = {},
-        events = setmetatable(data.events, {
+        events = setmetatable(data.events or {}, {
             __index = events,
         }),
     }, {
@@ -161,7 +180,7 @@ end
 ---@param id string
 ---@param player unknown
 local function join(id, player)
-    player = tostring(player)
+    player = math.tointeger(tonumber(player)) --[[@as integer]]
 
     local gamemode = gamemodes[id]
     if gamemode == nil then
@@ -171,37 +190,28 @@ local function join(id, player)
 
     print(('player %s is joining gamemode %s'):format(player, id))
 
-    if not gamemode.locked then
-        print('searching for locked game')
-        for i = 1, #gamemode.gameIds do
-            local gameId = gamemode.gameIds[i]
-
-            if games.join(gameId, player) then
-                return
-            end
+    for i = 1, #gamemode.gameIds do
+        if games.join(gamemode.gameIds[i], player) then
+            return
         end
     end
 
     print('queueing player')
     gamemode:enqueue(player)
+    playerToQueue[player] = id
 
-    local players = gamemode:getPlayers()
+    local players = gamemode:takePlayers()
     if players == nil then
-        print('not enough players, adding to queue')
-        playerToQueue[player] = id
+        print('not enough players, waiting in queue')
         return
     end
 
     print('have enough players, creating game')
-    local gameId = games.create(gamemode)
-    gamemode.gameIds[#gamemode.gameIds + 1] = gameId
-
     for i = 1, #players do
-        local curPlayer = players[i]
-        print(('adding %s to game'):format(curPlayer))
-        playerToQueue[curPlayer] = nil
-        games.join(gameId, curPlayer)
+        playerToQueue[players[i]] = nil
     end
+
+    games.create(gamemode, players)
 end
 
 ---@param id string
@@ -226,7 +236,7 @@ end
 
 ---@param player unknown
 local function leave(player)
-    player = tostring(player)
+    player = math.tointeger(tonumber(player)) --[[@as integer]]
 
     local id = playerToQueue[player]
     if id ~= nil then
@@ -255,7 +265,21 @@ AddEventHandler('onResourceStop', function(resource)
 
     resourceToGamemodes[resource] = nil
     for i = 1, #resourceGamemodes do
+        local gamemode = gamemodes[resourceGamemodes[i]]
         gamemodes[resourceGamemodes[i]] = nil
+
+        if gamemode ~= nil then
+            for queued, queuedId in pairs(playerToQueue) do
+                if queuedId == gamemode.id then
+                    playerToQueue[queued] = nil
+                end
+            end
+
+            local gameIds = table.move(gamemode.gameIds, 1, #gamemode.gameIds, 1, {})
+            for j = 1, #gameIds do
+                games.endGame(gameIds[j])
+            end
+        end
     end
 end)
 
