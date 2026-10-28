@@ -7,6 +7,7 @@ local InZone = false
 
 local builder = require('client.clothing.builder')
 local hairStylesMenu = require('client.clothing.hair')
+local outfitMenu = require('client.clothing.outfitmenu')
 
 ---@class ClothingMenuOption
 ---@field label string
@@ -386,11 +387,14 @@ local function openMainMenu()
     end)
 end
 
+-- TEMP: the menu UI behind openMainMenu is gone, F7 opens the bare outfit menu until it is back.
+local _ = openMainMenu
+
 RegisterCommand('clothing', function()
     if not InZone or IsPauseMenuActive() then return end
     if not isInClothingMenu then
         enterClothingMode()
-        openMainMenu()
+        outfitMenu.open({ onSave = saveAppearance, onClose = exitClothingMode })
     end
 end, false)
 

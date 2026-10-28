@@ -1,6 +1,6 @@
 -- TEMP: a bare native menu to try clothes on while the skin menu has no UI, mainly to build
 -- gamemode outfits with `outfitdump`. Nothing is saved, respawning restores the saved appearance.
--- Open with `outfitmenu` in F8. Up/Down picks a row, Left/Right changes it (Shift: 10 at a time),
+-- Opens from F7 in the clothing zone (with Save) or with `outfitmenu` in F8. Up/Down picks a row, Left/Right changes it (Shift: 10 at a time),
 -- Enter runs Dump or Close, Backspace closes.
 
 local INPUT_SPRINT <const> = 21
@@ -23,12 +23,12 @@ local TEXT_SCALE <const> = 0.3
 
 ---@class OutfitMenuRow
 ---@field label string
----@field kind 'component' | 'prop' | 'dump' | 'close'
+---@field kind 'component' | 'prop' | 'save' | 'dump' | 'close'
 ---@field id integer?
 ---@field field 'drawable' | 'texture' | nil
 
 ---@type OutfitMenuRow[]
-local ROWS <const> = {}
+local SLOT_ROWS <const> = {}
 for _, slot in ipairs({
     { label = 'Top', kind = 'component', id = Clothing.Components.TOPS },
     { label = 'Undershirt', kind = 'component', id = Clothing.Components.UNDERSHIRT },
@@ -38,14 +38,20 @@ for _, slot in ipairs({
     { label = 'Hat', kind = 'prop', id = Clothing.Props.HATS },
     { label = 'Glasses', kind = 'prop', id = Clothing.Props.GLASSES },
 }) do
-    ROWS[#ROWS + 1] = { label = slot.label, kind = slot.kind, id = slot.id, field = 'drawable' }
-    ROWS[#ROWS + 1] = { label = slot.label .. ' colour', kind = slot.kind, id = slot.id, field = 'texture' }
+    SLOT_ROWS[#SLOT_ROWS + 1] = { label = slot.label, kind = slot.kind, id = slot.id, field = 'drawable' }
+    SLOT_ROWS[#SLOT_ROWS + 1] = { label = slot.label .. ' colour', kind = slot.kind, id = slot.id, field = 'texture' }
 end
-ROWS[#ROWS + 1] = { label = 'Dump outfit to F8', kind = 'dump' }
-ROWS[#ROWS + 1] = { label = 'Close', kind = 'close' }
+
+---@class OutfitMenuOptions
+---@field onSave fun()? adds a Save row
+---@field onClose fun()?
 
 local isOpen = false
 local selected = 1
+---@type OutfitMenuRow[]
+local ROWS = SLOT_ROWS
+---@type OutfitMenuOptions
+local current = {}
 
 --- Current drawable and texture of a slot, plus how many of each it can have.
 ---@param row OutfitMenuRow
@@ -186,7 +192,9 @@ local function handleInput()
     if IsDisabledControlJustPressed(0, INPUT_FRONTEND_CANCEL) then
         isOpen = false
     elseif IsDisabledControlJustPressed(0, INPUT_FRONTEND_ACCEPT) then
-        if row.kind == 'dump' then
+        if row.kind == 'save' and current.onSave then
+            current.onSave()
+        elseif row.kind == 'dump' then
             ExecuteCommand('outfitdump')
         elseif row.kind == 'close' then
             isOpen = false
@@ -194,9 +202,17 @@ local function handleInput()
     end
 end
 
-RegisterCommand('outfitmenu', function()
+---@param options OutfitMenuOptions?
+local function open(options)
     if isOpen then return end
-    isOpen = true
+    isOpen, selected, current = true, 1, options or {}
+
+    ROWS = table.move(SLOT_ROWS, 1, #SLOT_ROWS, 1, {})
+    if current.onSave then
+        ROWS[#ROWS + 1] = { label = 'Save', kind = 'save' }
+    end
+    ROWS[#ROWS + 1] = { label = 'Dump outfit to F8', kind = 'dump' }
+    ROWS[#ROWS + 1] = { label = 'Close', kind = 'close' }
 
     CreateThread(function()
         while isOpen do
@@ -205,5 +221,17 @@ RegisterCommand('outfitmenu', function()
             drawMenu()
             Wait(0)
         end
+
+        if current.onClose then
+            current.onClose()
+        end
     end)
+end
+
+RegisterCommand('outfitmenu', function()
+    open()
 end, false)
+
+return {
+    open = open,
+}
