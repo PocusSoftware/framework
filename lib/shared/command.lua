@@ -78,7 +78,11 @@ if lib.isServer then
             if params and #params > 0 then
                 local ok, parsed = parseParams(params, args)
                 if not ok then
-                    print(('^1[commands] %s^7'):format(parsed))
+                    if source == 0 then
+                        print(('^1[commands] %s^7'):format(parsed))
+                    else
+                        lib.notify(source, { title = raw, description = parsed --[[@as string]], type = 'error' })
+                    end
                     return
                 end
                 cb(source, parsed --[[@as table]], raw)
