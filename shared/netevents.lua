@@ -57,11 +57,15 @@ return {
         },
         TRON_STATE = {
             name = 'pocus_framework:client:tronState',
-            payload = { round = 'integer?', riders = 'table?' },
+            payload = { running = 'boolean?', riders = 'table?', lives = 'table?', pickups = 'table?', zoneElapsed = 'number?' },
         },
         TRON_CRASHED = {
             name = 'pocus_framework:client:tronCrashed',
             payload = {},
+        },
+        TRON_POWERUP = {
+            name = 'pocus_framework:client:tronPowerup',
+            payload = { kind = 'string' },
         },
         XP_UPDATED = {
             name = 'pocus_framework:client:xpUpdated',

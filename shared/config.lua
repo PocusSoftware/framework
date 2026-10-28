@@ -42,6 +42,27 @@ return {
         trailHeight = 1.2, -- metres
         trailPoints = 300, -- points kept per trail, about 30 seconds at full speed
         trailPointDistance = 1.5, -- metres between trail points
+        minSpeed = 12.0, -- m/s, bikes never slow down below this while the match runs
+        respawnGrace = 3, -- seconds a respawned rider is invincible and passes through trails
+        -- When time runs out with a tie, the leaders ride on in a dome around the centre that
+        -- shrinks, leaving it is out. TEMP: sized for the usual platform.
+        suddenDeath = {
+            startRadius = 40.0, -- metres
+            endRadius = 8.0, -- metres
+            shrinkTime = 60, -- seconds
+        },
+        -- Picked up by riding through them. TEMP: spawnRadius is sized for the usual platform.
+        powerups = {
+            kinds = { 'boost', 'zoned', 'hop' },
+            interval = 10, -- seconds between new power-ups
+            max = 3, -- on the arena at once
+            spawnRadius = 25.0, -- metres around the centre
+            pickupRadius = 3.0, -- metres
+            boostSpeed = 15.0, -- m/s added by boost
+            zonedDuration = 5, -- seconds of slow motion for the rider
+            zonedTimeScale = 0.5,
+            hopVelocity = 8.0, -- m/s upwards, enough to clear a trail
+        },
         -- The eight Deadline colours, one per rider in join order. `outfit` is worn over the saved
         -- appearance during the game, build it in `outfitmenu` (F8) and paste its dump here.
         colors = {

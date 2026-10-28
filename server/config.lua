@@ -45,13 +45,13 @@ return {
     },
 
     Tron = {
-        rounds = 3,
-        roundDuration = 180, -- seconds
+        lives = 3,
+        matchDuration = 300, -- seconds, then the most lives wins or sudden death starts
+        respawnDelay = 2, -- seconds after a crash until the new bike
         tickInterval = 100, -- ms between trail checks
         crashRadius = 0.8, -- metres a bike may come to a trail
         ownTrailGrace = 6, -- newest own trail points that can not be hit
-        crashTimeout = 3, -- seconds before a crashed rider who did not die is taken out anyway
-        roundEndDelay = 5, -- seconds between the last crash and the next round, longer than the client respawn
+        crashTimeout = 3, -- seconds before a crash that never arrived as a death counts anyway
     },
 
     Duel = {

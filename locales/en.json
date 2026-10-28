@@ -251,17 +251,18 @@
     },
 
     "tron": {
-        "round_won_title": "Round Won",
-        "round_won": "You are the last rider standing!",
-        "round_over_title": "Round Over",
-        "round_over": "%s won the round.",
         "won_title": "Tron Won!",
-        "won": "You won with %d rounds!",
+        "won": "You are the last rider standing!",
         "lost_title": "Tron Over",
-        "lost": "%s won with %d rounds.",
+        "lost": "%s won.",
         "draw": "Nobody won, it is a draw.",
         "match_ended_title": "Tron Ended",
-        "match_ended": "Not enough riders left."
+        "match_ended": "Not enough riders left.",
+        "sudden_death_title": "Sudden Death",
+        "sudden_death": "Time is up and it is a tie. Stay inside the dome, your next crash is your last.",
+        "powerup_boost": "Boost!",
+        "powerup_zoned": "Zoned, time slows down.",
+        "powerup_hop": "Hop ready, press E to jump."
     },
 
     "gungame": {

@@ -6,11 +6,17 @@ local serverConfig = require('server.config')
 local TRON <const> = config.Tron
 local SETTINGS <const> = serverConfig.Tron
 local COLORS <const> = TRON.colors
+local POWERUPS <const> = TRON.powerups
+local SUDDEN_DEATH <const> = TRON.suddenDeath
 local TICK_INTERVAL <const> = SETTINGS.tickInterval
 local CRASH_RADIUS <const> = SETTINGS.crashRadius
 local OWN_TRAIL_GRACE <const> = SETTINGS.ownTrailGrace
 local CRASH_TIMEOUT <const> = SETTINGS.crashTimeout * 1000
-local ROUND_END_DELAY <const> = SETTINGS.roundEndDelay * 1000
+local RESPAWN_DELAY <const> = SETTINGS.respawnDelay * 1000
+-- Covers the spawn fade on top of the invincibility the rider sees.
+local RESPAWN_GRACE <const> = (TRON.respawnGrace + 2) * 1000
+local MATCH_DURATION <const> = SETTINGS.matchDuration * 1000
+local LIVES <const> = SETTINGS.lives
 local TRAIL_POINTS <const> = TRON.trailPoints
 local POINT_DISTANCE <const> = TRON.trailPointDistance
 local TRAIL_HEIGHT <const> = TRON.trailHeight
@@ -35,18 +41,34 @@ end
 
 ---@class TronRider
 ---@field color integer index into `Tron.colors`
----@field alive boolean
----@field crashed boolean
+---@field lives integer 0 once out of the match
+---@field crashed boolean waiting for the crash to arrive as a death
+---@field graceUntil integer game timer until which trails can not hit the rider
 ---@field trail vector3[]
 
+---@class TronPickup
+---@field kind 'boost' | 'zoned' | 'hop'
+---@field coords vector3
+
 ---@class TronGame
----@field round integer?
+---@field running boolean
 ---@field riders table<integer, TronRider>
----@field wins table<integer, integer>
----@field roundOver boolean
+---@field pickups table<integer, TronPickup>
+---@field nextPickupId integer
+---@field nextPickupAt integer
+---@field zoneStartedAt integer? set while sudden death runs
 
 ---@type table<integer, TronGame>
 local tronGames = {}
+
+---@param tron TronGame
+---@return number? radius of the sudden death dome
+local function zoneRadius(tron)
+    if tron.zoneStartedAt == nil then return nil end
+
+    local progress = math.min((GetGameTimer() - tron.zoneStartedAt) / (SUDDEN_DEATH.shrinkTime * 1000), 1.0)
+    return SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress
+end
 
 ---@param gameId integer
 local function broadcastState(gameId)
@@ -56,15 +78,28 @@ local function broadcastState(gameId)
         return
     end
 
-    local riders = {}
+    local riders, lives = {}, {}
     for player, rider in pairs(tron.riders) do
-        if rider.alive then
+        if rider.lives > 0 then
             riders[tostring(player)] = rider.color
+            lives[tostring(player)] = rider.lives
         end
     end
 
+    local pickups = {}
+    for id, pickup in pairs(tron.pickups) do
+        pickups[tostring(id)] = { kind = pickup.kind, coords = pickup.coords }
+    end
+
+    local payload = {
+        running = tron.running,
+        riders = riders,
+        lives = lives,
+        pickups = pickups,
+        zoneElapsed = tron.zoneStartedAt and GetGameTimer() - tron.zoneStartedAt,
+    }
     for i = 1, #players do
-        lib.emitClient(players[i], lib.CLIENT_EVENT.TRON_STATE, { round = tron.round, riders = riders })
+        lib.emitClient(players[i], lib.CLIENT_EVENT.TRON_STATE, payload)
     end
 end
 
@@ -106,12 +141,14 @@ end
 ---@return number
 local function distanceToSegment(p, a, b)
     local ab = (b - a).xy
+    local ap = (p - a).xy
     local lengthSq = ab.x * ab.x + ab.y * ab.y
-    local t = lengthSq > 0 and math.max(0, math.min(1, ((p - a).xy.x * ab.x + (p - a).xy.y * ab.y) / lengthSq)) or 0
+    local t = lengthSq > 0 and math.max(0, math.min(1, (ap.x * ab.x + ap.y * ab.y) / lengthSq)) or 0
     return #((a.xy + ab * t) - p.xy)
 end
 
---- Whether moving from `from` to `to` touches the wall between `a` and `b`.
+--- Whether moving from `from` to `to` touches the wall between `a` and `b`. Hopping over it
+--- puts the bike above the wall's top.
 ---@param from vector3
 ---@param to vector3
 ---@param a vector3
@@ -145,136 +182,233 @@ local function findHitTrail(tron, player, from, to)
     end
 end
 
-local takeOut
+local loseLife
 
 ---@param gameId integer
 ---@param player integer
----@param owner integer
+---@param owner integer? whose trail it was, nil for the sudden death dome
 local function crash(gameId, player, owner)
     local rider = tronGames[gameId].riders[player]
     rider.crashed = true
 
-    if owner ~= player then
+    if owner and owner ~= player then
         games.creditDeath(player, owner)
     end
     lib.emitClient(player, lib.CLIENT_EVENT.TRON_CRASHED, {})
 
-    -- The crash itself happens on the rider's client, take them out if it never does.
+    -- The crash itself happens on the rider's client, count it anyway if it never does.
     SetTimeout(CRASH_TIMEOUT, function()
         local tron = tronGames[gameId]
-        if tron and tron.riders[player] == rider and rider.alive then
-            takeOut(gameId, player)
+        if tron and tron.riders[player] == rider and rider.crashed then
+            loseLife(gameId, player)
         end
     end)
 end
 
---- Moves a rider on: crashes them when their path since the last point hits a trail,
---- otherwise extends their own trail.
+---@param tron TronGame
+---@param player integer
+---@param position vector3
+local function collectPickup(tron, player, position)
+    for id, pickup in pairs(tron.pickups) do
+        if #(pickup.coords - position) <= POWERUPS.pickupRadius then
+            tron.pickups[id] = nil
+            lib.emitClient(player, lib.CLIENT_EVENT.TRON_POWERUP, { kind = pickup.kind })
+            return true
+        end
+    end
+    return false
+end
+
+--- Moves a rider on: crashes them when their path since the last point hits a trail or leaves
+--- the sudden death dome, otherwise extends their own trail. Returns whether pickups changed.
 ---@param gameId integer
 ---@param tron TronGame
 ---@param player integer
 ---@param rider TronRider
+---@return boolean
 local function advanceRider(gameId, tron, player, rider)
     local ped = GetPlayerPed(tostring(player))
-    if ped == 0 then return end
+    if ped == 0 then return false end
 
     local position = GetEntityCoords(ped)
+    local picked = collectPickup(tron, player, position)
+
+    local radius = zoneRadius(tron)
+    if radius and #(position.xy - TRON.center.xy) > radius then
+        crash(gameId, player, nil)
+        return picked
+    end
+
     local trail = rider.trail
     local previous = trail[#trail]
-    if previous and #(position - previous) < POINT_DISTANCE then return end
+    if previous and #(position - previous) < POINT_DISTANCE then return picked end
 
-    local owner = previous and findHitTrail(tron, player, previous, position)
+    local owner = previous and GetGameTimer() >= rider.graceUntil and findHitTrail(tron, player, previous, position)
     if owner then
         crash(gameId, player, owner)
-        return
+        return picked
     end
 
     trail[#trail + 1] = position
     if #trail > TRAIL_POINTS then
         table.remove(trail, 1)
     end
+    return picked
+end
+
+---@param tron TronGame
+---@return boolean added
+local function spawnPickup(tron)
+    local count = 0
+    for _ in pairs(tron.pickups) do count += 1 end
+    if count >= POWERUPS.max then return false end
+
+    local angle = math.random() * math.pi * 2
+    local distance = math.sqrt(math.random()) * POWERUPS.spawnRadius
+    local center = TRON.center
+    local kinds = POWERUPS.kinds
+
+    tron.nextPickupId += 1
+    tron.pickups[tron.nextPickupId] = {
+        kind = kinds[math.random(#kinds)],
+        coords = vec3(center.x + math.cos(angle) * distance, center.y + math.sin(angle) * distance, center.z + 0.5),
+    }
+    return true
 end
 
 ---@param gameId integer
 ---@param tron TronGame
 local function tick(gameId, tron)
-    if tron.round == nil or tron.roundOver then
+    if not tron.running then
+        return
+    end
+
+    local changed = false
+    if GetGameTimer() >= tron.nextPickupAt then
+        tron.nextPickupAt = GetGameTimer() + POWERUPS.interval * 1000
+        changed = spawnPickup(tron)
+    end
+
+    for player, rider in pairs(tron.riders) do
+        if rider.lives > 0 and not rider.crashed then
+            changed = advanceRider(gameId, tron, player, rider) or changed
+        end
+    end
+
+    if changed then
+        broadcastState(gameId)
+    end
+end
+
+---@param tron TronGame
+---@return integer[]
+local function ridersLeft(tron)
+    local list = {}
+    for player, rider in pairs(tron.riders) do
+        if rider.lives > 0 then
+            list[#list + 1] = player
+        end
+    end
+    return list
+end
+
+---@param gameId integer
+---@param winner integer?
+local function finish(gameId, winner)
+    local tron = tronGames[gameId]
+    tron.running = false
+
+    games.endGame(gameId, {
+        winners = winner and { winner } or nil,
+        notify = function(player)
+            if player == winner then
+                return { title = lib.locale('tron.won_title'), description = lib.locale('tron.won'), type = 'success' }
+            end
+            if winner then
+                return { title = lib.locale('tron.lost_title'), description = lib.locale('tron.lost', GetPlayerName(tostring(winner))), type = 'error' }
+            end
+            return { title = lib.locale('tron.lost_title'), description = lib.locale('tron.draw'), type = 'info' }
+        end,
+    })
+end
+
+--- Ends the match once at most one rider has lives left.
+---@param gameId integer
+local function checkFinished(gameId)
+    local tron = tronGames[gameId]
+    if tron == nil or not tron.running then
+        return
+    end
+
+    local left = ridersLeft(tron)
+    if #left <= 1 then
+        finish(gameId, left[1])
+    end
+end
+
+--- Takes a life, then respawns the rider on a new bike or leaves them watching when none are left.
+---@param gameId integer
+---@param player integer
+function loseLife(gameId, player)
+    local tron = tronGames[gameId]
+    local rider = tron and tron.riders[player]
+    if rider == nil or rider.lives <= 0 then
+        return
+    end
+
+    rider.crashed = false
+    rider.lives -= 1
+    rider.trail = {}
+    broadcastState(gameId)
+
+    if rider.lives > 0 then
+        SetTimeout(RESPAWN_DELAY, function()
+            if tronGames[gameId] == tron and tron.running and rider.lives > 0 then
+                rider.graceUntil = GetGameTimer() + RESPAWN_GRACE
+                games.respawn(gameId, player)
+            end
+        end)
+    end
+
+    checkFinished(gameId)
+end
+
+--- Time is up: the most lives wins, a tie goes to sudden death where every death is the last.
+---@param gameId integer
+local function timeUp(gameId)
+    local tron = tronGames[gameId]
+    if tron == nil or not tron.running or tron.zoneStartedAt then
+        return
+    end
+
+    local best, leaders = 0, {}
+    for player, rider in pairs(tron.riders) do
+        if rider.lives > best then
+            best, leaders = rider.lives, { player }
+        elseif rider.lives == best and best > 0 then
+            leaders[#leaders + 1] = player
+        end
+    end
+
+    if #leaders <= 1 then
+        finish(gameId, leaders[1])
         return
     end
 
     for player, rider in pairs(tron.riders) do
-        if rider.alive and not rider.crashed then
-            advanceRider(gameId, tron, player, rider)
+        if rider.lives == best then
+            rider.lives = 1
+            lib.notify(player, { title = lib.locale('tron.sudden_death_title'), description = lib.locale('tron.sudden_death'), type = 'warning' })
+        elseif rider.lives > 0 then
+            -- Behind the leaders, out of the match. Their crash costs nothing more.
+            rider.lives = 0
+            rider.trail = {}
+            lib.emitClient(player, lib.CLIENT_EVENT.TRON_CRASHED, {})
         end
     end
-end
 
----@param gameId integer
----@return integer alive, integer? lastRider
-local function countAlive(gameId)
-    local alive, lastRider = 0, nil
-    for player, rider in pairs(tronGames[gameId].riders) do
-        if rider.alive then
-            alive += 1
-            lastRider = player
-        end
-    end
-    return alive, lastRider
-end
-
---- Ends the round once at most one rider is left, the last one wins it.
----@param gameId integer
-local function checkRoundOver(gameId)
-    local tron = tronGames[gameId]
-    if tron == nil or tron.round == nil or tron.roundOver then
-        return
-    end
-
-    local players = games.getPlayers(gameId) or {}
-    local alive, lastRider = countAlive(gameId)
-    if alive > 1 or #players < 2 then
-        return
-    end
-
-    tron.roundOver = true
-
-    if lastRider then
-        tron.wins[lastRider] = (tron.wins[lastRider] or 0) + 1
-    end
-
-    for i = 1, #players do
-        local player = players[i]
-        local won = player == lastRider
-        lib.notify(player, {
-            title = lib.locale(won and 'tron.round_won_title' or 'tron.round_over_title'),
-            description = won and lib.locale('tron.round_won') or lib.locale('tron.round_over', lastRider and GetPlayerName(lastRider) or '-'),
-            type = won and 'success' or 'info',
-        })
-    end
-
-    local round = tron.round
-    SetTimeout(ROUND_END_DELAY, function()
-        local current = tronGames[gameId]
-        if current == tron and current.round == round then
-            games.endRound(gameId)
-        end
-    end)
-end
-
---- Takes a rider out of the round: their trail disappears and they watch the rest.
----@param gameId integer
----@param player integer
-function takeOut(gameId, player)
-    local tron = tronGames[gameId]
-    local rider = tron and tron.riders[player]
-    if rider == nil or not rider.alive then
-        return
-    end
-
-    rider.alive = false
-    rider.trail = {}
+    tron.zoneStartedAt = GetGameTimer()
     broadcastState(gameId)
-    checkRoundOver(gameId)
 end
 
 modes.register({
@@ -289,13 +423,9 @@ modes.register({
     rewards = serverConfig.Rewards.tron,
     spawnPoints = startPositions(),
     playerVehicle = { model = TRON.bike, type = 'bike' },
-    rounds = {
-        count = SETTINGS.rounds,
-        duration = SETTINGS.roundDuration * 1000,
-    },
     events = {
         gameCreated = function(gameId)
-            local tron = { riders = {}, wins = {}, roundOver = false }
+            local tron = { running = false, riders = {}, pickups = {}, nextPickupId = 0, nextPickupAt = 0 }
             tronGames[gameId] = tron
 
             CreateThread(function()
@@ -306,13 +436,31 @@ modes.register({
             end)
         end,
 
+        gameStarted = function(gameId)
+            local tron = tronGames[gameId]
+            tron.running = true
+            tron.nextPickupAt = GetGameTimer() + POWERUPS.interval * 1000
+
+            for _, rider in pairs(tron.riders) do
+                rider.graceUntil = GetGameTimer() + RESPAWN_GRACE
+                rider.trail = {}
+            end
+            broadcastState(gameId)
+
+            SetTimeout(MATCH_DURATION, function()
+                if tronGames[gameId] == tron then
+                    timeUp(gameId)
+                end
+            end)
+        end,
+
         gameEnded = function(gameId)
             tronGames[gameId] = nil
         end,
 
         playerJoined = function(gameId, player)
             local tron = tronGames[gameId]
-            tron.riders[player] = { color = freeColor(tron), alive = true, crashed = false, trail = {} }
+            tron.riders[player] = { color = freeColor(tron), lives = LIVES, crashed = false, graceUntil = 0, trail = {} }
             broadcastState(gameId)
         end,
 
@@ -323,7 +471,6 @@ modes.register({
             end
 
             tron.riders[player] = nil
-            tron.wins[player] = nil
             lib.emitClient(player, lib.CLIENT_EVENT.TRON_STATE, {})
 
             local players = games.getPlayers(gameId) or {}
@@ -335,7 +482,7 @@ modes.register({
             end
 
             broadcastState(gameId)
-            checkRoundOver(gameId)
+            checkFinished(gameId)
         end,
 
         vehicleSpawned = function(gameId, vehicle, owner)
@@ -350,63 +497,19 @@ modes.register({
             SetVehicleCustomSecondaryColour(vehicle, r, g, b)
         end,
 
-        roundStarted = function(gameId, round)
-            local tron = tronGames[gameId]
-            tron.round = round
-            tron.roundOver = false
-
-            for _, rider in pairs(tron.riders) do
-                rider.alive = true
-                rider.crashed = false
-                rider.trail = {}
-            end
-
-            broadcastState(gameId)
-        end,
-
         playerDied = function(gameId, player)
             local tron = tronGames[gameId]
             if tron == nil then
                 return
             end
 
-            -- Lobby and between-round deaths just get the player back on a bike.
-            if tron.round == nil or tron.roundOver then
+            -- Lobby deaths cost nothing, the rider just gets back on a bike.
+            if not tron.running then
                 games.respawn(gameId, player)
                 return
             end
 
-            takeOut(gameId, player)
-        end,
-
-        matchEnded = function(gameId)
-            local tron = tronGames[gameId]
-            if tron == nil then
-                return
-            end
-
-            local best, bestWins, tied = nil, 0, false
-            for player, wins in pairs(tron.wins) do
-                if wins > bestWins then
-                    best, bestWins, tied = player, wins, false
-                elseif wins == bestWins then
-                    tied = true
-                end
-            end
-
-            local winner = not tied and best or nil
-            games.endGame(gameId, {
-                winners = winner and { winner } or nil,
-                notify = function(player)
-                    if player == winner then
-                        return { title = lib.locale('tron.won_title'), description = lib.locale('tron.won', bestWins), type = 'success' }
-                    end
-                    if winner then
-                        return { title = lib.locale('tron.lost_title'), description = lib.locale('tron.lost', GetPlayerName(winner), bestWins), type = 'error' }
-                    end
-                    return { title = lib.locale('tron.lost_title'), description = lib.locale('tron.draw'), type = 'info' }
-                end,
-            })
+            loseLife(gameId, player)
         end,
     },
 })
