@@ -13,8 +13,7 @@ local CRASH_RADIUS <const> = SETTINGS.crashRadius
 local OWN_TRAIL_GRACE <const> = SETTINGS.ownTrailGrace
 local CRASH_TIMEOUT <const> = SETTINGS.crashTimeout * 1000
 local RESPAWN_DELAY <const> = SETTINGS.respawnDelay * 1000
--- Covers the spawn fade on top of the invincibility the rider sees.
-local RESPAWN_GRACE <const> = (TRON.respawnGrace + 2) * 1000
+local RESPAWN_GRACE <const> = TRON.respawnGrace * 1000
 local MATCH_DURATION <const> = SETTINGS.matchDuration * 1000
 local LIVES <const> = SETTINGS.lives
 local TRAIL_POINTS <const> = TRON.trailPoints
@@ -43,6 +42,7 @@ end
 ---@field color integer index into `Tron.colors`
 ---@field lives integer 0 once out of the match
 ---@field crashed boolean waiting for the crash to arrive as a death
+---@field ready boolean on their bike, set once their spawn is confirmed
 ---@field graceUntil integer game timer until which trails can not hit the rider
 ---@field trail vector3[]
 
@@ -78,11 +78,12 @@ local function broadcastState(gameId)
         return
     end
 
-    local riders, lives = {}, {}
+    local riders, lives, ready = {}, {}, {}
     for player, rider in pairs(tron.riders) do
         if rider.lives > 0 then
             riders[tostring(player)] = rider.color
             lives[tostring(player)] = rider.lives
+            ready[tostring(player)] = rider.ready
         end
     end
 
@@ -95,6 +96,7 @@ local function broadcastState(gameId)
         running = tron.running,
         riders = riders,
         lives = lives,
+        ready = ready,
         pickups = pickups,
         zoneElapsed = tron.zoneStartedAt and GetGameTimer() - tron.zoneStartedAt,
     }
@@ -290,7 +292,7 @@ local function tick(gameId, tron)
     end
 
     for player, rider in pairs(tron.riders) do
-        if rider.lives > 0 and not rider.crashed then
+        if rider.lives > 0 and rider.ready and not rider.crashed then
             changed = advanceRider(gameId, tron, player, rider) or changed
         end
     end
@@ -357,6 +359,7 @@ function loseLife(gameId, player)
     end
 
     rider.crashed = false
+    rider.ready = false
     rider.lives -= 1
     rider.trail = {}
     broadcastState(gameId)
@@ -364,7 +367,6 @@ function loseLife(gameId, player)
     if rider.lives > 0 then
         SetTimeout(RESPAWN_DELAY, function()
             if tronGames[gameId] == tron and tron.running and rider.lives > 0 then
-                rider.graceUntil = GetGameTimer() + RESPAWN_GRACE
                 games.respawn(gameId, player)
             end
         end)
@@ -411,6 +413,25 @@ local function timeUp(gameId)
     broadcastState(gameId)
 end
 
+--- A rider's spawn finished: their bike is on the start row, so their trail starts here.
+lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
+    local gameId = games.getFromPlayer(src)
+    local tron = gameId and tronGames[gameId]
+    if not tron or not tron.running then
+        return
+    end
+
+    local rider = tron.riders[src]
+    if rider == nil or rider.lives <= 0 then
+        return
+    end
+
+    rider.ready = true
+    rider.trail = {}
+    rider.graceUntil = GetGameTimer() + RESPAWN_GRACE
+    broadcastState(gameId --[[@as integer]])
+end)
+
 modes.register({
     id = 'tron',
     label = 'Tron',
@@ -441,8 +462,9 @@ modes.register({
             tron.running = true
             tron.nextPickupAt = GetGameTimer() + POWERUPS.interval * 1000
 
+            -- Everyone is spawned onto the start row now, trails begin once they are there.
             for _, rider in pairs(tron.riders) do
-                rider.graceUntil = GetGameTimer() + RESPAWN_GRACE
+                rider.ready = false
                 rider.trail = {}
             end
             broadcastState(gameId)
@@ -460,7 +482,7 @@ modes.register({
 
         playerJoined = function(gameId, player)
             local tron = tronGames[gameId]
-            tron.riders[player] = { color = freeColor(tron), lives = LIVES, crashed = false, graceUntil = 0, trail = {} }
+            tron.riders[player] = { color = freeColor(tron), lives = LIVES, crashed = false, ready = false, graceUntil = 0, trail = {} }
             broadcastState(gameId)
         end,
 

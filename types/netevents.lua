@@ -71,6 +71,7 @@
 ---@class ClientPayload.TronState
 ---@field lives? table
 ---@field pickups? table
+---@field ready? table
 ---@field riders? table
 ---@field running? boolean
 ---@field zoneElapsed? number
