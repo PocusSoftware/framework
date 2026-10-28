@@ -35,7 +35,8 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
 
     local newRiders = {}
     for serverId, color in pairs(payload.riders) do
-        newRiders[tonumber(serverId) --[[@as integer]]] = color
+        local id = tonumber(serverId) --[[@as integer]]
+        newRiders[id] = color
     end
 
     if payload.round ~= round then
