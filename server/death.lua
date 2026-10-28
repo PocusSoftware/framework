@@ -1,8 +1,3 @@
-local Config = require('server.config')
-local dbMoney = require('server.database.money')
-local dbStats = require('server.database.stats')
-local dbXP = require('server.database.xp')
-local dbEvents = require('server.events')
 local games = require('server.gamemodes.games')
 local damageRules = require('server.gamemodes.damage')
 
@@ -38,32 +33,6 @@ local function getAttackerSrc(attacker)
     end
 
     return getPlayerSrc(attacker)
-end
-
----@param killer integer
----@param victim integer
----@param weapon integer?
-local function handlePlayerDeath(killer, victim, weapon)
-    if killer == victim then
-        dbStats.AddPlayerDeath(victim)
-        games.reportDeath(victim, nil)
-        return
-    end
-
-    local moneyMin = Config.Rewards.kill.money.min or 100
-    local moneyMax = Config.Rewards.kill.money.max or 500
-    local xpMin = Config.Rewards.kill.xp.min or 10
-    local xpMax = Config.Rewards.kill.xp.max or 30
-
-    local economy = games.getMode(games.getFromPlayer(killer) --[[@as integer]])?.economy
-    if economy then
-        dbMoney.AddPlayerMoney(killer, economy, math.random(moneyMin, moneyMax) * dbEvents.getMoneyMultiplier())
-    end
-    dbStats.AddPlayerKill(killer)
-    dbStats.AddPlayerDeath(victim)
-    dbXP.AddPlayerXP(killer, math.random(xpMin, xpMax) * dbEvents.getXPMultiplier())
-
-    games.reportDeath(victim, killer, weapon)
 end
 
 AddEventHandler('weaponDamageEvent', function(_, data)
@@ -107,10 +76,10 @@ AddEventHandler('onPedDeath', function(ped, attacker, weaponHash)
     if not gameId then return end
 
     local attackerSrc <const> = getAttackerSrc(attacker)
-    local killerSrc <const> = attackerSrc and games.getFromPlayer(attackerSrc) == gameId and attackerSrc or victimSrc
-    local weapon <const> = killerSrc ~= victimSrc and weaponHash ~= 0 and weaponHash & 0xFFFFFFFF or nil
+    local killerSrc <const> = attackerSrc and attackerSrc ~= victimSrc and games.getFromPlayer(attackerSrc) == gameId and attackerSrc or nil
+    local weapon <const> = killerSrc and weaponHash ~= 0 and weaponHash & 0xFFFFFFFF or nil
 
-    handlePlayerDeath(killerSrc, victimSrc, weapon)
+    games.reportDeath(victimSrc, killerSrc, weapon)
 end)
 
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)

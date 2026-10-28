@@ -13,6 +13,7 @@ modes.register({
     locked = true,
     spawnPoints = config.Arenas.duel,
     loadout = { 'weapon_appistol' },
+    rewards = serverConfig.Rewards.duel,
     rounds = {
         count = serverConfig.Duel.rounds,
         duration = serverConfig.Duel.roundDuration * 1000,

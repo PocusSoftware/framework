@@ -1,6 +1,7 @@
 local modes = require('server.gamemodes.modes')
 local games = require('server.gamemodes.games')
 local config = require('shared.config')
+local serverConfig = require('server.config')
 
 modes.register({
     id = 'crewfight',
@@ -8,6 +9,7 @@ modes.register({
     requiredPlayers = 10,
     maxPlayers = 10,
     locked = true,
+    rewards = serverConfig.Rewards.crewfight,
     spawnPoints = {
         config.Arenas.crewfight.teamA,
         config.Arenas.crewfight.teamB,
