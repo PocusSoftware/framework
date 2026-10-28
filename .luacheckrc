@@ -343,6 +343,8 @@ stds.ox_lib = {
 stds.pocus = {
     globals = {
         lib = { other_fields = true },
+        -- shared/clothing.lua
+        Clothing = { other_fields = true },
     },
     read_globals = {
         "ClearTimeout",
