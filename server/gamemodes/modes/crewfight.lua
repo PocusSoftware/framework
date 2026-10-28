@@ -10,6 +10,7 @@ modes.register({
     label = ('Crew Fight (%dv%d)'):format(FIGHT_SIZE, FIGHT_SIZE),
     requiredPlayers = FIGHT_SIZE * 2,
     joinPolicy = 'closed',
+    loadout = { 'weapon_appistol' },
     rewards = serverConfig.Rewards.crewfight,
     teams = {
         { id = 'a', label = 'Crew A', spawnPoints = config.Arenas.crewfight.teamA },
@@ -17,6 +18,13 @@ modes.register({
     },
     scoreLimit = serverConfig.Crews.fightScoreLimit,
     events = {
+        teamScored = function(gameId)
+            local a, b = games.getTeamScore(gameId, 'a'), games.getTeamScore(gameId, 'b')
+            for _, player in ipairs(games.getPlayers(gameId) or {}) do
+                lib.notify(player, { title = lib.locale('crewfight.title'), description = lib.locale('gamemodes.team_score', a, b), type = 'info' })
+            end
+        end,
+
         playerLeft = function(gameId)
             games.endGame(gameId, {
                 notify = { title = lib.locale('crewfight.match_ended_title'), description = lib.locale('crewfight.match_ended'), type = 'error' },
