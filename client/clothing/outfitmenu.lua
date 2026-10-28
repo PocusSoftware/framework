@@ -331,10 +331,6 @@ local function open(options)
     end)
 end
 
-RegisterCommand('outfitmenu', function()
-    open()
-end, false)
-
 return {
     open = open,
 }
