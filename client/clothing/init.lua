@@ -74,51 +74,6 @@ lib.onCache('outfit', function(outfit)
     end
 end)
 
--- TEMP: the skin menu has no UI right now, these try clothes on by id so outfits can be built
--- for `outfitdump`. Nothing is saved, respawning restores the saved appearance.
--- cloth <component> [drawable] [texture], without a drawable it prints how many there are.
-
----@param value string?
----@return integer?
-local function toInteger(value)
-    return math.tointeger(tonumber(value))
-end
-
-RegisterCommand('cloth', function(_, args)
-    local playerPed = lib.cache.ped
-    local componentId, drawable, texture = toInteger(args[1]), toInteger(args[2]), toInteger(args[3]) or 0
-    if not componentId then
-        print('usage: cloth <component> [drawable] [texture]')
-        return
-    end
-
-    if not drawable then
-        print(('component %d has %d drawables'):format(componentId, Clothing.GetDrawableCount(componentId, playerPed)))
-        return
-    end
-
-    Clothing.ApplyComponent(playerPed, componentId, Clothing.GetComponentFromGlobal(componentId, drawable, texture, 0, playerPed))
-    print(('component %d: drawable %d, texture %d of %d'):format(componentId, drawable, texture, Clothing.GetTextureCount(componentId, drawable, playerPed)))
-end, false)
-
--- TEMP: see cloth. prop <prop> [drawable] [texture], drawable -1 removes it.
-RegisterCommand('prop', function(_, args)
-    local playerPed = lib.cache.ped
-    local propId, drawable, texture = toInteger(args[1]), toInteger(args[2]), toInteger(args[3]) or 0
-    if not propId then
-        print('usage: prop <prop> [drawable] [texture]')
-        return
-    end
-
-    if not drawable then
-        print(('prop %d has %d drawables'):format(propId, Clothing.GetPropDrawableCount(propId, playerPed)))
-        return
-    end
-
-    Clothing.ApplyProp(playerPed, propId, Clothing.GetPropFromGlobal(propId, drawable, texture, playerPed))
-    print(('prop %d: drawable %d, texture %d of %d'):format(propId, drawable, texture, Clothing.GetPropTextureCount(propId, drawable, playerPed)))
-end, false)
-
 -- Prints the current clothes as a `GameOutfit` table, to copy into a gamemode's config.
 RegisterCommand('outfitdump', function()
     local playerPed = lib.cache.ped
