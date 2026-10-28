@@ -320,7 +320,13 @@ lib.onClient(lib.CLIENT_EVENT.WEAPONS_RECEIVED, function(payload)
     end
 end)
 
-RegisterCommand('weaponshop', openWeaponShop, false)
+-- TEMP: the weapon shop has no UI yet, so the keybind just hands out an AP pistol. Swap back to openWeaponShop once it does.
+local function giveTempWeapon()
+    GiveWeaponToPed(lib.cache.ped, `weapon_appistol`, 255, false, true)
+end
+local _ = openWeaponShop
+
+RegisterCommand('weaponshop', giveTempWeapon, false)
 RegisterKeyMapping('weaponshop', lib.locale('keybinds.weaponshop'), 'keyboard', 'F6')
 
 lib.onCache('weapon', function(weaponHash)
