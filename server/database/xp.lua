@@ -45,14 +45,14 @@ local function getRecord(source)
     return stats.getStats(license), license
 end
 
----@param source number
+---@param source integer
 ---@return number
 local function getPlayerXP(source)
     local data = getRecord(source)
     return data and data.xp or 0
 end
 
----@param source number
+---@param source integer
 ---@param amount number
 ---@return boolean
 local function setPlayerXP(source, amount)
@@ -65,14 +65,14 @@ local function setPlayerXP(source, amount)
     return true
 end
 
----@param source number
+---@param source integer
 ---@param amount number
 ---@return boolean
 local function addPlayerXP(source, amount)
     return setPlayerXP(source, getPlayerXP(source) + math.floor(amount))
 end
 
----@param source number
+---@param source integer
 ---@param amount number
 ---@return boolean
 local function removePlayerXP(source, amount)
@@ -82,7 +82,7 @@ local function removePlayerXP(source, amount)
     return setPlayerXP(source, current - amount)
 end
 
----@param source number
+---@param source integer
 local function syncPlayerXP(source)
     syncClientXP(source, getPlayerXP(source))
 end

@@ -339,7 +339,7 @@ local function handleDeath(game, victim, killer, weapon)
     local enemyKill = killer ~= nil and killer ~= victim and (killerTeam == nil or killerTeam ~= game.playerTeam[victim])
 
     dbStats.AddPlayerDeath(victim, mode.group)
-    if enemyKill then
+    if killer ~= nil and enemyKill then
         dbStats.AddPlayerKill(killer, mode.group)
         rewards.award(mode, killer, 'kill')
     end
@@ -528,7 +528,7 @@ local function addPlayer(game, player, teamId)
         assignTeam(game, player, teamId and teams[teamId] and teamId or smallestTeam(game))
     end
 
-    SetPlayerRoutingBucket(player, game.bucket)
+    SetPlayerRoutingBucket(tostring(player), game.bucket)
     game.mode.events.playerJoined(game.id, player)
 
     -- Round modes spawn everyone when the round starts.
@@ -563,7 +563,7 @@ local function leave(player)
         lib.emitClient(player, lib.CLIENT_EVENT.GAME_ROLE_ASSIGNED, {})
     end
 
-    SetPlayerRoutingBucket(player, 0)
+    SetPlayerRoutingBucket(tostring(player), 0)
     game.mode.events.playerLeft(game.id, player)
     lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, { coords = config.Safezone.coords })
 
