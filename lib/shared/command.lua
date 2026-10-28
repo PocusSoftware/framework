@@ -74,6 +74,14 @@ if lib.isServer then
 
         local restricted, params in properties
 
+        -- Errors thrown inside command handlers are swallowed by the runtime, so print them ourselves.
+        local function run(source, args, raw)
+            local ok, err = xpcall(cb, debug.traceback, source, args, raw)
+            if not ok then
+                print(('^1[commands] "%s" failed: %s^7'):format(raw, err))
+            end
+        end
+
         local function handler(source, args, raw)
             if params and #params > 0 then
                 local ok, parsed = parseParams(params, args)
@@ -85,9 +93,9 @@ if lib.isServer then
                     end
                     return
                 end
-                cb(source, parsed --[[@as table]], raw)
+                run(source, parsed, raw)
             else
-                cb(source, args, raw)
+                run(source, args, raw)
             end
         end
 
