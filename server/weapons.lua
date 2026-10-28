@@ -200,6 +200,21 @@ local function LoadPlayerWeapons(source)
     lib.emitClient(src, lib.CLIENT_EVENT.WEAPONS_RECEIVED, { weapons = playerWeapons })
 end
 
+--- The shop belongs to the lobby and the modes that spend its wallet (FFA), not to other games.
+---@param src integer
+---@return boolean
+local function canUseShop(src)
+    local gameId = games.getFromPlayer(src)
+    return gameId == nil or games.getMode(gameId)?.economy == SHOP_WALLET
+end
+
+-- TEMP: the shop has no UI yet, its keybind asks for an AP pistol instead.
+lib.onServer(lib.SERVER_EVENT.TEMP_WEAPON_REQUESTED, function(src)
+    if not canUseShop(src) then return end
+
+    GiveWeaponToPed(GetPlayerPed(src), `weapon_appistol`, 255, false, true)
+end)
+
 lib.callback.register(lib.CALLBACK.PURCHASE_WEAPON, function(source, weaponHash)
     return PurchaseWeapon(source, weaponHash)
 end)

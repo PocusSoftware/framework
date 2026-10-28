@@ -16,6 +16,10 @@ return {
             name = 'pocus_framework:server:saveAppearance',
             payload = { appearance = 'table' },
         },
+        TEMP_WEAPON_REQUESTED = {
+            name = 'pocus_framework:server:tempWeaponRequested',
+            payload = {},
+        },
         CLIENT_ERROR = {
             name = 'pocus_framework:server:clientError',
             payload = { resource = 'string', trace = 'string' },
