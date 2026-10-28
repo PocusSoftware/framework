@@ -51,6 +51,10 @@ Clothing = {}
 ---@field watches ClothingPropVariation
 ---@field bracelets ClothingPropVariation
 
+---@class GameOutfit
+---@field components table<integer, ClothingComponentInput>? component id -> variation
+---@field props table<integer, ClothingPropInput>? prop id -> variation
+
 ---@class PlayerAppearance
 ---@field face FaceAppearance
 ---@field hair HairAppearance

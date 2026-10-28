@@ -30,7 +30,7 @@
         "eventsstatus": { "help": "Check the status of current events" },
         "join": {
             "help": "Join a gamemode queue",
-            "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, headshot, bodyshot)"
+            "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, tron, headshot, bodyshot)"
         },
         "leave": { "help": "Leave your current gamemode" },
         "setteam": {
@@ -248,6 +248,20 @@
     "crewfight": {
         "match_ended_title": "Match Ended",
         "match_ended": "A player left the Crew Fight match."
+    },
+
+    "tron": {
+        "round_won_title": "Round Won",
+        "round_won": "You are the last rider standing!",
+        "round_over_title": "Round Over",
+        "round_over": "%s won the round.",
+        "won_title": "Tron Won!",
+        "won": "You won with %d rounds!",
+        "lost_title": "Tron Over",
+        "lost": "%s won with %d rounds.",
+        "draw": "Nobody won, it is a draw.",
+        "match_ended_title": "Tron Ended",
+        "match_ended": "Not enough riders left."
     },
 
     "gungame": {

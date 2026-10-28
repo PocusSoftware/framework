@@ -61,6 +61,12 @@
 ---@field showCountdown? boolean
 ---@field vehicle? number
 
+---@class ClientPayload.TronCrashed
+
+---@class ClientPayload.TronState
+---@field riders? table
+---@field round? integer
+
 ---@class ClientPayload.WalletChanged
 ---@field money? number
 ---@field wallet? string
@@ -120,6 +126,8 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:playerIdentified', handler: fun(payload: ClientPayload.PlayerIdentified))
 ---@overload fun(name: 'pocus_framework:client:playerRemoved', handler: fun(payload: ClientPayload.PlayerRemoved))
 ---@overload fun(name: 'pocus_framework:client:spawn', handler: fun(payload: ClientPayload.Spawn))
+---@overload fun(name: 'pocus_framework:client:tronCrashed', handler: fun(payload: ClientPayload.TronCrashed))
+---@overload fun(name: 'pocus_framework:client:tronState', handler: fun(payload: ClientPayload.TronState))
 ---@overload fun(name: 'pocus_framework:client:walletChanged', handler: fun(payload: ClientPayload.WalletChanged))
 ---@overload fun(name: 'pocus_framework:client:receiveWeapons', handler: fun(payload: ClientPayload.WeaponsReceived))
 ---@overload fun(name: 'pocus_framework:client:weaponAdded', handler: fun(payload: ClientPayload.WeaponAdded))
@@ -144,6 +152,8 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerIdentified', payload: ClientPayload.PlayerIdentified)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerRemoved', payload: ClientPayload.PlayerRemoved)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:spawn', payload: ClientPayload.Spawn)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:tronCrashed', payload: ClientPayload.TronCrashed)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:tronState', payload: ClientPayload.TronState)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:walletChanged', payload: ClientPayload.WalletChanged)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:receiveWeapons', payload: ClientPayload.WeaponsReceived)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:weaponAdded', payload: ClientPayload.WeaponAdded)

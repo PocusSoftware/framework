@@ -42,7 +42,57 @@ local function requestAndApplyAppearance(waitForFreemode)
     applyAppearance(appearance)
 end
 
+--- A gamemode outfit set through `lib.cache.set('outfit', ...)`, worn over the saved appearance.
+---@param outfit GameOutfit
+local function applyOutfit(outfit)
+    local playerPed = lib.cache.ped
+
+    for componentId, variation in pairs(outfit.components or {}) do
+        Clothing.ApplyComponent(playerPed, componentId, variation)
+    end
+
+    for propId, variation in pairs(outfit.props or {}) do
+        Clothing.ApplyProp(playerPed, propId, variation)
+    end
+end
+
 lib.onCache('spawned', function(spawned)
     if not spawned then return end
     requestAndApplyAppearance(true)
+
+    local outfit = lib.cache.outfit
+    if outfit then
+        applyOutfit(outfit)
+    end
 end)
+
+lib.onCache('outfit', function(outfit)
+    if outfit then
+        applyOutfit(outfit)
+    else
+        requestAndApplyAppearance(false)
+    end
+end)
+
+-- Prints the current clothes as a `GameOutfit` table, to copy into a gamemode's config.
+RegisterCommand('outfitdump', function()
+    local playerPed = lib.cache.ped
+    local lines = { '{', '    components = {' }
+
+    for _, componentId in pairs(Clothing.BodyComponents) do
+        local v = Clothing.GetCurrentComponent(componentId, playerPed)
+        lines[#lines + 1] = ("        [%d] = { collection = '%s', drawable = %d, texture = %d },"):format(componentId, v.collection, v.drawable, v.texture)
+    end
+
+    lines[#lines + 1] = '    },'
+    lines[#lines + 1] = '    props = {'
+
+    for _, propId in pairs(Clothing.PropSlots) do
+        local v = Clothing.GetCurrentProp(propId, playerPed)
+        lines[#lines + 1] = ("        [%d] = { collection = '%s', drawable = %d, texture = %d },"):format(propId, v.collection, v.drawable, v.texture)
+    end
+
+    lines[#lines + 1] = '    },'
+    lines[#lines + 1] = '}'
+    print(table.concat(lines, '\n'))
+end, false)

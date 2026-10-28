@@ -135,6 +135,9 @@ local function exitClothingMode()
 end
 
 local function saveAppearance()
+    -- A gamemode outfit is worn on top of the saved appearance and must never be saved.
+    if lib.cache.outfit then return end
+
     local playerPed = lib.cache.ped
     local appearance = Clothing.CaptureAppearance(playerPed)
 
