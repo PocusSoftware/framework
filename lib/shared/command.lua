@@ -38,14 +38,15 @@ if lib.isServer then
                 end
                 args[param.name] = n
             elseif param.type == 'playerId' then
-                local id = tonumber(raw)
+                local id = math.tointeger(tonumber(raw))
                 if not id then
                     return false, ('argument "%s" must be a player id'):format(param.name)
                 end
-                if not DoesPlayerExist(tostring(id)) then
+                local target = lib.resolvePlayerId(id)
+                if not target then
                     return false, ('no player found with id %d'):format(id)
                 end
-                args[param.name] = id
+                args[param.name] = target
             elseif param.type == 'longString' then
                 args[param.name] = table_concat(rawArgs, ' ', i)
                 break
@@ -55,6 +56,14 @@ if lib.isServer then
         end
 
         return true, args
+    end
+
+    --- Maps the id typed for a `playerId` param to a server id. Defaults to server ids,
+    --- resources can replace it with their own id system.
+    ---@param id integer
+    ---@return integer?
+    function lib.resolvePlayerId(id)
+        if DoesPlayerExist(tostring(id)) then return id end
     end
 
     ---@param commandName string|string[]

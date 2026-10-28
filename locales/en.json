@@ -22,7 +22,7 @@
         "stats": { "help": "View your stats" },
         "giveweapon": {
             "help": "Give yourself a weapon",
-            "target_help": "Target player's server id",
+            "target_help": "Target player ID",
             "weapon_help": "Weapon to give"
         },
         "startdoubleevent": { "help": "Start a double money/XP event for 20 minutes" },
@@ -39,7 +39,7 @@
         },
         "mute": {
             "help": "Toggle voice mute for a player",
-            "target_help": "Target player's server id"
+            "target_help": "Target player ID"
         },
         "crewcreate": {
             "help": "Create a new crew",
@@ -48,7 +48,7 @@
         },
         "crewinvite": {
             "help": "Invite a player to your crew",
-            "target_help": "Target player's server id"
+            "target_help": "Target player ID"
         },
         "crewacceptinvite": { "help": "Accept a pending crew invite" },
         "crewjoin": {
@@ -57,7 +57,7 @@
         },
         "crewkick": {
             "help": "Kick a player from your crew",
-            "target_help": "Target player's server id"
+            "target_help": "Target player ID"
         },
         "crewleave": { "help": "Leave your current crew" },
         "crewinfo": { "help": "View your crew's info" },
