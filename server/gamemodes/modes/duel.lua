@@ -3,14 +3,14 @@ local games = require('server.gamemodes.games')
 local config = require('shared.config')
 local serverConfig = require('server.config')
 
----@type table<integer, table<string, integer>>
+---@type table<integer, table<integer, integer>>
 local duelWins = {}
 
 modes.register({
     id = 'duel',
     label = '1 vs. 1',
     requiredPlayers = 2,
-    locked = true,
+    joinPolicy = 'closed',
     spawnPoints = config.Arenas.duel,
     loadout = { 'weapon_appistol' },
     rewards = serverConfig.Rewards.duel,
@@ -19,23 +19,18 @@ modes.register({
         duration = serverConfig.Duel.roundDuration * 1000,
     },
     events = {
-        gameStarted = function(gameId)
+        gameCreated = function(gameId)
             duelWins[gameId] = {}
         end,
 
-        playerLeft = function(gameId)
+        gameEnded = function(gameId)
             duelWins[gameId] = nil
+        end,
 
-            local players = games.getPlayers(gameId)
-            if players == nil then
-                return
-            end
-
-            for i = 1, #players do
-                local remaining = players[i]
-                lib.notify(remaining, { title = lib.locale('duel.opponent_left_title'), description = lib.locale('duel.opponent_left'), type = 'error' })
-                games.leave(remaining)
-            end
+        playerLeft = function(gameId)
+            games.endGame(gameId, {
+                notify = { title = lib.locale('duel.opponent_left_title'), description = lib.locale('duel.opponent_left'), type = 'error' },
+            })
         end,
 
         playerDied = function(gameId, player, killer)
@@ -46,13 +41,10 @@ modes.register({
                 lib.notify(killer, { title = lib.locale('duel.round_won_title'), description = lib.locale('duel.round_won'), type = 'success' })
                 lib.notify(player, { title = lib.locale('duel.round_lost_title'), description = lib.locale('duel.round_lost'), type = 'error' })
             end
-
-            games.endRound(gameId)
         end,
 
         matchEnded = function(gameId)
             local wins = duelWins[gameId] or {}
-            duelWins[gameId] = nil
 
             local players = games.getPlayers(gameId)
             if players == nil or #players < 2 then
@@ -63,20 +55,30 @@ modes.register({
             local scoreA, scoreB = wins[playerA] or 0, wins[playerB] or 0
 
             if scoreA == scoreB then
-                lib.notify(playerA, { title = lib.locale('duel.draw_title'), description = lib.locale('duel.draw', scoreA, scoreB), type = 'info' })
-                lib.notify(playerB, { title = lib.locale('duel.draw_title'), description = lib.locale('duel.draw', scoreB, scoreA), type = 'info' })
-            else
-                local winner, winnerScore, loser, loserScore = playerA, scoreA, playerB, scoreB
-                if scoreB > scoreA then
-                    winner, winnerScore, loser, loserScore = playerB, scoreB, playerA, scoreA
-                end
-
-                lib.notify(winner, { title = lib.locale('duel.won_title'), description = lib.locale('duel.won', winnerScore, loserScore), type = 'success' })
-                lib.notify(loser, { title = lib.locale('duel.lost_title'), description = lib.locale('duel.lost', loserScore, winnerScore), type = 'error' })
+                games.endGame(gameId, {
+                    notify = function(player)
+                        local own, other = scoreA, scoreB
+                        if player == playerB then own, other = scoreB, scoreA end
+                        return { title = lib.locale('duel.draw_title'), description = lib.locale('duel.draw', own, other), type = 'info' }
+                    end,
+                })
+                return
             end
 
-            games.leave(playerA)
-            games.leave(playerB)
+            local winner, winnerScore, loserScore = playerA, scoreA, scoreB
+            if scoreB > scoreA then
+                winner, winnerScore, loserScore = playerB, scoreB, scoreA
+            end
+
+            games.endGame(gameId, {
+                winners = { winner },
+                notify = function(player)
+                    if player == winner then
+                        return { title = lib.locale('duel.won_title'), description = lib.locale('duel.won', winnerScore, loserScore), type = 'success' }
+                    end
+                    return { title = lib.locale('duel.lost_title'), description = lib.locale('duel.lost', loserScore, winnerScore), type = 'error' }
+                end,
+            })
         end,
     },
 })

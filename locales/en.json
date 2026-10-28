@@ -190,6 +190,10 @@
         "putting_on_armour": "Putting on Armour"
     },
 
+    "gamemodes": {
+        "lobby_countdown": "The game starts in %s seconds."
+    },
+
     "duel": {
         "opponent_left_title": "Duel Ended",
         "opponent_left": "Your opponent left the match.",

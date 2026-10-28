@@ -12,30 +12,8 @@ for i = 1, MAX_LEVEL do
     WEAPON_HASHES[i] = joaat(WEAPONS[i].hash) & 0xFFFFFFFF
 end
 
----@type table<integer, table<string, integer>>
+---@type table<integer, table<integer, integer>>
 local playerLevels = {}
-
----@param gameId integer
----@param winner string
----@param players string[]
-local function endMatch(gameId, winner, players)
-    playerLevels[gameId] = nil
-
-    local matchPlayers = {}
-    for i = 1, #players do
-        matchPlayers[i] = players[i]
-    end
-
-    for i = 1, #matchPlayers do
-        local remaining = matchPlayers[i]
-        if remaining == winner then
-            lib.notify(remaining, { title = lib.locale('gungame.won_title'), description = lib.locale('gungame.won'), type = 'success' })
-        else
-            lib.notify(remaining, { title = lib.locale('gungame.match_ended_title'), description = lib.locale('gungame.match_ended'), type = 'info' })
-        end
-        games.leave(remaining)
-    end
-end
 
 modes.register({
     id = 'gungame',
@@ -45,9 +23,14 @@ modes.register({
     spawnPoints = config.GunGame.coords,
     loadout = { WEAPONS[1].hash },
     rewards = serverConfig.Rewards.gungame,
+    onDeath = 'none',
     events = {
-        gameStarted = function(gameId)
+        gameCreated = function(gameId)
             playerLevels[gameId] = {}
+        end,
+
+        gameEnded = function(gameId)
+            playerLevels[gameId] = nil
         end,
 
         playerJoined = function(gameId, player)
@@ -78,10 +61,15 @@ modes.register({
                     local level = killerLevel + 1
 
                     if level > MAX_LEVEL then
-                        local players = games.getPlayers(gameId)
-                        if players then
-                            endMatch(gameId, killer, players)
-                        end
+                        games.endGame(gameId, {
+                            winners = { killer },
+                            notify = function(player)
+                                if player == killer then
+                                    return { title = lib.locale('gungame.won_title'), description = lib.locale('gungame.won'), type = 'success' }
+                                end
+                                return { title = lib.locale('gungame.match_ended_title'), description = lib.locale('gungame.match_ended'), type = 'info' }
+                            end,
+                        })
                         return
                     end
 

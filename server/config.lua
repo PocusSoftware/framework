@@ -35,6 +35,10 @@ return {
         stepXp = 250,
     },
 
+    Gamemodes = {
+        lobbyCountdown = 30, -- seconds, for modes with `lobby`
+    },
+
     Duel = {
         rounds = 3,
         roundDuration = 120, -- seconds
