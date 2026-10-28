@@ -49,6 +49,14 @@ function GetPlayerByIdentifier(license)
     return players[license] or false
 end
 
+--- Command `playerId` params take the permanent id shown by /id.
+---@param id integer
+---@return integer?
+function lib.resolvePlayerId(id)
+    local src = dbFunctions.GetSourceFromPermanentId(id)
+    if src and DoesPlayerExist(tostring(src)) then return src end
+end
+
 lib.addCommand('id', {
     help = lib.locale('commands.id.help'),
 }, function(source)
