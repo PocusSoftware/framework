@@ -330,16 +330,6 @@ stds.menuv = {
     }
 }
 
-stds.ox_lib = {
-    read_globals = {
-        "lib",
-        "cache",
-        "ClearInterval",
-        "SetInterval",
-        "locale",
-    }
-}
-
 stds.pocus = {
     globals = {
         lib = { other_fields = true },
