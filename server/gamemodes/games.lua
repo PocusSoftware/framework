@@ -75,6 +75,13 @@ local function getPlayers(id)
 end
 
 ---@param id integer
+---@return integer?
+local function getBucket(id)
+    local game = games[id]
+    return game?.bucket
+end
+
+---@param id integer
 ---@return GameMode?
 local function getMode(id)
     local game = games[id]
@@ -851,6 +858,7 @@ return {
     hasPlayersInGames = hasPlayersInGames,
     getPlayers = getPlayers,
     getMode = getMode,
+    getBucket = getBucket,
     create = create,
     join = join,
     leave = leave,

@@ -83,6 +83,22 @@ return {
             name = 'pocus_framework:client:sumoFinished',
             payload = { winners = 'table' },
         },
+        ROCKET_STATE = {
+            name = 'pocus_framework:client:rocketState',
+            payload = { running = 'boolean?', overtime = 'boolean?', timeLeft = 'number?', ball = 'integer?', scores = 'table?' },
+        },
+        ROCKET_GOAL = {
+            name = 'pocus_framework:client:rocketGoal',
+            payload = { team = 'string' },
+        },
+        ROCKET_OVERTIME = {
+            name = 'pocus_framework:client:rocketOvertime',
+            payload = {},
+        },
+        ROCKET_FINISHED = {
+            name = 'pocus_framework:client:rocketFinished',
+            payload = { team = 'string?' },
+        },
         XP_UPDATED = {
             name = 'pocus_framework:client:xpUpdated',
             payload = { xp = 'number', level = 'integer', levelXp = 'number', nextLevelXp = 'number' },

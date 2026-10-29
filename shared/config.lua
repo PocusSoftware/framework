@@ -104,6 +104,36 @@ return {
         },
     },
 
+    RocketLeague = {
+        -- TEMP: the map is not done, the field is laid out on the usual platform. Its length runs
+        -- along the heading, team a defends the goal behind the centre.
+        center = vec4(942.6111, -3075.3169, 341.2969, 308.1449),
+        fieldLength = 50.0, -- metres, goal line to goal line
+        fieldWidth = 30.0, -- metres, the ball bounces off invisible side and end walls
+        goalWidth = 10.0, -- metres
+        goalDepth = 4.0, -- metres behind the goal line
+        goalHeight = 6.0, -- metres
+        fallDepth = 4.0, -- metres below the field a car or the ball counts as fallen off
+        kickoffDistance = 15.0, -- metres from the centre to a team's kickoff row
+        spacing = 5.0, -- metres between cars of a team at kickoff
+        vehicle = 'sultan',
+        -- Check in game, `IsModelInCdimage` tells in F8 when the model does not exist.
+        ball = 'stt_prop_stunt_soccer_ball',
+        ballMass = nil, -- kg, nil keeps the model's own physics
+        jumpVelocity = 7.0, -- m/s upwards
+        boost = {
+            max = 100,
+            drain = 35, -- per second while boosting
+            regen = 10, -- per second
+            acceleration = 20.0, -- m/s per second
+            maxSpeed = 40.0, -- m/s, boost stops adding speed above this
+        },
+        teams = {
+            a = { label = 'Blue', rgb = { 30, 110, 255 } },
+            b = { label = 'Orange', rgb = { 255, 120, 0 } },
+        },
+    },
+
     Arenas = {
         crewfight = {
             teamA = { vec4(942.6111, -3075.3169, 341.2969, 308.1449) },
