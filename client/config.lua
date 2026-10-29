@@ -65,6 +65,7 @@ return {
 
     IdOverhead = {
         maxTagDistance = 20.0,
+        hiddenIn = { prophunt = true }, -- modes where ids would give players away
     },
 
 }
