@@ -28,8 +28,6 @@
 ---@class ServerPayload.SetCustomBucket
 ---@field bucket number
 
----@class ServerPayload.TempWeaponRequested
-
 ---@class ClientPayload.CrewUpdated
 ---@field crew? table
 
@@ -202,7 +200,6 @@
 ---@overload fun(name: 'pocus_framework:server:rocketVehiclePicked', handler: fun(src: integer, payload: ServerPayload.RocketVehiclePicked))
 ---@overload fun(name: 'pocus_framework:server:saveAppearance', handler: fun(src: integer, payload: ServerPayload.SaveAppearance))
 ---@overload fun(name: 'pocus_framework:server:setCustomBucket', handler: fun(src: integer, payload: ServerPayload.SetCustomBucket))
----@overload fun(name: 'pocus_framework:server:tempWeaponRequested', handler: fun(src: integer, payload: ServerPayload.TempWeaponRequested))
 ---@param name never
 ---@param handler never
 function lib.onServer(name, handler) end
@@ -216,7 +213,6 @@ function lib.onServer(name, handler) end
 ---@overload fun(name: 'pocus_framework:server:rocketVehiclePicked', payload: ServerPayload.RocketVehiclePicked)
 ---@overload fun(name: 'pocus_framework:server:saveAppearance', payload: ServerPayload.SaveAppearance)
 ---@overload fun(name: 'pocus_framework:server:setCustomBucket', payload: ServerPayload.SetCustomBucket)
----@overload fun(name: 'pocus_framework:server:tempWeaponRequested', payload: ServerPayload.TempWeaponRequested)
 ---@param name never
 ---@param payload never
 function lib.emitServer(name, payload) end

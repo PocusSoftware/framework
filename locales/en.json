@@ -198,26 +198,35 @@
 
     "weapon_shop": {
         "title": "Weapon Shop",
-        "owned_description": "OWNED - Click to manage attachments",
-        "price": "Price: $%s",
-        "go_back": "Go Back",
-        "return_to_shop": "Return to weapon shop",
+        "price": "$%s",
+        "free": "Free",
+        "owned": "Owned",
+        "back": "Back",
+        "close": "Close",
+        "ffa_only": "The weapon shop is only open in FFA games.",
         "already_owned": "You already own this weapon",
         "not_enough_money": "Not enough money",
         "purchased": "Purchased %s for $%s",
-        "purchase_failed": "Failed to purchase weapon"
+        "purchase_failed": "Could not buy the weapon."
     },
 
     "weapon_attachments": {
         "notify_title": "Weapon Attachments",
-        "title": "%s - Attachments",
-        "select_attachment": "Select attachment",
-        "return_to_attachments": "Return to attachments",
-        "currently_equipped": "Currently equipped",
-        "owned_equip": "OWNED - Click to equip",
-        "click_to_equip": "Click to equip",
+        "title": "%s Attachments",
+        "none": "None",
+        "equipped": "Equipped",
+        "value": "%s (%s)",
+        "types": {
+            "flashlight": "Flashlight",
+            "grip": "Grip",
+            "magazine": "Magazine",
+            "scope": "Scope",
+            "suppressor": "Suppressor"
+        },
         "not_enough_money": "Not enough money",
-        "updated": "Attachment updated successfully"
+        "updated": "Attachment equipped.",
+        "update_failed": "Could not equip the attachment.",
+        "purchase_failed": "Could not buy the attachment."
     },
 
     "quickactions": {
