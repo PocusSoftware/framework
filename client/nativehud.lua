@@ -32,6 +32,21 @@ local HUD_COLOURS <const> = {
     freemode = 116,
 }
 
+--- Close RGB values of those HUD colours, for text drawn in them.
+---@type table<integer, integer[]>
+local HUD_RGB <const> = {
+    [1] = { 240, 240, 240 },
+    [3] = { 155, 155, 155 },
+    [6] = { 224, 50, 50 },
+    [9] = { 93, 182, 229 },
+    [12] = { 240, 200, 80 },
+    [15] = { 234, 142, 25 },
+    [18] = { 114, 204, 114 },
+    [21] = { 132, 102, 226 },
+    [24] = { 203, 54, 148 },
+    [116] = { 45, 110, 185 },
+}
+
 local buttonsFrame = -2
 
 local function loadTimerBars()
@@ -216,6 +231,7 @@ end
 
 return {
     HUD_COLOURS = HUD_COLOURS,
+    HUD_RGB = HUD_RGB,
     timerBar = timerBar,
     shard = shard,
     wasted = wasted,

@@ -29,7 +29,7 @@ return {
     client = {
         SPAWN = {
             name = 'pocus_framework:client:spawn',
-            payload = { coords = 'vector3|vector4', loadout = 'table?', showCountdown = 'boolean?', noCrits = 'boolean?', vehicle = 'number?' },
+            payload = { coords = 'vector3|vector4', loadout = 'table?', showCountdown = 'boolean?', noCrits = 'boolean?', vehicle = 'integer?', model = 'string?', health = 'integer?', armour = 'integer?', invincible = 'boolean?', frozen = 'boolean?' },
         },
         DAMAGE_DEALT = {
             name = 'pocus_framework:client:damageDealt',
@@ -43,9 +43,13 @@ return {
             name = 'pocus_framework:client:walletChanged',
             payload = { wallet = 'string?', money = 'number?' },
         },
-        GAME_TEAM_ASSIGNED = {
-            name = 'pocus_framework:client:gameTeamAssigned',
-            payload = { team = 'string?', label = 'string?' },
+        GAME_STATE = {
+            name = 'pocus_framework:client:gameState',
+            payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?' },
+        },
+        LOADOUT_SET = {
+            name = 'pocus_framework:client:loadoutSet',
+            payload = { loadout = 'table' },
         },
         GAME_ROLE_ASSIGNED = {
             name = 'pocus_framework:client:gameRoleAssigned',
@@ -134,18 +138,6 @@ return {
         WEAPON_ATTACHMENTS_UPDATED = {
             name = 'pocus_framework:client:weaponAttachmentsUpdated',
             payload = { weaponHash = 'string', attachments = 'table', ownedAttachments = 'table?' },
-        },
-        GUN_GAME_WEAPON_UPGRADED = {
-            name = 'pocus_framework:client:gunGameWeaponUpgraded',
-            payload = { weaponHash = 'string' },
-        },
-        FIRST_PERSON_LOCKED = {
-            name = 'pocus_framework:client:firstPersonLocked',
-            payload = {},
-        },
-        FIRST_PERSON_UNLOCKED = {
-            name = 'pocus_framework:client:firstPersonUnlocked',
-            payload = {},
         },
         ZONE_ENTERED = {
             name = 'pocus_framework:client:zoneEntered',

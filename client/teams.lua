@@ -1,22 +1,18 @@
--- TEMP: team and role changes are only notified until the game state sync (PCS-114) shows them on the HUD.
+-- Roles are private, so they come in their own events instead of the game state.
 
-lib.onClient(lib.CLIENT_EVENT.GAME_TEAM_ASSIGNED, function(payload)
-    lib.cache.set('gameTeam', payload.team)
+local hud = require('client.nativehud')
 
-    if payload.label then
-        lib.notify({ title = lib.locale('gamemodes.team_title'), description = lib.locale('gamemodes.team_assigned', payload.label), type = 'info' })
-    end
-end)
+local ROLE_DURATION <const> = 4000
 
 lib.onClient(lib.CLIENT_EVENT.GAME_ROLE_ASSIGNED, function(payload)
     lib.cache.set('gameRole', payload.role)
 
     if payload.role then
-        lib.notify({ title = lib.locale('gamemodes.role_title'), description = lib.locale('gamemodes.role_assigned', payload.role), type = 'info' })
+        hud.midsized(lib.locale('gamemodes.role_title'), lib.locale('gamemodes.role_assigned', payload.role), hud.HUD_COLOURS.red, ROLE_DURATION)
     end
 end)
 
 lib.onClient(lib.CLIENT_EVENT.GAME_ROLE_REVEALED, function(payload)
     local name = GetPlayerName(GetPlayerFromServerId(payload.player))
-    lib.notify({ title = lib.locale('gamemodes.role_title'), description = lib.locale('gamemodes.role_revealed', name, payload.role), type = 'info' })
+    hud.feed(lib.locale('gamemodes.role_revealed', name, payload.role))
 end)

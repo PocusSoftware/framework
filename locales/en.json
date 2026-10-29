@@ -262,7 +262,9 @@
         "draw": "DRAW",
         "players": "%d PLAYERS",
         "starting_in": "STARTING IN %s",
-        "hud_starting": "STARTING IN"
+        "hud_starting": "STARTING IN",
+        "hud_time": "TIME LEFT",
+        "hud_round": "ROUND"
     },
 
     "scoreboard": {

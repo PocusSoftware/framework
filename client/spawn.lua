@@ -8,6 +8,7 @@ local COUNTDOWN_STEP <const> = ClientConfig.Spawn.countdownStep
 local SPAWN_COORDS <const> = Config.Safezone.coords
 --TEMP: make this static to be either male or female model, no config. hmmm maybe a skinmenu rework.
 local SPAWN_MODEL <const> = ClientConfig.Spawn.model
+local DEFAULT_HEALTH <const> = 200
 
 ---@param ped integer
 ---@param shouldFreeze boolean
@@ -59,7 +60,7 @@ local function awaitPlayerPed(model)
         end
 
         Wait(50)
-    until GetGameTimer() < timeout
+    until GetGameTimer() >= timeout
 
     return ped
 end
@@ -89,6 +90,7 @@ end
 ---@param playerPed integer
 ---@param loadout string[]
 local function giveLoadout(playerPed, loadout)
+    RemoveAllPedWeapons(playerPed, false)
     for i = 1, #loadout do
         GiveWeaponToPed(playerPed, math.floor(joaat(loadout[i])), 255, false, i == 1)
     end
@@ -153,13 +155,30 @@ end
 local deathTime = nil
 local isSpawning = false
 
----@param opts { coords: vector3 | vector4, loadout: string[]?, showCountdown: boolean?, noCrits: boolean?, vehicle: integer? }
+--- The model to spawn as: the mode's, if the game has it, otherwise the freemode ped.
+---@param name string?
+---@return integer
+local function resolveModel(name)
+    if name == nil then
+        return SPAWN_MODEL --[[@as integer]]
+    end
+
+    local model = math.floor(joaat(name))
+    if not IsModelInCdimage(model) then
+        print(('spawn: model %s does not exist, using the default'):format(name))
+        return SPAWN_MODEL --[[@as integer]]
+    end
+    return model
+end
+
+---@param opts ClientPayload.Spawn
 local function spawn(opts)
     if isSpawning then
         return
     end
 
     local coords, loadout, showCountdown, noCrits, vehicle in opts
+    local model = resolveModel(opts.model)
 
     isSpawning = true
     deathTime = nil
@@ -170,11 +189,16 @@ local function spawn(opts)
     ShutdownLoadingScreen()
     ShutdownLoadingScreenNui()
 
-    awaitSetPlayerModel(SPAWN_MODEL --[[@as integer]])
-    local playerPed = awaitPlayerPed(SPAWN_MODEL --[[@as integer]])
+    awaitSetPlayerModel(model)
+    local playerPed = awaitPlayerPed(model)
 
     awaitResurrect(playerPed, coords)
     SetPedSuffersCriticalHits(playerPed, not noCrits)
+
+    local health = opts.health or DEFAULT_HEALTH
+    SetEntityMaxHealth(playerPed, health)
+    SetEntityHealth(playerPed, health)
+    SetPedArmour(playerPed, opts.armour or 0)
 
     if vehicle then
         awaitSeat(playerPed, vehicle)
@@ -192,6 +216,15 @@ local function spawn(opts)
     else
         toggleFreeze(playerPed, false)
         awaitFadeIn()
+    end
+
+    -- After unfreezing, which always clears these.
+    if opts.invincible then
+        SetPlayerInvincible(lib.cache.playerId, true)
+    end
+    if opts.frozen then
+        FreezeEntityPosition(playerPed, true)
+        SetPlayerControl(lib.cache.playerId, false, 0)
     end
 
     isSpawning = false
@@ -235,3 +268,7 @@ CreateThread(function()
 end)
 
 lib.onClient(lib.CLIENT_EVENT.SPAWN, spawn)
+
+lib.onClient(lib.CLIENT_EVENT.LOADOUT_SET, function(payload)
+    giveLoadout(lib.cache.ped, payload.loadout)
+end)

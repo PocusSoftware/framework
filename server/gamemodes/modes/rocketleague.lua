@@ -299,6 +299,7 @@ modes.register({
     lobby = true,
     countdown = true,
     onDeath = 'none',
+    hud = false, -- draws its own timer bars
     group = 'rocketleague',
     rewards = serverConfig.Rewards.rocketleague,
     teams = {

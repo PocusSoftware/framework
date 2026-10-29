@@ -450,6 +450,7 @@ modes.register({
     joinPolicy = 'lobby',
     lobby = true,
     onDeath = 'none',
+    hud = false, -- draws its own timer bars
     group = 'tron',
     rewards = serverConfig.Rewards.tron,
     spawnPoints = startPositions(),

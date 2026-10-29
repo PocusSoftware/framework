@@ -64,7 +64,8 @@ local function applyOutfit(outfit)
 end
 
 lib.onCache('spawned', function(spawned)
-    if not spawned then return end
+    -- A mode can spawn the player as another ped, which has no freemode clothes.
+    if not spawned or not isFreemodeModel(GetEntityModel(PlayerPedId())) then return end
     requestAndApplyAppearance(true)
 
     local outfit = lib.cache.outfit
@@ -74,6 +75,7 @@ lib.onCache('spawned', function(spawned)
 end)
 
 lib.onCache('outfit', function(outfit)
+    if not isFreemodeModel(GetEntityModel(PlayerPedId())) then return end
     if outfit then
         applyOutfit(outfit)
     else

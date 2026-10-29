@@ -35,6 +35,9 @@ local dbStats = require('server.database.stats')
 ---@field deaths table<integer, integer>
 ---@field earned table<integer, { xp: integer, money: integer }> rewards paid in this game, shown at the end
 ---@field lobbyEndsAt integer game timer when the lobby countdown ends
+---@field roundEndsAt integer? game timer when the current round runs out
+---@field data table<string, any> mode state synced to every player, see `setState`
+---@field zones CColshape[] removed with the game
 local gameApi = {} -- luacheck: ignore 211 (only anchors the Game class annotation)
 
 ---@class GameResult
@@ -196,10 +199,21 @@ local function spawnPlayerVehicle(game, player, coords)
     return vehicle and NetworkGetNetworkIdFromEntity(vehicle) or nil
 end
 
+--- The weapons a player spawns with: the mode's list or its per player answer.
 ---@param game Game
 ---@param player integer
----@param loadoutOverride string[]?
-local function spawnPlayer(game, player, loadoutOverride)
+---@return string[]?
+local function resolveLoadout(game, player)
+    local loadout = game.mode.loadout
+    if type(loadout) == 'function' then
+        return loadout(game.id, player)
+    end
+    return loadout
+end
+
+---@param game Game
+---@param player integer
+local function spawnPlayer(game, player)
     local teamId = game.playerTeam[player]
     local team = teamId and game.teams?[teamId]
 
@@ -210,28 +224,84 @@ local function spawnPlayer(game, player, loadoutOverride)
         coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
     end
 
-    if coords ~= nil then
-        local vehicle = spawnPlayerVehicle(game, player, coords)
-        lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, {
-            coords = coords,
-            loadout = loadoutOverride or game.mode.loadout,
-            showCountdown = game.mode.countdown,
-            noCrits = game.mode.noCrits,
-            vehicle = vehicle,
-        })
+    if coords == nil then
+        return
     end
+
+    local options = game.mode.spawnOptions and game.mode.spawnOptions(game.id, player) or {}
+    local vehicle = spawnPlayerVehicle(game, player, coords)
+    lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, {
+        coords = coords,
+        loadout = options.loadout or resolveLoadout(game, player),
+        showCountdown = game.mode.countdown,
+        noCrits = game.mode.noCrits,
+        vehicle = vehicle,
+        model = options.model,
+        health = options.health,
+        armour = options.armour,
+        invincible = options.invincible,
+        frozen = options.frozen,
+    })
 end
 
 ---@param id integer
 ---@param player unknown
----@param loadoutOverride string[]?
-local function respawn(id, player, loadoutOverride)
+local function respawn(id, player)
     local game = games[id]
     if game == nil then
         return
     end
 
-    spawnPlayer(game, toPlayer(player), loadoutOverride)
+    spawnPlayer(game, toPlayer(player))
+end
+
+--- Replaces a player's weapons right away, e.g. a gun game upgrade.
+---@param player unknown
+---@param loadout string[]
+local function setLoadout(player, loadout)
+    lib.emitClient(toPlayer(player), lib.CLIENT_EVENT.LOADOUT_SET, { loadout = loadout })
+end
+
+--- The game as one player sees it. Roles stay out, they are private.
+---@param game Game
+---@param player integer
+---@return table
+local function statePayload(game, player)
+    local teams
+    if game.teams then
+        teams = {}
+        for id, team in pairs(game.teams) do
+            local teamConfig
+            for _, candidate in ipairs(game.mode.teams or {}) do
+                if candidate.id == id then teamConfig = candidate end
+            end
+            teams[id] = { label = team.label, score = team.score, colour = teamConfig and teamConfig.hudColour }
+        end
+    end
+
+    return {
+        mode = game.mode.id,
+        label = game.mode.label,
+        state = game.state,
+        round = game.round,
+        rounds = game.mode.rounds and game.mode.rounds.count,
+        timeLeft = game.roundEndsAt and math.max(game.roundEndsAt - GetGameTimer(), 0) or nil,
+        team = game.playerTeam[player],
+        teams = teams,
+        scoreLimit = game.mode.scoreLimit,
+        hud = game.mode.hud,
+        firstPerson = game.mode.firstPerson,
+        data = game.data,
+    }
+end
+
+--- Sends the game state to every player of the game.
+---@param game Game
+local function syncState(game)
+    for i = 1, #game.players do
+        local player = game.players[i]
+        lib.emitClient(player, lib.CLIENT_EVENT.GAME_STATE, statePayload(game, player))
+    end
 end
 
 ---@param bucket integer
@@ -300,13 +370,12 @@ local function assignTeam(game, player, teamId)
     local team = teamId and teams[teamId]
     if not team then
         game.playerTeam[player] = nil
-        lib.emitClient(player, lib.CLIENT_EVENT.GAME_TEAM_ASSIGNED, {})
-        return
+    else
+        team.players[#team.players + 1] = player
+        game.playerTeam[player] = team.id
     end
 
-    team.players[#team.players + 1] = player
-    game.playerTeam[player] = team.id
-    lib.emitClient(player, lib.CLIENT_EVENT.GAME_TEAM_ASSIGNED, { team = team.id, label = team.label })
+    syncState(game)
 end
 
 --- Highest score among the teams other than `teamId`.
@@ -334,6 +403,7 @@ local function scoreTeam(game, teamId, amount)
     end
 
     team.score += amount
+    syncState(game)
     game.mode.events.teamScored(game.id, teamId, team.score)
 
     local scoreLimit = game.mode.scoreLimit
@@ -479,6 +549,8 @@ function startRound(id)
     game.pendingDeath = nil
     local token = game.roundToken
 
+    game.roundEndsAt = GetGameTimer() + game.mode.rounds.duration
+    syncState(game)
     spawnModeVehicles(game)
 
     for i = 1, #game.players do
@@ -508,6 +580,7 @@ function endRound(id)
     end
 
     game.roundToken += 1
+    game.roundEndsAt = nil
     game.mode.events.roundEnded(id, game.round)
     vehicles.deleteAll(id)
     sweepBucketObjects(game.bucket)
@@ -544,6 +617,9 @@ local function destroy(game, result)
 
     vehicles.deleteAll(id)
     sweepBucketObjects(game.bucket)
+    for i = 1, #game.zones do
+        game.zones[i]:remove()
+    end
 
     game.mode.events.gameEnded(id, result)
 end
@@ -564,6 +640,9 @@ local function addPlayer(game, player, teamId)
     end
 
     SetPlayerRoutingBucket(tostring(player), game.bucket)
+    if teams == nil then
+        syncState(game)
+    end
     game.mode.events.playerJoined(game.id, player)
 
     if game.state == 'lobby' and game.mode.lobby then
@@ -595,8 +674,10 @@ local function leave(player)
     removeValue(game.players, player)
 
     if game.playerTeam[player] ~= nil then
-        assignTeam(game, player, nil)
+        removeValue(game.teams[game.playerTeam[player]].players, player)
+        game.playerTeam[player] = nil
     end
+    syncState(game)
 
     game.deathCredit[player] = nil
 
@@ -607,6 +688,7 @@ local function leave(player)
 
     SetPlayerRoutingBucket(tostring(player), 0)
     game.mode.events.playerLeft(game.id, player)
+    lib.emitClient(player, lib.CLIENT_EVENT.GAME_STATE, {})
     lib.emitClient(player, lib.CLIENT_EVENT.GAME_LOBBY, {})
     lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, { coords = config.Safezone.coords })
 
@@ -644,6 +726,8 @@ function endGame(id, result)
 
     game.state = 'ended'
     game.roundToken += 1
+    game.roundEndsAt = nil
+    syncState(game)
 
     local winners = {}
     for _, winner in ipairs(result?.winners or {}) do
@@ -711,6 +795,7 @@ local function begin(id)
     end
 
     game.state = 'running'
+    syncState(game)
     if game.mode.lobby then
         for i = 1, #game.players do
             lib.emitClient(game.players[i], lib.CLIENT_EVENT.GAME_LOBBY, {})
@@ -755,6 +840,8 @@ local function create(gamemode, players, options)
         kills = {},
         deaths = {},
         earned = {},
+        data = {},
+        zones = {},
         lobbyEndsAt = GetGameTimer() + LOBBY_COUNTDOWN * 1000,
     }
     games[id] = game
@@ -924,6 +1011,58 @@ local function getPlayersWithRole(id, role)
     return list
 end
 
+--- Sets a value of the mode's own state, synced to every player as `data` in the game state.
+--- Use it for what the client needs to show, e.g. a gun game level or a bomb timer.
+---@param id integer
+---@param key string
+---@param value any
+local function setState(id, key, value)
+    local game = games[id]
+    if game == nil then
+        return
+    end
+
+    game.data[key] = value
+    syncState(game)
+end
+
+---@alias ZoneShape 'sphere' | 'cylinder' | 'rectangle'
+
+---@class GameZoneOptions
+---@field onEnter fun(player: integer?, entity: integer)? `player` is the entity's owner, nil for an unowned entity
+---@field onExit fun(player: integer?, entity: integer)?
+
+--- A zone that only the game's own players and entities trigger, removed when the game ends.
+--- `data` takes the fields of the matching `lib.colshapes` constructor.
+---@param id integer
+---@param shape ZoneShape
+---@param data ColshapeSphereProperties | ColshapeCylinderProperties | ColshapeRectangleProperties
+---@param options GameZoneOptions
+---@return CColshape?
+local function addZone(id, shape, data, options)
+    local game = games[id]
+    if game == nil then
+        return nil
+    end
+
+    local function wrap(handler)
+        if handler == nil then return nil end
+        return function(entity)
+            local owner = NetworkGetEntityOwner(entity)
+            handler(owner > 0 and owner or nil, entity)
+        end
+    end
+
+    data.bucket = game.bucket
+    data.onEnter = wrap(options.onEnter)
+    data.onExit = wrap(options.onExit)
+
+    local newShape = shape == 'cylinder' and lib.colshapes.newCylinder or shape == 'rectangle' and lib.colshapes.newRectangle or lib.colshapes.newSphere
+    local zone = newShape(data --[[@as any]])
+    game.zones[#game.zones + 1] = zone
+    return zone
+end
+
 --- Kills and deaths of a player in their current game.
 ---@param player unknown
 ---@return integer? kills, integer? deaths
@@ -949,6 +1088,9 @@ local function creditDeath(victim, killer)
 end
 
 return {
+    addZone = addZone,
+    setState = setState,
+    setLoadout = setLoadout,
     getStats = getStats,
     positionsFrom = positionsFrom,
     creditDeath = creditDeath,

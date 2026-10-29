@@ -21,16 +21,14 @@ lib.SERVER_EVENT = {
 ---@class ClientEventNames
 ---@field CREW_UPDATED 'pocus_framework:client:crewUpdated'
 ---@field DAMAGE_DEALT 'pocus_framework:client:damageDealt'
----@field FIRST_PERSON_LOCKED 'pocus_framework:client:firstPersonLocked'
----@field FIRST_PERSON_UNLOCKED 'pocus_framework:client:firstPersonUnlocked'
 ---@field GAME_LOBBY 'pocus_framework:client:gameLobby'
 ---@field GAME_RESULT 'pocus_framework:client:gameResult'
 ---@field GAME_ROLE_ASSIGNED 'pocus_framework:client:gameRoleAssigned'
 ---@field GAME_ROLE_REVEALED 'pocus_framework:client:gameRoleRevealed'
 ---@field GAME_ROUND 'pocus_framework:client:gameRound'
----@field GAME_TEAM_ASSIGNED 'pocus_framework:client:gameTeamAssigned'
----@field GUN_GAME_WEAPON_UPGRADED 'pocus_framework:client:gunGameWeaponUpgraded'
+---@field GAME_STATE 'pocus_framework:client:gameState'
 ---@field KILL_CONFIRMED 'pocus_framework:client:killConfirmed'
+---@field LOADOUT_SET 'pocus_framework:client:loadoutSet'
 ---@field MONEY_UPDATED 'pocus_framework:client:moneyUpdated'
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
@@ -56,16 +54,14 @@ lib.SERVER_EVENT = {
 lib.CLIENT_EVENT = {
     CREW_UPDATED = 'pocus_framework:client:crewUpdated',
     DAMAGE_DEALT = 'pocus_framework:client:damageDealt',
-    FIRST_PERSON_LOCKED = 'pocus_framework:client:firstPersonLocked',
-    FIRST_PERSON_UNLOCKED = 'pocus_framework:client:firstPersonUnlocked',
     GAME_LOBBY = 'pocus_framework:client:gameLobby',
     GAME_RESULT = 'pocus_framework:client:gameResult',
     GAME_ROLE_ASSIGNED = 'pocus_framework:client:gameRoleAssigned',
     GAME_ROLE_REVEALED = 'pocus_framework:client:gameRoleRevealed',
     GAME_ROUND = 'pocus_framework:client:gameRound',
-    GAME_TEAM_ASSIGNED = 'pocus_framework:client:gameTeamAssigned',
-    GUN_GAME_WEAPON_UPGRADED = 'pocus_framework:client:gunGameWeaponUpgraded',
+    GAME_STATE = 'pocus_framework:client:gameState',
     KILL_CONFIRMED = 'pocus_framework:client:killConfirmed',
+    LOADOUT_SET = 'pocus_framework:client:loadoutSet',
     MONEY_UPDATED = 'pocus_framework:client:moneyUpdated',
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
