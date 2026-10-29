@@ -12,7 +12,7 @@ local SOUNDS <const> = {
     flash = { name = 'SCREEN_FLASH', set = 'CELEBRATION_SOUNDSET' },
     wasted = { name = 'MP_Flash', set = 'WastedSounds' },
     kill = { name = 'Enemy_Killed_1p', set = 'dlc_xm_hata_Sounds' },
-    rankUp = { name = 'MP_RANK_UP', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
+    rankUp = { name = 'RANK_UP', set = 'HUD_AWARDS' },
     upgrade = { name = 'MEDAL_UP', set = 'HUD_MINI_GAME_SOUNDSET' },
     team = { name = 'CHARACTER_SELECT', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
     role = { name = 'MP_AWARD', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
