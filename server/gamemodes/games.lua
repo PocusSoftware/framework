@@ -1045,6 +1045,9 @@ local function addZone(id, shape, data, options)
         return nil
     end
 
+    -- The shape keeps the table, a config table shared by several games must stay untouched.
+    data = table.clone(data)
+
     local function wrap(handler)
         if handler == nil then return nil end
         return function(entity)
