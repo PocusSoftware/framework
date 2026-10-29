@@ -3,7 +3,6 @@ local Config = require('client.config')
 local isInClothingMenu = false
 local originalPosition = nil
 local clothingCamera = nil
-local InZone = false
 
 local builder = require('client.clothing.builder')
 local hairStylesMenu = require('client.clothing.hair')
@@ -130,7 +129,7 @@ local function exitClothingMode()
             originalPosition.z, false, false, false, true)
     end
 
-    lib.emitServer(lib.SERVER_EVENT.SET_CUSTOM_BUCKET, { bucket = 1 })
+    lib.emitServer(lib.SERVER_EVENT.SET_CUSTOM_BUCKET, { bucket = 0 })
     isInClothingMenu = false
     originalPosition = nil
 end
@@ -391,7 +390,8 @@ end
 local _ = openMainMenu
 
 RegisterCommand('clothing', function()
-    if not InZone or IsPauseMenuActive() then return end
+    -- Only in the lobby, outside of every game.
+    if lib.cache.game or IsPauseMenuActive() then return end
     if not isInClothingMenu then
         enterClothingMode()
         outfitMenu.open({ onSave = saveAppearance, onClose = exitClothingMode })
@@ -405,10 +405,3 @@ end, false)
 
 RegisterKeyMapping('clothing', lib.locale('keybinds.clothing'), 'keyboard', 'F7')
 
-lib.onClient(lib.CLIENT_EVENT.ZONE_ENTERED, function()
-    InZone = true
-end)
-
-lib.onClient(lib.CLIENT_EVENT.ZONE_EXITED, function()
-    InZone = false
-end)

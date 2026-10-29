@@ -321,7 +321,7 @@ lib.onClient(lib.CLIENT_EVENT.WEAPONS_RECEIVED, function(payload)
 end)
 
 -- TEMP: the weapon shop has no UI yet, so the keybind asks the server for an AP pistol, which it
--- only hands out where the shop can be used (lobby and FFA). Swap back to openWeaponShop once it does.
+-- only hands out where the shop can be used (FFA). Swap back to openWeaponShop once it does.
 local function giveTempWeapon()
     lib.emitServer(lib.SERVER_EVENT.TEMP_WEAPON_REQUESTED, {})
 end
