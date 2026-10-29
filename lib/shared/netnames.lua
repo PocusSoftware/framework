@@ -30,6 +30,7 @@ lib.SERVER_EVENT = {
 ---@field GAME_ROUND 'pocus_framework:client:gameRound'
 ---@field GAME_TEAM_ASSIGNED 'pocus_framework:client:gameTeamAssigned'
 ---@field GUN_GAME_WEAPON_UPGRADED 'pocus_framework:client:gunGameWeaponUpgraded'
+---@field KILL_CONFIRMED 'pocus_framework:client:killConfirmed'
 ---@field MONEY_UPDATED 'pocus_framework:client:moneyUpdated'
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
@@ -64,6 +65,7 @@ lib.CLIENT_EVENT = {
     GAME_ROUND = 'pocus_framework:client:gameRound',
     GAME_TEAM_ASSIGNED = 'pocus_framework:client:gameTeamAssigned',
     GUN_GAME_WEAPON_UPGRADED = 'pocus_framework:client:gunGameWeaponUpgraded',
+    KILL_CONFIRMED = 'pocus_framework:client:killConfirmed',
     MONEY_UPDATED = 'pocus_framework:client:moneyUpdated',
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
