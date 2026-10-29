@@ -1,9 +1,11 @@
 local Config = require('client.config')
+local SharedConfig = require('shared.config')
 
 local DAMAGE_DISPLAY_MS <const> = Config.Damage.displayDuration
 local TEXT_SCALE <const> = Config.Damage.textScale
 local TEXT_FONT <const> = Config.Damage.textFont
 local HIT_COLORS <const> = Config.Damage.hitColors
+local SHOP_WEAPONS <const> = SharedConfig.WeaponShop.weapons
 
 ---@param damage number
 ---@param hitType 'armor'|'health'
@@ -39,4 +41,46 @@ end
 
 lib.onClient(lib.CLIENT_EVENT.DAMAGE_DEALT, function(payload)
     onShowDamage(payload.damage, payload.hitType --[[@as 'armor'|'health']], payload.hitCoords)
+end)
+
+-- Hits the server deals for the game, e.g. a headshot in Headshot Only or a shot disguise in
+-- Prop Hunt.
+lib.onClient(lib.CLIENT_EVENT.DAMAGE_TAKEN, function(payload)
+    ApplyDamageToPed(lib.cache.ped, payload.damage, false)
+end)
+
+---@type table<integer, true> weapons whose damage is off while in Headshot Only
+local mutedWeapons = {}
+
+---@param weapon integer?
+local function muteWeapon(weapon)
+    if weapon == nil or mutedWeapons[weapon] then return end
+    mutedWeapons[weapon] = true
+    SetWeaponDamageModifier(weapon, 0.0)
+end
+
+--- In Headshot Only the own weapons deal no damage, the server deals headshots. A hit the
+--- server cancelled would otherwise still show on the shooter's screen.
+---@param game ClientPayload.GameState?
+local function applyHeadshotOnly(game)
+    if game?.headshotOnly then
+        for _, weapon in ipairs(SHOP_WEAPONS) do
+            muteWeapon(joaat(weapon.hash) & 0xFFFFFFFF)
+        end
+        muteWeapon(lib.cache.weapon)
+        return
+    end
+
+    for weapon in pairs(mutedWeapons) do
+        SetWeaponDamageModifier(weapon, 1.0)
+    end
+    mutedWeapons = {}
+end
+
+lib.onCache('game', applyHeadshotOnly)
+
+lib.onCache('weapon', function(weapon)
+    if lib.cache.game?.headshotOnly then
+        muteWeapon(weapon)
+    end
 end)

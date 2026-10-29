@@ -27,6 +27,7 @@ lib.SERVER_EVENT = {
 ---@class ClientEventNames
 ---@field CREW_UPDATED 'pocus_framework:client:crewUpdated'
 ---@field DAMAGE_DEALT 'pocus_framework:client:damageDealt'
+---@field DAMAGE_TAKEN 'pocus_framework:client:damageTaken'
 ---@field GAME_LOBBY 'pocus_framework:client:gameLobby'
 ---@field GAME_QUEUE 'pocus_framework:client:gameQueue'
 ---@field GAME_RESULT 'pocus_framework:client:gameResult'
@@ -39,7 +40,6 @@ lib.SERVER_EVENT = {
 ---@field MONEY_UPDATED 'pocus_framework:client:moneyUpdated'
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
----@field PROPHUNT_HIT 'pocus_framework:client:prophuntHit'
 ---@field PROPHUNT_STATE 'pocus_framework:client:prophuntState'
 ---@field ROCKET_GOAL 'pocus_framework:client:rocketGoal'
 ---@field ROCKET_OVERTIME 'pocus_framework:client:rocketOvertime'
@@ -63,6 +63,7 @@ lib.SERVER_EVENT = {
 lib.CLIENT_EVENT = {
     CREW_UPDATED = 'pocus_framework:client:crewUpdated',
     DAMAGE_DEALT = 'pocus_framework:client:damageDealt',
+    DAMAGE_TAKEN = 'pocus_framework:client:damageTaken',
     GAME_LOBBY = 'pocus_framework:client:gameLobby',
     GAME_QUEUE = 'pocus_framework:client:gameQueue',
     GAME_RESULT = 'pocus_framework:client:gameResult',
@@ -75,7 +76,6 @@ lib.CLIENT_EVENT = {
     MONEY_UPDATED = 'pocus_framework:client:moneyUpdated',
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
-    PROPHUNT_HIT = 'pocus_framework:client:prophuntHit',
     PROPHUNT_STATE = 'pocus_framework:client:prophuntState',
     ROCKET_GOAL = 'pocus_framework:client:rocketGoal',
     ROCKET_OVERTIME = 'pocus_framework:client:rocketOvertime',

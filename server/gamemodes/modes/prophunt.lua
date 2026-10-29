@@ -273,7 +273,7 @@ AddEventHandler('weaponDamageEvent', function(attacker, data)
     end
 
     games.creditDeath(prop, attacker)
-    lib.emitClient(prop, lib.CLIENT_EVENT.PROPHUNT_HIT, { damage = data.weaponDamage and data.weaponDamage > 0 and math.floor(data.weaponDamage) or HIT_DAMAGE })
+    lib.emitClient(prop, lib.CLIENT_EVENT.DAMAGE_TAKEN, { damage = data.weaponDamage and data.weaponDamage > 0 and math.floor(data.weaponDamage) or HIT_DAMAGE })
 end)
 
 modes.register({
