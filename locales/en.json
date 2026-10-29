@@ -120,23 +120,6 @@
         "disabled": "Job music off."
     },
 
-    "clothing": {
-        "title": "Clothing Menu",
-        "hair": { "label": "Hair", "description": "Customize your hair style and color" },
-        "torso": { "label": "Torso", "description": "Customize your torso clothing" },
-        "legs": { "label": "Legs", "description": "Customize your legs clothing" },
-        "shoes": { "label": "Shoes", "description": "Customize your shoes" },
-        "tops": { "label": "Tops", "description": "Customize your tops" },
-        "undershirt": { "label": "Undershirt", "description": "Customize your undershirt" },
-        "hats": { "label": "Hats", "description": "Customize your hats" },
-        "glasses": { "label": "Glasses", "description": "Customize your glasses" },
-        "ears": { "label": "Ears", "description": "Customize your ear accessories" },
-        "watches": { "label": "Watches", "description": "Customize your watches" },
-        "bracelets": { "label": "Bracelets", "description": "Customize your bracelets" },
-        "save": { "label": "Save Appearance", "description": "Save your current appearance" },
-        "exit": { "label": "Exit", "description": "Exit clothing menu and return to game" }
-    },
-
     "settings": {
         "title": "Settings",
         "on": "On",
