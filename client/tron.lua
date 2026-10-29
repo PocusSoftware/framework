@@ -1,6 +1,7 @@
 local Config = require('shared.config')
 local hud = require('client.nativehud')
 local sounds = require('client.ui.sounds')
+local effects = require('client.ui.effects')
 
 local TRON <const> = Config.Tron
 local COLORS <const> = TRON.colors
@@ -185,6 +186,7 @@ end
 lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
     local kind = payload.kind
     hud.feed(lib.locale('tron.powerup_' .. kind))
+    effects.burst('appear', GetEntityCoords(lib.cache.ped))
 
     if kind == 'hop' then
         sounds.play('pickup')

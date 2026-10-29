@@ -2,6 +2,7 @@ local Config = require('shared.config')
 local field = require('shared.rocketleague')
 local hud = require('client.nativehud')
 local sounds = require('client.ui.sounds')
+local effects = require('client.ui.effects')
 
 local FIELD <const> = Config.RocketLeague
 local TEAMS <const> = FIELD.teams
@@ -20,6 +21,8 @@ local INPUT_VEH_ATTACK2 <const> = 70
 local INPUT_VEH_EXIT <const> = 75
 local INPUT_VEH_HORN <const> = 86
 local FLAG_FLY_THROUGH_WINDSCREEN <const> = 32
+local NITROUS_OFFSET <const> = vec3(0.0, -2.3, 0.2)
+local BALL_DROP_HEIGHT <const> = 2.0
 local OVERTIME_RGB <const> = { 255, 60, 60 }
 local FIELD_LINE_RGB <const> = { 255, 255, 255 }
 
@@ -55,6 +58,7 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_STATE, function(payload)
 
     if payload.ball and ballNetId == nil then
         sounds.play('kickoff')
+        effects.burst('appear', field.toWorld(0.0, 0.0, BALL_DROP_HEIGHT))
     end
 
     inGame, running, overtime = true, payload.running == true, payload.overtime == true
@@ -75,6 +79,14 @@ end
 lib.onClient(lib.CLIENT_EVENT.ROCKET_GOAL, function(payload)
     local own = payload.team == lib.cache.gameTeam
     sounds.play('goal')
+
+    -- The bomb ball explosion where the ball went in, in the scoring team's colour.
+    local ball = ballNetId and NetworkDoesEntityExistWithNetworkId(ballNetId) and NetworkGetEntityFromNetworkId(ballNetId) or 0
+    local sign = payload.team == 'a' and 1 or -1
+    local coords = ball ~= 0 and GetEntityCoords(ball) or field.toWorld(sign * (HALF_LENGTH + FIELD.goalDepth / 2), 0.0, FIELD.goalHeight / 2)
+    local rgb = TEAMS[payload.team]?.rgb
+    effects.burst('goal', coords)
+    effects.burst('confetti', coords, rgb)
     local colour = TEAMS[payload.team]?.hudColour or hud.HUD_COLOURS.white
     hud.midsized(lib.locale('rocketleague.goal_title'), lib.locale(own and 'rocketleague.goal_own' or 'rocketleague.goal_other', teamLabel(payload.team)), colour, SHARD_DURATION)
 end)
@@ -166,6 +178,35 @@ local function controlBall()
     bounceOffWalls(ball)
 end
 
+---@type integer? looped nitrous effect while boosting
+local nitrous
+local nitrousWanted = false
+
+--- Nitrous flames behind the car while it boosts, seen by every player.
+---@param vehicle integer
+---@param on boolean
+local function setNitrous(vehicle, on)
+    if on == nitrousWanted then return end
+    nitrousWanted = on
+
+    if not on then
+        if nitrous then
+            effects.stop(nitrous)
+            nitrous = nil
+        end
+        return
+    end
+
+    CreateThread(function()
+        local handle = effects.attach('nitrous', vehicle, NITROUS_OFFSET)
+        if handle and not nitrousWanted then
+            effects.stop(handle)
+            return
+        end
+        nitrous = handle
+    end)
+end
+
 --- Boost on attack, jump on the horn, no getting out and a car that does not break.
 local function controlCar()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
@@ -189,7 +230,10 @@ local function controlCar()
         SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z)
     end
 
-    if IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and boost > 0 then
+    local boosting = IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and boost > 0
+    setNitrous(vehicle, boosting)
+
+    if boosting then
         if IsDisabledControlJustPressed(0, INPUT_VEH_ATTACK) then
             sounds.play('boost')
         end

@@ -1,6 +1,7 @@
 local Config = require('shared.config')
 local hud = require('client.nativehud')
 local sounds = require('client.ui.sounds')
+local effects = require('client.ui.effects')
 
 local SUMO <const> = Config.Sumo
 local COLORS <const> = SUMO.colors
@@ -87,6 +88,13 @@ end)
 lib.onClient(lib.CLIENT_EVENT.SUMO_ROUND_ENDED, function(payload)
     sounds.play('roundEnd')
     local winner = payload.winner
+
+    -- Confetti over the last car on the platform, in its colour.
+    local winnerPlayer = winner and GetPlayerFromServerId(winner) or -1
+    if winnerPlayer ~= -1 then
+        local color = players and players[winner]
+        effects.burst('confetti', GetEntityCoords(GetPlayerPed(winnerPlayer)) + vec3(0.0, 0.0, 1.5), color and COLORS[color].rgb)
+    end
     local colours = hud.HUD_COLOURS
     if winner == nil then
         hud.midsized(lib.locale('sumo.round_draw_title'), lib.locale('sumo.round_draw'), colours.grey, SHARD_DURATION)
