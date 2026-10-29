@@ -142,8 +142,7 @@ return {
         kickoffDistance = 15.0, -- metres from the centre to a team's kickoff row
         spacing = 5.0, -- metres between cars of a team at kickoff
         -- Picked in the lobby for the whole game, the first is the default. Every car boosts the
-        -- same way, a car with a rocket of its own shows the boost in GTA's yellow bar.
-        -- `handling` overrides CHandlingData fields of that car, see SET_VEHICLE_HANDLING_FLOAT.
+        -- same way, `handling` overrides CHandlingData fields of that car, see SET_VEHICLE_HANDLING_FLOAT.
         vehicles = {
             { model = 'sultan', label = 'Sultan' },
             {
@@ -177,7 +176,7 @@ return {
         },
         boost = {
             max = 100,
-            drain = 35, -- per second while boosting
+            drain = 50, -- per second while boosting
             regen = 10, -- per second
             acceleration = 20.0, -- m/s per second
             maxSpeed = 40.0, -- m/s, boost stops adding speed above this

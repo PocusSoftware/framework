@@ -71,23 +71,10 @@ local flipTurned = 0.0
 
 local setFlames
 
-local abilityBarShown = false
-
---- GTA's yellow ability bar under the minimap, the boost meter of every car without a rocket
---- of its own. A rocket car shows the boost in its rocket bar instead.
----@param shown boolean
-local function showAbilityBar(shown)
-    if shown == abilityBarShown then return end
-    abilityBarShown = shown
-    SetAllowAbilityBarInMultiplayer(shown)
-    SetAbilityBarVisibilityInMultiplayer(shown)
-end
-
 local function reset()
     inGame, running, overtime, endsAt, stoppedTime, ballNetId, scores, boost, controlledBall = false, false, false, nil, nil, nil, { a = 0, b = 0 }, BOOST.max, nil
     vehicleIndex, tunedVehicle, canDoubleJump, flipAxis = 1, nil, false, nil
     setFlames(0, false)
-    showAbilityBar(false)
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
 
@@ -404,7 +391,6 @@ local function controlCar()
     local vehicle = GetVehiclePedIsIn(ped, false)
     if vehicle == 0 or IsEntityDead(ped) then
         setFlames(0, false)
-        showAbilityBar(false)
         flipAxis = nil
         return
     end
@@ -413,15 +399,6 @@ local function controlCar()
     if tunedVehicle ~= vehicle and NetworkHasControlOfEntity(vehicle) then
         tunedVehicle = vehicle
         tune(vehicle)
-    end
-
-    -- Only GTA's bar, the car's own rocket pushes far harder than the boost here.
-    local rocketCar = GetHasRocketBoost(vehicle)
-    showAbilityBar(not rocketCar)
-    if rocketCar then
-        SetVehicleRocketBoostPercentage(vehicle, boost / BOOST.max * 100.0)
-    else
-        SetAbilityBarValue(boost + 0.0, BOOST.max + 0.0)
     end
 
     -- The freeze from the spawn only holds once the car is ours, these always do.
@@ -517,9 +494,9 @@ local function drawHud()
         end
     end
 
-    -- The boost shows in GTA's yellow bar under the minimap.
-    hud.timerBar(2, TEAMS.b.label:upper(), tostring(scores.b or 0), TEAMS.b.rgb)
-    hud.timerBar(3, TEAMS.a.label:upper(), tostring(scores.a or 0), TEAMS.a.rgb)
+    hud.timerBar(2, lib.locale('rocketleague.hud_boost'), ('%d%%'):format(math.floor(boost / BOOST.max * 100)))
+    hud.timerBar(3, TEAMS.b.label:upper(), tostring(scores.b or 0), TEAMS.b.rgb)
+    hud.timerBar(4, TEAMS.a.label:upper(), tostring(scores.a or 0), TEAMS.a.rgb)
 
     hud.instructional({
         { control = INPUT_VEH_ATTACK, label = lib.locale('rocketleague.button_boost') },
