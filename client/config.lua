@@ -12,19 +12,36 @@ return {
         color = { r = 139, g = 69, b = 119, a = 180 },
     },
 
-    -- GTA Online adversary and Arena War music under every running game, a random track of the
-    -- game's stats group or `default`. Players turn it off with `music`. Any music event can be
-    -- tried in game with `musictest <event>`, the names are in DurtyFree's musicEventNames.json.
+    -- GTA Online adversary and Arena War music under every running game. A game starts with the
+    -- song of its stats group in `modeSongs`, otherwise a random one, F3 switches through the
+    -- whole playlist. Players turn it off with `music`. Any music event can be tried in game
+    -- with `musictest <event>`, the names are in DurtyFree's musicEventNames.json.
     Music = {
         enabled = true, -- default for players who never toggled it
-        tracks = {
-            rocketleague = { 'AW_LOBBY_MUSIC_START' },
-            tron = { 'BKR_DEADLINE_START_MUSIC' },
-            sumo = { 'PENNED_IN_START_MUSIC', 'CAGED_IN_START_MUSIC' },
-            ffa = { 'MP_DM_START_ALL', 'KILL_LIST_START_MUSIC' },
-            default = { 'MP_LTS', 'MP_MC_TUNER_START_MUSIC', 'MP_MC_FIXER_START_MUSIC' },
+        playlist = {
+            { event = 'AW_LOBBY_MUSIC_START', label = 'Arena War' },
+            { event = 'BKR_DEADLINE_START_MUSIC', label = 'Deadline' },
+            { event = 'PENNED_IN_START_MUSIC', label = 'Penned In' },
+            { event = 'CAGED_IN_START_MUSIC', label = 'Caged In' },
+            { event = 'KILL_LIST_START_MUSIC', label = 'Kill List' },
+            { event = 'MP_DM_START_ALL', label = 'Deathmatch' },
+            { event = 'MP_LTS', label = 'Last Team Standing' },
+            { event = 'MP_MC_CASINO_BRAWL_START', label = 'Casino Brawl' },
+            { event = 'SMG_MP_INFERNO_START_MUSIC', label = 'Inferno' },
+            { event = 'MP_MC_TUNER_START_MUSIC', label = 'Tuners' },
+            { event = 'MP_MC_FIXER_START_MUSIC', label = 'The Contract' },
+            { event = 'LOWRIDER_START_MUSIC', label = 'Lowriders' },
+            { event = 'SALVAGE_START_MUSIC', label = 'Salvage' },
+        },
+        -- Stats group -> index into `playlist`.
+        modeSongs = {
+            rocketleague = 1,
+            tron = 2,
+            sumo = 3,
+            ffa = 6,
         },
         stopEvent = 'GLOBAL_KILL_MUSIC',
+        switchDelay = 300, -- ms between stopping a song and starting the next
     },
 
     Spawn = {

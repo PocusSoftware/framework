@@ -1,21 +1,41 @@
 --- GTA Online adversary and Arena War music under every running game, starting once the
---- player is out of the countdown. `music` turns it off and on, the choice is kept.
+--- player is out of the countdown. `music` turns it off and on, the choice is kept. The song
+--- is `lib.cache.musicSong`, an index into `Music.playlist` that F3 switches.
 
 local hud = require('client.nativehud')
 local ClientConfig = require('client.config')
 
 local MUSIC <const> = ClientConfig.Music
+local PLAYLIST <const> = MUSIC.playlist
 local KVP_KEY <const> = 'music_enabled'
 
 local saved = GetResourceKvpString(KVP_KEY)
 local enabled = saved == nil and MUSIC.enabled or saved == 'true'
-local playing = false
+---@type integer? the playlist index that plays right now
+local playing
 lib.cache.set('music', enabled)
+lib.cache.set('musicSong', 1)
 
 local function stop()
     if not playing then return end
-    playing = false
+    playing = nil
     TriggerMusicEvent(MUSIC.stopEvent)
+end
+
+--- Plays the song in `lib.cache.musicSong`, replacing the one that plays.
+local function play()
+    local song = lib.cache.musicSong
+    if playing == song then return end
+
+    local wasPlaying = playing ~= nil
+    stop()
+    playing = song
+    -- The next song starts reliably only once the old one is gone.
+    SetTimeout(wasPlaying and MUSIC.switchDelay or 0, function()
+        if playing == song then
+            TriggerMusicEvent(PLAYLIST[song].event)
+        end
+    end)
 end
 
 local function update()
@@ -33,15 +53,18 @@ local function update()
         SetVehicleRadioEnabled(vehicle, false)
     end
 
-    if not playing then
-        playing = true
-        local tracks = MUSIC.tracks[game.group] or MUSIC.tracks.default
-        TriggerMusicEvent(tracks[math.random(#tracks)])
-    end
+    play()
 end
 
-lib.onCache('game', update)
+-- Every game starts with its own song, the player can switch from there.
+lib.onCache('game', function(game, previous)
+    if game and previous == nil then
+        lib.cache.set('musicSong', MUSIC.modeSongs[game.group] or math.random(#PLAYLIST))
+    end
+    update()
+end)
 lib.onCache('spawned', update)
+lib.onCache('musicSong', update)
 
 -- Turned off and on by the key mapping below and by the settings menu.
 lib.onCache('music', function(on)
@@ -58,7 +81,7 @@ end, false)
 
 RegisterKeyMapping('music', lib.locale('keybinds.music'), 'keyboard', '')
 
--- TEMP: plays any music event to pick tracks, `musictest` alone stops it.
+-- TEMP: plays any music event to pick songs, `musictest` alone stops it.
 RegisterCommand('musictest', function(_, args)
     TriggerMusicEvent(MUSIC.stopEvent)
     if args[1] then
