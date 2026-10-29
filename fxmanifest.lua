@@ -23,9 +23,8 @@ shared_scripts {
     'shared/**/*.lua',
 }
 
-files { 'client/**/*', 'ui/**/*', 'nui/dist/**/*', 'locales/*.json' }
+files { 'client/**/*', 'ui/**/*', 'locales/*.json' }
 data_file 'WEAPONINFO_FILE_PATCH' 'client/weapons.meta'
 
 server_scripts { 'lib/server/**/*.lua', 'server/**/*.lua' }
 client_scripts { 'lib/client/**/*.lua', 'client/**/*.lua' }
-ui_page 'nui/dist/index.html'

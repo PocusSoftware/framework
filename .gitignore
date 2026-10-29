@@ -3,22 +3,13 @@
 !*/
 
 !*.lua
-!*.ts
-!*.tsx
-!*.svelte
 !*.json
 !*.md
 !*.yml
 !*.yaml
-!*.html
-!*.css
 !*.cfg
 !.luacheckrc
 !*.meta
-!*.lock
 !.editorconfig
 !.gitignore
 
-node_modules/
-dist/
-.svelte-check/

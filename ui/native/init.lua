@@ -6,12 +6,25 @@ local sounds = require('ui.native.sounds')
 local effects = require('ui.native.effects')
 local menu = require('ui.native.menu')
 
+---@type integer bumped on every start or stop, an older progress thread ends with it
+local progressToken = 0
+
+--- The progress of `lib.progressBar` as a filling timer bar until it is done or cancelled.
 ---@param active boolean
 ---@param label string?
 ---@param duration integer?
 local function progress(active, label, duration)
-    -- TEMP: still the NUI bar, until there is a native one.
-    SendNUIMessage({ type = 'progressBar', data = { active = active, label = label, duration = duration } })
+    progressToken += 1
+    if not active or not duration or duration <= 0 then return end
+
+    local token = progressToken
+    local startedAt = GetGameTimer()
+    CreateThread(function()
+        while progressToken == token do
+            hud.progressBar(label or '', (GetGameTimer() - startedAt) / duration)
+            Wait(0)
+        end
+    end)
 end
 
 lib.ui.register({
