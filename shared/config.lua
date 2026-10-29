@@ -40,7 +40,11 @@ return {
         spacing = 4.0, -- metres between bikes at the start
         bike = 'shotaro',
         trailHeight = 1.2, -- metres
-        trailPoints = 300, -- points kept per trail, about 30 seconds at full speed
+        -- Like Deadline the trail is a tail of limited length that follows the bike, its end
+        -- fading out. A crashed rider's trail fades away and stops being deadly at once.
+        trailPoints = 40, -- points kept per trail, 60 metres with `trailPointDistance`
+        trailFadePoints = 12, -- oldest points of a trail that fade out towards its end
+        trailVanishTime = 1.0, -- seconds a crashed rider's trail takes to fade away
         trailPointDistance = 1.5, -- metres between trail points
         trailOffset = 1.0, -- metres behind the rider the trail comes out, the back of the bike
         minSpeed = 12.0, -- m/s, bikes never slow down below this while the match runs

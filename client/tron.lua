@@ -11,6 +11,9 @@ local TRAIL_HEIGHT <const> = TRON.trailHeight
 local TRAIL_POINTS <const> = TRON.trailPoints
 local POINT_DISTANCE <const> = TRON.trailPointDistance
 local TRAIL_OFFSET <const> = TRON.trailOffset
+local FADE_POINTS <const> = TRON.trailFadePoints
+local VANISH_TIME <const> = TRON.trailVanishTime * 1000
+local TAIL_MIN <const> = 0.25 -- visibility of a trail's very end
 local MIN_SPEED <const> = TRON.minSpeed
 local RESPAWN_GRACE <const> = TRON.respawnGrace * 1000
 local WALL_ALPHA <const> = 60 -- see-through like the Deadline walls, the solid top edge carries the colour
@@ -45,6 +48,13 @@ local zoneStart
 local endsAt
 ---@type table<integer, vector3[]>
 local trails = {}
+---@class VanishingTrail
+---@field points vector3[]
+---@field rgb integer[]
+---@field startedAt integer
+
+---@type VanishingTrail[] trails of crashed riders, drawn fading away and harmless
+local vanishing = {}
 local hasHop = false
 ---@type integer? colour of the outfit the player wears
 local outfitColor
@@ -59,6 +69,7 @@ end
 
 local function reset()
     riders, running, lives, ready, pickups, zoneStart, endsAt, trails, hasHop, outfitColor = nil, false, {}, {}, {}, nil, nil, {}, false, nil
+    vanishing = {}
     lib.cache.set('outfit', nil)
 end
 
@@ -123,10 +134,15 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
         newReady[id] = payload.ready[serverId] == true
     end
 
-    -- A rider who crashed or just got their new bike starts a fresh wall.
-    for serverId in pairs(trails) do
-        if not newReady[serverId] or newLives[serverId] ~= lives[serverId] or not payload.running then
+    -- A rider who crashed (no longer ready) or is out starts a fresh wall, the old one fades
+    -- away. The lives sudden death sets end no wall.
+    for serverId, trail in pairs(trails) do
+        if not newReady[serverId] or newLives[serverId] == nil or not payload.running then
             trails[serverId] = nil
+            local color = riders and riders[serverId] and COLORS[riders[serverId]]
+            if color and #trail > 1 and payload.running then
+                vanishing[#vanishing + 1] = { points = trail, rgb = color.rgb, startedAt = GetGameTimer() }
+            end
         end
     end
 
@@ -260,19 +276,34 @@ end)
 ---@param r integer
 ---@param g integer
 ---@param bl integer
-local function drawWall(a, b, r, g, bl)
+---@param fade number 1 fully shown, 0 gone
+local function drawWall(a, b, r, g, bl, fade)
+    local wallAlpha = math.floor(WALL_ALPHA * fade)
+    local edgeAlpha = math.floor(255 * fade)
     local at = a + vec3(0.0, 0.0, TRAIL_HEIGHT)
     local bt = b + vec3(0.0, 0.0, TRAIL_HEIGHT)
 
     -- Both windings, so the wall shows from either side.
-    DrawPoly(a.x, a.y, a.z, b.x, b.y, b.z, bt.x, bt.y, bt.z, r, g, bl, WALL_ALPHA)
-    DrawPoly(bt.x, bt.y, bt.z, at.x, at.y, at.z, a.x, a.y, a.z, r, g, bl, WALL_ALPHA)
-    DrawPoly(bt.x, bt.y, bt.z, b.x, b.y, b.z, a.x, a.y, a.z, r, g, bl, WALL_ALPHA)
-    DrawPoly(a.x, a.y, a.z, at.x, at.y, at.z, bt.x, bt.y, bt.z, r, g, bl, WALL_ALPHA)
+    DrawPoly(a.x, a.y, a.z, b.x, b.y, b.z, bt.x, bt.y, bt.z, r, g, bl, wallAlpha)
+    DrawPoly(bt.x, bt.y, bt.z, at.x, at.y, at.z, a.x, a.y, a.z, r, g, bl, wallAlpha)
+    DrawPoly(bt.x, bt.y, bt.z, b.x, b.y, b.z, a.x, a.y, a.z, r, g, bl, wallAlpha)
+    DrawPoly(a.x, a.y, a.z, at.x, at.y, at.z, bt.x, bt.y, bt.z, r, g, bl, wallAlpha)
     -- A bright top edge drawn twice for some thickness, and a faint line where the wall meets the ground.
-    DrawLine(at.x, at.y, at.z, bt.x, bt.y, bt.z, r, g, bl, 255)
-    DrawLine(at.x, at.y, at.z - EDGE_THICKNESS, bt.x, bt.y, bt.z - EDGE_THICKNESS, r, g, bl, 255)
-    DrawLine(a.x, a.y, a.z, b.x, b.y, b.z, r, g, bl, 120)
+    DrawLine(at.x, at.y, at.z, bt.x, bt.y, bt.z, r, g, bl, edgeAlpha)
+    DrawLine(at.x, at.y, at.z - EDGE_THICKNESS, bt.x, bt.y, bt.z - EDGE_THICKNESS, r, g, bl, edgeAlpha)
+    DrawLine(a.x, a.y, a.z, b.x, b.y, b.z, r, g, bl, math.floor(120 * fade))
+end
+
+--- A trail from its end to its newest point, the oldest `FADE_POINTS` fading out. The end
+--- stays faintly visible, it is still deadly.
+---@param trail vector3[]
+---@param rgb integer[]
+---@param fade number the whole trail's visibility on top
+local function drawTrail(trail, rgb, fade)
+    local r, g, b = rgb[1], rgb[2], rgb[3]
+    for i = 2, #trail do
+        drawWall(trail[i - 1], trail[i], r, g, b, (TAIL_MIN + (1.0 - TAIL_MIN) * math.min((i - 1) / FADE_POINTS, 1.0)) * fade)
+    end
 end
 
 ---@param colors table<integer, integer> server id -> colour index
@@ -280,16 +311,25 @@ local function drawTrails(colors)
     for serverId, trail in pairs(trails) do
         local color = colors[serverId] and COLORS[colors[serverId]]
         if color then
-            local r, g, b = table.unpack(color.rgb)
-            for i = 2, #trail do
-                drawWall(trail[i - 1], trail[i], r, g, b)
-            end
+            local rgb = color.rgb
+            drawTrail(trail, rgb, 1.0)
 
             -- The newest bit up to the bike, so the wall stays on its back between points.
             local player = GetPlayerFromServerId(serverId)
             if #trail > 0 and ready[serverId] and player ~= -1 then
-                drawWall(trail[#trail], trailEnd(GetPlayerPed(player)), r, g, b)
+                drawWall(trail[#trail], trailEnd(GetPlayerPed(player)), rgb[1], rgb[2], rgb[3], TAIL_MIN + (1.0 - TAIL_MIN) * math.min(#trail / FADE_POINTS, 1.0))
             end
+        end
+    end
+
+    local now = GetGameTimer()
+    for i = #vanishing, 1, -1 do
+        local trail = vanishing[i]
+        local left = 1.0 - (now - trail.startedAt) / VANISH_TIME
+        if left <= 0.0 then
+            table.remove(vanishing, i)
+        else
+            drawTrail(trail.points, trail.rgb, left)
         end
     end
 end
