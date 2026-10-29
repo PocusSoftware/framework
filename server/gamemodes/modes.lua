@@ -106,6 +106,8 @@ local events = {
 ---@field scoreboard (fun(gameId: integer, player: integer): ScoreboardEntry?)? What a player's row shows, kills by default.
 ---@field economy string? Wallet id from `Economies` in server/config.lua. Modes without one have no money.
 ---@field group string? Stats and leaderboard group, defaults to the mode id. Related modes share one.
+---@field store string? Data store for `games.getData`, defaults to the mode id. Related modes share one.
+---@field persistent boolean? One game that starts with the mode and never ends on its own, not even when it empties out. Needs `maxPlayers`, the `open` join policy, no `lobby` and no `rounds`.
 ---@field rewards GameModeRewards?
 ---@field noCrits boolean? Normalizes headshot damage down to bodyshot damage (no crit bonus).
 ---@field headshotOnly boolean? Ignores non-headshot damage entirely (no health loss, no kills).
@@ -128,6 +130,8 @@ local events = {
 ---@field damageMultiplier number
 ---@field friendlyFire boolean
 ---@field group string
+---@field store string
+---@field persistent boolean
 ---@field events GameModeEvents
 ---@field gameIds integer[]
 ---@field queue integer[]
@@ -220,6 +224,8 @@ local function register(data)
         damageMultiplier = data.damageMultiplier or 1.0,
         economy = data.economy,
         group = data.group or id,
+        store = data.store or id,
+        persistent = data.persistent or false,
         rewards = data.rewards,
         scoreboard = data.scoreboard,
         gameIds = {},
@@ -236,6 +242,17 @@ local function register(data)
         local resourceGamemodes = resourceToGamemodes[resource] or {}
         resourceGamemodes[#resourceGamemodes + 1] = id
         resourceToGamemodes[resource] = resourceGamemodes
+    end
+
+    if data.persistent then
+        assert(data.maxPlayers and not data.rounds and not data.lobby and (data.joinPolicy or 'open') == 'open',
+            ('persistent mode %s needs maxPlayers, the open join policy, no lobby and no rounds'):format(id))
+        -- After the mode file has run, its `gameCreated` may use locals declared below `register`.
+        SetTimeout(0, function()
+            if gamemodes[id] ~= nil then
+                games.create(gamemodes[id], {})
+            end
+        end)
     end
 end
 
@@ -256,6 +273,12 @@ local function join(id, player)
         if games.join(gamemode.gameIds[i], player) then
             return
         end
+    end
+
+    -- Persistent modes have their one game only, no queue for a second one.
+    if gamemode.persistent then
+        lib.notify(player, { title = gamemode.label, description = lib.locale('gamemodes.full'), type = 'error' })
+        return
     end
 
     print('queueing player')

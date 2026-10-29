@@ -5,6 +5,7 @@ local spawns = require('server.gamemodes.spawns')
 local vehicles = require('server.gamemodes.vehicles')
 local rewards = require('server.gamemodes.rewards')
 local dbStats = require('server.database.stats')
+local dbModeData = require('server.database.modedata')
 
 ---@alias GameState 'lobby' | 'running' | 'ended'
 
@@ -710,7 +711,7 @@ local function leave(player)
     lib.emitClient(player, lib.CLIENT_EVENT.GAME_LOBBY, {})
     lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, { coords = config.Safezone.coords })
 
-    if #game.players == 0 and game.state ~= 'ended' then
+    if #game.players == 0 and game.state ~= 'ended' and not game.mode.persistent then
         destroy(game)
     end
 end
@@ -1122,6 +1123,31 @@ local function getStats(player)
     return game.kills[player] or 0, game.deaths[player] or 0
 end
 
+--- The persistent record of a player in the data store of the game's mode, also still in
+--- `playerLeft`. Call `saveData` after changing it.
+---@param id integer
+---@param player unknown
+---@return table?
+local function getData(id, player)
+    local game = games[id]
+    local license = GetLicense(tostring(toPlayer(player)))
+    if game == nil or license == nil then
+        return nil
+    end
+    return dbModeData.get(game.mode.store, license)
+end
+
+--- Saves the record from `getData`, writes are batched like stats.
+---@param id integer
+---@param player unknown
+local function saveData(id, player)
+    local game = games[id]
+    local license = GetLicense(tostring(toPlayer(player)))
+    if game ~= nil and license ~= nil then
+        dbModeData.save(game.mode.store, license)
+    end
+end
+
 --- Credits `killer` with the victim's next death when the game sees no killer itself,
 --- e.g. a crash into another player's trail.
 ---@param victim unknown
@@ -1140,6 +1166,8 @@ return {
     setState = setState,
     setLoadout = setLoadout,
     getStats = getStats,
+    getData = getData,
+    saveData = saveData,
     positionsFrom = positionsFrom,
     creditDeath = creditDeath,
     getTeam = getTeam,
