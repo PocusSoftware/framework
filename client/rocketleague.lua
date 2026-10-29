@@ -27,6 +27,8 @@ local INPUT_VEH_ACCELERATE <const> = 71
 local INPUT_VEH_BRAKE <const> = 72
 local INPUT_VEH_HANDBRAKE <const> = 76
 local INPUT_SPRINT <const> = 21 -- shift, the superslide
+--- The game turns an airborne car from these itself, against the script's own air control.
+local AIR_CONTROLS <const> = { 59, 60, 61, 62, 63, 64, 71, 72 }
 local INPUT_VEH_ROCKET_BOOST <const> = 351
 local INPUT_CELLPHONE_LEFT <const> = 174
 local INPUT_CELLPHONE_RIGHT <const> = 175
@@ -498,6 +500,14 @@ local function controlCar()
         setFlames(vehicle, false)
         setBoostSound(0, false)
         return
+    end
+
+    -- In the air only the script turns the car, the game's own air control would spin it back.
+    -- The disabled keys still read for the dodge and air roll.
+    if not IsVehicleOnAllWheels(vehicle) then
+        for i = 1, #AIR_CONTROLS do
+            DisableControlAction(0, AIR_CONTROLS[i], true)
+        end
     end
 
     local frameTime = GetFrameTime()
