@@ -43,12 +43,17 @@ end
 lib.onCache('game', update)
 lib.onCache('spawned', update)
 
-RegisterCommand('music', function()
-    enabled = not enabled
+-- Turned off and on by the key mapping below and by the settings menu.
+lib.onCache('music', function(on)
+    enabled = on == true
     SetResourceKvp(KVP_KEY, tostring(enabled))
-    lib.cache.set('music', enabled)
     hud.feed(lib.locale(enabled and 'music.enabled' or 'music.disabled'))
     update()
+end)
+
+RegisterCommand('music', function()
+    if lib.isInputBlocked() then return end
+    lib.cache.set('music', not enabled)
 end, false)
 
 RegisterKeyMapping('music', lib.locale('keybinds.music'), 'keyboard', '')

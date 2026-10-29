@@ -157,7 +157,7 @@ openMenu = function()
                 description = lib.locale(lib.cache.music and 'settings.music.enabled' or 'settings.music.disabled'),
                 icon = 'fas fa-music',
                 onSelect = function()
-                    ExecuteCommand('music')
+                    lib.cache.set('music', not lib.cache.music)
                     Wait(100)
                     openMenu()
                 end,

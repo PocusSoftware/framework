@@ -391,7 +391,7 @@ local _ = openMainMenu
 
 RegisterCommand('clothing', function()
     -- Only in the lobby, outside of every game.
-    if lib.cache.game or IsPauseMenuActive() then return end
+    if lib.cache.game or lib.isInputBlocked() then return end
     if not isInClothingMenu then
         enterClothingMode()
         outfitMenu.open({ onSave = saveAppearance, onClose = exitClothingMode })
