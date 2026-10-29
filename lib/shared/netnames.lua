@@ -30,6 +30,10 @@ lib.SERVER_EVENT = {
 ---@field MONEY_UPDATED 'pocus_framework:client:moneyUpdated'
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
+---@field ROCKET_FINISHED 'pocus_framework:client:rocketFinished'
+---@field ROCKET_GOAL 'pocus_framework:client:rocketGoal'
+---@field ROCKET_OVERTIME 'pocus_framework:client:rocketOvertime'
+---@field ROCKET_STATE 'pocus_framework:client:rocketState'
 ---@field SPAWN 'pocus_framework:client:spawn'
 ---@field SUMO_FINISHED 'pocus_framework:client:sumoFinished'
 ---@field SUMO_ROUND_ENDED 'pocus_framework:client:sumoRoundEnded'
@@ -60,6 +64,10 @@ lib.CLIENT_EVENT = {
     MONEY_UPDATED = 'pocus_framework:client:moneyUpdated',
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
+    ROCKET_FINISHED = 'pocus_framework:client:rocketFinished',
+    ROCKET_GOAL = 'pocus_framework:client:rocketGoal',
+    ROCKET_OVERTIME = 'pocus_framework:client:rocketOvertime',
+    ROCKET_STATE = 'pocus_framework:client:rocketState',
     SPAWN = 'pocus_framework:client:spawn',
     SUMO_FINISHED = 'pocus_framework:client:sumoFinished',
     SUMO_ROUND_ENDED = 'pocus_framework:client:sumoRoundEnded',

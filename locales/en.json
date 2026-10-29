@@ -30,7 +30,7 @@
         "eventsstatus": { "help": "Check the status of current events" },
         "join": {
             "help": "Join a gamemode queue",
-            "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, tron, sumo, headshot, bodyshot)"
+            "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, tron, sumo, rocketleague, headshot, bodyshot)"
         },
         "leave": { "help": "Leave your current gamemode" },
         "setteam": {
@@ -298,6 +298,27 @@
         "hud_sudden_death": "SUDDEN DEATH",
         "hud_round": "ROUND",
         "hud_wins": "%d WINS"
+    },
+
+    "rocketleague": {
+        "won_title": "Match Won!",
+        "won": "Your team won the match!",
+        "lost_title": "Match Lost",
+        "lost": "Team %s won the match.",
+        "draw_title": "Draw",
+        "draw": "Nobody won, it is a draw.",
+        "score": "%d - %d",
+        "goal_title": "Goal!",
+        "goal_own": "Team %s scored, nice!",
+        "goal_other": "Team %s scored.",
+        "overtime_title": "Overtime",
+        "overtime": "Time is up and it is a tie. The next goal wins.",
+        "match_ended_title": "Match Ended",
+        "match_ended": "A team has no players left.",
+        "hud_time": "TIME LEFT",
+        "hud_overtime": "OVERTIME",
+        "hud_boost": "BOOST",
+        "hud_controls": "~INPUT_VEH_ATTACK~ Boost ~INPUT_VEH_HORN~ Jump"
     },
 
     "gungame": {

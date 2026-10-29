@@ -56,6 +56,21 @@
 ---@class ClientPayload.PlayerRemoved
 ---@field serverId number
 
+---@class ClientPayload.RocketFinished
+---@field team? string
+
+---@class ClientPayload.RocketGoal
+---@field team string
+
+---@class ClientPayload.RocketOvertime
+
+---@class ClientPayload.RocketState
+---@field ball? integer
+---@field overtime? boolean
+---@field running? boolean
+---@field scores? table
+---@field timeLeft? number
+
 ---@class ClientPayload.Spawn
 ---@field coords vector3|vector4
 ---@field loadout? table
@@ -156,6 +171,10 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:moneyUpdated', handler: fun(payload: ClientPayload.MoneyUpdated))
 ---@overload fun(name: 'pocus_framework:client:playerIdentified', handler: fun(payload: ClientPayload.PlayerIdentified))
 ---@overload fun(name: 'pocus_framework:client:playerRemoved', handler: fun(payload: ClientPayload.PlayerRemoved))
+---@overload fun(name: 'pocus_framework:client:rocketFinished', handler: fun(payload: ClientPayload.RocketFinished))
+---@overload fun(name: 'pocus_framework:client:rocketGoal', handler: fun(payload: ClientPayload.RocketGoal))
+---@overload fun(name: 'pocus_framework:client:rocketOvertime', handler: fun(payload: ClientPayload.RocketOvertime))
+---@overload fun(name: 'pocus_framework:client:rocketState', handler: fun(payload: ClientPayload.RocketState))
 ---@overload fun(name: 'pocus_framework:client:spawn', handler: fun(payload: ClientPayload.Spawn))
 ---@overload fun(name: 'pocus_framework:client:sumoFinished', handler: fun(payload: ClientPayload.SumoFinished))
 ---@overload fun(name: 'pocus_framework:client:sumoRoundEnded', handler: fun(payload: ClientPayload.SumoRoundEnded))
@@ -187,6 +206,10 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:moneyUpdated', payload: ClientPayload.MoneyUpdated)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerIdentified', payload: ClientPayload.PlayerIdentified)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerRemoved', payload: ClientPayload.PlayerRemoved)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:rocketFinished', payload: ClientPayload.RocketFinished)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:rocketGoal', payload: ClientPayload.RocketGoal)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:rocketOvertime', payload: ClientPayload.RocketOvertime)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:rocketState', payload: ClientPayload.RocketState)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:spawn', payload: ClientPayload.Spawn)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:sumoFinished', payload: ClientPayload.SumoFinished)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:sumoRoundEnded', payload: ClientPayload.SumoRoundEnded)
