@@ -186,7 +186,7 @@ local function spawnPlayer(game, player, loadoutOverride)
         lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, {
             coords = coords,
             loadout = loadoutOverride or game.mode.loadout,
-            showCountdown = game.mode.rounds ~= nil,
+            showCountdown = game.mode.countdown,
             noCrits = game.mode.noCrits,
             vehicle = vehicle,
         })

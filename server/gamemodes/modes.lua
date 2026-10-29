@@ -82,6 +82,7 @@ local events = {
 ---@field vehicles VehicleSpawn[]? Spawned when the game (or each round) starts, removed when the round ends.
 ---@field playerVehicle PlayerVehicleConfig? Spawned for every player at their spawn point, who is seated once spawned.
 ---@field rounds RoundConfig?
+---@field countdown boolean? Shows the 3-2-1 countdown on every spawn, always on with `rounds`.
 ---@field teams TeamConfig[]? Players are split over these teams, the smallest team first unless `create` assigns them.
 ---@field friendlyFire boolean? Teammates can damage each other. Teammate kills never count as kills.
 ---@field scoreLimit integer? With `teams`, the first team to this many kills wins the game.
@@ -96,6 +97,7 @@ local events = {
 ---@field maxPlayers integer
 ---@field joinPolicy JoinPolicy
 ---@field lobby boolean
+---@field countdown boolean
 ---@field onDeath DeathPolicy
 ---@field noCrits boolean
 ---@field headshotOnly boolean
@@ -166,6 +168,7 @@ local function register(data)
         vehicles = data.vehicles,
         playerVehicle = data.playerVehicle,
         rounds = data.rounds,
+        countdown = data.countdown or data.rounds ~= nil,
         teams = data.teams,
         friendlyFire = data.friendlyFire or false,
         scoreLimit = data.scoreLimit,

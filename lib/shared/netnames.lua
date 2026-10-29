@@ -31,6 +31,9 @@ lib.SERVER_EVENT = {
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
 ---@field SPAWN 'pocus_framework:client:spawn'
+---@field SUMO_FINISHED 'pocus_framework:client:sumoFinished'
+---@field SUMO_ROUND_ENDED 'pocus_framework:client:sumoRoundEnded'
+---@field SUMO_STATE 'pocus_framework:client:sumoState'
 ---@field TRON_CRASHED 'pocus_framework:client:tronCrashed'
 ---@field TRON_FINISHED 'pocus_framework:client:tronFinished'
 ---@field TRON_POWERUP 'pocus_framework:client:tronPowerup'
@@ -58,6 +61,9 @@ lib.CLIENT_EVENT = {
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
     SPAWN = 'pocus_framework:client:spawn',
+    SUMO_FINISHED = 'pocus_framework:client:sumoFinished',
+    SUMO_ROUND_ENDED = 'pocus_framework:client:sumoRoundEnded',
+    SUMO_STATE = 'pocus_framework:client:sumoState',
     TRON_CRASHED = 'pocus_framework:client:tronCrashed',
     TRON_FINISHED = 'pocus_framework:client:tronFinished',
     TRON_POWERUP = 'pocus_framework:client:tronPowerup',

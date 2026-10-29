@@ -25,6 +25,9 @@ return {
             kill = { xp = { min = 10, max = 30 } },
             win = { xp = { min = 150, max = 200 } },
         },
+        sumo = {
+            win = { xp = { min = 150, max = 200 } },
+        },
     },
 
     -- Wallets a mode can use through `economy`. Balances start at startingMoney.
@@ -52,6 +55,14 @@ return {
         crashRadius = 0.8, -- metres a bike may come to a trail
         ownTrailGrace = 6, -- newest own trail points that can not be hit
         crashTimeout = 3, -- seconds before a crash that never arrived as a death counts anyway
+    },
+
+    Sumo = {
+        rounds = 3, -- best of, the first to win most of them takes the match
+        roundDuration = 180, -- seconds, then sudden death if more than one car is left
+        roundEndDelay = 4, -- seconds between a round's result and the next round
+        overtime = 15, -- seconds after the dome fully shrank until the round is a draw
+        tickInterval = 100, -- ms between fall checks
     },
 
     Duel = {

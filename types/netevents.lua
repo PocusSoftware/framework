@@ -63,6 +63,22 @@
 ---@field showCountdown? boolean
 ---@field vehicle? number
 
+---@class ClientPayload.SumoFinished
+---@field winners table
+
+---@class ClientPayload.SumoRoundEnded
+---@field winner? integer
+
+---@class ClientPayload.SumoState
+---@field alive? table
+---@field players? table
+---@field round? integer
+---@field rounds? integer
+---@field running? boolean
+---@field timeLeft? number
+---@field wins? table
+---@field zoneElapsed? number
+
 ---@class ClientPayload.TronCrashed
 
 ---@class ClientPayload.TronFinished
@@ -141,6 +157,9 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:playerIdentified', handler: fun(payload: ClientPayload.PlayerIdentified))
 ---@overload fun(name: 'pocus_framework:client:playerRemoved', handler: fun(payload: ClientPayload.PlayerRemoved))
 ---@overload fun(name: 'pocus_framework:client:spawn', handler: fun(payload: ClientPayload.Spawn))
+---@overload fun(name: 'pocus_framework:client:sumoFinished', handler: fun(payload: ClientPayload.SumoFinished))
+---@overload fun(name: 'pocus_framework:client:sumoRoundEnded', handler: fun(payload: ClientPayload.SumoRoundEnded))
+---@overload fun(name: 'pocus_framework:client:sumoState', handler: fun(payload: ClientPayload.SumoState))
 ---@overload fun(name: 'pocus_framework:client:tronCrashed', handler: fun(payload: ClientPayload.TronCrashed))
 ---@overload fun(name: 'pocus_framework:client:tronFinished', handler: fun(payload: ClientPayload.TronFinished))
 ---@overload fun(name: 'pocus_framework:client:tronPowerup', handler: fun(payload: ClientPayload.TronPowerup))
@@ -169,6 +188,9 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerIdentified', payload: ClientPayload.PlayerIdentified)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerRemoved', payload: ClientPayload.PlayerRemoved)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:spawn', payload: ClientPayload.Spawn)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:sumoFinished', payload: ClientPayload.SumoFinished)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:sumoRoundEnded', payload: ClientPayload.SumoRoundEnded)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:sumoState', payload: ClientPayload.SumoState)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:tronCrashed', payload: ClientPayload.TronCrashed)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:tronFinished', payload: ClientPayload.TronFinished)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:tronPowerup', payload: ClientPayload.TronPowerup)
