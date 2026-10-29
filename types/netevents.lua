@@ -127,6 +127,7 @@
 ---@field sound integer
 
 ---@class ClientPayload.RocketGoal
+---@field coords? vector3
 ---@field team string
 
 ---@class ClientPayload.RocketOvertime

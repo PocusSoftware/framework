@@ -27,6 +27,7 @@ local SOUNDS <const> = {
     zoned = { name = 'Use_Zoned', set = 'DLC_Biker_DL_Sounds' },
     pickup = { name = 'PICK_UP', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
     goal = { name = 'Score_Goal', set = 'DLC_AW_BB_Sounds' },
+    ballPop = { name = 'Bomb_Ball_Explode', set = 'DLC_AW_BB_Sounds' }, -- TEMP: check in game
     kickoff = { name = 'Period_Start', set = 'DLC_AW_BB_Sounds' },
     periodOver = { name = 'Period_Over', set = 'DLC_AW_BB_Sounds' },
     navUpDown = { name = 'NAV_UP_DOWN', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },

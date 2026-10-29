@@ -148,10 +148,12 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_GOAL, function(payload)
     local own = payload.team == lib.cache.gameTeam
     sounds.play('goal')
 
-    -- The bomb ball explosion where the ball went in, in the scoring team's colour.
-    local ball = ballNetId and NetworkDoesEntityExistWithNetworkId(ballNetId) and NetworkGetEntityFromNetworkId(ballNetId) or 0
+    -- The ball pops where it went in: the server removed it, the bomb ball explosion and
+    -- confetti in the scoring team's colour take its place.
     local sign = payload.team == 'a' and 1 or -1
-    local coords = ball ~= 0 and GetEntityCoords(ball) or field.toWorld(sign * (HALF_LENGTH + FIELD.goalDepth / 2), 0.0, FIELD.goalHeight / 2)
+    local coords = payload.coords or field.toWorld(sign * (HALF_LENGTH + FIELD.goalDepth / 2), 0.0, FIELD.goalHeight / 2)
+    sounds.play('ballPop')
+    ShakeGameplayCam('SMALL_EXPLOSION_SHAKE', 0.4)
     local rgb = TEAMS[payload.team]?.rgb
     effects.burst('goal', coords)
     effects.burst('confetti', coords, rgb)
