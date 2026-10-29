@@ -288,7 +288,6 @@ modes.register({
     group = 'prophunt',
     rewards = serverConfig.Rewards.prophunt,
     rounds = { count = ROUNDS, duration = HIDE_TIME + SEEK_TIME },
-    countdown = false,
     teams = {
         { id = 'hunters', label = PROPHUNT.teams.hunters.label, hudColour = PROPHUNT.teams.hunters.hudColour, spawnPoints = { PROPHUNT.hunterSpawn } },
         { id = 'props', label = PROPHUNT.teams.props.label, hudColour = PROPHUNT.teams.props.hudColour, spawnPoints = { PROPHUNT.propSpawn } },
@@ -323,6 +322,12 @@ modes.register({
                 picked = {},
                 wins = {},
             }
+        end,
+
+        -- Lobby disguises hang on the lobby peds, round 1 spawns new ones.
+        gameStarted = function(gameId)
+            removeDisguises(prophuntGames[gameId])
+            broadcastState(gameId)
         end,
 
         gameEnded = function(gameId)
