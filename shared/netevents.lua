@@ -24,6 +24,10 @@ return {
             name = 'pocus_framework:server:tempWeaponRequested',
             payload = {},
         },
+        PROPHUNT_PROP_PICKED = {
+            name = 'pocus_framework:server:prophuntPropPicked',
+            payload = { index = 'integer' },
+        },
         GAMEMODE_PICKED = {
             name = 'pocus_framework:server:gamemodePicked',
             payload = { id = 'string' },
@@ -122,6 +126,14 @@ return {
         ROCKET_OVERTIME = {
             name = 'pocus_framework:client:rocketOvertime',
             payload = {},
+        },
+        PROPHUNT_STATE = {
+            name = 'pocus_framework:client:prophuntState',
+            payload = { running = 'boolean?', hiding = 'boolean?', round = 'integer?', rounds = 'integer?', hideLeft = 'number?', timeLeft = 'number?', sides = 'table?', props = 'table?', found = 'table?', wins = 'table?' },
+        },
+        PROPHUNT_HIT = {
+            name = 'pocus_framework:client:prophuntHit',
+            payload = { damage = 'integer' },
         },
         XP_UPDATED = {
             name = 'pocus_framework:client:xpUpdated',

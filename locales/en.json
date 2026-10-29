@@ -343,6 +343,33 @@
         "hud_wins": "%d WINS"
     },
 
+    "prophunt": {
+        "won_title": "Prop Hunt Won!",
+        "won": "You won %d rounds, the most of anyone.",
+        "lost_title": "Prop Hunt Over",
+        "lost": "%s won.",
+        "draw_title": "Draw",
+        "draw": "Nobody won the most rounds, it is a draw.",
+        "match_ended_title": "Prop Hunt Ended",
+        "match_ended": "Not enough players left on a side.",
+        "round_hunt": "You hunt. Wait while the props hide.",
+        "round_hide": "You are a prop. Hide before the hunters are let go.",
+        "released_title": "Ready or Not",
+        "released_hunt": "Find every prop. Shots that miss cost you health.",
+        "released_hide": "The hunters are coming.",
+        "found_title": "Found",
+        "found": "A hunter got you. Watch the rest of the round.",
+        "outside": "You left the area, the hunters see where you are.",
+        "button_copy": "Copy Object",
+        "button_previous": "Previous Prop",
+        "button_next": "Next Prop",
+        "hud_hide": "HIDE",
+        "hud_time": "TIME LEFT",
+        "hud_round": "ROUND",
+        "hud_props": "PROPS LEFT",
+        "hud_wins": "%d WINS"
+    },
+
     "rocketleague": {
         "won_title": "Match Won!",
         "won": "Your team won the match!",
