@@ -146,15 +146,18 @@ local function finish(gameId)
         end
     end
 
-    local isWinner = {}
+    local isWinner, scores = {}, {}
     for i = 1, #winners do
         isWinner[winners[i]] = true
     end
-
-    emitAll(gameId, lib.CLIENT_EVENT.SUMO_FINISHED, { winners = winners })
+    for player, data in pairs(sumo.players) do
+        scores[player] = data.wins
+    end
 
     games.endGame(gameId, {
         winners = #winners > 0 and winners or nil,
+        draw = #winners == 0,
+        positions = games.positionsFrom(scores),
         notify = function(player)
             if isWinner[player] then
                 return { title = lib.locale('sumo.won_title'), description = lib.locale('sumo.won'), type = 'success' }
@@ -328,6 +331,11 @@ modes.register({
     group = 'sumo',
     rewards = serverConfig.Rewards.sumo,
     spawnPoints = startPositions(),
+    scoreboard = function(gameId, player)
+        local data = sumoGames[gameId]?.players[player]
+        if data == nil then return nil end
+        return { text = lib.locale('sumo.hud_wins', data.wins), colour = COLORS[data.color].hudColour }
+    end,
     playerVehicle = { model = SUMO.vehicle },
     events = {
         gameCreated = function(gameId)

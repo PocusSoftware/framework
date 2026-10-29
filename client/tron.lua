@@ -147,17 +147,6 @@ local function riderName(serverId)
     return GetPlayerName(GetPlayerFromServerId(serverId))
 end
 
-lib.onClient(lib.CLIENT_EVENT.TRON_FINISHED, function(payload)
-    local winner = payload.winner
-    if winner == nil then
-        hud.shard(lib.locale('tron.draw_title'), lib.locale('tron.draw'), SHARD_DURATION)
-    elseif winner == lib.cache.serverId then
-        hud.shard(lib.locale('tron.won_title'), lib.locale('tron.won'), SHARD_DURATION)
-    else
-        hud.shard(lib.locale('tron.lost_title'), lib.locale('tron.lost', riderName(winner)), SHARD_DURATION)
-    end
-end)
-
 lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
     local kind = payload.kind
     hud.feed(lib.locale('tron.powerup_' .. kind))
@@ -310,7 +299,7 @@ local function drawHud()
     end
 
     if hasHop and isRiding() then
-        hud.helpText(lib.locale('tron.hud_hop'))
+        hud.instructional({ { control = INPUT_VEH_HORN, label = lib.locale('tron.button_hop') } })
     end
 end
 

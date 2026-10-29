@@ -69,22 +69,12 @@ end
 
 lib.onClient(lib.CLIENT_EVENT.ROCKET_GOAL, function(payload)
     local own = payload.team == lib.cache.gameTeam
-    hud.shard(lib.locale('rocketleague.goal_title'), lib.locale(own and 'rocketleague.goal_own' or 'rocketleague.goal_other', teamLabel(payload.team)), SHARD_DURATION)
+    local colour = TEAMS[payload.team]?.hudColour or hud.HUD_COLOURS.white
+    hud.midsized(lib.locale('rocketleague.goal_title'), lib.locale(own and 'rocketleague.goal_own' or 'rocketleague.goal_other', teamLabel(payload.team)), colour, SHARD_DURATION)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.ROCKET_OVERTIME, function()
-    hud.shard(lib.locale('rocketleague.overtime_title'), lib.locale('rocketleague.overtime'), SHARD_DURATION)
-end)
-
-lib.onClient(lib.CLIENT_EVENT.ROCKET_FINISHED, function(payload)
-    local team = payload.team
-    if team == nil then
-        hud.shard(lib.locale('rocketleague.draw_title'), lib.locale('rocketleague.draw'), SHARD_DURATION)
-    elseif team == lib.cache.gameTeam then
-        hud.shard(lib.locale('rocketleague.won_title'), lib.locale('rocketleague.won'), SHARD_DURATION)
-    else
-        hud.shard(lib.locale('rocketleague.lost_title'), lib.locale('rocketleague.lost', teamLabel(team)), SHARD_DURATION)
-    end
+    hud.midsized(lib.locale('rocketleague.overtime_title'), lib.locale('rocketleague.overtime'), hud.HUD_COLOURS.red, SHARD_DURATION)
 end)
 
 ---@return integer? ball entity, nil while it is not in play or not in scope yet
@@ -258,9 +248,10 @@ local function drawHud()
     hud.timerBar(3, TEAMS.b.label:upper(), tostring(scores.b or 0), TEAMS.b.rgb)
     hud.timerBar(4, TEAMS.a.label:upper(), tostring(scores.a or 0), TEAMS.a.rgb)
 
-    if ballNetId == nil then
-        hud.helpText(lib.locale('rocketleague.hud_controls'))
-    end
+    hud.instructional({
+        { control = INPUT_VEH_ATTACK, label = lib.locale('rocketleague.button_boost') },
+        { control = INPUT_VEH_HORN, label = lib.locale('rocketleague.button_jump') },
+    })
 end
 
 -- Draws the field, runs the ball for the closest player and the car controls.

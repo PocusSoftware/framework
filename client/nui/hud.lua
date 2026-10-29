@@ -1,6 +1,7 @@
 -- TEMP: this is a Temporary implementation to test the Money System, will replaced with a proper #nui
 local ClientConfig = require('client.config')
-local Config = require('shared.config')
+local progression = require('shared.progression')
+local scoreboard = require('client.ui.scoreboard')
 
 local RANK_BAR_COMPONENT <const> = 19 -- MP_RANK_BAR
 local RANK_BAR_COLOUR <const> = 116 -- HUD_COLOUR_FREEMODE
@@ -9,8 +10,6 @@ local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
 local MONEY_DISPLAY_DURATION <const> = ClientConfig.Hud.moneyDisplayDuration
 local HUD_CASH <const> = 3
 local HUD_MP_CASH <const> = 4
-local BASE_XP <const> = Config.Progression.baseXp
-local STEP_XP <const> = Config.Progression.stepXp
 
 ---@type string?
 local activeWallet
@@ -73,13 +72,7 @@ local function awaitRankBar()
     return HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT)
 end
 
---- Total XP needed to reach `level`.
----@param level integer
----@return integer
-local function levelFloor(level)
-    local n = level - 1
-    return n * BASE_XP + STEP_XP * n * (n - 1) // 2
-end
+local levelFloor = progression.levelFloor
 
 --- Queues one rank bar for `level`, filling from `fromXp` to `toXp` (total XP).
 --- Bars queued back to back play one after another.
@@ -124,11 +117,11 @@ local function showRankChange(previous, current)
 end
 
 ---@type ClientPayload.XpUpdated? last synced progression, nil until the first sync after joining
-local progression
+local synced
 
 lib.onClient(lib.CLIENT_EVENT.XP_UPDATED, function(payload)
-    local previous = progression
-    progression = payload
+    local previous = synced
+    synced = payload
     lib.cache.set('progression', payload)
 
     if previous and payload.xp ~= previous.xp then
@@ -142,9 +135,10 @@ lib.addKeybind({
     defaultKey = 'Z',
     onPressed = function()
         showMoney()
+        scoreboard.show(MONEY_DISPLAY_DURATION)
 
-        if progression and awaitRankBar() then
-            drawRankBar(progression.level, progression.xp, progression.xp, RANK_BAR_COLOUR)
+        if synced and awaitRankBar() then
+            drawRankBar(synced.level, synced.xp, synced.xp, RANK_BAR_COLOUR)
         end
     end,
 })

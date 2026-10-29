@@ -68,6 +68,11 @@ local events = {
 ---@field id string
 ---@field label string
 ---@field spawnPoints vector4[]? Defaults to the mode's `spawnPoints`.
+---@field hudColour integer? HUD colour id of the team's rows on the scoreboard card.
+
+---@class ScoreboardEntry
+---@field text string? shown next to the rank
+---@field colour integer? HUD colour id of the row
 
 ---@class GameModeData
 ---@field id string
@@ -87,6 +92,7 @@ local events = {
 ---@field friendlyFire boolean? Teammates can damage each other. Teammate kills never count as kills.
 ---@field scoreLimit integer? With `teams`, the first team to this many kills wins the game.
 ---@field events GameModeEvents?
+---@field scoreboard (fun(gameId: integer, player: integer): ScoreboardEntry?)? What a player's row shows, kills by default.
 ---@field economy string? Wallet id from `Economies` in server/config.lua. Modes without one have no money.
 ---@field group string? Stats and leaderboard group, defaults to the mode id. Related modes share one.
 ---@field rewards GameModeRewards?
@@ -177,6 +183,7 @@ local function register(data)
         economy = data.economy,
         group = data.group or id,
         rewards = data.rewards,
+        scoreboard = data.scoreboard,
         gameIds = {},
         queue = {},
         events = setmetatable(data.events or {}, {

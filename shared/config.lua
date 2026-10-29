@@ -63,17 +63,18 @@ return {
             zonedTimeScale = 0.5,
             hopVelocity = 8.0, -- m/s upwards, enough to clear a trail
         },
-        -- The eight Deadline colours, one per rider in join order. `outfit` is worn over the saved
-        -- appearance during the game, build it in `outfitmenu` (F8) and paste its dump here.
+        -- The eight Deadline colours, one per rider in join order. `hudColour` is the matching HUD
+        -- colour id for the scoreboard card. `outfit` is worn over the saved appearance during the
+        -- game, build it in `outfitmenu` (F8) and paste its dump here.
         colors = {
-            { label = 'Yellow', rgb = { 255, 220, 0 }, outfit = nil },
-            { label = 'Green', rgb = { 60, 255, 60 }, outfit = nil },
-            { label = 'Orange', rgb = { 255, 120, 0 }, outfit = nil },
-            { label = 'Purple', rgb = { 150, 60, 255 }, outfit = nil },
-            { label = 'Pink', rgb = { 255, 40, 200 }, outfit = nil },
-            { label = 'Red', rgb = { 255, 30, 30 }, outfit = nil },
-            { label = 'Blue', rgb = { 30, 110, 255 }, outfit = nil },
-            { label = 'White', rgb = { 240, 240, 255 }, outfit = nil },
+            { label = 'Yellow', rgb = { 255, 220, 0 }, hudColour = 12, outfit = nil },
+            { label = 'Green', rgb = { 60, 255, 60 }, hudColour = 18, outfit = nil },
+            { label = 'Orange', rgb = { 255, 120, 0 }, hudColour = 15, outfit = nil },
+            { label = 'Purple', rgb = { 150, 60, 255 }, hudColour = 21, outfit = nil },
+            { label = 'Pink', rgb = { 255, 40, 200 }, hudColour = 24, outfit = nil },
+            { label = 'Red', rgb = { 255, 30, 30 }, hudColour = 6, outfit = nil },
+            { label = 'Blue', rgb = { 30, 110, 255 }, hudColour = 9, outfit = nil },
+            { label = 'White', rgb = { 240, 240, 255 }, hudColour = 1, outfit = nil },
         },
     },
 
@@ -93,14 +94,14 @@ return {
         },
         -- One colour per player in join order, painted on their car.
         colors = {
-            { label = 'Yellow', rgb = { 255, 220, 0 } },
-            { label = 'Green', rgb = { 60, 255, 60 } },
-            { label = 'Orange', rgb = { 255, 120, 0 } },
-            { label = 'Purple', rgb = { 150, 60, 255 } },
-            { label = 'Pink', rgb = { 255, 40, 200 } },
-            { label = 'Red', rgb = { 255, 30, 30 } },
-            { label = 'Blue', rgb = { 30, 110, 255 } },
-            { label = 'White', rgb = { 240, 240, 255 } },
+            { label = 'Yellow', rgb = { 255, 220, 0 }, hudColour = 12 },
+            { label = 'Green', rgb = { 60, 255, 60 }, hudColour = 18 },
+            { label = 'Orange', rgb = { 255, 120, 0 }, hudColour = 15 },
+            { label = 'Purple', rgb = { 150, 60, 255 }, hudColour = 21 },
+            { label = 'Pink', rgb = { 255, 40, 200 }, hudColour = 24 },
+            { label = 'Red', rgb = { 255, 30, 30 }, hudColour = 6 },
+            { label = 'Blue', rgb = { 30, 110, 255 }, hudColour = 9 },
+            { label = 'White', rgb = { 240, 240, 255 }, hudColour = 1 },
         },
     },
 
@@ -129,8 +130,8 @@ return {
             maxSpeed = 40.0, -- m/s, boost stops adding speed above this
         },
         teams = {
-            a = { label = 'Blue', rgb = { 30, 110, 255 } },
-            b = { label = 'Orange', rgb = { 255, 120, 0 } },
+            a = { label = 'Blue', rgb = { 30, 110, 255 }, hudColour = 9 },
+            b = { label = 'Orange', rgb = { 255, 120, 0 }, hudColour = 15 },
         },
     },
 

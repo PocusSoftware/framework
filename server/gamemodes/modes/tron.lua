@@ -322,12 +322,16 @@ local function finish(gameId, winner)
     local tron = tronGames[gameId]
     tron.running = false
 
-    for _, player in ipairs(games.getPlayers(gameId) or {}) do
-        lib.emitClient(player, lib.CLIENT_EVENT.TRON_FINISHED, { winner = winner })
+    -- The winner first, everyone else shares the places by the lives they had left.
+    local scores = {}
+    for player, rider in pairs(tron.riders) do
+        scores[player] = player == winner and math.huge or rider.lives
     end
 
     games.endGame(gameId, {
         winners = winner and { winner } or nil,
+        draw = winner == nil,
+        positions = games.positionsFrom(scores),
         notify = function(player)
             if player == winner then
                 return { title = lib.locale('tron.won_title'), description = lib.locale('tron.won'), type = 'success' }
@@ -449,6 +453,11 @@ modes.register({
     group = 'tron',
     rewards = serverConfig.Rewards.tron,
     spawnPoints = startPositions(),
+    scoreboard = function(gameId, player)
+        local rider = tronGames[gameId]?.riders[player]
+        if rider == nil then return nil end
+        return { text = lib.locale('tron.hud_lives', rider.lives), colour = COLORS[rider.color].hudColour }
+    end,
     playerVehicle = { model = TRON.bike, type = 'bike' },
     events = {
         gameCreated = function(gameId)

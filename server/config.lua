@@ -43,6 +43,7 @@ return {
 
     Gamemodes = {
         lobbyCountdown = 30, -- seconds, for modes with `lobby`
+        resultDuration = 8, -- seconds the end screen plays before players leave the game
     },
 
     Doubles = {

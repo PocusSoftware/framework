@@ -1,0 +1,106 @@
+--- The end of match screen GTA Online plays after a job: winner or loser, the placement, the
+--- RP earned filling the rank bar and the cash earned, over the blurred game.
+
+local scaleform = require('client.ui.scaleform')
+local progression = require('shared.progression')
+local hud = require('client.nativehud')
+
+local WALL <const> = 'ending'
+local BACKGROUND_ALPHA <const> = 70
+local BACKGROUND_SHARD <const> = 1
+local FALLBACK_DURATION <const> = 6000
+local END_PADDING <const> = 700
+
+local showing = false
+
+---@param movies integer[]
+---@param method string
+---@param ... any
+local function callAll(movies, method, ...)
+    for i = 1, #movies do
+        scaleform.call(movies[i], method, WALL, ...)
+    end
+end
+
+---@param movies integer[]
+---@param payload ClientPayload.GameResult
+local function fillWall(movies, payload)
+    local outcome = payload.outcome
+
+    if payload.position then
+        callAll(movies, 'ADD_POSITION_TO_WALL', payload.position)
+    end
+
+    if outcome == 'draw' then
+        callAll(movies, 'ADD_MISSION_RESULT_TO_WALL', payload.label, lib.locale('ui.draw'), '', true, true, true, 100, hud.HUD_COLOURS.white)
+    else
+        callAll(movies, 'ADD_WINNER_TO_WALL', outcome == 'won' and 'CELEB_WINNER' or 'CELEB_LOSER', GetPlayerName(lib.cache.playerId), '', 0, false, '', false)
+    end
+
+    local current = lib.cache.progression
+    if current and payload.xp > 0 then
+        -- The rewards are already in, the bar fills from where the player was before the match.
+        local startXp = math.max(current.xp - payload.xp, 0)
+        local level = progression.levelOf(startXp)
+        callAll(movies, 'ADD_REP_POINTS_AND_RANK_BAR_TO_WALL', payload.xp, math.floor(startXp),
+            progression.levelFloor(level), progression.levelFloor(level + 1), level, level + 1, tostring(level), tostring(level + 1))
+    end
+
+    if payload.money > 0 then
+        callAll(movies, 'ADD_CASH_TO_WALL', payload.money, 0)
+    end
+
+    callAll(movies, 'ADD_BACKGROUND_TO_WALL', BACKGROUND_ALPHA, BACKGROUND_SHARD)
+end
+
+---@param payload ClientPayload.GameResult
+local function show(payload)
+    if showing then return end
+    showing = true
+
+    local won = payload.outcome == 'won'
+    local effect = won and 'MP_Celeb_Win' or 'MP_Celeb_Lose'
+    AnimpostfxPlay(effect, 0, true)
+
+    local main = scaleform.request('MP_CELEBRATION')
+    local background = scaleform.request('MP_CELEBRATION_BG')
+    local foreground = scaleform.request('MP_CELEBRATION_FG')
+    if not (main and background and foreground) then
+        AnimpostfxStop(effect)
+        showing = false
+        return
+    end
+
+    local movies = { main, background, foreground }
+    scaleform.call(main, 'CREATE_STAT_WALL', WALL, 'HUD_COLOUR_BLUE')
+    scaleform.call(foreground, 'CREATE_STAT_WALL', WALL, 'HUD_COLOUR_RED')
+    scaleform.call(background, 'CREATE_STAT_WALL', WALL, 'HUD_COLOUR_BLACK')
+    fillWall(movies, payload)
+
+    local duration = scaleform.callForInt(main, 'GET_TOTAL_WALL_DURATION', WALL) or FALLBACK_DURATION
+    callAll(movies, 'SHOW_STAT_WALL')
+
+    local endsAt = GetGameTimer() + duration + END_PADDING
+    while GetGameTimer() < endsAt do
+        DisableAllControlActions(0)
+        HideHudAndRadarThisFrame()
+        DrawScaleformMovieFullscreenMasked(background, foreground, 255, 255, 255, 255)
+        DrawScaleformMovieFullscreen(main, 255, 255, 255, 255, 0)
+        Wait(0)
+    end
+
+    callAll(movies, 'CLEANUP')
+    for i = 1, #movies do
+        SetScaleformMovieAsNoLongerNeeded(movies[i])
+    end
+
+    AnimpostfxStop(effect)
+    AnimpostfxPlay(won and 'MP_Celeb_Win_Out' or 'MP_Celeb_Lose_Out', 0, false)
+    showing = false
+end
+
+lib.onClient(lib.CLIENT_EVENT.GAME_RESULT, function(payload)
+    CreateThread(function()
+        show(payload)
+    end)
+end)

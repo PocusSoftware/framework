@@ -55,6 +55,18 @@ return {
             name = 'pocus_framework:client:gameRoleRevealed',
             payload = { player = 'integer', role = 'string' },
         },
+        GAME_RESULT = {
+            name = 'pocus_framework:client:gameResult',
+            payload = { outcome = 'string', label = 'string', xp = 'integer', money = 'integer', position = 'integer?' },
+        },
+        GAME_LOBBY = {
+            name = 'pocus_framework:client:gameLobby',
+            payload = { label = 'string?', timeLeft = 'number?' },
+        },
+        GAME_ROUND = {
+            name = 'pocus_framework:client:gameRound',
+            payload = { round = 'integer', rounds = 'integer' },
+        },
         TRON_STATE = {
             name = 'pocus_framework:client:tronState',
             payload = { running = 'boolean?', riders = 'table?', lives = 'table?', ready = 'table?', pickups = 'table?', zoneElapsed = 'number?', timeLeft = 'number?' },
@@ -62,10 +74,6 @@ return {
         TRON_CRASHED = {
             name = 'pocus_framework:client:tronCrashed',
             payload = {},
-        },
-        TRON_FINISHED = {
-            name = 'pocus_framework:client:tronFinished',
-            payload = { winner = 'integer?' },
         },
         TRON_POWERUP = {
             name = 'pocus_framework:client:tronPowerup',
@@ -79,10 +87,6 @@ return {
             name = 'pocus_framework:client:sumoRoundEnded',
             payload = { winner = 'integer?' },
         },
-        SUMO_FINISHED = {
-            name = 'pocus_framework:client:sumoFinished',
-            payload = { winners = 'table' },
-        },
         ROCKET_STATE = {
             name = 'pocus_framework:client:rocketState',
             payload = { running = 'boolean?', overtime = 'boolean?', timeLeft = 'number?', ball = 'integer?', scores = 'table?' },
@@ -94,10 +98,6 @@ return {
         ROCKET_OVERTIME = {
             name = 'pocus_framework:client:rocketOvertime',
             payload = {},
-        },
-        ROCKET_FINISHED = {
-            name = 'pocus_framework:client:rocketFinished',
-            payload = { team = 'string?' },
         },
         XP_UPDATED = {
             name = 'pocus_framework:client:xpUpdated',
@@ -163,6 +163,11 @@ return {
             name = 'pocus_framework:server:GetMyCrew',
             args = {},
             returns = '{ name: string, public: boolean, members: integer[] }?',
+        },
+        GET_SCOREBOARD = {
+            name = 'pocus_framework:server:getScoreboard',
+            args = {},
+            returns = '{ title: string, rows: ScoreboardRow[] }',
         },
         GET_APPEARANCE = {
             name = 'pocus_framework:server:getAppearance',
