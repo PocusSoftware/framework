@@ -22,7 +22,19 @@ return {
         },
         PROPHUNT_PROP_PICKED = {
             name = 'pocus_framework:server:prophuntPropPicked',
-            payload = { index = 'integer' },
+            payload = { index = 'integer', variation = 'integer' },
+        },
+        PROPHUNT_PLACED = {
+            name = 'pocus_framework:server:prophuntPlaced',
+            payload = { placed = 'boolean', heading = 'number' },
+        },
+        PROPHUNT_SHOT = {
+            name = 'pocus_framework:server:prophuntShot',
+            payload = { target = 'integer' },
+        },
+        PROPHUNT_TAUNT = {
+            name = 'pocus_framework:server:prophuntTaunt',
+            payload = {},
         },
         GAMEMODE_PICKED = {
             name = 'pocus_framework:server:gamemodePicked',
@@ -61,7 +73,7 @@ return {
         },
         GAME_STATE = {
             name = 'pocus_framework:client:gameState',
-            payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?', group = 'string?', headshotOnly = 'boolean?', friendlyFire = 'boolean?' },
+            payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?', group = 'string?', noWeaponDamage = 'boolean?', friendlyFire = 'boolean?' },
         },
         LOADOUT_SET = {
             name = 'pocus_framework:client:loadoutSet',
@@ -130,6 +142,10 @@ return {
         PROPHUNT_STATE = {
             name = 'pocus_framework:client:prophuntState',
             payload = { running = 'boolean?', hiding = 'boolean?', round = 'integer?', rounds = 'integer?', hideLeft = 'number?', timeLeft = 'number?', sides = 'table?', props = 'table?', found = 'table?', wins = 'table?' },
+        },
+        PROPHUNT_TAUNTED = {
+            name = 'pocus_framework:client:prophuntTaunted',
+            payload = { player = 'integer', sound = 'integer' },
         },
         XP_UPDATED = {
             name = 'pocus_framework:client:xpUpdated',

@@ -4,19 +4,26 @@ local sounds = require('client.ui.sounds')
 
 local PROPHUNT <const> = Config.Prophunt
 local MODELS <const> = PROPHUNT.models
+local VARIATIONS <const> = PROPHUNT.variations
+local TAUNTS <const> = PROPHUNT.taunts
 local IDLE_WAIT <const> = 500
-local CONTROL_TIMEOUT <const> = 3000
+local SYNC_INTERVAL <const> = 100
 local SHARD_DURATION <const> = 4000
+local PED_FEET <const> = 1.0 -- metres from a standing ped's origin down to its feet
+local SHOT_DISTANCE <const> = 150.0
 local SHAPE_TEST_OBJECTS <const> = 16
+local SHAPE_TEST_SHOT <const> = 1 | 2 | 8 | 16 -- world, vehicles, peds, objects
 local MARKER_ARROW <const> = 2
 local INPUT_ATTACK <const> = 24
 local INPUT_CONTEXT <const> = 38
+local INPUT_DETONATE <const> = 47
 local INPUT_MELEE_ATTACK_LIGHT <const> = 140
 local INPUT_MELEE_ATTACK_HEAVY <const> = 141
 local INPUT_MELEE_ATTACK_ALTERNATE <const> = 142
+local INPUT_CELLPHONE_UP <const> = 172
+local INPUT_CELLPHONE_DOWN <const> = 173
 local INPUT_CELLPHONE_LEFT <const> = 174
 local INPUT_CELLPHONE_RIGHT <const> = 175
-local INPUT_DETONATE <const> = 47
 local INPUT_CURSOR_SCROLL_UP <const> = 241
 local INPUT_CURSOR_SCROLL_DOWN <const> = 242
 local LOOK_CHECK <const> = 250
@@ -30,10 +37,24 @@ for i = 1, #MODELS do
     modelIndex[joaat(MODELS[i])] = i
 end
 
+---@class ProphuntDisguiseState
+---@field model integer index into `Prophunt.models`
+---@field variation integer
+---@field placed boolean
+---@field heading number
+
+---@class ProphuntObject
+---@field entity integer local object, every client builds its own
+---@field model integer
+---@field variation integer
+---@field ped integer the ped it hangs on, or stands where while placed
+---@field placed boolean
+---@field heading number
+
 ---@type table<integer, string>? server id -> side, nil outside of prop hunt
 local sides
----@type table<integer, integer> server id -> disguise net id
-local props = {}
+---@type table<integer, ProphuntDisguiseState> server id -> disguise of a hidden prop
+local disguises = {}
 ---@type table<integer, boolean>
 local found = {}
 ---@type table<integer, integer>
@@ -45,11 +66,13 @@ local rounds = 0
 local hideEndsAt
 ---@type number? game timer when the round runs out
 local endsAt
----@type integer? net id of the disguise attached, or being attached, to the own ped
-local attachedNetId
----@type integer? the ped it was attached to, every spawn makes a new one
-local attachedPed
 local frozen = false
+---@type table<integer, ProphuntObject> server id -> the disguise built on this client
+local objects = {}
+---@type table<integer, integer> object entity -> server id of its prop
+local objectOwners = {}
+local nextSync = 0
+
 ---@class ProphuntBar
 ---@field title string
 ---@field value string
@@ -63,37 +86,13 @@ local nextOutsideCheck = 0
 local propButtons
 ---@type InstructionalButton[]?
 local placedButtons
----@type integer? disguise object attached to the own ped
-local disguiseObject
---- Placed: the disguise stands frozen on the ground like a world object and carries the
---- hidden ped. Moving: the ped carries the disguise, so it moves as smoothly as a player.
+--- The own ped stands frozen as a placed prop.
 local placed = false
----@type number? world heading the disguise faces once placed, taken from a copied object
+---@type number? world heading the next placing faces, taken from a copied object
 local placedHeading
----@type { index: integer, heading: number }? copyable object in front of the camera
+---@type { index: integer, variation: integer, heading: number }? copyable object ahead
 local lookedAt
 local nextLookCheck = 0
-
-local releasePed
-local drawBlindHint
-
-local function reset()
-    releasePed()
-    sides, props, found, wins, hiding, round, rounds, hideEndsAt, endsAt = nil, {}, {}, {}, false, 0, 0, nil, nil
-    bars, outsideProps = {}, {}
-    attachedNetId, attachedPed, disguiseObject, placed, placedHeading, lookedAt = nil, nil, nil, false, nil, nil
-    if frozen then
-        FreezeEntityPosition(lib.cache.ped, false)
-        frozen = false
-    end
-end
-
-local pinDisguise
-
----@return string?
-local function mySide()
-    return sides and sides[lib.cache.serverId]
-end
 
 ---@param serverId integer
 ---@return string
@@ -101,156 +100,220 @@ local function playerName(serverId)
     return GetPlayerName(GetPlayerFromServerId(serverId))
 end
 
---- Pins the disguise under the ped with its bottom on the ground, turned by `rotation`
---- degrees from the ped's heading.
----@param object integer
----@param ped integer
----@param rotation number
-function pinDisguise(object, ped, rotation)
-    local min = GetModelDimensions(GetEntityModel(object))
-    local height = GetEntityHeightAboveGround(ped)
-    AttachEntityToEntity(object, ped, 0, 0.0, 0.0, -height - min.z, 0.0, 0.0, rotation, false, false, true, false, 2, true)
+---@return string?
+local function mySide()
+    return sides and sides[lib.cache.serverId]
 end
 
---- Takes control of the disguise object the server made and pins it under the own ped.
----@param netId integer
-local function attachDisguise(netId)
-    attachedNetId = netId
-    local timeout = GetGameTimer() + CONTROL_TIMEOUT
+---@param serverId integer
+local function removeObject(serverId)
+    local object = objects[serverId]
+    if object == nil then return end
 
-    while not NetworkDoesEntityExistWithNetworkId(netId) and GetGameTimer() < timeout do
-        Wait(50)
+    objects[serverId] = nil
+    objectOwners[object.entity] = nil
+    if DoesEntityExist(object.entity) then
+        DeleteEntity(object.entity)
     end
-    if attachedNetId ~= netId then
-        return
-    end
-    if not NetworkDoesEntityExistWithNetworkId(netId) then
-        attachedNetId = nil
-        return
-    end
-
-    local object = NetToObj(netId)
-    while not NetworkHasControlOfEntity(object) and GetGameTimer() < timeout do
-        NetworkRequestControlOfEntity(object)
-        Wait(50)
-    end
-    if attachedNetId ~= netId then
-        return
-    end
-    if not NetworkHasControlOfEntity(object) then
-        print(('prophunt: no control of disguise %s'):format(netId))
-        attachedNetId = nil
-        return
-    end
-
-    local ped = lib.cache.ped
-    disguiseObject, placed = object, false
-    pinDisguise(object, ped, 0.0)
-    SetEntityNoCollisionEntity(object, ped, false)
-    attachedPed = ped
 end
 
---- The copyable object in front of the camera: close, and its model is in the list.
----@return { index: integer, heading: number }?
-local function findLookedAt()
-    local from = GetFinalRenderedCamCoord()
-    local rotation = GetGameplayCamRot(2)
-    local pitch, yaw = math.rad(rotation.x), math.rad(rotation.z)
-    local direction = vec3(-math.sin(yaw) * math.cos(pitch), math.cos(yaw) * math.cos(pitch), math.sin(pitch))
-    local to = from + direction * (PROPHUNT.pickDistance + 6.0)
-
-    local handle = StartExpensiveSynchronousShapeTestLosProbe(from.x, from.y, from.z, to.x, to.y, to.z, SHAPE_TEST_OBJECTS, lib.cache.ped, 4)
-    local _, hit, coords, _, entity = GetShapeTestResult(handle)
-    if not hit or entity == 0 or entity == disguiseObject or #(coords - GetEntityCoords(lib.cache.ped)) > PROPHUNT.pickDistance then
-        return nil
-    end
-
-    local index = modelIndex[GetEntityModel(entity)]
-    return index and { index = index, heading = GetEntityHeading(entity) } or nil
-end
-
----@return integer? index of the own disguise's model
-local function currentModel()
-    local netId = props[lib.cache.serverId]
-    if netId == nil or not NetworkDoesEntityExistWithNetworkId(netId) then
-        return nil
-    end
-    return modelIndex[GetEntityModel(NetToObj(netId))]
-end
-
----@param ped integer
----@return boolean
-local function isOutside(ped)
-    return #(GetEntityCoords(ped).xy - PROPHUNT.center.xy) > PROPHUNT.radius
-end
-
---- Takes the ped off a placed disguise, e.g. before a spawn moves it or once the disguise
---- is gone.
-function releasePed()
+--- Lets the own ped go when it stood as a placed prop.
+local function unfreezeOwn()
     if not placed then return end
     placed = false
 
     local ped = lib.cache.ped
-    DetachEntity(ped, true, false)
+    FreezeEntityPosition(ped, false)
     SetEntityCollision(ped, true, true)
 end
 
----@param object integer
----@return boolean
-local function hasControl(object)
-    if NetworkHasControlOfEntity(object) then return true end
-    NetworkRequestControlOfEntity(object)
-    return false
+local function reset()
+    unfreezeOwn()
+    for serverId in pairs(objects) do
+        removeObject(serverId)
+    end
+    sides, disguises, found, wins, hiding, round, rounds, hideEndsAt, endsAt = nil, {}, {}, {}, false, 0, 0, nil, nil
+    bars, outsideProps, placedHeading, lookedAt = {}, {}, nil, nil
+    if frozen then
+        FreezeEntityPosition(lib.cache.ped, false)
+        frozen = false
+    end
 end
 
---- Places the disguise: it leaves the ped, stands frozen on the ground facing `placedHeading`,
---- and the ped hangs on it at walking height so the camera stays where it was.
----@param ped integer
----@param object integer
-local function place(ped, object)
-    placed = true
-    placedHeading = placedHeading or GetGameplayCamRot(2).z
+--- Hangs the disguise under the ped, or stands it on the ground where the ped is.
+---@param object ProphuntObject
+local function layout(object)
+    local entity, ped = object.entity, object.ped
+    local min = GetModelDimensions(GetEntityModel(entity))
 
-    DetachEntity(object, true, true)
-    SetEntityHeading(object, placedHeading)
-    PlaceObjectOnGroundProperly(object)
-    FreezeEntityPosition(object, true)
-
-    local min = GetModelDimensions(GetEntityModel(object))
-    SetEntityCollision(ped, false, false)
-    AttachEntityToEntity(ped, object, 0, 0.0, 0.0, min.z + 1.0, 0.0, 0.0, 0.0, false, false, false, true, 2, true)
-end
-
---- Walks on: the ped stands where the disguise is and carries it again.
----@param ped integer
----@param object integer
-local function pickUp(ped, object)
-    releasePed()
-
-    local min = GetModelDimensions(GetEntityModel(object))
-    local base = GetOffsetFromEntityInWorldCoords(object, 0.0, 0.0, min.z)
-    SetEntityCoordsNoOffset(ped, base.x, base.y, base.z + 1.0, false, false, false)
-    SetEntityHeading(ped, GetEntityHeading(object))
-
-    FreezeEntityPosition(object, false)
-    pinDisguise(object, ped, 0.0)
-    SetEntityNoCollisionEntity(object, ped, false)
-end
-
---- While placed, the mouse wheel turns the disguise on the spot.
----@param object integer
-local function rotatePlaced(object)
-    local step = IsControlJustPressed(0, INPUT_CURSOR_SCROLL_UP) and ROTATE_STEP or IsControlJustPressed(0, INPUT_CURSOR_SCROLL_DOWN) and -ROTATE_STEP or 0.0
-    if step == 0.0 or not hasControl(object) then
+    if not object.placed then
+        FreezeEntityPosition(entity, false)
+        AttachEntityToEntity(entity, ped, 0, 0.0, 0.0, -PED_FEET - min.z, 0.0, 0.0, 0.0, false, false, true, false, 2, true)
         return
     end
 
-    placedHeading = ((placedHeading or GetEntityHeading(object)) + step) % 360.0
-    SetEntityHeading(object, placedHeading)
-    PlaceObjectOnGroundProperly(object)
+    DetachEntity(entity, false, false)
+    local feet = GetEntityCoords(ped) - vec3(0.0, 0.0, PED_FEET)
+    SetEntityCoordsNoOffset(entity, feet.x, feet.y, feet.z - min.z, false, false, false)
+    SetEntityHeading(entity, object.heading)
+    PlaceObjectOnGroundProperly(entity)
+    FreezeEntityPosition(entity, true)
 end
 
---- A hidden prop: no ped to see, no attacks, picks and copies disguises.
+--- Builds, changes or moves this client's copy of one prop's disguise.
+---@param serverId integer
+---@param state ProphuntDisguiseState
+local function syncObject(serverId, state)
+    local player = GetPlayerFromServerId(serverId)
+    local ped = player ~= -1 and GetPlayerPed(player) or 0
+    if ped == 0 then
+        removeObject(serverId)
+        return
+    end
+
+    local object = objects[serverId] --[[@as ProphuntObject?]]
+    if object and (object.model ~= state.model or not DoesEntityExist(object.entity)) then
+        removeObject(serverId)
+        object = nil
+    end
+
+    if object == nil then
+        local name = MODELS[state.model]
+        local model = joaat(name) & 0xFFFFFFFF
+        if not IsModelInCdimage(model) then
+            print(('prophunt: disguise model %s does not exist'):format(name))
+            return
+        end
+        if not HasModelLoaded(model) then
+            RequestModel(model)
+            return -- built on a later sync, once it loaded
+        end
+
+        local position = GetEntityCoords(ped)
+        local entity = CreateObjectNoOffset(model, position.x, position.y, position.z, false, false, false)
+        SetModelAsNoLongerNeeded(model)
+        object = { entity = entity, model = state.model, variation = -1, ped = 0, placed = false, heading = 0.0 }
+        objects[serverId] = object
+        objectOwners[entity] = serverId
+    end
+
+    if object.variation ~= state.variation then
+        object.variation = state.variation
+        SetObjectTextureVariation(object.entity, state.variation)
+    end
+
+    if object.ped ~= ped or object.placed ~= state.placed or object.heading ~= state.heading then
+        object.ped, object.placed, object.heading = ped, state.placed, state.heading
+        SetEntityNoCollisionEntity(object.entity, ped, false)
+        layout(object)
+    end
+end
+
+--- Every hidden prop's disguise on this client, the found and gone ones removed.
+local function syncObjects()
+    for serverId in pairs(objects) do
+        if disguises[serverId] == nil or found[serverId] then
+            removeObject(serverId)
+        end
+    end
+    for serverId, state in pairs(disguises) do
+        if not found[serverId] then
+            syncObject(serverId, state)
+        end
+    end
+end
+
+---@return vector3 from, vector3 direction of the gameplay camera
+local function cameraRay()
+    local rotation = GetGameplayCamRot(2)
+    local pitch, yaw = math.rad(rotation.x), math.rad(rotation.z)
+    return GetFinalRenderedCamCoord(), vec3(-math.sin(yaw) * math.cos(pitch), math.cos(yaw) * math.cos(pitch), math.sin(pitch))
+end
+
+---@param distance number
+---@param flags integer
+---@return boolean hit, vector3 coords, integer entity
+local function castCameraRay(distance, flags)
+    local from, direction = cameraRay()
+    local to = from + direction * distance
+    local handle = StartExpensiveSynchronousShapeTestLosProbe(from.x, from.y, from.z, to.x, to.y, to.z, flags, lib.cache.ped, 4)
+    local _, hit, coords, _, entity = GetShapeTestResult(handle)
+    return hit == true or hit == 1, coords, entity
+end
+
+--- The copyable world object in front of the camera: close, its model in the list, not a
+--- disguise.
+---@return { index: integer, variation: integer, heading: number }?
+local function findLookedAt()
+    local hit, coords, entity = castCameraRay(PROPHUNT.pickDistance + 6.0, SHAPE_TEST_OBJECTS)
+    if not hit or entity == 0 or objectOwners[entity] or #(coords - GetEntityCoords(lib.cache.ped)) > PROPHUNT.pickDistance then
+        return nil
+    end
+
+    local index = modelIndex[GetEntityModel(entity)]
+    if index == nil then return nil end
+    return { index = index, variation = GetObjectTextureVariation(entity), heading = GetEntityHeading(entity) }
+end
+
+---@param position vector3
+---@return boolean
+local function isOutside(position)
+    return #(position.xy - PROPHUNT.center.xy) > PROPHUNT.radius
+end
+
+---@param index integer
+---@param variation integer
+local function pick(index, variation)
+    lib.emitServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, { index = index, variation = variation })
+end
+
+--- Stands the own prop still as a placed object, turned to `heading`, or lets it walk on.
+--- The state is set here at once, the server sends it on to everyone else.
+---@param place boolean
+---@param heading number
+local function setPlaced(place, heading)
+    local own = disguises[lib.cache.serverId]
+    if own == nil then return end
+
+    local ped = lib.cache.ped
+    own.placed, own.heading = place, heading
+    lib.emitServer(lib.SERVER_EVENT.PROPHUNT_PLACED, { placed = place, heading = heading })
+
+    if place then
+        placed = true
+        FreezeEntityPosition(ped, true)
+        SetEntityCollision(ped, false, false)
+    else
+        unfreezeOwn()
+        -- Walking on, the carried disguise keeps facing the way it stood.
+        SetEntityHeading(ped, heading)
+    end
+    syncObject(lib.cache.serverId, own)
+end
+
+--- While placed: the mouse wheel turns the disguise, G walks on.
+---@param own ProphuntDisguiseState
+local function controlPlaced(own)
+    if IsControlJustPressed(0, INPUT_DETONATE) then
+        sounds.play('select')
+        setPlaced(false, own.heading)
+        return
+    end
+
+    local step = IsControlJustPressed(0, INPUT_CURSOR_SCROLL_UP) and ROTATE_STEP or IsControlJustPressed(0, INPUT_CURSOR_SCROLL_DOWN) and -ROTATE_STEP or 0.0
+    if step ~= 0.0 then
+        setPlaced(true, (own.heading + step) % 360.0)
+    end
+
+    placedButtons = placedButtons or {
+        { control = INPUT_DETONATE, label = lib.locale('prophunt.button_move') },
+        { control = INPUT_CURSOR_SCROLL_UP, label = lib.locale('prophunt.button_rotate') },
+        { control = INPUT_CONTEXT, label = lib.locale('prophunt.button_taunt') },
+    }
+    hud.instructional(placedButtons)
+end
+
+--- A hidden prop: no ped to see, no attacks. Picks, copies, places and taunts.
 local function controlProp()
     local ped = lib.cache.ped
     if IsEntityVisible(ped) then
@@ -262,31 +325,18 @@ local function controlProp()
     DisableControlAction(0, INPUT_MELEE_ATTACK_HEAVY, true)
     DisableControlAction(0, INPUT_MELEE_ATTACK_ALTERNATE, true)
 
-    local netId = props[lib.cache.serverId]
-    if netId and (netId ~= attachedNetId or attachedPed ~= nil and attachedPed ~= ped) then
-        attachedPed = nil
-        releasePed()
-        CreateThread(function() attachDisguise(netId) end)
+    local own = disguises[lib.cache.serverId]
+    if own == nil then return end
+
+    if isOutside(GetEntityCoords(ped)) then
+        hud.helpText(lib.locale('prophunt.outside'))
     end
 
-    local object = disguiseObject
-    if object and not DoesEntityExist(object) then
-        object = nil
-    end
-
-    -- Both moves need the disguise, the other client may have taken it over meanwhile.
-    if IsControlJustPressed(0, INPUT_DETONATE) and object and hasControl(object) then
-        sounds.play('select')
-        if placed then pickUp(ped, object) else place(ped, object) end
-    end
-
-    if placed and object then
-        rotatePlaced(object)
-        placedButtons = placedButtons or {
-            { control = INPUT_DETONATE, label = lib.locale('prophunt.button_move') },
-            { control = INPUT_CURSOR_SCROLL_UP, label = lib.locale('prophunt.button_rotate') },
-        }
-        hud.instructional(placedButtons)
+    if placed then
+        if IsControlJustPressed(0, INPUT_CONTEXT) then
+            lib.emitServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, {})
+        end
+        controlPlaced(own)
         return
     end
 
@@ -295,53 +345,64 @@ local function controlProp()
         nextLookCheck = now + LOOK_CHECK
         lookedAt = findLookedAt()
     end
+
+    -- E copies the object ahead, with nothing to copy it taunts.
     if lookedAt then
         hud.helpText(lib.locale('prophunt.copy_hint'))
-        if IsControlJustPressed(0, INPUT_CONTEXT) then
+    end
+    if IsControlJustPressed(0, INPUT_CONTEXT) then
+        if lookedAt then
             sounds.play('select')
-            -- Placed later, the disguise faces the same way as the object it copies.
             placedHeading = lookedAt.heading
-            if lookedAt.index ~= currentModel() then
-                lib.emitServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, { index = lookedAt.index })
-            end
+            pick(lookedAt.index, lookedAt.variation)
+        else
+            lib.emitServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, {})
         end
     end
 
-    local step = IsControlJustPressed(0, INPUT_CELLPHONE_RIGHT) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_LEFT) and -1 or 0
-    if step ~= 0 then
-        sounds.play('navLeftRight')
-        local index = currentModel() or 1
-        placedHeading = nil
-        lib.emitServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, { index = (index - 1 + step) % #MODELS + 1 })
+    if IsControlJustPressed(0, INPUT_DETONATE) then
+        sounds.play('select')
+        setPlaced(true, placedHeading or GetGameplayCamRot(2).z)
     end
 
-    if isOutside(ped) then
-        hud.helpText(lib.locale('prophunt.outside'))
+    local modelStep = IsControlJustPressed(0, INPUT_CELLPHONE_RIGHT) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_LEFT) and -1 or 0
+    if modelStep ~= 0 then
+        sounds.play('navLeftRight')
+        placedHeading = nil
+        pick((own.model - 1 + modelStep) % #MODELS + 1, 0)
+    end
+
+    local variationStep = IsControlJustPressed(0, INPUT_CELLPHONE_UP) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_DOWN) and -1 or 0
+    if variationStep ~= 0 then
+        sounds.play('navUpDown')
+        pick(own.model, (own.variation + variationStep) % VARIATIONS)
     end
 
     propButtons = propButtons or {
         { control = INPUT_DETONATE, label = lib.locale('prophunt.button_place') },
+        { control = INPUT_CONTEXT, label = lib.locale('prophunt.button_taunt') },
+        { control = INPUT_CELLPHONE_UP, label = lib.locale('prophunt.button_variation') },
         { control = INPUT_CELLPHONE_LEFT, label = lib.locale('prophunt.button_previous') },
         { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('prophunt.button_next') },
     }
     hud.instructional(propButtons)
 end
 
---- Whether the entity is a hidden prop, their disguise or their ped.
+--- The hidden prop a shot hit, by their disguise or their ped.
 ---@param entity integer
----@return boolean
-local function isPropEntity(entity)
-    for serverId, netId in pairs(props) do
-        if not found[serverId] then
-            if NetworkDoesEntityExistWithNetworkId(netId) and NetToObj(netId) == entity then
-                return true
-            end
-            if GetPlayerPed(GetPlayerFromServerId(serverId)) == entity then
-                return true
-            end
+---@return integer? serverId
+local function propHit(entity)
+    if entity == 0 then return nil end
+
+    local owner = objectOwners[entity]
+    if owner then return owner end
+
+    for serverId in pairs(disguises) do
+        if not found[serverId] and GetPlayerPed(GetPlayerFromServerId(serverId)) == entity then
+            return serverId
         end
     end
-    return false
+    return nil
 end
 
 --- Points out props that left the area with an arrow above them. Who is outside is only
@@ -351,28 +412,26 @@ local function markOutsideProps()
     if now >= nextOutsideCheck then
         nextOutsideCheck = now + OUTSIDE_CHECK
         outsideProps = {}
-        for serverId, netId in pairs(props) do
-            if not found[serverId] and NetworkDoesEntityExistWithNetworkId(netId) then
-                local object = NetToObj(netId)
-                if isOutside(object) then
-                    outsideProps[#outsideProps + 1] = object
-                end
+        for _, object in pairs(objects) do
+            if DoesEntityExist(object.entity) and isOutside(GetEntityCoords(object.entity)) then
+                outsideProps[#outsideProps + 1] = object.entity
             end
         end
     end
 
     for i = 1, #outsideProps do
-        local object = outsideProps[i]
-        if DoesEntityExist(object) then
-            local position = GetEntityCoords(object)
+        local entity = outsideProps[i]
+        if DoesEntityExist(entity) then
+            local position = GetEntityCoords(entity)
             ---@diagnostic disable-next-line: param-type-mismatch
             DrawMarker(MARKER_ARROW, position.x, position.y, position.z + 2.0, 0.0, 0.0, 0.0, 180.0, 0.0, 0.0, 1.0, 1.0, 1.0, OUTSIDE_RGB[1], OUTSIDE_RGB[2], OUTSIDE_RGB[3], 200, true, true, 2, false, nil, nil, false)
         end
     end
 end
 
---- Hunters wait blind and frozen while the props hide, then every shot that hits no prop
---- costs them health.
+--- Hunters wait blind and frozen while the props hide. Then their weapons deal no damage of
+--- their own: a shot along the crosshair that hits a disguise is reported, any other costs
+--- them health.
 local function controlHunter()
     local ped = lib.cache.ped
     -- Every spawn unfreezes the ped, so it is frozen again each frame.
@@ -392,8 +451,11 @@ local function controlHunter()
     markOutsideProps()
 
     if round > 0 and IsPedShooting(ped) then
-        local aiming, entity = GetEntityPlayerIsFreeAimingAt(lib.cache.playerId)
-        if not aiming or not isPropEntity(entity) then
+        local _, _, entity = castCameraRay(SHOT_DISTANCE, SHAPE_TEST_SHOT)
+        local target = propHit(entity)
+        if target then
+            lib.emitServer(lib.SERVER_EVENT.PROPHUNT_SHOT, { target = target })
+        else
             ApplyDamageToPed(ped, PROPHUNT.missDamage, false)
         end
     end
@@ -421,7 +483,7 @@ local function drawCentredText(text, y, scale)
 end
 
 --- Says on the black screen why it is black and how long it stays.
-function drawBlindHint()
+local function drawBlindHint()
     drawCentredText(lib.locale('prophunt.blind_title'), 0.4, 0.9)
     drawCentredText(lib.locale('prophunt.blind'), 0.47, 0.45)
     if hideEndsAt then
@@ -466,9 +528,17 @@ local function drawHud()
     end
 end
 
--- A spawn can not move a ped hanging on its disguise.
+-- A new ped carries the disguise again, a placed one walks on.
 lib.onCache('spawned', function(spawned)
-    if not spawned then releasePed() end
+    if not spawned then
+        placed = false
+        return
+    end
+
+    local own = disguises[lib.cache.serverId]
+    if own and own.placed then
+        setPlaced(false, own.heading)
+    end
 end)
 
 lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
@@ -477,11 +547,11 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
         return
     end
 
-    local newSides, newProps, newFound, newWins = {}, {}, {}, {}
+    local newSides, newDisguises, newFound, newWins = {}, {}, {}, {}
     for key, side in pairs(payload.sides) do
         local id = tonumber(key) --[[@as integer]]
         newSides[id] = side
-        newProps[id] = payload.props[key]
+        newDisguises[id] = payload.props[key]
         newFound[id] = payload.found[key] == true
         newWins[id] = payload.wins[key] or 0
     end
@@ -491,22 +561,28 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     local released = hiding and not payload.hiding and not roundStarted
     local justFound = not found[me] and newFound[me]
 
-    sides, props, found, wins = newSides, newProps, newFound, newWins
+    -- The own placing is set at once, a state sent before it arrived must not undo it.
+    local own, ownNew = disguises[me], newDisguises[me]
+    if own and ownNew and own.model == ownNew.model and own.variation == ownNew.variation then
+        ownNew.placed, ownNew.heading = own.placed, own.heading
+    end
+
+    sides, disguises, found, wins = newSides, newDisguises, newFound, newWins
     hiding, round, rounds = payload.hiding == true, payload.round or 0, payload.rounds or 0
     hideEndsAt = payload.hideLeft and GetGameTimer() + payload.hideLeft or nil
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
-    if props[me] ~= attachedNetId then
-        releasePed()
-    end
-    if props[me] == nil then
-        attachedNetId, attachedPed, disguiseObject = nil, nil, nil
+
+    if not disguises[me]?.placed then
+        unfreezeOwn()
     end
     bars = buildBars()
     nextOutsideCheck = 0
+    syncObjects()
 
     local colours = hud.HUD_COLOURS
     if roundStarted then
         sounds.play('roundStart')
+        placedHeading = nil
         local hunting = sides[me] == 'hunters'
         hud.midsized(lib.locale('ui.round', round), lib.locale(hunting and 'prophunt.round_hunt' or 'prophunt.round_hide'), hunting and colours.red or colours.blue, SHARD_DURATION)
     elseif released then
@@ -521,11 +597,33 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     end
 end)
 
+lib.onClient(lib.CLIENT_EVENT.PROPHUNT_TAUNTED, function(payload)
+    local taunt = TAUNTS[payload.sound]
+    local player = GetPlayerFromServerId(payload.player)
+    if taunt == nil or player == -1 then return end
+
+    local position = GetEntityCoords(GetPlayerPed(player))
+    PlaySoundFromCoord(-1, taunt.name, position.x, position.y, position.z, taunt.set, false, math.floor(PROPHUNT.tauntRange), false)
+end)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= lib.cache.resource then return end
+    for serverId in pairs(objects) do
+        removeObject(serverId)
+    end
+end)
+
 CreateThread(function()
     while true do
         if not sides then
             Wait(IDLE_WAIT)
         else
+            local now = GetGameTimer()
+            if now >= nextSync then
+                nextSync = now + SYNC_INTERVAL
+                syncObjects()
+            end
+
             local side = mySide()
             -- The hunters wait blind, the timer bars still show above the black.
             if side == 'hunters' and hiding then

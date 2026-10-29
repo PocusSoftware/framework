@@ -49,7 +49,7 @@ lib.onClient(lib.CLIENT_EVENT.DAMAGE_TAKEN, function(payload)
     ApplyDamageToPed(lib.cache.ped, payload.damage, false)
 end)
 
----@type table<integer, true> weapons whose damage is off while in Headshot Only
+---@type table<integer, true> weapons whose damage is off in modes that deal every hit themselves
 local mutedWeapons = {}
 
 ---@param weapon integer?
@@ -59,13 +59,16 @@ local function muteWeapon(weapon)
     SetWeaponDamageModifier(weapon, 0.0)
 end
 
---- In Headshot Only the own weapons deal no damage, the server deals headshots. A hit the
---- server cancelled would otherwise still show on the shooter's screen.
+--- In modes with `noWeaponDamage` (Headshot Only, Prop Hunt) the own weapons deal no damage,
+--- the server deals the hits. A hit it cancelled would otherwise still show on the shooter's screen.
 ---@param game ClientPayload.GameState?
-local function applyHeadshotOnly(game)
-    if game?.headshotOnly then
+local function applyNoWeaponDamage(game)
+    if game?.noWeaponDamage then
         for _, weapon in ipairs(SHOP_WEAPONS) do
             muteWeapon(joaat(weapon.hash) & 0xFFFFFFFF)
+        end
+        for _, name in ipairs(lib.cache.loadout or {}) do
+            muteWeapon(joaat(name) & 0xFFFFFFFF)
         end
         muteWeapon(lib.cache.weapon)
         return
@@ -77,10 +80,15 @@ local function applyHeadshotOnly(game)
     mutedWeapons = {}
 end
 
-lib.onCache('game', applyHeadshotOnly)
+lib.onCache('game', applyNoWeaponDamage)
+
+-- A mode's loadout is muted as it is given, before the first shot.
+lib.onCache('loadout', function()
+    applyNoWeaponDamage(lib.cache.game)
+end)
 
 lib.onCache('weapon', function(weapon)
-    if lib.cache.game?.headshotOnly then
+    if lib.cache.game?.noWeaponDamage then
         muteWeapon(weapon)
     end
 end)

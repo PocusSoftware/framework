@@ -223,21 +223,56 @@ return {
         missDamage = 5, -- health a hunter loses for a shot that hits no prop
         pickDistance = 4.0, -- metres a prop may be from the object it copies
         -- Disguises a prop can turn into, by looking at a world object of the same model or
-        -- going through the list. Check in game, the server console tells when a model can not
-        -- be created.
+        -- going through the list. Every client creates them itself, F8 prints the ones that do
+        -- not exist.
         models = {
+            -- Street
             'prop_bin_01a',
+            'prop_bin_05a',
+            'prop_bin_07a',
+            'prop_dumpster_01a',
             'prop_rub_binbag_01',
-            'prop_barrel_02a',
-            'prop_cs_cardbox_01',
-            'prop_roadcone02a',
+            'prop_rub_binbag_03',
             'prop_bench_01a',
+            'prop_bench_05',
             'prop_fire_hydrant_1',
             'prop_postbox_01a',
             'prop_news_disp_02a',
+            'prop_news_disp_03a',
             'prop_elecbox_02a',
+            'prop_parknmeter_01',
+            'prop_phonebox_04',
+            'prop_atm_01',
+            'prop_vend_soda_01',
+            'prop_vend_coffe_01',
+            'prop_roadcone02a',
+            'prop_mp_cone_01',
+            'prop_barrier_work05',
+            -- Boxes and barrels
+            'prop_barrel_01a',
+            'prop_barrel_02a',
+            'prop_cs_cardbox_01',
+            'prop_box_wood02a',
+            'prop_tool_box_04',
+            'prop_rub_tyre_01',
+            -- Plants and furniture
             'prop_plant_int_01a',
+            'prop_pot_plant_01a',
+            'prop_chair_01a',
+            'prop_table_03',
+            'prop_watercooler',
         },
+        variations = 8, -- texture variations a prop can go through, models without them ignore it
+        -- Played at a prop that taunts (E), one at random. TEMP: check in game, a silent one
+        -- does not exist, the names are in DurtyFree's soundNames list.
+        taunts = {
+            { name = 'Horn', set = 'DLC_Apt_Yacht_Ambient_Soundset' },
+            { name = 'CONFIRM_BEEP', set = 'HUD_MINI_GAME_SOUNDSET' },
+            { name = 'Beep_Red', set = 'DLC_HEIST_HACKING_SNAKE_SOUNDS' },
+            { name = 'Beep_Green', set = 'DLC_HEIST_HACKING_SNAKE_SOUNDS' },
+            { name = 'TIMER_STOP', set = 'HUD_MINI_GAME_SOUNDSET' },
+        },
+        tauntRange = 60.0, -- metres the taunt carries
         teams = {
             hunters = { label = 'Hunters', hudColour = 6 },
             props = { label = 'Props', hudColour = 9 },
