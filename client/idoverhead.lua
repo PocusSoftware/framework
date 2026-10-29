@@ -6,6 +6,7 @@ local MP_TAG_AUDIO_ICON <const> = 4
 
 local tags = {}
 local MAX_TAG_DISTANCE <const> = Config.IdOverhead.maxTagDistance
+local HIDDEN_IN <const> = Config.IdOverhead.hiddenIn
 
 ---@type table<string, integer>
 local serverPlayers = {}
@@ -80,7 +81,15 @@ local function crewInfoFor(permId)
     return false, '', false
 end
 
+---@return boolean
+local function tagsHidden()
+    local mode = lib.cache.game?.mode
+    return mode ~= nil and HIDDEN_IN[mode] == true
+end
+
 local function registerTags()
+    if tagsHidden() then return end
+
     local myCoords = GetEntityCoords(lib.cache.ped)
 
     for netId, permId in pairs(serverPlayers) do
@@ -111,6 +120,17 @@ local function registerTags()
         end
     end
 end
+
+-- Tags go the moment a mode without them starts, and come back when it ends.
+lib.onCache('game', function()
+    if tagsHidden() then
+        for player in pairs(tags) do
+            removeTag(player)
+        end
+    else
+        registerTags()
+    end
+end)
 
 CreateThread(function()
     SetMpGamerTagsVisibleDistance(MAX_TAG_DISTANCE)
