@@ -189,17 +189,15 @@ local function goal(gameId, team)
 
     stopClock(rocket)
     games.addTeamScore(gameId, team, 1)
-    emitAll(gameId, lib.CLIENT_EVENT.ROCKET_GOAL, { team = team })
 
-    -- The ball stays in the net for the celebration, it is gone at the kickoff.
+    -- The ball pops in the net: gone at once, every client shows the explosion where it was.
     local ball = rocket.ball
-    rocket.ball = nil
+    local coords = ball and DoesEntityExist(ball) and GetEntityCoords(ball) or nil
+    deleteBall(rocket)
+    emitAll(gameId, lib.CLIENT_EVENT.ROCKET_GOAL, { team = team, coords = coords })
     broadcastState(gameId)
 
     SetTimeout(GOAL_DELAY, function()
-        if ball and DoesEntityExist(ball) then
-            DeleteEntity(ball)
-        end
         if rocketGames[gameId] ~= rocket or rocket.kickoffToken ~= token then
             return
         end

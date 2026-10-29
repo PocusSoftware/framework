@@ -133,7 +133,7 @@ return {
         },
         ROCKET_GOAL = {
             name = 'pocus_framework:client:rocketGoal',
-            payload = { team = 'string' },
+            payload = { team = 'string', coords = 'vector3?' },
         },
         ROCKET_OVERTIME = {
             name = 'pocus_framework:client:rocketOvertime',
