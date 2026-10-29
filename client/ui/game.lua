@@ -118,13 +118,15 @@ CreateThread(function()
         if game == nil then
             Wait(IDLE_WAIT)
         else
-            if game.hud and game.state == 'running' then
+            -- Only every frame while there is something to draw or lock, FFA has neither.
+            local drawHud = game.hud and game.state == 'running' and (roundEndsAt or game.rounds or game.teams)
+            if drawHud then
                 drawGameHud(game)
             end
             if game.firstPerson then
                 SetFollowPedCamViewMode(FIRST_PERSON_VIEW_MODE)
             end
-            Wait(0)
+            Wait((drawHud or game.firstPerson) and 0 or IDLE_WAIT)
         end
     end
 end)
