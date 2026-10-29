@@ -17,6 +17,22 @@ lib.addCommand('join', {
     modes.join(args.gamemode, source)
 end)
 
+lib.callback.register(lib.CALLBACK.GET_GAMEMODES, function(source)
+    local listings, current = modes.list(source)
+    return { modes = listings, current = current }
+end)
+
+lib.onServer(lib.SERVER_EVENT.GAMEMODE_PICKED, function(source, payload)
+    if not modes.getMode(payload.id) then return end
+
+    modes.leave(source)
+    modes.join(payload.id, source)
+end)
+
+lib.onServer(lib.SERVER_EVENT.GAMEMODE_LEFT, function(source)
+    modes.leave(source)
+end)
+
 lib.addCommand('leave', {
     help = lib.locale('commands.leave.help'),
 }, function(source)

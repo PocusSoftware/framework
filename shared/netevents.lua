@@ -24,6 +24,14 @@ return {
             name = 'pocus_framework:server:tempWeaponRequested',
             payload = {},
         },
+        GAMEMODE_PICKED = {
+            name = 'pocus_framework:server:gamemodePicked',
+            payload = { id = 'string' },
+        },
+        GAMEMODE_LEFT = {
+            name = 'pocus_framework:server:gamemodeLeft',
+            payload = {},
+        },
         CLIENT_ERROR = {
             name = 'pocus_framework:server:clientError',
             payload = { resource = 'string', trace = 'string' },
@@ -172,6 +180,11 @@ return {
             name = 'pocus_framework:server:getScoreboard',
             args = {},
             returns = '{ title: string, rows: ScoreboardRow[] }',
+        },
+        GET_GAMEMODES = {
+            name = 'pocus_framework:server:getGamemodes',
+            args = {},
+            returns = '{ modes: GameModeListing[], current: string? }',
         },
         GET_APPEARANCE = {
             name = 'pocus_framework:server:getAppearance',
