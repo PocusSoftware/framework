@@ -79,13 +79,30 @@ local function playRadioAnimation()
     TaskPlayAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
 end
 
+--- The radio chatter only belongs to FFA games.
+---@return boolean
+local function inFFA()
+    return lib.cache.game?.group == 'ffa'
+end
+
 local function toggleRadioAnimation()
+    if not inFFA() then
+        stopRadioAnimation()
+        return
+    end
+
     if radioAnimation.isPlaying then
         stopRadioAnimation()
     else
         playRadioAnimation()
     end
 end
+
+lib.onCache('game', function()
+    if radioAnimation.isPlaying and not inFFA() then
+        stopRadioAnimation()
+    end
+end)
 
 CreateThread(function()
     while true do
@@ -131,6 +148,16 @@ openMenu = function()
                 icon = 'fas fa-music',
                 onSelect = function()
                     toggleRadioAnimation()
+                    Wait(100)
+                    openMenu()
+                end,
+            },
+            {
+                title = lib.locale('settings.music.label'),
+                description = lib.locale(lib.cache.music and 'settings.music.enabled' or 'settings.music.disabled'),
+                icon = 'fas fa-music',
+                onSelect = function()
+                    ExecuteCommand('music')
                     Wait(100)
                     openMenu()
                 end,
