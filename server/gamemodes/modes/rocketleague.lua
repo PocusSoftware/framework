@@ -28,7 +28,8 @@ local function kickoffPositions(sign)
     for i = 1, MAX_TEAM_SIZE do
         local step = i // 2
         local side = (i % 2 == 0 and step or -step) * FIELD.spacing
-        local point = field.toWorld(sign * FIELD.kickoffDistance, side, 0.0)
+        -- Just above the floor, a car spawned into it would fall through.
+        local point = field.toWorld(sign * FIELD.kickoffDistance, side, 0.5)
         positions[i] = vec4(point.x, point.y, point.z, heading)
     end
     return positions
