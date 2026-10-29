@@ -361,7 +361,6 @@
         "match_ended": "A team has no players left.",
         "hud_time": "TIME LEFT",
         "hud_overtime": "OVERTIME",
-        "hud_boost": "BOOST",
         "button_boost": "Boost",
         "button_jump": "Jump (twice to flip)",
         "button_slide": "Superslide",

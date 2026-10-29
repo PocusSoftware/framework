@@ -170,7 +170,11 @@ return {
         jumpVelocity = 7.0, -- m/s upwards
         doubleJumpWindow = 1.5, -- seconds after a jump the second one can follow
         dodgeVelocity = 9.0, -- m/s a second jump with a direction held pushes the car that way
-        flipSpeed = 7.0, -- radians per second the car spins on a dodge, about a turn per second
+        flipSpeed = 7.0, -- radians per second the car spins on a dodge, one full turn, then it stops
+        superslide = {
+            turnRate = 2.6, -- radians per second the car turns in while steering
+            grip = 6.0, -- how fast sideways sliding dies off, higher grips harder
+        },
         boost = {
             max = 100,
             drain = 35, -- per second while boosting
