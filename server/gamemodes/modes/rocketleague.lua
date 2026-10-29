@@ -155,12 +155,11 @@ local function finish(gameId, team)
     rocket.kickoffToken += 1
     deleteBall(rocket)
 
-    emitAll(gameId, lib.CLIENT_EVENT.ROCKET_FINISHED, { team = team })
-
     local scoreA, scoreB = games.getTeamScore(gameId, 'a') or 0, games.getTeamScore(gameId, 'b') or 0
     local winners = team and table.clone(games.getTeamPlayers(gameId, team) or {}) or nil
     games.endGame(gameId, {
         winners = winners,
+        draw = team == nil,
         notify = function(player)
             local ownTeam = games.getTeam(player)
             local own, other = scoreA, scoreB
@@ -303,9 +302,13 @@ modes.register({
     group = 'rocketleague',
     rewards = serverConfig.Rewards.rocketleague,
     teams = {
-        { id = 'a', label = FIELD.teams.a.label, spawnPoints = kickoffPositions(-1) },
-        { id = 'b', label = FIELD.teams.b.label, spawnPoints = kickoffPositions(1) },
+        { id = 'a', label = FIELD.teams.a.label, spawnPoints = kickoffPositions(-1), hudColour = FIELD.teams.a.hudColour },
+        { id = 'b', label = FIELD.teams.b.label, spawnPoints = kickoffPositions(1), hudColour = FIELD.teams.b.hudColour },
     },
+    -- Kills mean nothing here, the rows only show the team colour.
+    scoreboard = function()
+        return { text = '' }
+    end,
     playerVehicle = { model = FIELD.vehicle },
     events = {
         gameCreated = function(gameId)

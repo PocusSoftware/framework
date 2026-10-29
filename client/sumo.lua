@@ -55,13 +55,16 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
     local me = lib.cache.serverId
     local justOut = running and payload.running and alive[me] and not newAlive[me]
     local suddenDeathStarted = zoneStart == nil and payload.zoneElapsed ~= nil
+    local roundStarted = payload.running and (payload.round or 0) > round
 
     players, alive, wins, running = newPlayers, newAlive, newWins, payload.running == true
     round, rounds = payload.round or 0, payload.rounds or 0
     zoneStart = payload.zoneElapsed and GetGameTimer() - payload.zoneElapsed or nil
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
 
-    if suddenDeathStarted then
+    if roundStarted then
+        hud.midsized(lib.locale('ui.round', round), lib.locale('ui.round_of', round, rounds), hud.HUD_COLOURS.freemode, SHARD_DURATION)
+    elseif suddenDeathStarted then
         hud.shard(lib.locale('sumo.sudden_death_title'), lib.locale('sumo.sudden_death'), SHARD_DURATION)
     elseif justOut then
         hud.shard(lib.locale('sumo.out_title'), lib.locale('sumo.out'), SHARD_DURATION)
@@ -70,29 +73,13 @@ end)
 
 lib.onClient(lib.CLIENT_EVENT.SUMO_ROUND_ENDED, function(payload)
     local winner = payload.winner
+    local colours = hud.HUD_COLOURS
     if winner == nil then
-        hud.shard(lib.locale('sumo.round_draw_title'), lib.locale('sumo.round_draw'), SHARD_DURATION)
+        hud.midsized(lib.locale('sumo.round_draw_title'), lib.locale('sumo.round_draw'), colours.grey, SHARD_DURATION)
     elseif winner == lib.cache.serverId then
-        hud.shard(lib.locale('sumo.round_won_title'), lib.locale('sumo.round_won'), SHARD_DURATION)
+        hud.midsized(lib.locale('sumo.round_won_title'), lib.locale('sumo.round_won'), colours.green, SHARD_DURATION)
     else
-        hud.shard(lib.locale('sumo.round_lost_title'), lib.locale('sumo.round_lost', playerName(winner)), SHARD_DURATION)
-    end
-end)
-
-lib.onClient(lib.CLIENT_EVENT.SUMO_FINISHED, function(payload)
-    local winners = payload.winners
-    local me = lib.cache.serverId
-    for i = 1, #winners do
-        if winners[i] == me then
-            hud.shard(lib.locale('sumo.won_title'), lib.locale('sumo.won'), SHARD_DURATION)
-            return
-        end
-    end
-
-    if #winners > 0 then
-        hud.shard(lib.locale('sumo.lost_title'), lib.locale('sumo.lost', playerName(winners[1])), SHARD_DURATION)
-    else
-        hud.shard(lib.locale('sumo.draw_title'), lib.locale('sumo.draw'), SHARD_DURATION)
+        hud.midsized(lib.locale('sumo.round_lost_title'), lib.locale('sumo.round_lost', playerName(winner)), colours.red, SHARD_DURATION)
     end
 end)
 

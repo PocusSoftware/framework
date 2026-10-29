@@ -13,8 +13,8 @@ modes.register({
     loadout = { 'weapon_appistol' },
     rewards = serverConfig.Rewards.crewfight,
     teams = {
-        { id = 'a', label = 'Crew A', spawnPoints = config.Arenas.crewfight.teamA },
-        { id = 'b', label = 'Crew B', spawnPoints = config.Arenas.crewfight.teamB },
+        { id = 'a', label = 'Crew A', spawnPoints = config.Arenas.crewfight.teamA, hudColour = 9 }, -- HUD_COLOUR_BLUE
+        { id = 'b', label = 'Crew B', spawnPoints = config.Arenas.crewfight.teamB, hudColour = 15 }, -- HUD_COLOUR_ORANGE
     },
     scoreLimit = serverConfig.Crews.fightScoreLimit,
     events = {

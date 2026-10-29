@@ -253,6 +253,22 @@
         "match_ended": "A player left the Crew Fight match."
     },
 
+    "ui": {
+        "wasted": "WASTED",
+        "killed_by": "Killed by %s",
+        "round": "ROUND %d",
+        "round_of": "Round %d of %d",
+        "draw": "DRAW",
+        "players": "%d PLAYERS",
+        "starting_in": "STARTING IN %s",
+        "hud_starting": "STARTING IN"
+    },
+
+    "scoreboard": {
+        "lobby": "Lobby",
+        "kills": "%d / %d"
+    },
+
     "tron": {
         "won_title": "Tron Won!",
         "won": "You are the last rider standing!",
@@ -272,7 +288,7 @@
         "hud_time": "TIME LEFT",
         "hud_sudden_death": "SUDDEN DEATH",
         "hud_lives": "%d LIVES",
-        "hud_hop": "~INPUT_VEH_HORN~ Hop"
+        "button_hop": "Hop"
     },
 
     "sumo": {
@@ -318,7 +334,8 @@
         "hud_time": "TIME LEFT",
         "hud_overtime": "OVERTIME",
         "hud_boost": "BOOST",
-        "hud_controls": "~INPUT_VEH_ATTACK~ Boost ~INPUT_VEH_HORN~ Jump"
+        "button_boost": "Boost",
+        "button_jump": "Jump"
     },
 
     "gungame": {
@@ -327,7 +344,8 @@
         "won_title": "Gun Game Won!",
         "won": "You reached the final weapon and won!",
         "match_ended_title": "Match Ended",
-        "match_ended": "The Gun Game match has ended."
+        "match_ended": "The Gun Game match has ended.",
+        "scoreboard": "LEVEL %d/%d"
     },
 
     "crew": {

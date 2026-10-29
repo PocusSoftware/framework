@@ -24,6 +24,11 @@ modes.register({
     loadout = { WEAPONS[1].hash },
     rewards = serverConfig.Rewards.gungame,
     onDeath = 'none',
+    scoreboard = function(gameId, player)
+        local level = playerLevels[gameId]?[player]
+        if level == nil then return nil end
+        return { text = lib.locale('gungame.scoreboard', level, MAX_LEVEL) }
+    end,
     events = {
         gameCreated = function(gameId)
             playerLevels[gameId] = {}
@@ -61,8 +66,11 @@ modes.register({
                     local level = killerLevel + 1
 
                     if level > MAX_LEVEL then
+                        local scores = table.clone(levels)
+                        scores[killer] = level
                         games.endGame(gameId, {
                             winners = { killer },
+                            positions = games.positionsFrom(scores),
                             notify = function(player)
                                 if player == killer then
                                     return { title = lib.locale('gungame.won_title'), description = lib.locale('gungame.won'), type = 'success' }

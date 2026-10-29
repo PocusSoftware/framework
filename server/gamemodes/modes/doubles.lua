@@ -13,8 +13,8 @@ modes.register({
     loadout = { 'weapon_appistol' },
     rewards = serverConfig.Rewards.doubles,
     teams = {
-        { id = 'a', label = 'Team A', spawnPoints = config.Arenas.doubles.teamA },
-        { id = 'b', label = 'Team B', spawnPoints = config.Arenas.doubles.teamB },
+        { id = 'a', label = 'Team A', spawnPoints = config.Arenas.doubles.teamA, hudColour = 9 }, -- HUD_COLOUR_BLUE
+        { id = 'b', label = 'Team B', spawnPoints = config.Arenas.doubles.teamB, hudColour = 15 }, -- HUD_COLOUR_ORANGE
     },
     scoreLimit = serverConfig.Doubles.scoreLimit,
     events = {

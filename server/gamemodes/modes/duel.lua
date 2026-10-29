@@ -56,6 +56,7 @@ modes.register({
 
             if scoreA == scoreB then
                 games.endGame(gameId, {
+                    draw = true,
                     notify = function(player)
                         local own, other = scoreA, scoreB
                         if player == playerB then own, other = scoreB, scoreA end

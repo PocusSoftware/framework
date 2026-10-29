@@ -16,22 +16,26 @@ end
 ---@param mode GameMode
 ---@param player integer
 ---@param kind 'kill'|'win'
+---@return integer xp, integer money what was paid
 local function award(mode, player, kind)
     local reward = mode.rewards and mode.rewards[kind]
-    if reward == nil then return end
+    if reward == nil then return 0, 0 end
 
     local xp = roll(reward.xp, dbEvents.getXPMultiplier())
     if xp > 0 then
         dbXP.AddPlayerXP(player, xp)
     end
 
+    local money = 0
     local economy = mode.economy
     if economy then
-        local money = roll(reward.money, dbEvents.getMoneyMultiplier())
+        money = roll(reward.money, dbEvents.getMoneyMultiplier())
         if money > 0 then
             dbMoney.AddPlayerMoney(player, economy, money)
         end
     end
+
+    return xp, money
 end
 
 return {

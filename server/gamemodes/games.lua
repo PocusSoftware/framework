@@ -31,16 +31,23 @@ local dbStats = require('server.database.stats')
 ---@field playerTeam table<integer, string>
 ---@field roles table<integer, string>
 ---@field deathCredit table<integer, integer> victim -> killer for the victim's next death
+---@field kills table<integer, integer>
+---@field deaths table<integer, integer>
+---@field earned table<integer, { xp: integer, money: integer }> rewards paid in this game, shown at the end
+---@field lobbyEndsAt integer game timer when the lobby countdown ends
 local gameApi = {} -- luacheck: ignore 211 (only anchors the Game class annotation)
 
 ---@class GameResult
----@field winners integer[]? Paid the mode's `win` reward.
+---@field winners integer[]? Paid the mode's `win` reward. With winners or `draw`, every player gets the end screen.
+---@field draw boolean? Nobody won, the end screen shows a draw.
+---@field positions table<integer, integer>? Placement per player for the end screen, see `positionsFrom`.
 ---@field notify (NotifyOptions | fun(player: integer): NotifyOptions?)? Sent to every player still in the game.
 
 ---@class CreateOptions
 ---@field teams table<integer, string>? Team id per player, the rest are balanced.
 
 local LOBBY_COUNTDOWN <const> = serverConfig.Gamemodes.lobbyCountdown
+local RESULT_DURATION <const> = serverConfig.Gamemodes.resultDuration * 1000
 
 local nextGameId = 0
 ---@type table<integer, Game>
@@ -106,6 +113,21 @@ local function removeValue(list, value)
     if index then
         table.remove(list, index)
     end
+end
+
+--- Pays a reward and remembers it for the end screen.
+---@param game Game
+---@param player integer
+---@param kind 'kill' | 'win'
+local function pay(game, player, kind)
+    local xp, money = rewards.award(game.mode, player, kind)
+    local earned = game.earned[player]
+    if earned == nil then
+        earned = { xp = 0, money = 0 }
+        game.earned[player] = earned
+    end
+    earned.xp += xp
+    earned.money += money
 end
 
 ---@param id integer
@@ -346,9 +368,11 @@ local function handleDeath(game, victim, killer, weapon)
     local enemyKill = killer ~= nil and killer ~= victim and (killerTeam == nil or killerTeam ~= game.playerTeam[victim])
 
     dbStats.AddPlayerDeath(victim, mode.group)
+    game.deaths[victim] = (game.deaths[victim] or 0) + 1
     if killer ~= nil and enemyKill then
         dbStats.AddPlayerKill(killer, mode.group)
-        rewards.award(mode, killer, 'kill')
+        game.kills[killer] = (game.kills[killer] or 0) + 1
+        pay(game, killer, 'kill')
     end
 
     mode.events.playerDied(game.id, victim, killer, weapon)
@@ -456,7 +480,9 @@ function startRound(id)
     spawnModeVehicles(game)
 
     for i = 1, #game.players do
-        spawnPlayer(game, game.players[i])
+        local player = game.players[i]
+        lib.emitClient(player, lib.CLIENT_EVENT.GAME_ROUND, { round = game.round, rounds = game.mode.rounds.count })
+        spawnPlayer(game, player)
     end
 
     game.mode.events.roundStarted(id, game.round)
@@ -538,6 +564,13 @@ local function addPlayer(game, player, teamId)
     SetPlayerRoutingBucket(tostring(player), game.bucket)
     game.mode.events.playerJoined(game.id, player)
 
+    if game.state == 'lobby' and game.mode.lobby then
+        lib.emitClient(player, lib.CLIENT_EVENT.GAME_LOBBY, {
+            label = game.mode.label,
+            timeLeft = math.max(game.lobbyEndsAt - GetGameTimer(), 0),
+        })
+    end
+
     -- Round modes spawn everyone when the round starts.
     local state = game.state
     if state == 'running' and game.round == nil or state == 'lobby' and game.mode.lobby then
@@ -572,6 +605,7 @@ local function leave(player)
 
     SetPlayerRoutingBucket(tostring(player), 0)
     game.mode.events.playerLeft(game.id, player)
+    lib.emitClient(player, lib.CLIENT_EVENT.GAME_LOBBY, {})
     lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, { coords = config.Safezone.coords })
 
     if #game.players == 0 and game.state ~= 'ended' then
@@ -579,8 +613,25 @@ local function leave(player)
     end
 end
 
---- Ends the game: pays the winners, notifies and removes every player, then destroys it.
---- Safe to call again while it is ending, e.g. from `playerLeft`.
+---@param game Game
+---@param player integer
+---@param result GameResult
+---@param winners table<integer, boolean>
+local function sendResult(game, player, result, winners)
+    local earned = game.earned[player]
+    local outcome = result.draw and 'draw' or (winners[player] and 'won' or 'lost')
+    lib.emitClient(player, lib.CLIENT_EVENT.GAME_RESULT, {
+        outcome = outcome,
+        label = game.mode.label,
+        xp = earned and earned.xp or 0,
+        money = earned and earned.money or 0,
+        position = result.positions and result.positions[player],
+    })
+end
+
+--- Ends the game: pays the winners, notifies every player and shows them the end screen, then
+--- removes them and destroys it. Games that end without winners or a draw (someone left) skip
+--- the end screen. Safe to call again while it is ending, e.g. from `playerLeft`.
 ---@param id integer
 ---@param result GameResult?
 function endGame(id, result)
@@ -592,18 +643,15 @@ function endGame(id, result)
     game.state = 'ended'
     game.roundToken += 1
 
-    local winners = result?.winners
-    if winners ~= nil then
-        for i = 1, #winners do
-            rewards.award(game.mode, winners[i], 'win')
-        end
+    local winners = {}
+    for _, winner in ipairs(result?.winners or {}) do
+        winners[winner] = true
+        pay(game, winner, 'win')
     end
 
+    local celebrate = result ~= nil and (result.winners ~= nil or result.draw == true)
     local notify = result?.notify
-    local players = {}
-    for i = 1, #game.players do
-        players[i] = game.players[i]
-    end
+    local players = table.move(game.players, 1, #game.players, 1, {})
 
     for i = 1, #players do
         local player = players[i]
@@ -611,10 +659,46 @@ function endGame(id, result)
         if options then
             lib.notify(player, options --[[@as NotifyOptions]])
         end
-        leave(player)
+        if celebrate then
+            sendResult(game, player, result --[[@as GameResult]], winners)
+        end
     end
 
-    destroy(game, result)
+    local function finish()
+        for i = 1, #players do
+            if playerToGame[players[i]] == game then
+                leave(players[i])
+            end
+        end
+        destroy(game, result)
+    end
+
+    if not celebrate then
+        finish()
+        return
+    end
+
+    -- Everyone stays where they are while the end screen plays, like at the end of a job.
+    SetTimeout(RESULT_DURATION, finish)
+end
+
+--- Placements from scores, the highest first. Players with the same score share a place.
+---@param scores table<integer, number>
+---@return table<integer, integer>
+local function positionsFrom(scores)
+    local order = {}
+    for player in pairs(scores) do
+        order[#order + 1] = player
+    end
+    table.sort(order, function(a, b) return scores[a] > scores[b] end)
+
+    local positions = {}
+    for i = 1, #order do
+        local player = order[i]
+        local previous = order[i - 1]
+        positions[player] = previous and scores[previous] == scores[player] and positions[previous] or i
+    end
+    return positions
 end
 
 ---@param id integer
@@ -625,6 +709,11 @@ local function begin(id)
     end
 
     game.state = 'running'
+    if game.mode.lobby then
+        for i = 1, #game.players do
+            lib.emitClient(game.players[i], lib.CLIENT_EVENT.GAME_LOBBY, {})
+        end
+    end
     game.mode.events.gameStarted(id)
 
     if game.mode.rounds then
@@ -661,6 +750,10 @@ local function create(gamemode, players, options)
         playerTeam = {},
         roles = {},
         deathCredit = {},
+        kills = {},
+        deaths = {},
+        earned = {},
+        lobbyEndsAt = GetGameTimer() + LOBBY_COUNTDOWN * 1000,
     }
     games[id] = game
     gamemode.gameIds[#gamemode.gameIds + 1] = id
@@ -829,6 +922,18 @@ local function getPlayersWithRole(id, role)
     return list
 end
 
+--- Kills and deaths of a player in their current game.
+---@param player unknown
+---@return integer? kills, integer? deaths
+local function getStats(player)
+    player = toPlayer(player)
+    local game = playerToGame[player]
+    if game == nil then
+        return nil, nil
+    end
+    return game.kills[player] or 0, game.deaths[player] or 0
+end
+
 --- Credits `killer` with the victim's next death when the game sees no killer itself,
 --- e.g. a crash into another player's trail.
 ---@param victim unknown
@@ -842,6 +947,8 @@ local function creditDeath(victim, killer)
 end
 
 return {
+    getStats = getStats,
+    positionsFrom = positionsFrom,
     creditDeath = creditDeath,
     getTeam = getTeam,
     setTeam = setTeam,

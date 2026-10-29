@@ -23,23 +23,23 @@ lib.SERVER_EVENT = {
 ---@field DAMAGE_DEALT 'pocus_framework:client:damageDealt'
 ---@field FIRST_PERSON_LOCKED 'pocus_framework:client:firstPersonLocked'
 ---@field FIRST_PERSON_UNLOCKED 'pocus_framework:client:firstPersonUnlocked'
+---@field GAME_LOBBY 'pocus_framework:client:gameLobby'
+---@field GAME_RESULT 'pocus_framework:client:gameResult'
 ---@field GAME_ROLE_ASSIGNED 'pocus_framework:client:gameRoleAssigned'
 ---@field GAME_ROLE_REVEALED 'pocus_framework:client:gameRoleRevealed'
+---@field GAME_ROUND 'pocus_framework:client:gameRound'
 ---@field GAME_TEAM_ASSIGNED 'pocus_framework:client:gameTeamAssigned'
 ---@field GUN_GAME_WEAPON_UPGRADED 'pocus_framework:client:gunGameWeaponUpgraded'
 ---@field MONEY_UPDATED 'pocus_framework:client:moneyUpdated'
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
----@field ROCKET_FINISHED 'pocus_framework:client:rocketFinished'
 ---@field ROCKET_GOAL 'pocus_framework:client:rocketGoal'
 ---@field ROCKET_OVERTIME 'pocus_framework:client:rocketOvertime'
 ---@field ROCKET_STATE 'pocus_framework:client:rocketState'
 ---@field SPAWN 'pocus_framework:client:spawn'
----@field SUMO_FINISHED 'pocus_framework:client:sumoFinished'
 ---@field SUMO_ROUND_ENDED 'pocus_framework:client:sumoRoundEnded'
 ---@field SUMO_STATE 'pocus_framework:client:sumoState'
 ---@field TRON_CRASHED 'pocus_framework:client:tronCrashed'
----@field TRON_FINISHED 'pocus_framework:client:tronFinished'
 ---@field TRON_POWERUP 'pocus_framework:client:tronPowerup'
 ---@field TRON_STATE 'pocus_framework:client:tronState'
 ---@field WALLET_CHANGED 'pocus_framework:client:walletChanged'
@@ -57,23 +57,23 @@ lib.CLIENT_EVENT = {
     DAMAGE_DEALT = 'pocus_framework:client:damageDealt',
     FIRST_PERSON_LOCKED = 'pocus_framework:client:firstPersonLocked',
     FIRST_PERSON_UNLOCKED = 'pocus_framework:client:firstPersonUnlocked',
+    GAME_LOBBY = 'pocus_framework:client:gameLobby',
+    GAME_RESULT = 'pocus_framework:client:gameResult',
     GAME_ROLE_ASSIGNED = 'pocus_framework:client:gameRoleAssigned',
     GAME_ROLE_REVEALED = 'pocus_framework:client:gameRoleRevealed',
+    GAME_ROUND = 'pocus_framework:client:gameRound',
     GAME_TEAM_ASSIGNED = 'pocus_framework:client:gameTeamAssigned',
     GUN_GAME_WEAPON_UPGRADED = 'pocus_framework:client:gunGameWeaponUpgraded',
     MONEY_UPDATED = 'pocus_framework:client:moneyUpdated',
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
-    ROCKET_FINISHED = 'pocus_framework:client:rocketFinished',
     ROCKET_GOAL = 'pocus_framework:client:rocketGoal',
     ROCKET_OVERTIME = 'pocus_framework:client:rocketOvertime',
     ROCKET_STATE = 'pocus_framework:client:rocketState',
     SPAWN = 'pocus_framework:client:spawn',
-    SUMO_FINISHED = 'pocus_framework:client:sumoFinished',
     SUMO_ROUND_ENDED = 'pocus_framework:client:sumoRoundEnded',
     SUMO_STATE = 'pocus_framework:client:sumoState',
     TRON_CRASHED = 'pocus_framework:client:tronCrashed',
-    TRON_FINISHED = 'pocus_framework:client:tronFinished',
     TRON_POWERUP = 'pocus_framework:client:tronPowerup',
     TRON_STATE = 'pocus_framework:client:tronState',
     WALLET_CHANGED = 'pocus_framework:client:walletChanged',
@@ -91,6 +91,7 @@ lib.CLIENT_EVENT = {
 ---@field GET_MY_CREW 'pocus_framework:server:GetMyCrew'
 ---@field GET_PLAYERS 'pocus_framework:server:GetPlayers'
 ---@field GET_PLAYER_MONEY 'pocus_framework:server:getPlayerMoney'
+---@field GET_SCOREBOARD 'pocus_framework:server:getScoreboard'
 ---@field PURCHASE_ATTACHMENT 'pocus_framework:purchaseAttachment'
 ---@field PURCHASE_WEAPON 'pocus_framework:purchaseWeapon'
 ---@field UPDATE_WEAPON_ATTACHMENTS 'pocus_framework:updateWeaponAttachments'
@@ -101,6 +102,7 @@ lib.CALLBACK = {
     GET_MY_CREW = 'pocus_framework:server:GetMyCrew',
     GET_PLAYERS = 'pocus_framework:server:GetPlayers',
     GET_PLAYER_MONEY = 'pocus_framework:server:getPlayerMoney',
+    GET_SCOREBOARD = 'pocus_framework:server:getScoreboard',
     PURCHASE_ATTACHMENT = 'pocus_framework:purchaseAttachment',
     PURCHASE_WEAPON = 'pocus_framework:purchaseWeapon',
     UPDATE_WEAPON_ATTACHMENTS = 'pocus_framework:updateWeaponAttachments',
