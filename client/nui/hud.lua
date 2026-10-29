@@ -11,14 +11,15 @@ local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
 local RANK_BAR_REFRESH <const> = 3000 -- the rank bar hides itself, it is shown again while Z is held
 local HUD_CASH <const> = 3
 local HUD_MP_CASH <const> = 4
+local HUD_CASH_CHANGE <const> = 13
+local IDLE_WAIT <const> = 500
 
 ---@type string?
 local activeWallet
 
+--- Only stores the balance, the money is shown while Z is held.
 ---@param money integer
 local function UpdateMoneyDisplay(money)
-    SetMultiplayerBankCash()
-
     StatSetInt('BANK_BALANCE', money or 0, true)
 end
 
@@ -27,8 +28,6 @@ lib.onClient(lib.CLIENT_EVENT.WALLET_CHANGED, function(payload)
 
     if activeWallet then
         UpdateMoneyDisplay(payload.money)
-    else
-        RemoveMultiplayerBankCash()
     end
 end)
 
@@ -144,8 +143,23 @@ local function showInfo()
     end
 
     scoreboard.releaseHeadshots()
+    RemoveMultiplayerBankCash()
     lib.cache.set('hudInfo', false)
 end
+
+-- GTA shows the money by itself whenever the balance changes, here it only shows on Z.
+CreateThread(function()
+    while true do
+        if activeWallet == nil or infoHeld then
+            Wait(IDLE_WAIT)
+        else
+            HideHudComponentThisFrame(HUD_CASH)
+            HideHudComponentThisFrame(HUD_MP_CASH)
+            HideHudComponentThisFrame(HUD_CASH_CHANGE)
+            Wait(0)
+        end
+    end
+end)
 
 lib.addKeybind({
     name = 'hud_info',
