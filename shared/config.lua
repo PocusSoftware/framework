@@ -144,23 +144,15 @@ return {
     },
 
     RocketLeague = {
-        -- Its own stadium of stunt blocks high above the sea. The field's length runs along the
-        -- heading, team a defends the goal behind the centre. The floor's top is the centre's height.
-        center = vec4(-2900.0, -2300.0, 300.0, 0.0),
+        -- TEMP: the map is not done, the field is laid out on the usual platform. Its length runs
+        -- along the heading, team a defends the goal behind the centre.
+        center = vec4(942.6111, -3075.3169, 341.2969, 308.1449),
         fieldLength = 50.0, -- metres, goal line to goal line
         fieldWidth = 30.0, -- metres, the ball bounces off invisible side and end walls
         goalWidth = 10.0, -- metres
         goalDepth = 4.0, -- metres behind the goal line
         goalHeight = 6.0, -- metres
         fallDepth = 4.0, -- metres below the field a car or the ball counts as fallen off
-        -- Every client builds the stadium for itself. Blocks are measured in game, so any model
-        -- tiles without gaps. TEMP: check in game, F8 prints a model that does not exist.
-        arena = {
-            floorModel = 'stt_prop_stunt_bblock_huge_01',
-            wallModel = 'stt_prop_stunt_bblock_mdm1',
-            wallHeight = 8.0, -- metres, walls around the field and the goals
-            tints = { 0, 1 }, -- texture variations, alternated like a chessboard
-        },
         kickoffDistance = 15.0, -- metres from the centre to a team's kickoff row
         spacing = 5.0, -- metres between cars of a team at kickoff
         -- Picked in the lobby for the whole game, the first is the default. Every car boosts the

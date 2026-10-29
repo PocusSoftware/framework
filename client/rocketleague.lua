@@ -8,8 +8,6 @@ local FIELD <const> = Config.RocketLeague
 local TEAMS <const> = FIELD.teams
 local TEAM_TITLES <const> = { a = TEAMS.a.label:upper(), b = TEAMS.b.label:upper() }
 local BOOST <const> = FIELD.boost
-local ARENA <const> = FIELD.arena
-local MAX_ARENA_BLOCKS <const> = 600
 local COOLDOWN_RGB <const> = { 255, 60, 60 }
 local SPIN_STOP <const> = 0.3 -- radians per second below which the script lets the spin go
 local BALL_HASH <const> = math.floor(joaat(FIELD.ball))
@@ -661,107 +659,6 @@ local function drawVehiclePick()
     }
     hud.instructional(pickButtons)
 end
-
----@type integer[] the stadium's blocks, built once on this client
-local arenaBlocks = {}
-
----@param name string
----@return integer? model, vector3 min, vector3 max
-local function loadBlock(name)
-    local model = joaat(name) & 0xFFFFFFFF
-    if not IsModelInCdimage(model) then
-        print(('rocketleague arena model %s does not exist'):format(name))
-        return nil, vec3(0.0, 0.0, 0.0), vec3(0.0, 0.0, 0.0)
-    end
-
-    RequestModel(model)
-    while not HasModelLoaded(model) do
-        Wait(0)
-    end
-    local min, max = GetModelDimensions(model)
-    return model, min, max
-end
-
---- Fills a box in field coordinates with blocks of `name` on a grid of the block's size,
---- turned with the field. `skip` leaves out a block by its middle, e.g. a goal mouth.
----@param name string
----@param along number[] from, to
----@param side number[] from, to
----@param height number[] from, to
----@param skip (fun(along: number, side: number, height: number): boolean)?
-local function fillBlocks(name, along, side, height, skip)
-    local model, min, max = loadBlock(name)
-    if model == nil then return end
-
-    local size = max - min
-    local middle = (min + max) / 2
-    local heading = FIELD.center.w
-    local alongSteps = math.ceil((along[2] - along[1]) / size.y)
-    local sideSteps = math.ceil((side[2] - side[1]) / size.x)
-    local heightSteps = math.ceil((height[2] - height[1]) / size.z)
-
-    for i = 0, alongSteps - 1 do
-        for j = 0, sideSteps - 1 do
-            for k = 0, heightSteps - 1 do
-                local a = along[1] + (i + 0.5) * size.y
-                local b = side[1] + (j + 0.5) * size.x
-                local c = height[1] + (k + 0.5) * size.z
-                if #arenaBlocks < MAX_ARENA_BLOCKS and not (skip and skip(a, b, c)) then
-                    -- Placed by the model's middle, its origin may sit anywhere in it.
-                    local point = field.toWorld(a, b, c) - vec3(field.RIGHT.x * middle.x + field.FORWARD.x * middle.y, field.RIGHT.y * middle.x + field.FORWARD.y * middle.y, middle.z)
-                    local block = CreateObjectNoOffset(model, point.x, point.y, point.z, false, false, false)
-                    SetEntityHeading(block, heading)
-                    FreezeEntityPosition(block, true)
-                    SetObjectTextureVariation(block, ARENA.tints[(i + j + k) % #ARENA.tints + 1])
-                    arenaBlocks[#arenaBlocks + 1] = block
-                end
-            end
-        end
-    end
-    SetModelAsNoLongerNeeded(model)
-end
-
---- The stadium: a floor with its top at the field's height, walls around it, and both goals
---- as open pockets in the end walls.
-local function buildArena()
-    local wallModel = ARENA.wallModel
-    local _, wallMin, wallMax = loadBlock(wallModel)
-    local thickness = math.max(wallMax.x - wallMin.x, 0.5)
-    local depth = math.max(wallMax.y - wallMin.y, 0.5)
-    local top = ARENA.wallHeight
-
-    -- One layer of floor blocks, their top flush with the field.
-    local _, floorMin, floorMax = loadBlock(ARENA.floorModel)
-    local floorThickness = math.max(floorMax.z - floorMin.z, 0.5)
-    fillBlocks(ARENA.floorModel, { -GOAL_BACK, GOAL_BACK }, { -HALF_WIDTH, HALF_WIDTH }, { -floorThickness, 0.0 })
-
-    -- Side walls the whole length, back walls behind the goals the whole width.
-    for _, sign in ipairs({ -1, 1 }) do
-        local sideFrom = sign > 0 and HALF_WIDTH or -HALF_WIDTH - thickness
-        fillBlocks(wallModel, { -GOAL_BACK - depth, GOAL_BACK + depth }, { sideFrom, sideFrom + thickness }, { 0.0, top })
-
-        local alongFrom = sign > 0 and GOAL_BACK or -GOAL_BACK - depth
-        fillBlocks(wallModel, { alongFrom, alongFrom + depth }, { -HALF_WIDTH, HALF_WIDTH }, { 0.0, top })
-
-        -- Between the goal line and the back wall: solid but for the goal mouth.
-        local lineFrom = sign > 0 and HALF_LENGTH or -GOAL_BACK
-        fillBlocks(wallModel, { lineFrom, lineFrom + FIELD.goalDepth }, { -HALF_WIDTH, HALF_WIDTH }, { 0.0, top }, function(_, b, c)
-            return math.abs(b) < HALF_GOAL and c < FIELD.goalHeight
-        end)
-    end
-end
-
-CreateThread(buildArena)
-
-AddEventHandler('onResourceStop', function(resource)
-    if resource ~= lib.cache.resource then return end
-
-    for i = 1, #arenaBlocks do
-        if DoesEntityExist(arenaBlocks[i]) then
-            DeleteEntity(arenaBlocks[i])
-        end
-    end
-end)
 
 -- Draws the field, runs the ball for the closest player and the car controls.
 CreateThread(function()
