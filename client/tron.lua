@@ -10,6 +10,7 @@ local SUDDEN_DEATH <const> = TRON.suddenDeath
 local TRAIL_HEIGHT <const> = TRON.trailHeight
 local TRAIL_POINTS <const> = TRON.trailPoints
 local POINT_DISTANCE <const> = TRON.trailPointDistance
+local TRAIL_OFFSET <const> = TRON.trailOffset
 local MIN_SPEED <const> = TRON.minSpeed
 local RESPAWN_GRACE <const> = TRON.respawnGrace * 1000
 local WALL_ALPHA <const> = 60 -- see-through like the Deadline walls, the solid top edge carries the colour
@@ -210,7 +211,16 @@ end)
 
 
 
---- Adds the rider's position to their trail once they moved far enough from the last point.
+--- Where a rider's trail comes out, the back of their bike. Matches the server's `trailEnd`.
+---@param ped integer
+---@return vector3
+local function trailEnd(ped)
+    local vehicle = GetVehiclePedIsIn(ped, false)
+    local entity = vehicle ~= 0 and vehicle or ped
+    return GetEntityCoords(ped) - GetEntityForwardVector(entity) * TRAIL_OFFSET
+end
+
+--- Adds the back of the rider's bike to their trail once it moved far enough from the last point.
 ---@param serverId integer
 local function recordPosition(serverId)
     local player = GetPlayerFromServerId(serverId)
@@ -219,7 +229,7 @@ local function recordPosition(serverId)
     local trail = trails[serverId] or {}
     trails[serverId] = trail
 
-    local position = GetEntityCoords(GetPlayerPed(player))
+    local position = trailEnd(GetPlayerPed(player))
     local last = trail[#trail]
     if last and #(position - last) < POINT_DISTANCE then return end
 
@@ -273,6 +283,12 @@ local function drawTrails(colors)
             local r, g, b = table.unpack(color.rgb)
             for i = 2, #trail do
                 drawWall(trail[i - 1], trail[i], r, g, b)
+            end
+
+            -- The newest bit up to the bike, so the wall stays on its back between points.
+            local player = GetPlayerFromServerId(serverId)
+            if #trail > 0 and ready[serverId] and player ~= -1 then
+                drawWall(trail[#trail], trailEnd(GetPlayerPed(player)), r, g, b)
             end
         end
     end
