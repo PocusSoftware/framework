@@ -24,6 +24,7 @@ lib.SERVER_EVENT = {
 ---@field CREW_UPDATED 'pocus_framework:client:crewUpdated'
 ---@field DAMAGE_DEALT 'pocus_framework:client:damageDealt'
 ---@field GAME_LOBBY 'pocus_framework:client:gameLobby'
+---@field GAME_QUEUE 'pocus_framework:client:gameQueue'
 ---@field GAME_RESULT 'pocus_framework:client:gameResult'
 ---@field GAME_ROLE_ASSIGNED 'pocus_framework:client:gameRoleAssigned'
 ---@field GAME_ROLE_REVEALED 'pocus_framework:client:gameRoleRevealed'
@@ -57,6 +58,7 @@ lib.CLIENT_EVENT = {
     CREW_UPDATED = 'pocus_framework:client:crewUpdated',
     DAMAGE_DEALT = 'pocus_framework:client:damageDealt',
     GAME_LOBBY = 'pocus_framework:client:gameLobby',
+    GAME_QUEUE = 'pocus_framework:client:gameQueue',
     GAME_RESULT = 'pocus_framework:client:gameResult',
     GAME_ROLE_ASSIGNED = 'pocus_framework:client:gameRoleAssigned',
     GAME_ROLE_REVEALED = 'pocus_framework:client:gameRoleRevealed',

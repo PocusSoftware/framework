@@ -171,6 +171,19 @@ local playerToQueue = {}
 ---@type table<string, string[]>
 local resourceToGamemodes = {}
 
+--- Tells everyone waiting in the queue of `gamemode` how many players are in it.
+---@param gamemode GameMode
+local function syncQueue(gamemode)
+    local queue = gamemode.queue
+    for i = 1, #queue do
+        lib.emitClient(queue[i], lib.CLIENT_EVENT.GAME_QUEUE, {
+            label = gamemode.label,
+            queued = #queue,
+            required = gamemode.requiredPlayers,
+        })
+    end
+end
+
 ---@param data GameModeData
 local function register(data)
     local id = data.id
@@ -243,13 +256,16 @@ local function join(id, player)
     local players = gamemode:takePlayers()
     if players == nil then
         print('not enough players, waiting in queue')
+        syncQueue(gamemode)
         return
     end
 
     print('have enough players, creating game')
     for i = 1, #players do
         playerToQueue[players[i]] = nil
+        lib.emitClient(players[i], lib.CLIENT_EVENT.GAME_QUEUE, {})
     end
+    syncQueue(gamemode)
 
     games.create(gamemode, players)
 end
@@ -284,7 +300,9 @@ local function leave(player)
 
         local gamemode = gamemodes[id]
         if gamemode ~= nil then
-            gamemodes[id]:dequeue(player)
+            gamemode:dequeue(player)
+            lib.emitClient(player, lib.CLIENT_EVENT.GAME_QUEUE, {})
+            syncQueue(gamemode)
         end
 
         return
