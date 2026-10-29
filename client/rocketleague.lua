@@ -293,6 +293,16 @@ local function tune(vehicle)
     ToggleVehicleMod(vehicle, MOD_XENON, true)
 end
 
+--- The car's spin in world space, the same space `SetEntityAngularVelocity` takes.
+--- `GetEntityRotationVelocity` gives it around the car's own right, forward and up axes.
+---@param vehicle integer
+---@return vector3
+local function getSpin(vehicle)
+    local forward, right, up = GetEntityMatrix(vehicle)
+    local spin = GetEntityRotationVelocity(vehicle)
+    return right * spin.x + forward * spin.y + up * spin.z
+end
+
 --- Whether the car lies on its roof or side close to the ground.
 ---@param vehicle integer
 ---@return boolean
@@ -362,7 +372,7 @@ local function spinFlip(vehicle, frameTime)
         return
     end
 
-    local rotation = GetEntityRotationVelocity(vehicle) * math.max(1.0 - FIELD.flipDamping * frameTime, 0.0)
+    local rotation = getSpin(vehicle) * math.max(1.0 - FIELD.flipDamping * frameTime, 0.0)
     SetEntityAngularVelocity(vehicle, rotation.x, rotation.y, rotation.z)
 end
 
@@ -381,7 +391,7 @@ local function airRoll(vehicle, frameTime)
     local forward, right = GetEntityMatrix(vehicle)
     local axis = right * -ahead + forward * side
     local direction = norm(axis)
-    local rotation = GetEntityRotationVelocity(vehicle)
+    local rotation = getSpin(vehicle)
     local spin = rotation + axis * (AIR_ROLL.acceleration * frameTime)
 
     -- Only the part this frame added beyond the cap is taken off again.
@@ -418,7 +428,7 @@ local function applyGrip(vehicle, velocity, frameTime)
     -- Steering right lowers the heading, so it spins the other way around up.
     local steer = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
     if math.abs(steer) > STEER_DEADZONE then
-        local rotation = GetEntityRotationVelocity(vehicle)
+        local rotation = getSpin(vehicle)
         SetEntityAngularVelocity(vehicle, rotation.x, rotation.y, -steer * SLIDE.turnRate)
     end
     return velocity
