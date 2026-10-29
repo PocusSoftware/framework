@@ -10,7 +10,8 @@ local TRAIL_POINTS <const> = TRON.trailPoints
 local POINT_DISTANCE <const> = TRON.trailPointDistance
 local MIN_SPEED <const> = TRON.minSpeed
 local RESPAWN_GRACE <const> = TRON.respawnGrace * 1000
-local WALL_ALPHA <const> = 140
+local WALL_ALPHA <const> = 60 -- see-through like the Deadline walls, the solid top edge carries the colour
+local EDGE_THICKNESS <const> = 0.04 -- metres between the top edge lines
 local SAMPLE_INTERVAL <const> = 50
 local IDLE_WAIT <const> = 500
 local SPECTATE_HEIGHT <const> = 25.0
@@ -42,6 +43,8 @@ local endsAt
 ---@type table<integer, vector3[]>
 local trails = {}
 local hasHop = false
+---@type integer? colour of the outfit the player wears
+local outfitColor
 
 local function isRiding()
     return riders ~= nil and riders[lib.cache.serverId] ~= nil
@@ -52,7 +55,7 @@ local function isSpectating()
 end
 
 local function reset()
-    riders, running, lives, ready, pickups, zoneStart, endsAt, trails, hasHop = nil, false, {}, {}, {}, nil, nil, {}, false
+    riders, running, lives, ready, pickups, zoneStart, endsAt, trails, hasHop, outfitColor = nil, false, {}, {}, {}, nil, nil, {}, false, nil
     lib.cache.set('outfit', nil)
 end
 
@@ -83,6 +86,24 @@ local function startInvincibility()
         end
         setInvincible(ped, false)
     end)
+end
+
+--- The Deadline suit in the rider's colour.
+---@param color integer
+---@return GameOutfit
+local function outfitFor(color)
+    local outfit = table.clone(TRON.outfit)
+    local texture = COLORS[color].texture
+
+    for kind, slots in pairs(TRON.outfitColored) do
+        local variations = table.clone(outfit[kind])
+        outfit[kind] = variations
+        for _, slot in ipairs(slots) do
+            variations[slot] = table.clone(variations[slot])
+            variations[slot].texture = texture
+        end
+    end
+    return outfit
 end
 
 lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
@@ -122,9 +143,11 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
         hud.shard(lib.locale('tron.out_title'), lib.locale('tron.out'), SHARD_DURATION)
     end
 
+    -- Only on a new colour, every new outfit table is applied again.
     local color = newRiders[me]
-    if color then
-        lib.cache.set('outfit', COLORS[color].outfit)
+    if color and color ~= outfitColor then
+        outfitColor = color
+        lib.cache.set('outfit', outfitFor(color))
     end
 
     if justSpawned then
@@ -220,7 +243,10 @@ local function drawWall(a, b, r, g, bl)
     DrawPoly(bt.x, bt.y, bt.z, at.x, at.y, at.z, a.x, a.y, a.z, r, g, bl, WALL_ALPHA)
     DrawPoly(bt.x, bt.y, bt.z, b.x, b.y, b.z, a.x, a.y, a.z, r, g, bl, WALL_ALPHA)
     DrawPoly(a.x, a.y, a.z, at.x, at.y, at.z, bt.x, bt.y, bt.z, r, g, bl, WALL_ALPHA)
+    -- A bright top edge drawn twice for some thickness, and a faint line where the wall meets the ground.
     DrawLine(at.x, at.y, at.z, bt.x, bt.y, bt.z, r, g, bl, 255)
+    DrawLine(at.x, at.y, at.z - EDGE_THICKNESS, bt.x, bt.y, bt.z - EDGE_THICKNESS, r, g, bl, 255)
+    DrawLine(a.x, a.y, a.z, b.x, b.y, b.z, r, g, bl, 120)
 end
 
 ---@param colors table<integer, integer> server id -> colour index
