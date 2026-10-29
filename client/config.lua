@@ -12,18 +12,19 @@ return {
         color = { r = 139, g = 69, b = 119, a = 180 },
     },
 
-    -- GTA Online job scores under every running game. Players turn it off with `music`.
+    -- GTA Online adversary and Arena War music under every running game, a random track of the
+    -- game's stats group or `default`. Players turn it off with `music`. Any music event can be
+    -- tried in game with `musictest <event>`, the names are in DurtyFree's musicEventNames.json.
     Music = {
         enabled = true, -- default for players who never toggled it
         tracks = {
-            'MP_MC_START_FUNK_JAM_3',
-            'MP_MC_START_CITY_8',
-            'MP_MC_START_HEIST_8',
-            'MP_MC_START_STREETS_OF_FORTUNE_8',
-            'MP_MC_START_DR_DESTRUCTO_8',
-            'MP_MC_START_TRACK_EIGHT_8',
+            rocketleague = { 'AW_LOBBY_MUSIC_START' },
+            tron = { 'BKR_DEADLINE_START_MUSIC' },
+            sumo = { 'PENNED_IN_START_MUSIC', 'CAGED_IN_START_MUSIC' },
+            ffa = { 'MP_DM_START_ALL', 'KILL_LIST_START_MUSIC' },
+            default = { 'MP_LTS', 'MP_MC_TUNER_START_MUSIC', 'MP_MC_FIXER_START_MUSIC' },
         },
-        stopEvent = 'MP_MC_STOP',
+        stopEvent = 'GLOBAL_KILL_MUSIC',
     },
 
     Spawn = {
