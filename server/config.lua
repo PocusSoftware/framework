@@ -31,6 +31,10 @@ return {
         rocketleague = {
             win = { xp = { min = 150, max = 200 } },
         },
+        prophunt = {
+            kill = { xp = { min = 15, max = 35 } },
+            win = { xp = { min = 150, max = 200 } },
+        },
     },
 
     -- Wallets a mode can use through `economy`. Balances start at startingMoney.
@@ -67,6 +71,15 @@ return {
         roundEndDelay = 4, -- seconds between a round's result and the next round
         overtime = 15, -- seconds after the dome fully shrank until the round is a draw
         tickInterval = 100, -- ms between fall checks
+    },
+
+    Prophunt = {
+        rounds = 4, -- even, so everyone hunts and hides as often
+        hideTime = 30, -- seconds the hunters wait blind while the props hide
+        seekTime = 180, -- seconds the hunters have to find every prop
+        roundEndDelay = 4, -- seconds between the last prop found and the next round
+        respawnDelay = 2, -- seconds until a hunter who shot themselves, or a found prop, is back
+        hitDamage = 20, -- health a hit on a disguise takes when the game reports no damage
     },
 
     RocketLeague = {

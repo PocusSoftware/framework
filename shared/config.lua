@@ -212,6 +212,38 @@ return {
         },
     },
 
+    Prophunt = {
+        -- TEMP: no map yet, Legion Square has benches, bins and planters to hide between.
+        center = vec3(195.0, -935.0, 30.7),
+        radius = 60.0, -- metres, props outside of it are shown to the hunters
+        hunterSpawn = vec4(161.6, -989.2, 30.1, 340.0),
+        propSpawn = vec4(195.0, -935.0, 30.7, 160.0),
+        hunterLoadout = { 'WEAPON_SMG', 'WEAPON_PISTOL' },
+        propHealth = 150, -- max health of every disguise, a ped is dead below 100
+        missDamage = 5, -- health a hunter loses for a shot that hits no prop
+        pickDistance = 4.0, -- metres a prop may be from the object it copies
+        -- Disguises a prop can turn into, by looking at a world object of the same model or
+        -- going through the list. Check in game, the server console tells when a model can not
+        -- be created.
+        models = {
+            'prop_bin_01a',
+            'prop_rub_binbag_01',
+            'prop_barrel_02a',
+            'prop_cs_cardbox_01',
+            'prop_roadcone02a',
+            'prop_bench_01a',
+            'prop_fire_hydrant_1',
+            'prop_postbox_01a',
+            'prop_news_disp_02a',
+            'prop_elecbox_02a',
+            'prop_plant_int_01a',
+        },
+        teams = {
+            hunters = { label = 'Hunters', hudColour = 6 },
+            props = { label = 'Props', hudColour = 9 },
+        },
+    },
+
     Arenas = {
         crewfight = {
             teamA = { vec4(942.6111, -3075.3169, 341.2969, 308.1449) },

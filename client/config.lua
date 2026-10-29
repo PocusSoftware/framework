@@ -38,6 +38,7 @@ return {
             rocketleague = 1,
             tron = 2,
             sumo = 3,
+            prophunt = 5,
             ffa = 6,
         },
         stopEvent = 'GLOBAL_KILL_MUSIC',
