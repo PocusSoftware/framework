@@ -178,7 +178,7 @@ local arenaBlocks = {}
 --- Lays the arena floor out of blocks of `arena.model`, flat and frozen. Only on this client,
 --- so routing buckets do not matter, and built once at start so it is there before any car.
 local function buildArena()
-    local model = joaat(ARENA.model)
+    local model = joaat(ARENA.model) & 0xFFFFFFFF
     if not IsModelInCdimage(model) then
         print(('sumo arena model %s does not exist'):format(ARENA.model))
         return
