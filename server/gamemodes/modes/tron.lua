@@ -478,11 +478,8 @@ modes.register({
             local tron = { running = false, riders = {}, pickups = {}, nextPickupId = 0, nextPickupAt = 0 }
             tronGames[gameId] = tron
 
-            CreateThread(function()
-                while tronGames[gameId] == tron do
-                    tick(gameId, tron)
-                    Wait(TICK_INTERVAL)
-                end
+            games.addTick(gameId, TICK_INTERVAL, function()
+                tick(gameId, tron)
             end)
         end,
 

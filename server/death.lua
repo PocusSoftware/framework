@@ -51,6 +51,12 @@ AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
     if not gameId then return end
 
     local mode <const> = games.getMode(gameId)
+    -- Weapons deal no damage there either (client/damage.lua), nothing is left on the shooter's screen.
+    if mode?.noDamage then
+        CancelEvent()
+        return
+    end
+
     -- The shooter's weapons deal no damage there (client/damage.lua), so cancelling cannot leave
     -- a hit on the shooter's screen the victim never took. A headshot is dealt by the victim.
     if mode?.headshotOnly then
