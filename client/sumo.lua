@@ -6,6 +6,8 @@ local effects = require('client.ui.effects')
 local SUMO <const> = Config.Sumo
 local COLORS <const> = SUMO.colors
 local SUDDEN_DEATH <const> = SUMO.suddenDeath
+local ARENA <const> = SUMO.arena
+local MAX_ARENA_BLOCKS <const> = 400
 local IDLE_WAIT <const> = 500
 local SPECTATE_HEIGHT <const> = 25.0
 local INPUT_VEH_EXIT <const> = 75
@@ -169,6 +171,57 @@ local function parkSpectator()
     SetEntityCoordsNoOffset(ped, center.x, center.y, center.z + SPECTATE_HEIGHT, false, false, false)
     FreezeEntityPosition(ped, true)
 end
+
+---@type integer[]
+local arenaBlocks = {}
+
+--- Lays the arena floor out of blocks of `arena.model`, flat and frozen. Only on this client,
+--- so routing buckets do not matter, and built once at start so it is there before any car.
+local function buildArena()
+    local model = joaat(ARENA.model)
+    if not IsModelInCdimage(model) then
+        print(('sumo arena model %s does not exist'):format(ARENA.model))
+        return
+    end
+
+    RequestModel(model)
+    while not HasModelLoaded(model) do
+        Wait(0)
+    end
+
+    local min, max = GetModelDimensions(model)
+    local size = max - min
+    local center = SUMO.center
+    local top = center.z - ARENA.floorDepth
+    local steps = math.ceil(ARENA.radius / math.min(size.x, size.y))
+
+    for x = -steps, steps do
+        for y = -steps, steps do
+            local offset = vec2(x * size.x, y * size.y)
+            if #offset <= ARENA.radius and #arenaBlocks < MAX_ARENA_BLOCKS then
+                -- Placed by the model's middle, its top flush with the floor.
+                local position = center.xy + offset - vec2(min.x + max.x, min.y + max.y) / 2
+                local block = CreateObjectNoOffset(model, position.x, position.y, top - max.z, false, false, false)
+                FreezeEntityPosition(block, true)
+                SetObjectTextureVariation(block, ARENA.tints[(x + y) % #ARENA.tints + 1])
+                arenaBlocks[#arenaBlocks + 1] = block
+            end
+        end
+    end
+    SetModelAsNoLongerNeeded(model)
+end
+
+CreateThread(buildArena)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= lib.cache.resource then return end
+
+    for i = 1, #arenaBlocks do
+        if DoesEntityExist(arenaBlocks[i]) then
+            DeleteEntity(arenaBlocks[i])
+        end
+    end
+end)
 
 -- Draws the arena, controls the car and parks players who are out.
 CreateThread(function()
