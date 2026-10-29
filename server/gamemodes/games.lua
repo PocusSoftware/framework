@@ -350,20 +350,26 @@ local function createTeams(mode)
     return teams
 end
 
---- The team with the fewest players, in the order the mode lists them.
+--- A team with the fewest players, picked at random when several are tied.
 ---@param game Game
 ---@return string
 local function smallestTeam(game)
     local configs = game.mode.teams --[[@as TeamConfig[] ]]
     local teams = game.teams --[[@as table<string, GameTeam>]]
-    local best
+    local tied = {}
+    local fewest
     for i = 1, #configs do
-        local team = teams[configs[i].id]
-        if best == nil or #team.players < #best.players then
-            best = team
+        local id = configs[i].id
+        local count = #teams[id].players
+        if fewest == nil or count < fewest then
+            fewest = count
+            tied = { id }
+        elseif count == fewest then
+            tied[#tied + 1] = id
         end
     end
-    return best.id
+    -- Random so the first player to join is not always on the same team.
+    return tied[math.random(#tied)]
 end
 
 ---@param game Game
