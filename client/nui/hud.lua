@@ -11,6 +11,8 @@ local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
 local RANK_BAR_REFRESH <const> = 3000 -- the rank bar hides itself, it is shown again while Z is held
 local HUD_CASH <const> = 3
 local HUD_MP_CASH <const> = 4
+local HUD_CASH_CHANGE <const> = 13
+local CASH_FADE_TIME <const> = 1000 -- ms the cash would take to fade out by itself
 
 ---@type string?
 local activeWallet
@@ -126,18 +128,34 @@ local function showInfo()
             ShowHudComponentThisFrame(HUD_MP_CASH)
         end
 
-        if synced and GetGameTimer() >= nextRankBar and awaitRankBar() then
-            nextRankBar = GetGameTimer() + RANK_BAR_REFRESH
-            drawRankBar(synced.level, synced.xp, synced.xp, RANK_BAR_COLOUR)
+        -- Never waits for the rank bar here, the card and the money would freeze with it.
+        if synced and GetGameTimer() >= nextRankBar then
+            if HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT) then
+                nextRankBar = GetGameTimer() + RANK_BAR_REFRESH
+                drawRankBar(synced.level, synced.xp, synced.xp, RANK_BAR_COLOUR)
+            else
+                RequestScaleformScriptHudMovie(RANK_BAR_COMPONENT)
+            end
         end
 
         scoreboard.draw()
         Wait(0)
     end
 
-    scoreboard.releaseHeadshots()
-    RemoveMultiplayerBankCash()
+    -- Everything goes at once: the card and the ids stop with the loop, the rank bar and the
+    -- cash would otherwise fade out on their own timers.
     lib.cache.set('hudInfo', false)
+    RemoveScaleformScriptHudMovie(RANK_BAR_COMPONENT)
+    RemoveMultiplayerBankCash()
+    scoreboard.releaseHeadshots()
+
+    local fadeEndsAt = GetGameTimer() + CASH_FADE_TIME
+    while GetGameTimer() < fadeEndsAt and not infoHeld do
+        HideHudComponentThisFrame(HUD_CASH)
+        HideHudComponentThisFrame(HUD_MP_CASH)
+        HideHudComponentThisFrame(HUD_CASH_CHANGE)
+        Wait(0)
+    end
 end
 
 
