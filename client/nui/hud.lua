@@ -7,7 +7,7 @@ local RANK_BAR_COMPONENT <const> = 19 -- MP_RANK_BAR
 local RANK_BAR_COLOUR <const> = 116 -- HUD_COLOUR_FREEMODE
 local RANK_BAR_LOSS_COLOUR <const> = 6 -- HUD_COLOUR_RED
 local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
-local MONEY_DISPLAY_DURATION <const> = ClientConfig.Hud.moneyDisplayDuration
+local RANK_BAR_REFRESH <const> = 3000 -- the rank bar hides itself, it is shown again while Z is held
 local HUD_CASH <const> = 3
 local HUD_MP_CASH <const> = 4
 
@@ -37,26 +37,6 @@ lib.onClient(lib.CLIENT_EVENT.MONEY_UPDATED, function(payload)
     UpdateMoneyDisplay(payload.money)
 end)
 
----@type integer
-local moneyDisplayUntil = 0
-
---- Keeps the money HUD on screen for `MONEY_DISPLAY_DURATION`, like holding Z in GTA Online.
-local function showMoney()
-    if not activeWallet then return end
-
-    local running = moneyDisplayUntil > GetGameTimer()
-    moneyDisplayUntil = GetGameTimer() + MONEY_DISPLAY_DURATION
-    SetMultiplayerBankCash()
-    if running then return end
-
-    CreateThread(function()
-        while moneyDisplayUntil > GetGameTimer() do
-            ShowHudComponentThisFrame(HUD_CASH)
-            ShowHudComponentThisFrame(HUD_MP_CASH)
-            Wait(0)
-        end
-    end)
-end
 
 ---@return boolean
 local function awaitRankBar()
@@ -129,16 +109,49 @@ lib.onClient(lib.CLIENT_EVENT.XP_UPDATED, function(payload)
     end
 end)
 
+local infoHeld = false
+
+--- Money, rank bar, player card and overhead ids while Z is held, like in GTA Online.
+local function showInfo()
+    lib.cache.set('hudInfo', true)
+    if activeWallet then
+        SetMultiplayerBankCash()
+    end
+
+    CreateThread(function()
+        scoreboard.refresh()
+    end)
+
+    local nextRankBar = 0
+    while infoHeld do
+        if activeWallet then
+            ShowHudComponentThisFrame(HUD_CASH)
+            ShowHudComponentThisFrame(HUD_MP_CASH)
+        end
+
+        if synced and GetGameTimer() >= nextRankBar and awaitRankBar() then
+            nextRankBar = GetGameTimer() + RANK_BAR_REFRESH
+            drawRankBar(synced.level, synced.xp, synced.xp, RANK_BAR_COLOUR)
+        end
+
+        scoreboard.draw()
+        Wait(0)
+    end
+
+    scoreboard.releaseHeadshots()
+    lib.cache.set('hudInfo', false)
+end
+
 lib.addKeybind({
     name = 'hud_info',
     description = lib.locale('keybinds.hud_info'),
     defaultKey = 'Z',
     onPressed = function()
-        showMoney()
-        scoreboard.show(MONEY_DISPLAY_DURATION)
-
-        if synced and awaitRankBar() then
-            drawRankBar(synced.level, synced.xp, synced.xp, RANK_BAR_COLOUR)
-        end
+        if infoHeld then return end
+        infoHeld = true
+        CreateThread(showInfo)
+    end,
+    onReleased = function()
+        infoHeld = false
     end,
 })

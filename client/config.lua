@@ -30,10 +30,6 @@ return {
         },
     },
 
-    Hud = {
-        moneyDisplayDuration = 5000,
-    },
-
     IdOverhead = {
         maxTagDistance = 20.0,
     },

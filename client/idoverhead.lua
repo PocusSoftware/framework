@@ -1,5 +1,6 @@
 local Config = require('client.config')
 
+local MP_TAG_GAMER_NAME <const> = 0
 local MP_TAG_CREW_TAG <const> = 1
 local MP_TAG_AUDIO_ICON <const> = 4
 
@@ -56,6 +57,20 @@ lib.onClient(lib.CLIENT_EVENT.CREW_UPDATED, function(payload)
     applyCrewUpdate(payload.crew)
 end)
 
+--- Ids and crew tags only show while Z is held, the talking icon always.
+---@param entry { tag: integer, crewmate: boolean }
+---@param shown boolean
+local function setTagShown(entry, shown)
+    SetMpGamerTagVisibility(entry.tag, MP_TAG_GAMER_NAME, shown)
+    SetMpGamerTagVisibility(entry.tag, MP_TAG_CREW_TAG, shown and entry.crewmate)
+end
+
+lib.onCache('hudInfo', function(shown)
+    for _, entry in pairs(tags) do
+        setTagShown(entry, shown == true)
+    end
+end)
+
 ---@param permId integer
 ---@return boolean isCrewmate, string crewName, boolean crewIsPrivate
 local function crewInfoFor(permId)
@@ -84,13 +99,14 @@ local function registerTags()
 
                 local isCrewmate, crewName, crewIsPrivate = crewInfoFor(permId)
                 local tag = CreateFakeMpGamerTag(ped, tostring(permId), crewIsPrivate, false, crewName, 0)
-                SetMpGamerTagVisibility(tag, MP_TAG_CREW_TAG, isCrewmate)
-
-                tags[player] = {
+                local entry = {
                     tag = tag,
                     ped = ped,
                     talking = false,
+                    crewmate = isCrewmate,
                 }
+                setTagShown(entry, lib.cache.hudInfo == true)
+                tags[player] = entry
             end
         end
     end

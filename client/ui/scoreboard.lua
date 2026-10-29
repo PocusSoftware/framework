@@ -16,7 +16,6 @@ local HEADSHOT_TIMEOUT <const> = 1000
 local movie
 ---@type table<integer, integer> server id -> headshot handle
 local headshots = {}
-local visibleUntil = 0
 local refreshing = false
 
 local function releaseHeadshots()
@@ -97,25 +96,7 @@ local function draw()
     end
 end
 
---- Shows the card for `duration` ms.
----@param duration integer
-local function show(duration)
-    local wasVisible = GetGameTimer() < visibleUntil
-    visibleUntil = GetGameTimer() + duration
-    if wasVisible then return end
-
-    CreateThread(function()
-        refresh()
-        while GetGameTimer() < visibleUntil do
-            draw()
-            Wait(0)
-        end
-        releaseHeadshots()
-    end)
-end
-
 return {
-    show = show,
     refresh = refresh,
     draw = draw,
     releaseHeadshots = releaseHeadshots,
