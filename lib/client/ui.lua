@@ -40,7 +40,8 @@ local function noop() end
 ---@class MenuRow
 ---@field label string
 ---@field value (fun(): string)? shown on the right
----@field change fun(step: integer)? Left/Right, step is -1 or 1
+---@field change fun(step: integer)? Left/Right, step is -1 or 1 (or +-fastStep)
+---@field fastStep integer? Left/Right repeat while held, with Shift they step by this many
 ---@field select fun()? Enter
 
 ---@class MenuOptions

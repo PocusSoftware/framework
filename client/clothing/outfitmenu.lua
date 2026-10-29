@@ -1,36 +1,18 @@
--- TEMP: a bare native menu for hair, face and clothes while the skin menu has no UI, also used to
--- build gamemode outfits with `outfitdump`. Opens from F7 in the clothing zone (with Save) or with
+-- TEMP: a bare menu for hair, face and clothes while the skin menu has no UI, also used to build
+-- gamemode outfits with `outfitdump`. Opens from F7 in the clothing zone (with Save) or with
 -- `outfitmenu` in F8, where nothing is saved and respawning restores the saved appearance.
--- Up/Down picks a row, Left/Right changes it (Shift: 10 at a time), Enter runs Save, Dump or Close,
--- Backspace closes.
+-- Shown by the UI pack's menu, Left/Right changes a row (Shift: 10 at a time).
 
 local ui = lib.ui
 
-local INPUT_SPRINT <const> = 21
-local INPUT_FRONTEND_UP <const> = 172
-local INPUT_FRONTEND_DOWN <const> = 173
-local INPUT_FRONTEND_LEFT <const> = 174
-local INPUT_FRONTEND_RIGHT <const> = 175
-local INPUT_FRONTEND_ACCEPT <const> = 191
-local INPUT_FRONTEND_CANCEL <const> = 194
-
-local REPEAT_DELAY <const> = 300
-local REPEAT_INTERVAL <const> = 60
 local FAST_STEP <const> = 10
-
-local MENU_X <const> = 0.14
-local MENU_Y <const> = 0.15
-local MENU_WIDTH <const> = 0.24
-local ROW_HEIGHT <const> = 0.03
-local TEXT_SCALE <const> = 0.3
 
 ---@class OutfitMenuRow
 ---@field label string
----@field kind 'value' | 'save' | 'dump' | 'close'
----@field read (fun(): number, number, number)? current value, min and max
----@field write fun(value: number)?
+---@field read fun(): number, number, number current value, min and max
+---@field write fun(value: number)
 ---@field step number? defaults to 1
----@field format (fun(value: number, max: number): string)?
+---@field format fun(value: number, max: number): string
 
 ---@param value number
 ---@param min number
@@ -64,7 +46,6 @@ local function componentRows(label, componentId)
 
     return {
         label = label,
-        kind = 'value',
         read = function()
             local ped = lib.cache.ped
             return drawableOf(ped), 0, math.floor(Clothing.GetDrawableCount(componentId, ped)) - 1
@@ -76,7 +57,6 @@ local function componentRows(label, componentId)
         format = ofMax,
     }, {
         label = label .. ' colour',
-        kind = 'value',
         read = function()
             local ped = lib.cache.ped
             local drawable = drawableOf(ped)
@@ -96,7 +76,6 @@ end
 local function propRows(label, propId)
     return {
         label = label,
-        kind = 'value',
         -- Props can be taken off, which is drawable -1.
         read = function()
             local ped = lib.cache.ped
@@ -109,7 +88,6 @@ local function propRows(label, propId)
         format = ofMax,
     }, {
         label = label .. ' colour',
-        kind = 'value',
         read = function()
             local ped = lib.cache.ped
             local drawable = GetPedPropIndex(ped, propId)
@@ -132,7 +110,6 @@ end
 local function hairColorRow(label, highlight)
     return {
         label = label,
-        kind = 'value',
         read = function()
             local ped = lib.cache.ped
             local value = highlight and GetPedHairHighlightColor(ped) or GetPedHairColor(ped)
@@ -155,7 +132,6 @@ end
 local function faceRow(label, key, isMix)
     return {
         label = label,
-        kind = 'value',
         step = isMix and 0.1 or 1,
         read = function()
             return Clothing.GetFaceBlend()[key], 0, isMix and 1.0 or Clothing.FACE_COUNT - 1
@@ -194,18 +170,9 @@ addRows(propRows('Glasses', Clothing.Props.GLASSES))
 ---@field onSave fun()? adds a Save row
 ---@field onClose fun()?
 
-local isOpen = false
-local selected = 1
----@type OutfitMenuRow[]
-local ROWS = SLOT_ROWS
----@type OutfitMenuOptions
-local current = {}
-
 ---@param row OutfitMenuRow
 ---@param steps integer
 local function changeRow(row, steps)
-    if row.kind ~= 'value' then return end
-
     local value, min, max = row.read()
     local step = row.step or 1
     if step == 1 then
@@ -218,124 +185,46 @@ local function changeRow(row, steps)
 end
 
 ---@param row OutfitMenuRow
----@return string
-local function rowValue(row)
-    if row.kind ~= 'value' then return '' end
-
-    local value, _, max = row.read()
-    return row.format(value, max)
-end
-
----@param text string
----@param x number
----@param y number
----@param rightAligned boolean?
-local function drawText(text, x, y, rightAligned)
-    SetTextFont(0)
-    SetTextScale(TEXT_SCALE, TEXT_SCALE)
-    SetTextColour(255, 255, 255, 255)
-    if rightAligned then
-        SetTextRightJustify(true)
-        SetTextWrap(0.0, x)
-    end
-    BeginTextCommandDisplayText('STRING')
-    AddTextComponentSubstringPlayerName(text)
-    EndTextCommandDisplayText(x, y)
-end
-
-local function drawMenu()
-    local left = MENU_X - MENU_WIDTH / 2
-    DrawRect(MENU_X, MENU_Y - ROW_HEIGHT, MENU_WIDTH, ROW_HEIGHT, 20, 20, 20, 230)
-    drawText(current.onSave and 'Appearance' or 'Outfit (not saved)', left + 0.005, MENU_Y - ROW_HEIGHT * 1.45)
-
-    for i = 1, #ROWS do
-        local row = ROWS[i]
-        local y = MENU_Y + (i - 1) * ROW_HEIGHT
-        local shade = i == selected and 90 or 0
-        DrawRect(MENU_X, y, MENU_WIDTH, ROW_HEIGHT, shade, shade, shade, 200)
-        drawText(row.label, left + 0.005, y - ROW_HEIGHT * 0.45)
-        drawText(rowValue(row), MENU_X + MENU_WIDTH / 2 - 0.005, y - ROW_HEIGHT * 0.45, true)
-    end
-end
-
-local repeatAt = 0
-
---- Left/Right as a step, repeating while held.
----@return integer
-local function horizontalStep()
-    local left = IsDisabledControlPressed(0, INPUT_FRONTEND_LEFT)
-    local right = IsDisabledControlPressed(0, INPUT_FRONTEND_RIGHT)
-    if left == right then return 0 end
-
-    local now = GetGameTimer()
-    local justPressed = IsDisabledControlJustPressed(0, left and INPUT_FRONTEND_LEFT or INPUT_FRONTEND_RIGHT)
-    if justPressed then
-        repeatAt = now + REPEAT_DELAY
-    elseif now < repeatAt then
-        return 0
-    else
-        repeatAt = now + REPEAT_INTERVAL
-    end
-
-    local step = IsDisabledControlPressed(0, INPUT_SPRINT) and FAST_STEP or 1
-    return left and -step or step
-end
-
-local function handleInput()
-    if IsDisabledControlJustPressed(0, INPUT_FRONTEND_UP) then
-        selected = wrap(selected - 1, 1, #ROWS)
-        ui.sound('navUpDown')
-    elseif IsDisabledControlJustPressed(0, INPUT_FRONTEND_DOWN) then
-        selected = wrap(selected + 1, 1, #ROWS)
-        ui.sound('navUpDown')
-    end
-
-    local row = ROWS[selected]
-    local step = horizontalStep()
-    if step ~= 0 then
-        changeRow(row, step)
-        ui.sound('navLeftRight')
-    end
-
-    if IsDisabledControlJustPressed(0, INPUT_FRONTEND_CANCEL) then
-        ui.sound('back')
-        isOpen = false
-    elseif IsDisabledControlJustPressed(0, INPUT_FRONTEND_ACCEPT) then
-        ui.sound('select')
-        if row.kind == 'save' and current.onSave then
-            current.onSave()
-        elseif row.kind == 'dump' then
-            ExecuteCommand('outfitdump')
-        elseif row.kind == 'close' then
-            isOpen = false
-        end
-    end
+---@return MenuRow
+local function menuRow(row)
+    return {
+        label = row.label,
+        value = function()
+            local value, _, max = row.read()
+            return row.format(value, max)
+        end,
+        change = function(steps)
+            changeRow(row, steps)
+        end,
+        fastStep = FAST_STEP,
+    }
 end
 
 ---@param options OutfitMenuOptions?
 local function open(options)
-    if isOpen then return end
-    isOpen, selected, current = true, 1, options or {}
+    if ui.isMenuOpen() then return end
+    options = options or {}
 
-    ROWS = table.move(SLOT_ROWS, 1, #SLOT_ROWS, 1, {})
-    if current.onSave then
-        ROWS[#ROWS + 1] = { label = 'Save', kind = 'save' }
+    local rows = {}
+    for i = 1, #SLOT_ROWS do
+        rows[i] = menuRow(SLOT_ROWS[i])
     end
-    ROWS[#ROWS + 1] = { label = 'Dump outfit to F8', kind = 'dump' }
-    ROWS[#ROWS + 1] = { label = 'Close', kind = 'close' }
+    if options.onSave then
+        rows[#rows + 1] = { label = 'Save', select = options.onSave }
+    end
+    rows[#rows + 1] = { label = 'Dump outfit to F8', select = function() ExecuteCommand('outfitdump') end }
+    rows[#rows + 1] = { label = 'Close', select = function() ui.closeMenu() end }
 
-    CreateThread(function()
-        while isOpen do
-            DisableAllControlActions(0)
-            handleInput()
-            drawMenu()
-            Wait(0)
-        end
+    ui.openMenu({
+        title = options.onSave and 'Appearance' or 'Outfit (not saved)',
+        rows = rows,
+        onClose = options.onClose,
+    })
 
-        if current.onClose then
-            current.onClose()
-        end
-    end)
+    -- Without a UI pack nothing opened, whoever opened it must not wait for a close.
+    if not ui.isMenuOpen() and options.onClose then
+        options.onClose()
+    end
 end
 
 return {

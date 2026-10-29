@@ -4,6 +4,7 @@
 
 local sounds = require('ui.native.sounds')
 
+local INPUT_SPRINT <const> = 21
 local INPUT_FRONTEND_UP <const> = 172
 local INPUT_FRONTEND_DOWN <const> = 173
 local INPUT_FRONTEND_LEFT <const> = 174
@@ -16,6 +17,8 @@ local MENU_Y <const> = 0.15
 local MENU_WIDTH <const> = 0.24
 local ROW_HEIGHT <const> = 0.03
 local TEXT_SCALE <const> = 0.3
+local REPEAT_DELAY <const> = 300
+local REPEAT_INTERVAL <const> = 60
 
 ---@class MenuPage
 ---@field options MenuOptions
@@ -69,6 +72,33 @@ local function back()
     end
 end
 
+local repeatAt = 0
+
+--- Left/Right as a step. Rows with a `fastStep` repeat while held and take Shift for big steps.
+---@param row MenuRow
+---@return integer
+local function horizontalStep(row)
+    local left = IsDisabledControlPressed(0, INPUT_FRONTEND_LEFT)
+    if left == IsDisabledControlPressed(0, INPUT_FRONTEND_RIGHT) then return 0 end
+
+    local justPressed = IsDisabledControlJustPressed(0, left and INPUT_FRONTEND_LEFT or INPUT_FRONTEND_RIGHT)
+    if not row.fastStep then
+        return justPressed and (left and -1 or 1) or 0
+    end
+
+    local now = GetGameTimer()
+    if justPressed then
+        repeatAt = now + REPEAT_DELAY
+    elseif now < repeatAt then
+        return 0
+    else
+        repeatAt = now + REPEAT_INTERVAL
+    end
+
+    local step = IsDisabledControlPressed(0, INPUT_SPRINT) and row.fastStep or 1
+    return left and -step or step
+end
+
 ---@param page MenuPage
 local function handleInput(page)
     local options = page.options
@@ -84,8 +114,8 @@ local function handleInput(page)
     end
 
     local row = options.rows[page.selected]
-    local step = IsDisabledControlJustPressed(0, INPUT_FRONTEND_RIGHT) and 1 or IsDisabledControlJustPressed(0, INPUT_FRONTEND_LEFT) and -1 or 0
-    if step ~= 0 and row.change then
+    local step = row.change and horizontalStep(row) or 0
+    if step ~= 0 then
         sounds.play('navLeftRight')
         row.change(step)
     end
