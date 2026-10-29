@@ -42,6 +42,7 @@ return {
         trailHeight = 1.2, -- metres
         trailPoints = 300, -- points kept per trail, about 30 seconds at full speed
         trailPointDistance = 1.5, -- metres between trail points
+        trailOffset = 1.0, -- metres behind the rider the trail comes out, the back of the bike
         minSpeed = 12.0, -- m/s, bikes never slow down below this while the match runs
         respawnGrace = 3, -- seconds a respawned rider is invincible and passes through trails
         -- When time runs out with a tie, the leaders ride on in a dome around the centre that

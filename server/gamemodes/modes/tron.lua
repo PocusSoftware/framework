@@ -18,6 +18,7 @@ local MATCH_DURATION <const> = SETTINGS.matchDuration * 1000
 local LIVES <const> = SETTINGS.lives
 local TRAIL_POINTS <const> = TRON.trailPoints
 local POINT_DISTANCE <const> = TRON.trailPointDistance
+local TRAIL_OFFSET <const> = TRON.trailOffset
 local TRAIL_HEIGHT <const> = TRON.trailHeight
 
 --- Start positions in a row across the platform, facing the arena heading. They fill from the
@@ -223,6 +224,16 @@ local function collectPickup(tron, player, position)
     return false
 end
 
+--- Where a rider's trail comes out, the back of their bike. Matches the client's `trailEnd`.
+---@param ped integer
+---@param position vector3
+---@return vector3
+local function trailEnd(ped, position)
+    local vehicle = GetVehiclePedIsIn(ped, false)
+    local heading = math.rad(GetEntityHeading(vehicle ~= 0 and vehicle or ped))
+    return position - vec3(-math.sin(heading), math.cos(heading), 0.0) * TRAIL_OFFSET
+end
+
 --- Moves a rider on: crashes them when their path since the last point hits a trail or leaves
 --- the sudden death dome, otherwise extends their own trail. Returns whether pickups changed.
 ---@param gameId integer
@@ -245,15 +256,17 @@ local function advanceRider(gameId, tron, player, rider)
 
     local trail = rider.trail
     local previous = trail[#trail]
-    if previous and #(position - previous) < POINT_DISTANCE then return picked end
+    local back = trailEnd(ped, position)
+    if previous and #(back - previous) < POINT_DISTANCE then return picked end
 
+    -- From the last trail point up to the rider, the whole bike's way since then.
     local owner = previous and GetGameTimer() >= rider.graceUntil and findHitTrail(tron, player, previous, position)
     if owner then
         crash(gameId, player, owner)
         return picked
     end
 
-    trail[#trail + 1] = position
+    trail[#trail + 1] = back
     if #trail > TRAIL_POINTS then
         table.remove(trail, 1)
     end
