@@ -36,7 +36,8 @@ local MOD_TURBO <const> = 18
 local MOD_XENON <const> = 22
 local DODGE_DEADZONE <const> = 0.3
 local STEER_DEADZONE <const> = 0.1
-local FULL_TURN <const> = 2 * math.pi
+local AIR_ROLL <const> = FIELD.airRoll
+local UPRIGHT <const> = FIELD.upright
 local SLIDE <const> = FIELD.superslide
 local DOUBLE_JUMP_WINDOW <const> = FIELD.doubleJumpWindow * 1000
 local VEHICLES <const> = FIELD.vehicles
@@ -65,15 +66,14 @@ local tunedVehicle
 ---@type number game timer of the last jump off the ground
 local jumpedAt = 0
 local canDoubleJump = false
----@type vector3? world axis of the flip in progress
-local flipAxis
-local flipTurned = 0.0
+---@type boolean whether a double jump flip is still slowing down in the air
+local flipping = false
 
 local setFlames
 
 local function reset()
     inGame, running, overtime, endsAt, stoppedTime, ballNetId, scores, boost, controlledBall = false, false, false, nil, nil, nil, { a = 0, b = 0 }, BOOST.max, nil
-    vehicleIndex, tunedVehicle, canDoubleJump, flipAxis = 1, nil, false, nil
+    vehicleIndex, tunedVehicle, canDoubleJump, flipping = 1, nil, false, false
     setFlames(0, false)
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
@@ -293,14 +293,33 @@ local function tune(vehicle)
     ToggleVehicleMod(vehicle, MOD_XENON, true)
 end
 
+--- Whether the car lies on its roof or side close to the ground.
+---@param vehicle integer
+---@return boolean
+local function isCapsized(vehicle)
+    local _, _, up = GetEntityMatrix(vehicle)
+    return up.z < UPRIGHT.threshold and GetEntityHeightAboveGround(vehicle) < UPRIGHT.groundHeight
+end
+
 --- Jump off the ground, then a second jump in the air. With a direction held the second one
 --- is a dodge that way and spins the car with it: W a front flip, S a back flip, A and D a
---- barrel roll to that side.
+--- barrel roll to that side. The spin starts at `flipSpeed` and slows down by itself, see
+--- `spinFlip`. A jump while capsized rolls the car back onto its wheels instead.
 ---@param vehicle integer
 ---@param velocity vector3
 ---@return vector3
 local function jump(vehicle, velocity)
     local now = GetGameTimer()
+
+    if isCapsized(vehicle) then
+        local forward, right = GetEntityMatrix(vehicle)
+        -- Rolling around forward moves the up vector toward right, so roll toward world up.
+        local spin = forward * ((right.z >= 0 and 1 or -1) * UPRIGHT.spin)
+        flipping = false
+        SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
+        sounds.play('hop')
+        return vec3(velocity.x, velocity.y, math.max(velocity.z, 0.0) + UPRIGHT.lift)
+    end
 
     if IsVehicleOnAllWheels(vehicle) then
         jumpedAt, canDoubleJump = now, true
@@ -323,46 +342,78 @@ local function jump(vehicle, velocity)
     local forward, right = GetEntityMatrix(vehicle)
     local flat = norm(vec3(forward.x * ahead + right.x * side, forward.y * ahead + right.y * side, 0.0))
 
-    -- Spinning around -right tips the nose down, around forward drops the right side. The
-    -- axis stays put in the world while the car turns around it.
-    flipAxis, flipTurned = norm(right * -ahead + forward * side), 0.0
+    -- Spinning around -right tips the nose down, around forward drops the right side.
+    local spin = norm(right * -ahead + forward * side) * FIELD.flipSpeed
+    SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
+    flipping = true
 
     return velocity + flat * FIELD.dodgeVelocity + vec3(0.0, 0.0, FIELD.jumpVelocity / 2)
 end
 
---- Keeps a flip spinning for exactly one turn, it stops early once the car is back on its
---- wheels.
+--- Slows a flip's spin down in the air. It ends once the car is back on its wheels, landing
+--- does not stop the spin, the wheels and physics take over.
 ---@param vehicle integer
 ---@param frameTime number
 local function spinFlip(vehicle, frameTime)
-    if flipAxis == nil then return end
+    if not flipping then return end
 
-    if flipTurned >= FULL_TURN or (flipTurned > math.pi / 2 and IsVehicleOnAllWheels(vehicle)) then
-        flipAxis = nil
-        SetEntityAngularVelocity(vehicle, 0.0, 0.0, 0.0)
+    if IsVehicleOnAllWheels(vehicle) then
+        flipping = false
         return
     end
 
-    local spin = flipAxis * FIELD.flipSpeed
-    SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
-    flipTurned += FIELD.flipSpeed * frameTime
+    local rotation = GetEntityRotationVelocity(vehicle) * math.max(1.0 - FIELD.flipDamping * frameTime, 0.0)
+    SetEntityAngularVelocity(vehicle, rotation.x, rotation.y, rotation.z)
 end
 
---- Superslide while shift is held on the ground: the car grips harder sideways and turns in
---- sharper with the steering.
+--- W, S, A and D spin the car in the air: W tips the nose down, S lifts it, A rolls left, D
+--- rolls right. The spin builds up slowly and is capped at `airRoll.maxSpeed` around the held
+--- direction, a faster spin from a dodge is never cut down.
+---@param vehicle integer
+---@param frameTime number
+local function airRoll(vehicle, frameTime)
+    if IsVehicleOnAllWheels(vehicle) or isCapsized(vehicle) then return end
+
+    local side = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
+    local ahead = GetDisabledControlNormal(0, INPUT_VEH_ACCELERATE) - GetDisabledControlNormal(0, INPUT_VEH_BRAKE)
+    if math.abs(side) < STEER_DEADZONE and math.abs(ahead) < STEER_DEADZONE then return end
+
+    local forward, right = GetEntityMatrix(vehicle)
+    local axis = right * -ahead + forward * side
+    local direction = norm(axis)
+    local rotation = GetEntityRotationVelocity(vehicle)
+    local spin = rotation + axis * (AIR_ROLL.acceleration * frameTime)
+
+    -- Only the part this frame added beyond the cap is taken off again.
+    local limit = math.max(AIR_ROLL.maxSpeed, rotation.x * direction.x + rotation.y * direction.y + rotation.z * direction.z)
+    local along = spin.x * direction.x + spin.y * direction.y + spin.z * direction.z
+    if along > limit then
+        spin -= direction * (along - limit)
+    end
+    SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
+end
+
+--- Grip on the ground. Normally the car cancels its sideways sliding so turns don't drift.
+--- While shift is held it superslides instead: much less grip so the car slides out, and it
+--- turns in sharper with the steering.
 ---@param vehicle integer
 ---@param velocity vector3
 ---@param frameTime number
 ---@return vector3
-local function superslide(vehicle, velocity, frameTime)
-    if not IsDisabledControlPressed(0, INPUT_SPRINT) or not IsVehicleOnAllWheels(vehicle) then
+local function applyGrip(vehicle, velocity, frameTime)
+    if not IsVehicleOnAllWheels(vehicle) then
         return velocity
     end
 
+    local sliding = IsDisabledControlPressed(0, INPUT_SPRINT)
     local _, right = GetEntityMatrix(vehicle)
     local sideways = velocity.x * right.x + velocity.y * right.y
-    velocity -= vec3(right.x, right.y, 0.0) * (sideways * math.min(SLIDE.grip * frameTime, 1.0))
+    velocity -= vec3(right.x, right.y, 0.0) * (sideways * math.min((sliding and SLIDE.grip or FIELD.grip) * frameTime, 1.0))
     SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z)
+
+    if not sliding then
+        return velocity
+    end
 
     -- Steering right lowers the heading, so it spins the other way around up.
     local steer = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
@@ -373,8 +424,8 @@ local function superslide(vehicle, velocity, frameTime)
     return velocity
 end
 
---- Boost on attack, jump on right click, superslide on shift, no getting out and a car that
---- does not break. Boost, jumps and the slide wait for the countdown, disabled controls still
+--- Boost on attack, jump on right click, drift on shift, no getting out and a car that
+--- does not break. Boost, jumps and the grip wait for the countdown, disabled controls still
 --- read while the player is frozen.
 local function controlCar()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
@@ -391,7 +442,7 @@ local function controlCar()
     local vehicle = GetVehiclePedIsIn(ped, false)
     if vehicle == 0 or IsEntityDead(ped) then
         setFlames(0, false)
-        flipAxis = nil
+        flipping = false
         return
     end
     SetEntityInvincible(vehicle, true)
@@ -412,7 +463,8 @@ local function controlCar()
 
     local frameTime = GetFrameTime()
     spinFlip(vehicle, frameTime)
-    local velocity = superslide(vehicle, GetEntityVelocity(vehicle), frameTime)
+    airRoll(vehicle, frameTime)
+    local velocity = applyGrip(vehicle, GetEntityVelocity(vehicle), frameTime)
 
     if IsDisabledControlJustPressed(0, INPUT_VEH_AIM) then
         local jumped = jump(vehicle, velocity)
