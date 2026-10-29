@@ -7,7 +7,7 @@ local TEAM_SIZE <const> = serverConfig.Doubles.teamSize
 
 modes.register({
     id = 'doubles',
-    label = ('%d vs. %d'):format(TEAM_SIZE, TEAM_SIZE),
+    label = ('Doubles (%d vs. %d)'):format(TEAM_SIZE, TEAM_SIZE),
     requiredPlayers = TEAM_SIZE * 2,
     joinPolicy = 'closed',
     loadout = { 'weapon_appistol' },
