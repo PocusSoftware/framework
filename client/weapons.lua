@@ -323,6 +323,7 @@ end)
 -- TEMP: the weapon shop has no UI yet, so the keybind asks the server for an AP pistol, which it
 -- only hands out where the shop can be used (FFA). Swap back to openWeaponShop once it does.
 local function giveTempWeapon()
+    if lib.isInputBlocked() then return end
     lib.emitServer(lib.SERVER_EVENT.TEMP_WEAPON_REQUESTED, {})
 end
 local _ = openWeaponShop
