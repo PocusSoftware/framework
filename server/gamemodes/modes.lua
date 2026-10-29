@@ -99,7 +99,7 @@ local events = {
 ---@field playerVehicle (PlayerVehicleConfig | fun(gameId: integer, player: integer): PlayerVehicleConfig)? Spawned for every player at their spawn point, who is seated once spawned.
 ---@field rounds RoundConfig?
 ---@field countdown boolean? Shows the 3-2-1 countdown on every spawn, always on with `rounds`.
----@field teams TeamConfig[]? Players are split over these teams, the smallest team first unless `create` assigns them.
+---@field teams TeamConfig[]? Players are split over these teams, onto the smallest one (a random one on a tie) unless `create` assigns them.
 ---@field friendlyFire boolean? Teammates can damage each other. Teammate kills never count as kills.
 ---@field scoreLimit integer? With `teams`, the first team to this many kills wins the game.
 ---@field events GameModeEvents?
