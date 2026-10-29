@@ -169,10 +169,25 @@ return {
         jumpVelocity = 7.0, -- m/s upwards
         doubleJumpWindow = 1.5, -- seconds after a jump the second one can follow
         dodgeVelocity = 9.0, -- m/s a second jump with a direction held pushes the car that way
-        flipSpeed = 7.0, -- radians per second the car spins on a dodge, one full turn, then it stops
+        flipSpeed = 7.0, -- radians per second the car spins at the start of a dodge
+        flipDamping = 1.5, -- per second, how fast the flip's spin slows down in the air
+        grip = 8.0, -- how fast sideways sliding dies off on the ground, higher grips harder
+        -- W, S, A and D spin the car in the air, a dodge's spin can be steered too.
+        airRoll = {
+            acceleration = 6.0, -- radians per second, per second
+            maxSpeed = 3.5, -- radians per second, the roll never adds speed beyond this
+        },
+        -- A jump while on the roof or side flips the car back onto its wheels.
+        upright = {
+            threshold = 0.3, -- the car's up vector pointing less up than this counts as capsized
+            groundHeight = 1.5, -- metres, only counts as capsized this close to the ground
+            lift = 4.0, -- m/s upwards
+            spin = 5.0, -- radians per second the car rolls back over
+        },
+        -- Drift while shift is held, turning in harder with the steering.
         superslide = {
             turnRate = 2.6, -- radians per second the car turns in while steering
-            grip = 6.0, -- how fast sideways sliding dies off, higher grips harder
+            grip = 1.0, -- sideways grip while shift is held, much lower so the car drifts
         },
         boost = {
             max = 100,
