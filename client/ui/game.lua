@@ -1,5 +1,5 @@
---- The game moments every mode shares: the lobby card while a job is starting, the round
---- banner and the WASTED screen.
+--- What every mode shares: the synced game state with its timer bars, the first person lock,
+--- the lobby card while a job is starting, the round and team banners and the WASTED screen.
 
 local hud = require('client.nativehud')
 local scoreboard = require('client.ui.scoreboard')
@@ -8,6 +8,9 @@ local LOBBY_REFRESH <const> = 2000
 local ROUND_DURATION <const> = 3000
 local WASTED_DURATION <const> = 3000
 local WASTED_EFFECT <const> = 'DeathFailMPIn'
+local TEAM_DURATION <const> = 3000
+local IDLE_WAIT <const> = 500
+local FIRST_PERSON_VIEW_MODE <const> = 4
 
 ---@type number? game timer when the lobby countdown ends, nil outside of a lobby
 local lobbyEndsAt
@@ -44,6 +47,81 @@ lib.onClient(lib.CLIENT_EVENT.GAME_LOBBY, function(payload)
 
     if lobbyEndsAt and not wasInLobby then
         CreateThread(runLobby)
+    end
+end)
+
+---@type ClientPayload.GameState? the player's game, nil outside of one
+local game
+---@type number? game timer when the round runs out
+local roundEndsAt
+
+lib.onClient(lib.CLIENT_EVENT.GAME_STATE, function(payload)
+    if payload.mode == nil then
+        game, roundEndsAt = nil, nil
+        lib.cache.set('game', nil)
+        lib.cache.set('gameTeam', nil)
+        return
+    end
+
+    local previousTeam = game and game.team
+    game = payload
+    roundEndsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
+    lib.cache.set('game', payload)
+    lib.cache.set('gameTeam', payload.team)
+
+    local team = payload.team and payload.teams?[payload.team]
+    if team and payload.team ~= previousTeam then
+        hud.midsized(team.label:upper(), lib.locale('gamemodes.team_assigned', team.label), team.colour or hud.HUD_COLOURS.freemode, TEAM_DURATION)
+    end
+end)
+
+--- Round and time left at the bottom, then every team's score with the own team first.
+---@param state ClientPayload.GameState
+local function drawGameHud(state)
+    local index = 1
+    if roundEndsAt then
+        hud.timerBar(index, lib.locale('ui.hud_time'), formatTime(roundEndsAt - GetGameTimer()))
+        index += 1
+    end
+    if state.round and state.rounds then
+        hud.timerBar(index, lib.locale('ui.hud_round'), ('%d/%d'):format(state.round, state.rounds))
+        index += 1
+    end
+
+    local teams = state.teams
+    if teams == nil then return end
+
+    local order = {}
+    for id in pairs(teams) do
+        order[#order + 1] = id
+    end
+    table.sort(order, function(a, b)
+        if a == state.team or b == state.team then return a == state.team end
+        return a < b
+    end)
+
+    for i = 1, #order do
+        local team = teams[order[i]]
+        local score = state.scoreLimit and ('%d/%d'):format(team.score, state.scoreLimit) or tostring(team.score)
+        hud.timerBar(index, team.label:upper(), score, hud.HUD_RGB[team.colour or 0])
+        index += 1
+    end
+end
+
+-- Timer bars for modes without their own, and the first person camera where the mode wants it.
+CreateThread(function()
+    while true do
+        if game == nil then
+            Wait(IDLE_WAIT)
+        else
+            if game.hud and game.state == 'running' then
+                drawGameHud(game)
+            end
+            if game.firstPerson then
+                SetFollowPedCamViewMode(FIRST_PERSON_VIEW_MODE)
+            end
+            Wait(0)
+        end
     end
 end)
 

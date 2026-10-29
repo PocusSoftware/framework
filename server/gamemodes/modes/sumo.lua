@@ -328,6 +328,7 @@ modes.register({
     lobby = true,
     countdown = true,
     onDeath = 'none',
+    hud = false, -- draws its own timer bars
     group = 'sumo',
     rewards = serverConfig.Rewards.sumo,
     spawnPoints = startPositions(),

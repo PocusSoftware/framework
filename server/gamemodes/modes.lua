@@ -74,6 +74,14 @@ local events = {
 ---@field text string? shown next to the rank
 ---@field colour integer? HUD colour id of the row
 
+---@class SpawnOptions
+---@field model string? Ped model, defaults to the freemode ped with the saved appearance.
+---@field health integer? Max health the player spawns with, 200 by default.
+---@field armour integer? 0 by default.
+---@field invincible boolean? Takes no damage until the next spawn.
+---@field frozen boolean? Stays in place without control until the next spawn.
+---@field loadout string[]? Replaces the mode's `loadout` for this spawn.
+
 ---@class GameModeData
 ---@field id string
 ---@field label string
@@ -83,7 +91,10 @@ local events = {
 ---@field lobby boolean? Waits `Gamemodes.lobbyCountdown` seconds before the game starts.
 ---@field onDeath DeathPolicy? Defaults to `endRound` with rounds, `respawn` otherwise.
 ---@field spawnPoints SpawnPoints?
----@field loadout string[]?
+---@field loadout (string[] | fun(gameId: integer, player: integer): string[]?)? Weapons given on every spawn.
+---@field spawnOptions (fun(gameId: integer, player: integer): SpawnOptions?)? Per player spawn settings, e.g. a prop model.
+---@field hud boolean? Draws the generic game timer bars (round, time, team scores), defaults to true.
+---@field firstPerson boolean? Locks the camera to first person.
 ---@field vehicles VehicleSpawn[]? Spawned when the game (or each round) starts, removed when the round ends.
 ---@field playerVehicle PlayerVehicleConfig? Spawned for every player at their spawn point, who is seated once spawned.
 ---@field rounds RoundConfig?
@@ -100,6 +111,8 @@ local events = {
 ---@field headshotOnly boolean? Ignores non-headshot damage entirely (no health loss, no kills).
 
 ---@class GameMode : GameModeData
+---@field hud boolean
+---@field firstPerson boolean
 ---@field maxPlayers integer
 ---@field joinPolicy JoinPolicy
 ---@field lobby boolean
@@ -171,6 +184,9 @@ local function register(data)
         onDeath = data.onDeath or (data.rounds and 'endRound' or 'respawn'),
         spawnPoints = data.spawnPoints,
         loadout = data.loadout,
+        spawnOptions = data.spawnOptions,
+        hud = data.hud ~= false,
+        firstPerson = data.firstPerson or false,
         vehicles = data.vehicles,
         playerVehicle = data.playerVehicle,
         rounds = data.rounds,

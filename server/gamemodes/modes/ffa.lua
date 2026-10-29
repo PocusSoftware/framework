@@ -2,16 +2,6 @@ local modes = require('server.gamemodes.modes')
 local config = require('shared.config')
 local serverConfig = require('server.config')
 
-local FIRST_PERSON_EVENTS <const> = {
-    playerJoined = function(_, player)
-        lib.emitClient(player, lib.CLIENT_EVENT.FIRST_PERSON_LOCKED, {})
-    end,
-
-    playerLeft = function(_, player)
-        lib.emitClient(player, lib.CLIENT_EVENT.FIRST_PERSON_UNLOCKED, {})
-    end,
-}
-
 ---@class FFAOptions
 ---@field firstPersonOnly boolean?
 ---@field noCrits boolean?
@@ -35,7 +25,7 @@ local function registerFFA(id, label, options)
         rewards = serverConfig.Rewards.ffa,
         noCrits = options.noCrits,
         headshotOnly = options.headshotOnly,
-        events = options.firstPersonOnly and FIRST_PERSON_EVENTS or nil,
+        firstPerson = options.firstPersonOnly,
     })
 end
 

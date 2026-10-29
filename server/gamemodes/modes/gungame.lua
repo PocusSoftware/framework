@@ -21,7 +21,11 @@ modes.register({
     requiredPlayers = 1,
     maxPlayers = 16,
     spawnPoints = config.GunGame.coords,
-    loadout = { WEAPONS[1].hash },
+    -- Every player spawns with the weapon of their level.
+    loadout = function(gameId, player)
+        local level = playerLevels[gameId]?[player] or 1
+        return { WEAPONS[level].hash }
+    end,
     rewards = serverConfig.Rewards.gungame,
     onDeath = 'none',
     scoreboard = function(gameId, player)
@@ -82,13 +86,12 @@ modes.register({
                     end
 
                     levels[killer] = level
-                    lib.emitClient(killer, lib.CLIENT_EVENT.GUN_GAME_WEAPON_UPGRADED, { weaponHash = WEAPONS[level].hash })
+                    games.setLoadout(killer, { WEAPONS[level].hash })
                     lib.notify(killer, { title = lib.locale('gungame.weapon_upgraded_title'), description = lib.locale('gungame.weapon_upgraded', WEAPONS[level].label), type = 'success' })
                 end
             end
 
-            local victimLevel = levels[victim] or 1
-            games.respawn(gameId, victim, { WEAPONS[victimLevel].hash })
+            games.respawn(gameId, victim)
         end,
     },
 })
