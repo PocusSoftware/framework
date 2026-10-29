@@ -1,4 +1,8 @@
 local Config = require('shared.config')
+local menu = require('client.ui.menu')
+local nativehud = require('client.nativehud')
+
+local NONE <const> = -1 -- attachment value for an empty slot
 
 local playerWeapons = {}
 
@@ -13,46 +17,23 @@ local playerWeapons = {}
 ---@field attachments WeaponAttachments
 ---@field ownedAttachments OwnedAttachments
 
----@class AttachmentValue
----@field label string
----@field value integer|string
----@field price integer|nil
----@field owned boolean|nil
-
----@class ContextOption
----@field title string
----@field description string
----@field onSelect fun()
-
 ---@param hash string
 ---@return WeaponData|false
 local function getWeaponByHash(hash)
     return playerWeapons[hash] or false
 end
 
----@param hash string
----@return string
-local function getWeaponLabel(hash)
-    for i = 1, #Config.WeaponShop.weapons do
-        local weapon = Config.WeaponShop.weapons[i]
-        if weapon.hash == hash then return weapon.label end
-    end
-    return hash
-end
+---@class AttachmentConfig
+---@field label string
+---@field hash integer
+---@field price integer
 
 ---@param hash string
----@return WeaponAttachments
+---@return table<string, AttachmentConfig[]> attachment type -> the attachments it offers
 local function getWeaponAttachments(hash)
     local groups = Config.WeaponAttachments[hash]
     if groups then return groups end
     return {}
-end
-
----@param title string
----@param desc string
----@param type string
-local function notify(title, desc, type)
-    lib.notify({ title = title, description = desc, type = type })
 end
 
 ---@param weaponHash string
@@ -72,7 +53,7 @@ local function applyWeaponAttachments(weaponHash, attachments)
     end
 
     for _, attachmentHash in pairs(attachments) do
-        if attachmentHash and attachmentHash ~= -1 then
+        if attachmentHash and attachmentHash ~= NONE then
             local componentHash = type(attachmentHash) == 'string' and
               math.floor(joaat(attachmentHash)) or attachmentHash
             if DoesWeaponTakeWeaponComponent(weaponHashNum, componentHash) then
@@ -96,181 +77,202 @@ local function handleAttachmentUpdate(weaponHash)
     end
 end
 
-local updateWeaponAttachment
-local purchaseWeapon
-local purchaseAttachment
-local openWeaponShop
-local openWeaponAttachments
-local openAttachmentSelector
+---@class AttachmentChoice
+---@field label string
+---@field hash integer|string `NONE` for the empty slot
+---@field price integer
 
-openWeaponShop = function()
-    local options = {}
-    local optionsSize = 0
-    for i = 1, #Config.WeaponShop.weapons do
-        local weapon = Config.WeaponShop.weapons[i]
-        if playerWeapons[weapon.hash] then
-            optionsSize += 1
-            options[optionsSize] = {
-                title = weapon.label,
-                description = lib.locale('weapon_shop.owned_description'),
-                onSelect = function() openWeaponAttachments(weapon) end,
-            }
-        else
-            optionsSize += 1
-            options[optionsSize] = {
-                title = weapon.label,
-                description = lib.locale('weapon_shop.price', weapon.price),
-                onSelect = function() purchaseWeapon(weapon.hash) end,
-            }
-        end
-    end
-
-    lib.registerContext({
-        id = 'weapon_shop',
-        title = lib.locale('weapon_shop.title'),
-        options = options,
-    })
-    lib.showContext('weapon_shop')
+---@param weaponData WeaponData
+---@param attachmentType string
+---@param hash integer|string
+---@return boolean
+local function ownsAttachment(weaponData, attachmentType, hash)
+    local owned = weaponData.ownedAttachments and weaponData.ownedAttachments[attachmentType]
+    return owned ~= nil and owned[tostring(hash)] == true
 end
 
-openWeaponAttachments = function(weapon)
-    local weaponData = getWeaponByHash(weapon.hash)
-    if not weaponData then return end
-    local options = {
-        {
-            title = lib.locale('weapon_shop.go_back'),
-            description = lib.locale('weapon_shop.return_to_shop'),
-            onSelect = openWeaponShop,
-        },
-    }
-    local optionsSize = 1
-    for attachmentType, attachmentData in pairs(getWeaponAttachments(weapon.hash)) do
-        local currentValue = weaponData.attachments[attachmentType] or -1
-        local values = { { label = 'None', value = -1 } }
-        local valuesSize = 1
-        for i = 1, #attachmentData do
-            local attachment = attachmentData[i]
-            local isOwned = weaponData.ownedAttachments and
-              weaponData.ownedAttachments[attachmentType] and
-              weaponData.ownedAttachments[attachmentType][tostring(attachment.hash)]
-
-            valuesSize += 1
-            values[valuesSize] = {
-                label = attachment.label,
-                value = attachment.hash,
-                price = isOwned and 0 or attachment.price,
-                owned = isOwned,
-            }
-        end
-        optionsSize += 1
-        options[optionsSize] = {
-            title = attachmentType:gsub('^%l', string.upper),
-            description = lib.locale('weapon_attachments.select_attachment'),
-            onSelect = function()
-                openAttachmentSelector(weapon.hash, attachmentType, values, currentValue)
-            end,
-        }
-    end
-    lib.registerContext({
-        id = 'weapon_attachments',
-        title = lib.locale('weapon_attachments.title', weapon.label),
-        menu = 'weapon_shop',
-        options = options,
-    })
-    lib.showContext('weapon_attachments')
-end
-
-openAttachmentSelector = function(weaponHash, attachmentType, values, currentValue)
-    ---@type ContextOption[]
-    local options = {
-        {
-            title = lib.locale('weapon_shop.go_back'),
-            description = lib.locale('weapon_attachments.return_to_attachments'),
-            onSelect = function()
-                ---@type WeaponData|false
-                local weapon = getWeaponByHash(weaponHash)
-                if weapon then
-                    openWeaponAttachments({
-                        hash = weaponHash,
-                        label = getWeaponLabel(weaponHash),
-                    })
-                end
-            end,
-        },
-    }
-    local optionsSize = 1
-    local valuesCount = #values
-    for i = 1, valuesCount do
-        local value = values[i]
-        local isSelected = value.value == currentValue
-        local description
-
-        if isSelected then
-            description = lib.locale('weapon_attachments.currently_equipped')
-        elseif value.owned then
-            description = lib.locale('weapon_attachments.owned_equip')
-        elseif value.price and value.price > 0 then
-            description = lib.locale('weapon_shop.price', value.price)
-        else
-            description = lib.locale('weapon_attachments.click_to_equip')
-        end
-
-        optionsSize += 1
-        options[optionsSize] = {
-            title = value.label,
-            description = description,
-            onSelect = function()
-                if value.price and value.price > 0 and not isSelected and not value.owned then
-                    purchaseAttachment(weaponHash, attachmentType, value.value, value.price, value.label)
-                else
-                    updateWeaponAttachment(weaponHash, attachmentType, value.value)
-                end
-            end,
-        }
-    end
-    lib.registerContext({
-        id = 'attachment_selector',
-        title = attachmentType:gsub('^%l', string.upper),
-        menu = 'weapon_attachments',
-        options = options,
-    })
-    lib.showContext('attachment_selector')
-end
-
-updateWeaponAttachment = function(weaponHash, attachmentType, attachmentHash)
-    ---@type WeaponData|false
+---@param weaponHash string
+---@param attachmentType string
+---@param hash integer|string
+local function equipAttachment(weaponHash, attachmentType, hash)
     local weaponData = getWeaponByHash(weaponHash)
     if not weaponData then return end
-    weaponData.attachments[attachmentType] = attachmentHash
-    lib.callback.trigger(lib.CALLBACK.UPDATE_WEAPON_ATTACHMENTS,
-        function(
-          success)
-            if success then
-                handleAttachmentUpdate(weaponHash)
-                notify(lib.locale('weapon_attachments.notify_title'), lib.locale('weapon_attachments.updated'),
-                    'success')
-            end
-        end, weaponHash, weaponData.attachments)
+
+    -- The local state follows WEAPON_ATTACHMENTS_UPDATED, so only the request gets the change.
+    local attachments <const> = table.clone(weaponData.attachments or {})
+    attachments[attachmentType] = hash
+    lib.callback.trigger(lib.CALLBACK.UPDATE_WEAPON_ATTACHMENTS, function(success)
+        nativehud.feed(lib.locale(success and 'weapon_attachments.updated' or 'weapon_attachments.update_failed'))
+    end, weaponHash, attachments)
 end
 
-purchaseWeapon = function(hash)
-    lib.callback.trigger(lib.CALLBACK.PURCHASE_WEAPON, function(success)
-        if success then
-            SetTimeout(100, function() openWeaponShop() end)
-        else
-            notify(lib.locale('weapon_shop.title'), lib.locale('weapon_shop.purchase_failed'), 'error')
-        end
-    end, hash)
-end
-
-purchaseAttachment = function(hash, attachmentType, attachmentHash, price, label)
+---@param weaponHash string
+---@param attachmentType string
+---@param choice AttachmentChoice
+local function purchaseAttachment(weaponHash, attachmentType, choice)
     lib.callback.trigger(lib.CALLBACK.PURCHASE_ATTACHMENT, function(success)
         if success then
-            notify(lib.locale('weapon_attachments.notify_title'),
-                lib.locale('weapon_shop.purchased', label, price), 'success')
+            nativehud.feed(lib.locale('weapon_shop.purchased', choice.label, choice.price))
+        else
+            nativehud.feed(lib.locale('weapon_attachments.purchase_failed'))
         end
-    end, hash, attachmentType, attachmentHash)
+    end, weaponHash, attachmentType, choice.hash)
 end
+
+---@param weapon { hash: string, label: string, price: integer }
+local function purchaseWeapon(weapon)
+    lib.callback.trigger(lib.CALLBACK.PURCHASE_WEAPON, function(success)
+        if success then
+            nativehud.feed(lib.locale('weapon_shop.purchased', weapon.label, weapon.price))
+        else
+            nativehud.feed(lib.locale('weapon_shop.purchase_failed'))
+        end
+    end, weapon.hash)
+end
+
+---@param price integer
+---@return string
+local function priceText(price)
+    return price > 0 and lib.locale('weapon_shop.price', price) or lib.locale('weapon_shop.free')
+end
+
+--- One row per slot: Left/Right looks through its attachments, Enter equips the one shown or
+--- buys it when it is not owned yet. Values are read live, a purchase shows once it lands.
+---@param weaponHash string
+---@param attachmentType string
+---@param choices AttachmentChoice[] the empty slot first
+---@return MenuRow
+local function attachmentRow(weaponHash, attachmentType, choices)
+    ---@return integer|string
+    local function equipped()
+        local weaponData = getWeaponByHash(weaponHash)
+        return weaponData and weaponData.attachments and weaponData.attachments[attachmentType] or NONE
+    end
+
+    local shown = 1
+    local current <const> = equipped()
+    for i = 1, #choices do
+        if choices[i].hash == current then shown = i end
+    end
+
+    return {
+        label = lib.locale('weapon_attachments.types.' .. attachmentType),
+        value = function()
+            local choice = choices[shown]
+            local weaponData = getWeaponByHash(weaponHash)
+            local status
+            if choice.hash == equipped() then
+                status = lib.locale('weapon_attachments.equipped')
+            elseif choice.hash == NONE then
+                return choice.label
+            elseif weaponData and ownsAttachment(weaponData, attachmentType, choice.hash) then
+                status = lib.locale('weapon_shop.owned')
+            else
+                status = priceText(choice.price)
+            end
+            return lib.locale('weapon_attachments.value', choice.label, status)
+        end,
+        change = function(step)
+            shown = (shown - 1 + step) % #choices + 1
+        end,
+        select = function()
+            local choice = choices[shown]
+            local weaponData = getWeaponByHash(weaponHash)
+            if not weaponData or choice.hash == equipped() then return end
+
+            if choice.hash == NONE or ownsAttachment(weaponData, attachmentType, choice.hash) then
+                equipAttachment(weaponHash, attachmentType, choice.hash)
+            else
+                purchaseAttachment(weaponHash, attachmentType, choice)
+            end
+        end,
+    }
+end
+
+---@param weapon { hash: string, label: string }
+local function openAttachments(weapon)
+    local groups = getWeaponAttachments(weapon.hash)
+    local types = {}
+    for attachmentType in pairs(groups) do
+        types[#types + 1] = attachmentType
+    end
+    table.sort(types)
+
+    local rows = {}
+    for i = 1, #types do
+        local attachmentType = types[i]
+        local choices = { { label = lib.locale('weapon_attachments.none'), hash = NONE, price = 0 } }
+        for _, attachment in ipairs(groups[attachmentType]) do
+            choices[#choices + 1] = { label = attachment.label, hash = attachment.hash, price = attachment.price }
+        end
+        rows[i] = attachmentRow(weapon.hash, attachmentType, choices)
+    end
+    rows[#rows + 1] = { label = lib.locale('weapon_shop.back'), select = menu.back }
+
+    menu.open({ title = lib.locale('weapon_attachments.title', weapon.label), rows = rows })
+end
+
+local shopOpen = false
+
+--- One row per weapon: Enter buys it, or once owned opens its attachments.
+local function openShop()
+    local rows = {}
+    for i = 1, #Config.WeaponShop.weapons do
+        local weapon = Config.WeaponShop.weapons[i]
+        local hasAttachments = next(getWeaponAttachments(weapon.hash)) ~= nil
+        rows[i] = {
+            label = weapon.label,
+            value = function()
+                return playerWeapons[weapon.hash] and lib.locale('weapon_shop.owned') or priceText(weapon.price)
+            end,
+            select = function()
+                if not playerWeapons[weapon.hash] then
+                    purchaseWeapon(weapon)
+                elseif hasAttachments then
+                    openAttachments(weapon)
+                end
+            end,
+        }
+    end
+    rows[#rows + 1] = { label = lib.locale('weapon_shop.close'), select = menu.close }
+
+    shopOpen = true
+    menu.open({
+        title = lib.locale('weapon_shop.title'),
+        rows = rows,
+        onClose = function() shopOpen = false end,
+    })
+end
+
+--- The shop belongs to the modes that spend its wallet (FFA), like on the server.
+---@return boolean
+local function inFFA()
+    return lib.cache.game?.group == 'ffa'
+end
+
+--- F6 opens the weapon shop, pressing it again closes it.
+local function toggleMenu()
+    if menu.isOpen() then
+        menu.close()
+    elseif inFFA() then
+        openShop()
+    else
+        nativehud.feed(lib.locale('weapon_shop.ffa_only'))
+    end
+end
+
+lib.onCache('game', function()
+    if shopOpen and not inFFA() then
+        menu.close()
+    end
+end)
+
+lib.addKeybind({
+    name = 'weaponshop',
+    description = lib.locale('keybinds.weaponshop'),
+    defaultKey = 'F6',
+    onPressed = toggleMenu,
+})
 
 lib.onClient(lib.CLIENT_EVENT.WEAPON_ADDED, function(payload)
     local hash <const> = payload.weaponHash
@@ -319,17 +321,6 @@ lib.onClient(lib.CLIENT_EVENT.WEAPONS_RECEIVED, function(payload)
         end
     end
 end)
-
--- TEMP: the weapon shop has no UI yet, so the keybind asks the server for an AP pistol, which it
--- only hands out where the shop can be used (FFA). Swap back to openWeaponShop once it does.
-local function giveTempWeapon()
-    if lib.isInputBlocked() then return end
-    lib.emitServer(lib.SERVER_EVENT.TEMP_WEAPON_REQUESTED, {})
-end
-local _ = openWeaponShop
-
-RegisterCommand('weaponshop', giveTempWeapon, false)
-RegisterKeyMapping('weaponshop', lib.locale('keybinds.weaponshop'), 'keyboard', 'F6')
 
 lib.onCache('weapon', function(weaponHash)
     if not weaponHash then return end

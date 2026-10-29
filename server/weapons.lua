@@ -208,23 +208,16 @@ local function canUseShop(src)
     return gameId ~= nil and games.getMode(gameId)?.economy == SHOP_WALLET
 end
 
--- TEMP: the shop has no UI yet, its keybind asks for an AP pistol instead.
-lib.onServer(lib.SERVER_EVENT.TEMP_WEAPON_REQUESTED, function(src)
-    if not canUseShop(src) then return end
-
-    GiveWeaponToPed(GetPlayerPed(src), `weapon_appistol`, 255, false, true)
-end)
-
 lib.callback.register(lib.CALLBACK.PURCHASE_WEAPON, function(source, weaponHash)
-    return PurchaseWeapon(source, weaponHash)
+    return canUseShop(source) and PurchaseWeapon(source, weaponHash)
 end)
 
 lib.callback.register(lib.CALLBACK.UPDATE_WEAPON_ATTACHMENTS, function(source, weaponHash, attachments)
-    return UpdateWeaponAttachments(source, weaponHash, attachments)
+    return canUseShop(source) and UpdateWeaponAttachments(source, weaponHash, attachments)
 end)
 
 lib.callback.register(lib.CALLBACK.PURCHASE_ATTACHMENT, function(source, weaponHash, attachmentType, attachmentHash)
-    return PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash)
+    return canUseShop(source) and PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash)
 end)
 
 lib.addCommand('giveweapon', {

@@ -20,10 +20,6 @@ return {
             name = 'pocus_framework:server:rocketVehiclePicked',
             payload = { index = 'integer' },
         },
-        TEMP_WEAPON_REQUESTED = {
-            name = 'pocus_framework:server:tempWeaponRequested',
-            payload = {},
-        },
         PROPHUNT_PROP_PICKED = {
             name = 'pocus_framework:server:prophuntPropPicked',
             payload = { index = 'integer' },

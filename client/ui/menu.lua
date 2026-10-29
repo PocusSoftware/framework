@@ -1,5 +1,6 @@
 --- A native menu in the outfit menu's style: a title bar, then rows with their value on the
---- right. Up/Down picks a row, Left/Right changes it, Enter selects it, Backspace closes.
+--- right. Up/Down picks a row, Left/Right changes it, Enter selects it. Opening a menu while
+--- one is open shows it as a submenu, Backspace goes back to the one before or closes.
 
 local sounds = require('client.ui.sounds')
 
@@ -25,9 +26,15 @@ local TEXT_SCALE <const> = 0.3
 ---@class MenuOptions
 ---@field title string
 ---@field rows MenuRow[]
----@field onClose fun()?
+---@field onClose fun()? when it is left by Backspace or by closing the whole menu
 
-local isOpen = false
+---@class MenuPage
+---@field options MenuOptions
+---@field selected integer
+
+---@type MenuPage[] the shown menu last, the ones it was opened from before it
+local pages = {}
+local running = false
 
 ---@param text string
 ---@param x number
@@ -65,20 +72,29 @@ local function draw(options, selected)
     end
 end
 
----@param options MenuOptions
----@param selected integer
----@return integer selected
-local function handleInput(options, selected)
+--- Leaves the shown menu for the one it was opened from, closes when there is none.
+local function back()
+    local page = table.remove(pages)
+    if page and page.options.onClose then
+        page.options.onClose()
+    end
+end
+
+---@param page MenuPage
+local function handleInput(page)
+    local options = page.options
     local count = #options.rows
     if IsDisabledControlJustPressed(0, INPUT_FRONTEND_UP) then
         sounds.play('navUpDown')
-        return (selected - 2) % count + 1
+        page.selected = (page.selected - 2) % count + 1
+        return
     elseif IsDisabledControlJustPressed(0, INPUT_FRONTEND_DOWN) then
         sounds.play('navUpDown')
-        return selected % count + 1
+        page.selected = page.selected % count + 1
+        return
     end
 
-    local row = options.rows[selected]
+    local row = options.rows[page.selected]
     local step = IsDisabledControlJustPressed(0, INPUT_FRONTEND_RIGHT) and 1 or IsDisabledControlJustPressed(0, INPUT_FRONTEND_LEFT) and -1 or 0
     if step ~= 0 and row.change then
         sounds.play('navLeftRight')
@@ -87,45 +103,50 @@ local function handleInput(options, selected)
 
     if IsDisabledControlJustPressed(0, INPUT_FRONTEND_CANCEL) then
         sounds.play('back')
-        isOpen = false
+        back()
     elseif IsDisabledControlJustPressed(0, INPUT_FRONTEND_ACCEPT) and row.select then
         sounds.play('select')
         row.select()
     end
-    return selected
 end
 
+--- Shows `options`, as a submenu of the shown menu when one is open.
 ---@param options MenuOptions
 local function open(options)
-    if isOpen then return end
-    isOpen = true
+    pages[#pages + 1] = { options = options, selected = 1 }
+    if running then return end
+    running = true
 
     CreateThread(function()
-        local selected = 1
-        while isOpen do
+        while #pages > 0 do
             DisableAllControlActions(0)
-            selected = handleInput(options, selected)
-            draw(options, selected)
+            handleInput(pages[#pages])
+            -- The row picked may have opened a submenu or closed the menu.
+            local page = pages[#pages]
+            if page then
+                draw(page.options, page.selected)
+            end
             Wait(0)
         end
-
-        if options.onClose then
-            options.onClose()
-        end
+        running = false
     end)
 end
 
+--- Closes the menu with all the menus it was opened from.
 local function close()
-    isOpen = false
+    while #pages > 0 do
+        back()
+    end
 end
 
 ---@return boolean
 local function opened()
-    return isOpen
+    return #pages > 0
 end
 
 return {
     open = open,
+    back = back,
     close = close,
     isOpen = opened,
 }
