@@ -1,6 +1,7 @@
 local Config = require('shared.config')
 local field = require('shared.rocketleague')
 local hud = require('client.nativehud')
+local sounds = require('client.ui.sounds')
 
 local FIELD <const> = Config.RocketLeague
 local TEAMS <const> = FIELD.teams
@@ -52,6 +53,10 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_STATE, function(payload)
         print(('rocketleague: ball model %s does not exist, change RocketLeague.ball'):format(FIELD.ball))
     end
 
+    if payload.ball and ballNetId == nil then
+        sounds.play('kickoff')
+    end
+
     inGame, running, overtime = true, payload.running == true, payload.overtime == true
     ballNetId = payload.ball
     scores = payload.scores
@@ -69,11 +74,13 @@ end
 
 lib.onClient(lib.CLIENT_EVENT.ROCKET_GOAL, function(payload)
     local own = payload.team == lib.cache.gameTeam
+    sounds.play('goal')
     local colour = TEAMS[payload.team]?.hudColour or hud.HUD_COLOURS.white
     hud.midsized(lib.locale('rocketleague.goal_title'), lib.locale(own and 'rocketleague.goal_own' or 'rocketleague.goal_other', teamLabel(payload.team)), colour, SHARD_DURATION)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.ROCKET_OVERTIME, function()
+    sounds.play('periodOver')
     hud.midsized(lib.locale('rocketleague.overtime_title'), lib.locale('rocketleague.overtime'), hud.HUD_COLOURS.red, SHARD_DURATION)
 end)
 
@@ -177,11 +184,15 @@ local function controlCar()
     local velocity = GetEntityVelocity(vehicle)
 
     if IsDisabledControlJustPressed(0, INPUT_VEH_HORN) and IsVehicleOnAllWheels(vehicle) then
+        sounds.play('hop')
         velocity = vec3(velocity.x, velocity.y, velocity.z + FIELD.jumpVelocity)
         SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z)
     end
 
     if IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and boost > 0 then
+        if IsDisabledControlJustPressed(0, INPUT_VEH_ATTACK) then
+            sounds.play('boost')
+        end
         boost = math.max(boost - BOOST.drain * frameTime, 0)
         local forward = GetEntityForwardVector(vehicle)
         if velocity.x * forward.x + velocity.y * forward.y + velocity.z * forward.z < BOOST.maxSpeed then
@@ -242,6 +253,9 @@ local function drawHud()
     else
         local left = endsAt and endsAt - GetGameTimer() or stoppedTime
         hud.timerBar(1, lib.locale('rocketleague.hud_time'), left and formatTime(left) or '--:--')
+        if endsAt then
+            sounds.timerWarning('rocketleague', endsAt - GetGameTimer())
+        end
     end
 
     hud.timerBar(2, lib.locale('rocketleague.hud_boost'), ('%d%%'):format(math.floor(boost / BOOST.max * 100)))

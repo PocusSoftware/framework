@@ -3,6 +3,7 @@
 --- text and feed tickers.
 
 local scaleform = require('client.ui.scaleform')
+local sounds = require('client.ui.sounds')
 
 local TIMERBAR_DICT <const> = 'timerbars'
 local TIMERBAR_SPRITE <const> = 'all_black_bg'
@@ -154,7 +155,7 @@ end
 local function midsized(title, message, colour, duration)
     playMessage(MIDSIZED_MOVIE, duration, function(movie)
         scaleform.call(movie, 'SHOW_SHARD_MIDSIZED_MESSAGE', title, message, colour, false, false)
-        PlaySoundFrontend(-1, 'Shard_Disappear', 'GTAO_FM_Events_Soundset', true)
+        sounds.play('banner')
     end, function(movie)
         scaleform.call(movie, 'SHARD_ANIM_OUT', colour, SHARD_OUT_TIME)
     end)

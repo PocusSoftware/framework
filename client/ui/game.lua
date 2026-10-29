@@ -3,6 +3,7 @@
 
 local hud = require('client.nativehud')
 local scoreboard = require('client.ui.scoreboard')
+local sounds = require('client.ui.sounds')
 
 local LOBBY_REFRESH <const> = 2000
 local ROUND_DURATION <const> = 3000
@@ -36,6 +37,7 @@ local function runLobby()
 
         scoreboard.draw()
         hud.timerBar(1, lib.locale('ui.hud_starting'), formatTime(left))
+        sounds.timerWarning('lobby', left)
         Wait(0)
     end
     scoreboard.releaseHeadshots()
@@ -71,6 +73,7 @@ lib.onClient(lib.CLIENT_EVENT.GAME_STATE, function(payload)
 
     local team = payload.team and payload.teams?[payload.team]
     if team and payload.team ~= previousTeam then
+        sounds.play('team')
         hud.midsized(team.label:upper(), lib.locale('gamemodes.team_assigned', team.label), team.colour or hud.HUD_COLOURS.freemode, TEAM_DURATION)
     end
 end)
@@ -81,6 +84,7 @@ local function drawGameHud(state)
     local index = 1
     if roundEndsAt then
         hud.timerBar(index, lib.locale('ui.hud_time'), formatTime(roundEndsAt - GetGameTimer()))
+        sounds.timerWarning('round', roundEndsAt - GetGameTimer())
         index += 1
     end
     if state.round and state.rounds then
@@ -126,10 +130,12 @@ CreateThread(function()
 end)
 
 lib.onClient(lib.CLIENT_EVENT.GAME_ROUND, function(payload)
+    sounds.play('roundStart')
     hud.midsized(lib.locale('ui.round', payload.round), lib.locale('ui.round_of', payload.round, payload.rounds), hud.HUD_COLOURS.freemode, ROUND_DURATION)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.KILL_CONFIRMED, function(payload)
+    sounds.play('kill')
     hud.feed(lib.locale('ui.you_killed', payload.victim))
 end)
 
@@ -158,7 +164,7 @@ AddEventHandler('gameEventTriggered', function(event, data)
     local name = killerName(data[2])
     hud.wasted(lib.locale('ui.wasted'), name and lib.locale('ui.killed_by', name) or '', WASTED_DURATION)
     AnimpostfxPlay(WASTED_EFFECT, 0, true)
-    PlaySoundFrontend(-1, 'MP_Flash', 'WastedSounds', true)
+    sounds.play('wasted')
 end)
 
 lib.onCache('spawned', function(spawned)
