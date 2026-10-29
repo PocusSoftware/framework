@@ -77,6 +77,33 @@ return {
         },
     },
 
+    Sumo = {
+        -- TEMP: the sumo map is not done, cars start in a ring on the usual platform.
+        center = vec4(942.6111, -3075.3169, 341.2969, 308.1449),
+        startRadius = 12.0, -- metres from the centre to the start ring
+        vehicle = 'sultan',
+        -- A car below the platform by this much is out. TEMP: sized for the usual platform.
+        fallDepth = 4.0, -- metres
+        -- When time runs out with more than one car left, a dome around the centre shrinks and
+        -- leaving it is out. TEMP: sized for the usual platform.
+        suddenDeath = {
+            startRadius = 30.0, -- metres
+            endRadius = 6.0, -- metres
+            shrinkTime = 45, -- seconds
+        },
+        -- One colour per player in join order, painted on their car.
+        colors = {
+            { label = 'Yellow', rgb = { 255, 220, 0 } },
+            { label = 'Green', rgb = { 60, 255, 60 } },
+            { label = 'Orange', rgb = { 255, 120, 0 } },
+            { label = 'Purple', rgb = { 150, 60, 255 } },
+            { label = 'Pink', rgb = { 255, 40, 200 } },
+            { label = 'Red', rgb = { 255, 30, 30 } },
+            { label = 'Blue', rgb = { 30, 110, 255 } },
+            { label = 'White', rgb = { 240, 240, 255 } },
+        },
+    },
+
     Arenas = {
         crewfight = {
             teamA = { vec4(942.6111, -3075.3169, 341.2969, 308.1449) },
