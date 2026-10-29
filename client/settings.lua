@@ -1,4 +1,7 @@
 local menu = require('client.ui.menu')
+local ClientConfig = require('client.config')
+
+local PLAYLIST <const> = ClientConfig.Music.playlist
 
 ---@class RecoilState
 ---@field enabled boolean
@@ -136,6 +139,13 @@ local SETTINGS_MENU <const> = {
             value = function() return onOff(lib.cache.music == true) end,
             change = function() lib.cache.set('music', not lib.cache.music) end,
             select = function() lib.cache.set('music', not lib.cache.music) end,
+        },
+        {
+            label = lib.locale('settings.song.label'),
+            value = function() return PLAYLIST[lib.cache.musicSong or 1].label end,
+            change = function(step)
+                lib.cache.set('musicSong', ((lib.cache.musicSong or 1) - 1 + step) % #PLAYLIST + 1)
+            end,
         },
         {
             label = lib.locale('settings.time.label'),
