@@ -207,6 +207,7 @@ return {
             max = 100,
             drain = 50, -- per second while boosting
             regen = 10, -- per second
+            cooldown = 3, -- seconds an empty boost can not be used or refill
             acceleration = 20.0, -- m/s per second
             maxSpeed = 40.0, -- m/s, boost stops adding speed above this
         },

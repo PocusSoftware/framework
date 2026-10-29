@@ -405,6 +405,7 @@
         "hud_time": "TIME LEFT",
         "hud_overtime": "OVERTIME",
         "hud_boost": "BOOST",
+        "hud_boost_cooldown": "BOOST EMPTY",
         "button_boost": "Boost",
         "button_jump": "Jump (twice to flip)",
         "button_slide": "Superslide",
