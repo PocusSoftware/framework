@@ -15,14 +15,6 @@ Clothing = {}
 ---@alias ClothingComponentInput integer|ClothingComponentVariation
 ---@alias ClothingPropInput integer|ClothingPropVariation
 
----@class ClothingComponentOption
----@field label integer
----@field value ClothingComponentVariation
-
----@class ClothingPropOption
----@field label integer|string
----@field value ClothingPropVariation
-
 ---@class FaceBlend
 ---@field shapeFirst integer mother's face, 0-45
 ---@field shapeSecond integer father's face, 0-45
@@ -179,18 +171,6 @@ local function emptyPropVariation()
         drawable = -1,
         texture = 0,
     }
-end
-
----@param lhs ClothingVariation|nil
----@param rhs ClothingVariation|nil
----@return boolean
-local function sameVariation(lhs, rhs)
-    if type(lhs) ~= 'table' or type(rhs) ~= 'table' then
-        return false
-    end
-
-    return normalizeCollectionName(lhs.collection) == normalizeCollectionName(rhs.collection)
-      and normalizeInteger(lhs.drawable, -1) == normalizeInteger(rhs.drawable, -1)
 end
 
 ---@param componentId integer
@@ -611,61 +591,4 @@ end
 function Clothing.GetPropTextureCount(propId, drawableId, ped)
     local targetPed = resolvePed(ped)
     return GetNumberOfPedPropTextureVariations(targetPed, propId, drawableId)
-end
-
----@param componentId integer
----@param ped integer|nil
----@return ClothingComponentOption[]
-function Clothing.BuildComponentOptions(componentId, ped)
-    ---@type ClothingComponentOption[]
-    local options = {}
-    local targetPed = resolvePed(ped)
-    local total = Clothing.GetDrawableCount(componentId, targetPed)
-
-    for globalDrawable = 0, total - 1 do
-        options[globalDrawable + 1] = {
-            label = globalDrawable,
-            value = Clothing.GetComponentFromGlobal(componentId, globalDrawable, 0, 0, targetPed),
-        }
-    end
-
-    return options
-end
-
----@param propId integer
----@param noLabel string
----@param ped integer|nil
----@return ClothingPropOption[]
-function Clothing.BuildPropOptions(propId, noLabel, ped)
-    ---@type ClothingPropOption[]
-    local options = {
-        {
-            label = noLabel,
-            value = emptyPropVariation(),
-        },
-    }
-    local targetPed = resolvePed(ped)
-    local total = Clothing.GetPropDrawableCount(propId, targetPed)
-
-    for globalDrawable = 0, total - 1 do
-        options[globalDrawable + 2] = {
-            label = globalDrawable,
-            value = Clothing.GetPropFromGlobal(propId, globalDrawable, 0, targetPed),
-        }
-    end
-
-    return options
-end
-
----@param options (ClothingComponentOption|ClothingPropOption)[]
----@param current ClothingVariation
----@return integer
-function Clothing.FindOptionIndex(options, current)
-    for index = 1, #options do
-        if sameVariation(options[index].value, current) then
-            return index - 1
-        end
-    end
-
-    return 0
 end
