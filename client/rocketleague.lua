@@ -69,13 +69,38 @@ local jumpedAt = 0
 local canDoubleJump = false
 ---@type boolean whether a double jump flip is still slowing down in the air
 local flipping = false
+---@type vector3? the car's spin in world space while this script steers it in the air. The
+--- game's own spin is never read back, its axes are not the ones `SetEntityAngularVelocity`
+--- takes, which broke flips and air roll.
+local airSpin
+---@type integer? the car whose boost sound plays
+local boostSoundVehicle
 
 local setFlames
 
+--- The game's own boost sound on the car while it boosts.
+---@param vehicle integer 0 stops it on whatever car it played on
+---@param active boolean
+local function setBoostSound(vehicle, active)
+    if active and boostSoundVehicle == vehicle then return end
+    if not active and boostSoundVehicle == nil then return end
+
+    if boostSoundVehicle and DoesEntityExist(boostSoundVehicle) then
+        SetVehicleBoostActive(boostSoundVehicle, false)
+    end
+    boostSoundVehicle = nil
+
+    if active and vehicle ~= 0 then
+        SetVehicleBoostActive(vehicle, true)
+        boostSoundVehicle = vehicle
+    end
+end
+
 local function reset()
     inGame, running, overtime, endsAt, stoppedTime, ballNetId, scores, boost, controlledBall = false, false, false, nil, nil, nil, { a = 0, b = 0 }, BOOST.max, nil
-    vehicleIndex, tunedVehicle, canDoubleJump, flipping = 1, nil, false, false
+    vehicleIndex, tunedVehicle, canDoubleJump, flipping, airSpin = 1, nil, false, false, nil
     setFlames(0, false)
+    setBoostSound(0, false)
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
 
@@ -294,14 +319,10 @@ local function tune(vehicle)
     ToggleVehicleMod(vehicle, MOD_XENON, true)
 end
 
---- The car's spin in world space, the same space `SetEntityAngularVelocity` takes.
---- `GetEntityRotationVelocity` gives it around the car's own right, forward and up axes.
 ---@param vehicle integer
----@return vector3
-local function getSpin(vehicle)
-    local forward, right, up = GetEntityMatrix(vehicle)
-    local spin = GetEntityRotationVelocity(vehicle)
-    return right * spin.x + forward * spin.y + up * spin.z
+---@param spin vector3 world space
+local function setSpin(vehicle, spin)
+    SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
 end
 
 --- Whether the car lies on its roof or side close to the ground.
@@ -326,8 +347,8 @@ local function jump(vehicle, velocity)
         local forward, right = GetEntityMatrix(vehicle)
         -- Rolling around forward moves the up vector toward right, so roll toward world up.
         local spin = forward * ((right.z >= 0 and 1 or -1) * UPRIGHT.spin)
-        flipping = false
-        SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
+        flipping, airSpin = false, nil
+        setSpin(vehicle, spin)
         sounds.play('hop')
         return vec3(velocity.x, velocity.y, math.max(velocity.z, 0.0) + UPRIGHT.lift)
     end
@@ -355,8 +376,8 @@ local function jump(vehicle, velocity)
 
     -- Spinning around -right tips the nose down, around forward drops the right side.
     local spin = norm(right * -ahead + forward * side) * FIELD.flipSpeed
-    SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
-    flipping = true
+    setSpin(vehicle, spin)
+    flipping, airSpin = true, spin
 
     return velocity + flat * FIELD.dodgeVelocity + vec3(0.0, 0.0, FIELD.jumpVelocity / 2)
 end
@@ -366,15 +387,15 @@ end
 ---@param vehicle integer
 ---@param frameTime number
 local function spinFlip(vehicle, frameTime)
-    if not flipping then return end
+    if not flipping or airSpin == nil then return end
 
     if IsVehicleOnAllWheels(vehicle) then
-        flipping = false
+        flipping, airSpin = false, nil
         return
     end
 
-    local rotation = getSpin(vehicle) * math.max(1.0 - FIELD.flipDamping * frameTime, 0.0)
-    SetEntityAngularVelocity(vehicle, rotation.x, rotation.y, rotation.z)
+    airSpin = airSpin * math.max(1.0 - FIELD.flipDamping * frameTime, 0.0)
+    setSpin(vehicle, airSpin)
 end
 
 --- W, S, A and D spin the car in the air: W tips the nose down, S lifts it, A rolls left, D
@@ -383,7 +404,10 @@ end
 ---@param vehicle integer
 ---@param frameTime number
 local function airRoll(vehicle, frameTime)
-    if IsVehicleOnAllWheels(vehicle) or isCapsized(vehicle) then return end
+    if IsVehicleOnAllWheels(vehicle) or isCapsized(vehicle) then
+        if not flipping then airSpin = nil end
+        return
+    end
 
     local side = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
     local ahead = GetDisabledControlNormal(0, INPUT_VEH_ACCELERATE) - GetDisabledControlNormal(0, INPUT_VEH_BRAKE)
@@ -392,7 +416,8 @@ local function airRoll(vehicle, frameTime)
     local forward, right = GetEntityMatrix(vehicle)
     local axis = right * -ahead + forward * side
     local direction = norm(axis)
-    local rotation = getSpin(vehicle)
+    -- An air roll from no flip starts from still, the spin it builds is then its own.
+    local rotation = airSpin or vec3(0.0, 0.0, 0.0)
     local spin = rotation + axis * (AIR_ROLL.acceleration * frameTime)
 
     -- Only the part this frame added beyond the cap is taken off again.
@@ -401,7 +426,8 @@ local function airRoll(vehicle, frameTime)
     if along > limit then
         spin -= direction * (along - limit)
     end
-    SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
+    airSpin = spin
+    setSpin(vehicle, spin)
 end
 
 --- Grip on the ground. Normally the car cancels its sideways sliding so turns don't drift.
@@ -429,8 +455,8 @@ local function applyGrip(vehicle, velocity, frameTime)
     -- Steering right lowers the heading, so it spins the other way around up.
     local steer = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
     if math.abs(steer) > STEER_DEADZONE then
-        local rotation = getSpin(vehicle)
-        SetEntityAngularVelocity(vehicle, rotation.x, rotation.y, -steer * SLIDE.turnRate)
+        -- On its wheels the car only turns, around world up.
+        setSpin(vehicle, vec3(0.0, 0.0, -steer * SLIDE.turnRate))
     end
     return velocity
 end
@@ -453,7 +479,8 @@ local function controlCar()
     local vehicle = GetVehiclePedIsIn(ped, false)
     if vehicle == 0 or IsEntityDead(ped) then
         setFlames(0, false)
-        flipping = false
+        setBoostSound(0, false)
+        flipping, airSpin = false, nil
         return
     end
     SetEntityInvincible(vehicle, true)
@@ -469,6 +496,7 @@ local function controlCar()
         DisableControlAction(0, INPUT_VEH_BRAKE, true)
         DisableControlAction(0, INPUT_VEH_HANDBRAKE, true)
         setFlames(vehicle, false)
+        setBoostSound(0, false)
         return
     end
 
@@ -487,11 +515,9 @@ local function controlCar()
 
     local boosting = IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and boost > 0
     setFlames(vehicle, boosting)
+    setBoostSound(vehicle, boosting)
 
     if boosting then
-        if IsDisabledControlJustPressed(0, INPUT_VEH_ATTACK) then
-            sounds.play('boost')
-        end
         boost = math.max(boost - BOOST.drain * frameTime, 0)
         local forward = GetEntityForwardVector(vehicle)
         if velocity.x * forward.x + velocity.y * forward.y + velocity.z * forward.z < BOOST.maxSpeed then
