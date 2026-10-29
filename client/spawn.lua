@@ -185,6 +185,8 @@ local function spawn(opts)
 
     isSpawning = true
     deathTime = nil
+    -- Every spawn resets the clothes, listeners must see it even when the player was alive.
+    lib.cache.set('spawned', false)
 
     awaitFadeOut()
     toggleFreeze(PlayerPedId(), true)
