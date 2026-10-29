@@ -2,6 +2,8 @@
 
 ---@class ServerEventNames
 ---@field CLIENT_ERROR 'pocus_framework:server:clientError'
+---@field GAMEMODE_LEFT 'pocus_framework:server:gamemodeLeft'
+---@field GAMEMODE_PICKED 'pocus_framework:server:gamemodePicked'
 ---@field PLAYER_SPAWNED 'pocus_framework:server:playerSpawned'
 ---@field RECOIL_TOGGLED 'pocus_framework:server:recoilToggled'
 ---@field ROCKET_VEHICLE_PICKED 'pocus_framework:server:rocketVehiclePicked'
@@ -12,6 +14,8 @@
 ---@type ServerEventNames
 lib.SERVER_EVENT = {
     CLIENT_ERROR = 'pocus_framework:server:clientError',
+    GAMEMODE_LEFT = 'pocus_framework:server:gamemodeLeft',
+    GAMEMODE_PICKED = 'pocus_framework:server:gamemodePicked',
     PLAYER_SPAWNED = 'pocus_framework:server:playerSpawned',
     RECOIL_TOGGLED = 'pocus_framework:server:recoilToggled',
     ROCKET_VEHICLE_PICKED = 'pocus_framework:server:rocketVehiclePicked',
@@ -90,6 +94,7 @@ lib.CLIENT_EVENT = {
 
 ---@class CallbackNames
 ---@field GET_APPEARANCE 'pocus_framework:server:getAppearance'
+---@field GET_GAMEMODES 'pocus_framework:server:getGamemodes'
 ---@field GET_MY_CREW 'pocus_framework:server:GetMyCrew'
 ---@field GET_PLAYERS 'pocus_framework:server:GetPlayers'
 ---@field GET_PLAYER_MONEY 'pocus_framework:server:getPlayerMoney'
@@ -101,6 +106,7 @@ lib.CLIENT_EVENT = {
 ---@type CallbackNames
 lib.CALLBACK = {
     GET_APPEARANCE = 'pocus_framework:server:getAppearance',
+    GET_GAMEMODES = 'pocus_framework:server:getGamemodes',
     GET_MY_CREW = 'pocus_framework:server:GetMyCrew',
     GET_PLAYERS = 'pocus_framework:server:GetPlayers',
     GET_PLAYER_MONEY = 'pocus_framework:server:getPlayerMoney',

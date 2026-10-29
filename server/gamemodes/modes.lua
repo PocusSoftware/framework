@@ -290,6 +290,34 @@ local function getGroups()
     return groups
 end
 
+---@class GameModeListing
+---@field id string
+---@field label string
+---@field players integer playing or queued
+---@field maxPlayers integer
+
+--- Every registered mode by label, and the one the player plays or queues for.
+---@param player unknown
+---@return GameModeListing[] listings
+---@return string? current
+local function list(player)
+    player = math.tointeger(tonumber(player)) --[[@as integer]]
+
+    local listings = {}
+    for id, gamemode in pairs(gamemodes) do
+        local players = #gamemode.queue
+        for i = 1, #gamemode.gameIds do
+            players += #(games.getPlayers(gamemode.gameIds[i]) or {})
+        end
+        listings[#listings + 1] = { id = id, label = gamemode.label, players = players, maxPlayers = gamemode.maxPlayers }
+    end
+    table.sort(listings, function(a, b) return a.label < b.label end)
+
+    local gameId = games.getFromPlayer(player)
+    local mode = gameId and games.getMode(gameId)
+    return listings, playerToQueue[player] or (mode and mode.id)
+end
+
 ---@param player unknown
 local function leave(player)
     player = math.tointeger(tonumber(player)) --[[@as integer]]
@@ -347,4 +375,5 @@ return {
     leave = leave,
     getMode = getMode,
     getGroups = getGroups,
+    list = list,
 }
