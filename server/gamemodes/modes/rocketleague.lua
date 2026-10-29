@@ -42,6 +42,8 @@ end
 ---@field kickoffToken integer
 ---@field ball integer? entity, only while it is in play
 ---@field ready table<integer, boolean> players whose car is on the field
+---@field started boolean the lobby is over
+---@field vehicle integer index into `RocketLeague.vehicles`, picked in the lobby
 
 ---@type table<integer, RocketGame>
 local rocketGames = {}
@@ -70,6 +72,7 @@ local function broadcastState(gameId)
         timeLeft = rocket.endsAt and math.max(rocket.endsAt - GetGameTimer(), 0) or (not rocket.overtime and rocket.remaining or nil),
         ball = ball and DoesEntityExist(ball) and NetworkGetNetworkIdFromEntity(ball) or nil,
         scores = { a = games.getTeamScore(gameId, 'a') or 0, b = games.getTeamScore(gameId, 'b') or 0 },
+        vehicle = rocket.vehicle,
     })
 end
 
@@ -281,6 +284,19 @@ local function tick(gameId, rocket)
     end
 end
 
+--- Anyone in the lobby picks the car everybody plays with.
+lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
+    local gameId = games.getFromPlayer(src)
+    local rocket = gameId and rocketGames[gameId]
+    local index = payload.index
+    if not rocket or rocket.started or FIELD.vehicles[index] == nil then
+        return
+    end
+
+    rocket.vehicle = index
+    broadcastState(gameId --[[@as integer]])
+end)
+
 --- A player's spawn finished: their car is on the field, falling off counts from now.
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     local gameId = games.getFromPlayer(src)
@@ -310,10 +326,13 @@ modes.register({
     scoreboard = function()
         return { text = '' }
     end,
-    playerVehicle = { model = FIELD.vehicle },
+    playerVehicle = function(gameId)
+        local rocket = rocketGames[gameId]
+        return { model = FIELD.vehicles[rocket and rocket.vehicle or 1].model }
+    end,
     events = {
         gameCreated = function(gameId)
-            local rocket = { running = false, overtime = false, remaining = MATCH_DURATION, kickoffToken = 0, ready = {} }
+            local rocket = { running = false, overtime = false, remaining = MATCH_DURATION, kickoffToken = 0, ready = {}, started = false, vehicle = 1 }
             rocketGames[gameId] = rocket
 
             CreateThread(function()
@@ -325,6 +344,7 @@ modes.register({
         end,
 
         gameStarted = function(gameId)
+            rocketGames[gameId].started = true
             rocketGames[gameId].running = true
             kickoff(gameId)
         end,
@@ -372,6 +392,7 @@ modes.register({
             local r, g, b = table.unpack(teamConfig.rgb)
             SetVehicleCustomPrimaryColour(vehicle, r, g, b)
             SetVehicleCustomSecondaryColour(vehicle, r, g, b)
+            SetVehicleNumberPlateText(vehicle, teamConfig.label:upper())
         end,
 
         playerDied = function(gameId, player)

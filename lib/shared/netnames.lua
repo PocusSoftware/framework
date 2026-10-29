@@ -4,6 +4,7 @@
 ---@field CLIENT_ERROR 'pocus_framework:server:clientError'
 ---@field PLAYER_SPAWNED 'pocus_framework:server:playerSpawned'
 ---@field RECOIL_TOGGLED 'pocus_framework:server:recoilToggled'
+---@field ROCKET_VEHICLE_PICKED 'pocus_framework:server:rocketVehiclePicked'
 ---@field SAVE_APPEARANCE 'pocus_framework:server:saveAppearance'
 ---@field SET_CUSTOM_BUCKET 'pocus_framework:server:setCustomBucket'
 ---@field TEMP_WEAPON_REQUESTED 'pocus_framework:server:tempWeaponRequested'
@@ -13,6 +14,7 @@ lib.SERVER_EVENT = {
     CLIENT_ERROR = 'pocus_framework:server:clientError',
     PLAYER_SPAWNED = 'pocus_framework:server:playerSpawned',
     RECOIL_TOGGLED = 'pocus_framework:server:recoilToggled',
+    ROCKET_VEHICLE_PICKED = 'pocus_framework:server:rocketVehiclePicked',
     SAVE_APPEARANCE = 'pocus_framework:server:saveAppearance',
     SET_CUSTOM_BUCKET = 'pocus_framework:server:setCustomBucket',
     TEMP_WEAPON_REQUESTED = 'pocus_framework:server:tempWeaponRequested',

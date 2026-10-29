@@ -11,6 +11,9 @@
 ---@class ServerPayload.RecoilToggled
 ---@field enabled boolean
 
+---@class ServerPayload.RocketVehiclePicked
+---@field index integer
+
 ---@class ServerPayload.SaveAppearance
 ---@field appearance table
 
@@ -52,6 +55,7 @@
 ---@class ClientPayload.GameState
 ---@field data? table
 ---@field firstPerson? boolean
+---@field group? string
 ---@field hud? boolean
 ---@field label? string
 ---@field mode? string
@@ -91,6 +95,7 @@
 ---@field running? boolean
 ---@field scores? table
 ---@field timeLeft? number
+---@field vehicle? integer
 
 ---@class ClientPayload.Spawn
 ---@field armour? integer
@@ -163,6 +168,7 @@
 ---@overload fun(name: 'pocus_framework:server:clientError', handler: fun(src: integer, payload: ServerPayload.ClientError))
 ---@overload fun(name: 'pocus_framework:server:playerSpawned', handler: fun(src: integer, payload: ServerPayload.PlayerSpawned))
 ---@overload fun(name: 'pocus_framework:server:recoilToggled', handler: fun(src: integer, payload: ServerPayload.RecoilToggled))
+---@overload fun(name: 'pocus_framework:server:rocketVehiclePicked', handler: fun(src: integer, payload: ServerPayload.RocketVehiclePicked))
 ---@overload fun(name: 'pocus_framework:server:saveAppearance', handler: fun(src: integer, payload: ServerPayload.SaveAppearance))
 ---@overload fun(name: 'pocus_framework:server:setCustomBucket', handler: fun(src: integer, payload: ServerPayload.SetCustomBucket))
 ---@overload fun(name: 'pocus_framework:server:tempWeaponRequested', handler: fun(src: integer, payload: ServerPayload.TempWeaponRequested))
@@ -173,6 +179,7 @@ function lib.onServer(name, handler) end
 ---@overload fun(name: 'pocus_framework:server:clientError', payload: ServerPayload.ClientError)
 ---@overload fun(name: 'pocus_framework:server:playerSpawned', payload: ServerPayload.PlayerSpawned)
 ---@overload fun(name: 'pocus_framework:server:recoilToggled', payload: ServerPayload.RecoilToggled)
+---@overload fun(name: 'pocus_framework:server:rocketVehiclePicked', payload: ServerPayload.RocketVehiclePicked)
 ---@overload fun(name: 'pocus_framework:server:saveAppearance', payload: ServerPayload.SaveAppearance)
 ---@overload fun(name: 'pocus_framework:server:setCustomBucket', payload: ServerPayload.SetCustomBucket)
 ---@overload fun(name: 'pocus_framework:server:tempWeaponRequested', payload: ServerPayload.TempWeaponRequested)

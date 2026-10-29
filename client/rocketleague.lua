@@ -20,8 +20,21 @@ local INPUT_VEH_ATTACK <const> = 69
 local INPUT_VEH_ATTACK2 <const> = 70
 local INPUT_VEH_EXIT <const> = 75
 local INPUT_VEH_HORN <const> = 86
+local INPUT_VEH_AIM <const> = 68 -- right mouse, the jump
+local INPUT_VEH_MOVE_LR <const> = 59
+local INPUT_VEH_ACCELERATE <const> = 71
+local INPUT_VEH_BRAKE <const> = 72
+local INPUT_VEH_HANDBRAKE <const> = 76
+local INPUT_VEH_ROCKET_BOOST <const> = 351
+local INPUT_CELLPHONE_LEFT <const> = 174
+local INPUT_CELLPHONE_RIGHT <const> = 175
 local FLAG_FLY_THROUGH_WINDSCREEN <const> = 32
-local NITROUS_OFFSET <const> = vec3(0.0, -2.3, 0.2)
+local MAX_EXHAUSTS <const> = 16
+local MOD_TURBO <const> = 18
+local MOD_XENON <const> = 22
+local DODGE_DEADZONE <const> = 0.3
+local DOUBLE_JUMP_WINDOW <const> = FIELD.doubleJumpWindow * 1000
+local VEHICLES <const> = FIELD.vehicles
 local BALL_DROP_HEIGHT <const> = 2.0
 local OVERTIME_RGB <const> = { 255, 60, 60 }
 local FIELD_LINE_RGB <const> = { 255, 255, 255 }
@@ -40,11 +53,29 @@ local scores = { a = 0, b = 0 }
 local boost = BOOST.max
 ---@type integer? the ball entity this client last set up after taking it over
 local controlledBall
+---@type integer index into `RocketLeague.vehicles` the game plays with
+local vehicleIndex = 1
+---@type integer? the own car, once tuned
+local tunedVehicle
+---@type number game timer of the last jump off the ground
+local jumpedAt = 0
+local canDoubleJump = false
+
+local setFlames
 
 local function reset()
     inGame, running, overtime, endsAt, stoppedTime, ballNetId, scores, boost, controlledBall = false, false, false, nil, nil, nil, { a = 0, b = 0 }, BOOST.max, nil
+    vehicleIndex, tunedVehicle, canDoubleJump = 1, nil, false
+    setFlames(0, false)
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
+
+-- Every kickoff respawns the car, it starts with a full boost.
+lib.onCache('spawned', function(spawned)
+    if spawned and inGame then
+        boost, canDoubleJump = BOOST.max, false
+    end
+end)
 
 lib.onClient(lib.CLIENT_EVENT.ROCKET_STATE, function(payload)
     if payload.scores == nil then
@@ -64,6 +95,7 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_STATE, function(payload)
     inGame, running, overtime = true, payload.running == true, payload.overtime == true
     ballNetId = payload.ball
     scores = payload.scores
+    vehicleIndex = payload.vehicle or vehicleIndex
 
     -- The clock only runs while a ball is in play.
     endsAt = ballNetId and payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
@@ -178,60 +210,150 @@ local function controlBall()
     bounceOffWalls(ball)
 end
 
----@type integer? looped nitrous effect while boosting
-local nitrous
-local nitrousWanted = false
+---@type integer[] looped flames out of every exhaust while boosting
+local flames = {}
+local flamesWanted = false
+-- Bumped on every change, a start still loading the asset stops its flames if it is stale.
+local flamesId = 0
 
---- Nitrous flames behind the car while it boosts, seen by every player.
+--- Nitrous flames out of the exhausts while the car boosts, seen by every player.
 ---@param vehicle integer
 ---@param on boolean
-local function setNitrous(vehicle, on)
-    if on == nitrousWanted then return end
-    nitrousWanted = on
+function setFlames(vehicle, on)
+    if on == flamesWanted then return end
+    flamesWanted = on
+    flamesId += 1
+    local id = flamesId
 
     if not on then
-        if nitrous then
-            effects.stop(nitrous)
-            nitrous = nil
+        for i = 1, #flames do
+            effects.stop(flames[i])
         end
+        flames = {}
         return
     end
 
     CreateThread(function()
-        local handle = effects.attach('nitrous', vehicle, NITROUS_OFFSET)
-        if handle and not nitrousWanted then
-            effects.stop(handle)
+        local started = {}
+        for i = 1, MAX_EXHAUSTS do
+            local bone = GetEntityBoneIndexByName(vehicle, i == 1 and 'exhaust' or ('exhaust_%d'):format(i))
+            if bone ~= -1 then
+                started[#started + 1] = effects.attachToBone('nitrous', vehicle, bone)
+            end
+        end
+
+        if id ~= flamesId then
+            for i = 1, #started do
+                effects.stop(started[i])
+            end
             return
         end
-        nitrous = handle
+        flames = started
     end)
 end
 
---- Boost on attack, jump on the horn, no getting out and a car that does not break.
+--- Maxes out the mods in `RocketLeague.tuning`, plus turbo and xenon lights.
+---@param vehicle integer
+local function tune(vehicle)
+    SetVehicleModKit(vehicle, 0)
+    for _, modType in ipairs(FIELD.tuning) do
+        local count = GetNumVehicleMods(vehicle, modType)
+        if count > 0 then
+            SetVehicleMod(vehicle, modType, count - 1, false)
+        end
+    end
+    ToggleVehicleMod(vehicle, MOD_TURBO, true)
+    ToggleVehicleMod(vehicle, MOD_XENON, true)
+end
+
+--- Jump off the ground, then a second jump in the air. With a direction held the second one
+--- is a dodge that way, like a flip.
+---@param vehicle integer
+---@param velocity vector3
+---@return vector3
+local function jump(vehicle, velocity)
+    local now = GetGameTimer()
+
+    if IsVehicleOnAllWheels(vehicle) then
+        jumpedAt, canDoubleJump = now, true
+        sounds.play('hop')
+        return vec3(velocity.x, velocity.y, velocity.z + FIELD.jumpVelocity)
+    end
+
+    if not canDoubleJump or now - jumpedAt > DOUBLE_JUMP_WINDOW then
+        return velocity
+    end
+    canDoubleJump = false
+    sounds.play('hop')
+
+    local side = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
+    local ahead = GetDisabledControlNormal(0, INPUT_VEH_ACCELERATE) - GetDisabledControlNormal(0, INPUT_VEH_BRAKE)
+    if math.abs(side) < DODGE_DEADZONE and math.abs(ahead) < DODGE_DEADZONE then
+        return vec3(velocity.x, velocity.y, math.max(velocity.z, 0.0) + FIELD.jumpVelocity)
+    end
+
+    local forward, right = GetEntityMatrix(vehicle)
+    local flat = norm(vec3(forward.x * ahead + right.x * side, forward.y * ahead + right.y * side, 0.0))
+    return velocity + flat * FIELD.dodgeVelocity + vec3(0.0, 0.0, FIELD.jumpVelocity / 2)
+end
+
+--- Boost on attack, jump on right click, no getting out and a car that does not break. Boost
+--- and jumps wait for the countdown, disabled controls still read while the player is frozen.
 local function controlCar()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
     DisableControlAction(0, INPUT_VEH_ATTACK, true)
     DisableControlAction(0, INPUT_VEH_ATTACK2, true)
     DisableControlAction(0, INPUT_VEH_HORN, true)
+    DisableControlAction(0, INPUT_VEH_AIM, true)
+    DisableControlAction(0, INPUT_VEH_ROCKET_BOOST, true)
 
     local ped = lib.cache.ped
     SetPedConfigFlag(ped, FLAG_FLY_THROUGH_WINDSCREEN, false)
 
     local vehicle = GetVehiclePedIsIn(ped, false)
-    if vehicle == 0 or IsEntityDead(ped) then return end
+    if vehicle == 0 or IsEntityDead(ped) then
+        setFlames(0, false)
+        return
+    end
     SetEntityInvincible(vehicle, true)
+
+    if tunedVehicle ~= vehicle and NetworkHasControlOfEntity(vehicle) then
+        tunedVehicle = vehicle
+        tune(vehicle)
+    end
+
+    local rocketCar = GetHasRocketBoost(vehicle)
+    if rocketCar then
+        SetVehicleRocketBoostPercentage(vehicle, boost / BOOST.max * 100.0)
+    end
+
+    -- The freeze from the spawn only holds once the car is ours, these always do.
+    if not lib.cache.spawned then
+        DisableControlAction(0, INPUT_VEH_ACCELERATE, true)
+        DisableControlAction(0, INPUT_VEH_BRAKE, true)
+        DisableControlAction(0, INPUT_VEH_HANDBRAKE, true)
+        setFlames(vehicle, false)
+        return
+    end
 
     local frameTime = GetFrameTime()
     local velocity = GetEntityVelocity(vehicle)
 
-    if IsDisabledControlJustPressed(0, INPUT_VEH_HORN) and IsVehicleOnAllWheels(vehicle) then
-        sounds.play('hop')
-        velocity = vec3(velocity.x, velocity.y, velocity.z + FIELD.jumpVelocity)
-        SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z)
+    if IsDisabledControlJustPressed(0, INPUT_VEH_AIM) then
+        local jumped = jump(vehicle, velocity)
+        if jumped ~= velocity then
+            velocity = jumped
+            SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z)
+        end
     end
 
     local boosting = IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and boost > 0
-    setNitrous(vehicle, boosting)
+    if rocketCar then
+        -- The car's own rocket pushes it, with its flames.
+        SetVehicleRocketBoostActive(vehicle, boosting)
+    else
+        setFlames(vehicle, boosting)
+    end
 
     if boosting then
         if IsDisabledControlJustPressed(0, INPUT_VEH_ATTACK) then
@@ -239,7 +361,7 @@ local function controlCar()
         end
         boost = math.max(boost - BOOST.drain * frameTime, 0)
         local forward = GetEntityForwardVector(vehicle)
-        if velocity.x * forward.x + velocity.y * forward.y + velocity.z * forward.z < BOOST.maxSpeed then
+        if not rocketCar and velocity.x * forward.x + velocity.y * forward.y + velocity.z * forward.z < BOOST.maxSpeed then
             -- Added to the velocity, so gravity still pulls a boosting car down.
             velocity += forward * (BOOST.acceleration * frameTime)
             SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z)
@@ -302,13 +424,36 @@ local function drawHud()
         end
     end
 
-    hud.timerBar(2, lib.locale('rocketleague.hud_boost'), ('%d%%'):format(math.floor(boost / BOOST.max * 100)))
-    hud.timerBar(3, TEAMS.b.label:upper(), tostring(scores.b or 0), TEAMS.b.rgb)
-    hud.timerBar(4, TEAMS.a.label:upper(), tostring(scores.a or 0), TEAMS.a.rgb)
+    -- A rocket car shows its boost in GTA's own bar.
+    local index = 2
+    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
+    if vehicle == 0 or not GetHasRocketBoost(vehicle) then
+        hud.timerBar(index, lib.locale('rocketleague.hud_boost'), ('%d%%'):format(math.floor(boost / BOOST.max * 100)))
+        index += 1
+    end
+    hud.timerBar(index, TEAMS.b.label:upper(), tostring(scores.b or 0), TEAMS.b.rgb)
+    hud.timerBar(index + 1, TEAMS.a.label:upper(), tostring(scores.a or 0), TEAMS.a.rgb)
 
     hud.instructional({
         { control = INPUT_VEH_ATTACK, label = lib.locale('rocketleague.button_boost') },
-        { control = INPUT_VEH_HORN, label = lib.locale('rocketleague.button_jump') },
+        { control = INPUT_VEH_AIM, label = lib.locale('rocketleague.button_jump') },
+    })
+end
+
+--- In the lobby, left and right pick the car everyone plays with.
+local function drawVehiclePick()
+    if lib.cache.game?.state ~= 'lobby' then return end
+
+    local step = IsControlJustPressed(0, INPUT_CELLPHONE_RIGHT) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_LEFT) and -1 or 0
+    if step ~= 0 then
+        sounds.play('navLeftRight')
+        lib.emitServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, { index = (vehicleIndex - 1 + step) % #VEHICLES + 1 })
+    end
+
+    hud.timerBar(2, lib.locale('rocketleague.hud_vehicle'), VEHICLES[vehicleIndex].label)
+    hud.instructional({
+        { control = INPUT_CELLPHONE_LEFT, label = '' },
+        { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('rocketleague.button_vehicle') },
     })
 end
 
@@ -322,6 +467,8 @@ CreateThread(function()
             if running then
                 drawHud()
                 controlBall()
+            else
+                drawVehiclePick()
             end
             controlCar()
             Wait(0)

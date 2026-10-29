@@ -96,7 +96,7 @@ local events = {
 ---@field hud boolean? Draws the generic game timer bars (round, time, team scores), defaults to true.
 ---@field firstPerson boolean? Locks the camera to first person.
 ---@field vehicles VehicleSpawn[]? Spawned when the game (or each round) starts, removed when the round ends.
----@field playerVehicle PlayerVehicleConfig? Spawned for every player at their spawn point, who is seated once spawned.
+---@field playerVehicle (PlayerVehicleConfig | fun(gameId: integer, player: integer): PlayerVehicleConfig)? Spawned for every player at their spawn point, who is seated once spawned.
 ---@field rounds RoundConfig?
 ---@field countdown boolean? Shows the 3-2-1 countdown on every spawn, always on with `rounds`.
 ---@field teams TeamConfig[]? Players are split over these teams, the smallest team first unless `create` assigns them.
