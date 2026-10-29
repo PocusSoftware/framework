@@ -51,6 +51,10 @@ lib.onClient(lib.CLIENT_EVENT.GAME_ROUND, function(payload)
     hud.midsized(lib.locale('ui.round', payload.round), lib.locale('ui.round_of', payload.round, payload.rounds), hud.HUD_COLOURS.freemode, ROUND_DURATION)
 end)
 
+lib.onClient(lib.CLIENT_EVENT.KILL_CONFIRMED, function(payload)
+    hud.feed(lib.locale('ui.you_killed', payload.victim))
+end)
+
 ---@param entity integer
 ---@return string?
 local function killerName(entity)

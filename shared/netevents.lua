@@ -63,6 +63,10 @@ return {
             name = 'pocus_framework:client:gameLobby',
             payload = { label = 'string?', timeLeft = 'number?' },
         },
+        KILL_CONFIRMED = {
+            name = 'pocus_framework:client:killConfirmed',
+            payload = { victim = 'string' },
+        },
         GAME_ROUND = {
             name = 'pocus_framework:client:gameRound',
             payload = { round = 'integer', rounds = 'integer' },

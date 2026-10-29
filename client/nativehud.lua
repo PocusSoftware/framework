@@ -88,6 +88,11 @@ local function playMessage(movieName, duration, setup, animateOut)
         local movie = scaleform.request(movieName)
         if movie == nil or shardToken ~= token then return end
 
+        -- Messages sent along with a spawn wait until the screen fades back in.
+        while (IsScreenFadedOut() or IsScreenFadingOut()) and shardToken == token do
+            Wait(0)
+        end
+
         setup(movie)
 
         local endsAt = GetGameTimer() + duration

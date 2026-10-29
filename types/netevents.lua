@@ -60,6 +60,9 @@
 ---@class ClientPayload.GunGameWeaponUpgraded
 ---@field weaponHash string
 
+---@class ClientPayload.KillConfirmed
+---@field victim string
+
 ---@class ClientPayload.MoneyUpdated
 ---@field money number
 ---@field wallet string
@@ -177,6 +180,7 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:gameRound', handler: fun(payload: ClientPayload.GameRound))
 ---@overload fun(name: 'pocus_framework:client:gameTeamAssigned', handler: fun(payload: ClientPayload.GameTeamAssigned))
 ---@overload fun(name: 'pocus_framework:client:gunGameWeaponUpgraded', handler: fun(payload: ClientPayload.GunGameWeaponUpgraded))
+---@overload fun(name: 'pocus_framework:client:killConfirmed', handler: fun(payload: ClientPayload.KillConfirmed))
 ---@overload fun(name: 'pocus_framework:client:moneyUpdated', handler: fun(payload: ClientPayload.MoneyUpdated))
 ---@overload fun(name: 'pocus_framework:client:playerIdentified', handler: fun(payload: ClientPayload.PlayerIdentified))
 ---@overload fun(name: 'pocus_framework:client:playerRemoved', handler: fun(payload: ClientPayload.PlayerRemoved))
@@ -212,6 +216,7 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameRound', payload: ClientPayload.GameRound)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameTeamAssigned', payload: ClientPayload.GameTeamAssigned)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gunGameWeaponUpgraded', payload: ClientPayload.GunGameWeaponUpgraded)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:killConfirmed', payload: ClientPayload.KillConfirmed)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:moneyUpdated', payload: ClientPayload.MoneyUpdated)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerIdentified', payload: ClientPayload.PlayerIdentified)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerRemoved', payload: ClientPayload.PlayerRemoved)

@@ -256,6 +256,7 @@
     "ui": {
         "wasted": "WASTED",
         "killed_by": "Killed by %s",
+        "you_killed": "You killed %s",
         "round": "ROUND %d",
         "round_of": "Round %d of %d",
         "draw": "DRAW",

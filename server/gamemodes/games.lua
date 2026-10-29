@@ -373,18 +373,20 @@ local function handleDeath(game, victim, killer, weapon)
         dbStats.AddPlayerKill(killer, mode.group)
         game.kills[killer] = (game.kills[killer] or 0) + 1
         pay(game, killer, 'kill')
+        lib.emitClient(killer, lib.CLIENT_EVENT.KILL_CONFIRMED, { victim = GetPlayerName(tostring(victim)) or tostring(victim) })
     end
 
     mode.events.playerDied(game.id, victim, killer, weapon)
 
-    -- The mode may have ended the game or removed the victim.
-    if games[game.id] ~= game or playerToGame[victim] ~= game then
+    -- The mode may have ended the game or removed the victim. An ended game keeps everyone
+    -- where they are for the end screen, nobody respawns.
+    if games[game.id] ~= game or game.state == 'ended' or playerToGame[victim] ~= game then
         return
     end
 
     if enemyKill and killerTeam ~= nil then
         scoreTeam(game, killerTeam, 1)
-        if games[game.id] ~= game then
+        if games[game.id] ~= game or game.state == 'ended' then
             return
         end
     end

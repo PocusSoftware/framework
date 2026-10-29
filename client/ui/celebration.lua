@@ -77,11 +77,13 @@ local function show(payload)
     scaleform.call(background, 'CREATE_STAT_WALL', WALL, 'HUD_COLOUR_BLACK')
     fillWall(movies, payload)
 
-    local duration = scaleform.callForInt(main, 'GET_TOTAL_WALL_DURATION', WALL) or FALLBACK_DURATION
+    local duration = scaleform.callForInt(main, 'GET_TOTAL_WALL_DURATION') or FALLBACK_DURATION
     callAll(movies, 'SHOW_STAT_WALL')
 
+    -- The server takes the player out of the game after a fixed time, the screen stops with the
+    -- fade of that spawn at the latest.
     local endsAt = GetGameTimer() + duration + END_PADDING
-    while GetGameTimer() < endsAt do
+    while GetGameTimer() < endsAt and not IsScreenFadingOut() and not IsScreenFadedOut() do
         DisableAllControlActions(0)
         HideHudAndRadarThisFrame()
         DrawScaleformMovieFullscreenMasked(background, foreground, 255, 255, 255, 255)
