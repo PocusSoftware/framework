@@ -43,6 +43,20 @@
             "target_help": "Target player ID",
             "role_help": "Role name, empty to clear"
         },
+        "spawntest": {
+            "help": "Respawn a player in place with spawn options",
+            "target_help": "Target player ID",
+            "model_help": "Ped model, - for the default",
+            "health_help": "Max health",
+            "armour_help": "Armour",
+            "flags_help": "i for invincible, f for frozen, e.g. if"
+        },
+        "zonetest": {
+            "help": "Create a 5 m test zone in your routing bucket for a minute",
+            "created": "Zone created in bucket %d.",
+            "entered": "%s entered the zone (bucket %d).",
+            "exited": "%s left the zone (bucket %d)."
+        },
         "radio": {
             "help": "Tune into a radio frequency, or leave it with no argument",
             "frequency_help": "Frequency to tune into"

@@ -92,7 +92,7 @@ local events = {
 ---@field onDeath DeathPolicy? Defaults to `endRound` with rounds, `respawn` otherwise.
 ---@field spawnPoints SpawnPoints?
 ---@field loadout (string[] | fun(gameId: integer, player: integer): string[]?)? Weapons given on every spawn.
----@field spawnOptions (fun(gameId: integer, player: integer): SpawnOptions?)? Per player spawn settings, e.g. a prop model.
+---@field spawnOptions (fun(gameId: integer, player: integer): SpawnOptions?)? Per player spawn settings, e.g. a different ped model.
 ---@field hud boolean? Draws the generic game timer bars (round, time, team scores), defaults to true.
 ---@field firstPerson boolean? Locks the camera to first person.
 ---@field vehicles VehicleSpawn[]? Spawned when the game (or each round) starts, removed when the round ends.
