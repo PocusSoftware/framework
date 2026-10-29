@@ -109,6 +109,7 @@ local events = {
 ---@field rewards GameModeRewards?
 ---@field noCrits boolean? Normalizes headshot damage down to bodyshot damage (no crit bonus).
 ---@field headshotOnly boolean? Ignores non-headshot damage entirely (no health loss, no kills).
+---@field noWeaponDamage boolean? Weapons deal no damage of their own, the mode deals every hit.
 
 ---@class GameMode : GameModeData
 ---@field hud boolean
@@ -120,6 +121,7 @@ local events = {
 ---@field onDeath DeathPolicy
 ---@field noCrits boolean
 ---@field headshotOnly boolean
+---@field noWeaponDamage boolean
 ---@field friendlyFire boolean
 ---@field group string
 ---@field events GameModeEvents
@@ -209,6 +211,7 @@ local function register(data)
         scoreLimit = data.scoreLimit,
         noCrits = data.noCrits or false,
         headshotOnly = data.headshotOnly or false,
+        noWeaponDamage = data.noWeaponDamage or data.headshotOnly or false,
         economy = data.economy,
         group = data.group or id,
         rewards = data.rewards,

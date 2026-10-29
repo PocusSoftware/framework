@@ -12,14 +12,22 @@ local SEEK_TIME <const> = SETTINGS.seekTime * 1000
 local ROUND_END_DELAY <const> = SETTINGS.roundEndDelay * 1000
 local RESPAWN_DELAY <const> = SETTINGS.respawnDelay * 1000
 local HIT_DAMAGE <const> = SETTINGS.hitDamage
-local PICK_COOLDOWN <const> = 500
-local ORPHAN_KEEP_ENTITY <const> = 2
+local SHOT_RANGE <const> = SETTINGS.shotRange
+local SHOT_INTERVAL <const> = SETTINGS.shotInterval
+local TAUNT_COOLDOWN <const> = SETTINGS.tauntCooldown * 1000
+local VARIATIONS <const> = PROPHUNT.variations
+local TAUNTS <const> = PROPHUNT.taunts
+local PICK_COOLDOWN <const> = 250
+local PLACE_COOLDOWN <const> = 30
 
 ---@alias ProphuntSide 'hunters' | 'props'
 
+--- Every client builds the disguise itself from this, a local object on the prop's ped.
 ---@class ProphuntDisguise
----@field entity integer server created object, attached to the prop's ped by their client
 ---@field model integer index into `Prophunt.models`
+---@field variation integer texture variation, 0 is the model's own
+---@field placed boolean standing frozen on the ground, the ped hangs on it
+---@field heading number world heading while placed
 
 ---@class ProphuntGame
 ---@field round integer 0 in the lobby
@@ -30,12 +38,13 @@ local ORPHAN_KEEP_ENTITY <const> = 2
 ---@field found table<integer, boolean> props found this round
 ---@field disguises table<integer, ProphuntDisguise>
 ---@field picked table<integer, integer> game timer of a prop's last disguise change
+---@field placedAt table<integer, integer> game timer of a prop's last placing change
+---@field shot table<integer, integer> game timer of a hunter's last hit
+---@field taunted table<integer, integer> game timer of a prop's last taunt
 ---@field wins table<integer, integer> rounds won per player
 
 ---@type table<integer, ProphuntGame>
 local prophuntGames = {}
----@type table<integer, integer> disguise net id -> prop
-local disguiseOwners = {}
 
 ---@param player integer
 ---@return ProphuntSide?
@@ -68,10 +77,7 @@ local function broadcastState(gameId)
         found[key] = prophunt.found[player]
         wins[key] = prophunt.wins[player] or 0
 
-        local disguise = prophunt.disguises[player]
-        if disguise and DoesEntityExist(disguise.entity) then
-            props[key] = NetworkGetNetworkIdFromEntity(disguise.entity)
-        end
+        props[key] = prophunt.disguises[player]
     end
 
     emitAll(gameId, lib.CLIENT_EVENT.PROPHUNT_STATE, {
@@ -89,63 +95,8 @@ local function broadcastState(gameId)
 end
 
 ---@param prophunt ProphuntGame
----@param player integer
-local function removeDisguise(prophunt, player)
-    local disguise = prophunt.disguises[player]
-    if disguise == nil then
-        return
-    end
-
-    prophunt.disguises[player] = nil
-    if DoesEntityExist(disguise.entity) then
-        disguiseOwners[NetworkGetNetworkIdFromEntity(disguise.entity)] = nil
-        DeleteEntity(disguise.entity)
-    end
-end
-
----@param prophunt ProphuntGame
 local function removeDisguises(prophunt)
-    for player in pairs(prophunt.disguises) do
-        removeDisguise(prophunt, player)
-    end
-end
-
---- Creates the disguise object at the prop's feet. Their client attaches it to their ped, an
---- object is all the server can create with `sv_entityLockdown`.
----@param gameId integer
----@param player integer
----@param model integer index into `Prophunt.models`
-local function createDisguise(gameId, player, model)
-    local prophunt = prophuntGames[gameId]
-    local ped = GetPlayerPed(tostring(player))
-    if prophunt == nil or ped == 0 then
-        return
-    end
-
-    removeDisguise(prophunt, player)
-
-    local position = GetEntityCoords(ped)
-    local entity = CreateObjectNoOffset(joaat(MODELS[model]) & 0xFFFFFFFF, position.x, position.y, position.z - 1.0, true, true, false)
-    local timeout = GetGameTimer() + 3000
-    while not DoesEntityExist(entity) and GetGameTimer() < timeout do
-        Wait(0)
-    end
-
-    if not DoesEntityExist(entity) then
-        print(('prophunt: failed to create disguise %s for player %s'):format(MODELS[model], player))
-        return
-    end
-    -- The prop may have been found or left while the object was being created.
-    if prophuntGames[gameId] ~= prophunt or sideOf(player) ~= 'props' or prophunt.found[player] then
-        DeleteEntity(entity)
-        return
-    end
-
-    SetEntityOrphanMode(entity, ORPHAN_KEEP_ENTITY)
-    SetEntityRoutingBucket(entity, games.getBucket(gameId) --[[@as integer]])
-    prophunt.disguises[player] = { entity = entity, model = model }
-    disguiseOwners[NetworkGetNetworkIdFromEntity(entity)] = player
-    broadcastState(gameId)
+    table.wipe(prophunt.disguises)
 end
 
 ---@param gameId integer
@@ -215,15 +166,22 @@ local function finish(gameId)
     })
 end
 
---- A prop changes into another model of the list, while not found yet.
-lib.onServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, function(src, payload)
+---@param src integer
+---@return integer? gameId, ProphuntGame?
+local function hiddenPropGame(src)
     local gameId = games.getFromPlayer(src)
     local prophunt = gameId and prophuntGames[gameId]
-    local index = payload.index
-    if not prophunt or MODELS[index] == nil then
-        return
+    if not prophunt or sideOf(src) ~= 'props' or prophunt.found[src] then
+        return nil, nil
     end
-    if sideOf(src) ~= 'props' or prophunt.found[src] or prophunt.disguises[src]?.model == index then
+    return gameId, prophunt
+end
+
+--- A prop changes into another model of the list or another variation, while not found yet.
+lib.onServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, function(src, payload)
+    local gameId, prophunt = hiddenPropGame(src)
+    local index, variation = payload.index, payload.variation
+    if not prophunt or MODELS[index] == nil or variation < 0 or variation >= VARIATIONS then
         return
     end
 
@@ -233,47 +191,97 @@ lib.onServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, function(src, payload)
     end
     prophunt.picked[src] = now
 
-    createDisguise(gameId --[[@as integer]], src, index)
+    -- A new look is carried again, placing it is a new choice.
+    prophunt.disguises[src] = { model = index, variation = variation, placed = false, heading = 0.0 }
+    broadcastState(gameId --[[@as integer]])
 end)
 
---- Props get their first disguise once they stand at their spawn.
-lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
-    local gameId = games.getFromPlayer(src)
-    local prophunt = gameId and prophuntGames[gameId]
-    if not prophunt or sideOf(src) ~= 'props' or prophunt.found[src] or prophunt.disguises[src] then
+--- A prop stands still as a placed object, turns it, or walks on.
+lib.onServer(lib.SERVER_EVENT.PROPHUNT_PLACED, function(src, payload)
+    local gameId, prophunt = hiddenPropGame(src)
+    local disguise = prophunt and prophunt.disguises[src]
+    local heading = payload.heading
+    -- NaN and huge values would reach every client.
+    if not prophunt or not disguise or heading ~= heading or math.abs(heading) > 3600.0 then
         return
     end
 
-    createDisguise(gameId --[[@as integer]], src, math.random(#MODELS))
+    local now = GetGameTimer()
+    if now - (prophunt.placedAt[src] or 0) < PLACE_COOLDOWN then
+        return
+    end
+    prophunt.placedAt[src] = now
+
+    disguise.placed = payload.placed
+    disguise.heading = heading % 360.0
+    broadcastState(gameId --[[@as integer]])
 end)
 
---- Bullets land on the disguise object, not on a player, so the hit is passed on to the prop.
---- Hunters can not hurt anyone while they wait blind or in the lobby.
-AddEventHandler('weaponDamageEvent', function(attacker, data)
-    local gameId = games.getFromPlayer(attacker)
-    local prophunt = gameId and prophuntGames[gameId]
+--- Plays one of the taunt sounds at the prop for everyone in the game.
+lib.onServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, function(src)
+    local gameId, prophunt = hiddenPropGame(src)
     if not prophunt then
         return
     end
 
-    if prophunt.round == 0 or prophunt.hiding or prophunt.allFound or sideOf(attacker) ~= 'hunters' then
+    local now = GetGameTimer()
+    if now - (prophunt.taunted[src] or -TAUNT_COOLDOWN) < TAUNT_COOLDOWN then
+        return
+    end
+    prophunt.taunted[src] = now
+
+    emitAll(gameId --[[@as integer]], lib.CLIENT_EVENT.PROPHUNT_TAUNTED, { player = src, sound = math.random(#TAUNTS) })
+end)
+
+--- A hunter's client saw their shot hit a disguise. Disguises are local objects the game
+--- reports no damage for, so the server checks what it can and deals the hit.
+lib.onServer(lib.SERVER_EVENT.PROPHUNT_SHOT, function(src, payload)
+    local gameId = games.getFromPlayer(src)
+    local prophunt = gameId and prophuntGames[gameId]
+    local target = payload.target
+    if not prophunt or prophunt.round == 0 or prophunt.hiding or prophunt.allFound or sideOf(src) ~= 'hunters' then
+        return
+    end
+    if games.getFromPlayer(target) ~= gameId or sideOf(target) ~= 'props' or prophunt.found[target] or not prophunt.disguises[target] then
+        return
+    end
+
+    local now = GetGameTimer()
+    if now - (prophunt.shot[src] or 0) < SHOT_INTERVAL then
+        return
+    end
+
+    local hunterPed, propPed = GetPlayerPed(tostring(src)), GetPlayerPed(tostring(target))
+    if hunterPed == 0 or propPed == 0 or GetEntityHealth(hunterPed) <= 0 then
+        return
+    end
+    if #(GetEntityCoords(hunterPed) - GetEntityCoords(propPed)) > SHOT_RANGE then
+        return
+    end
+    prophunt.shot[src] = now
+
+    games.creditDeath(target, src)
+    lib.emitClient(target, lib.CLIENT_EVENT.DAMAGE_TAKEN, { damage = HIT_DAMAGE })
+end)
+
+--- Props get their first disguise once they stand at their spawn.
+lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
+    local gameId, prophunt = hiddenPropGame(src)
+    if not prophunt or prophunt.disguises[src] then
+        return
+    end
+
+    prophunt.disguises[src] = { model = math.random(#MODELS), variation = 0, placed = false, heading = 0.0 }
+    broadcastState(gameId --[[@as integer]])
+end)
+
+--- Weapons deal no damage of their own in Prop Hunt (`noWeaponDamage`), every hit on a prop
+--- comes through `PROPHUNT_SHOT`. Cancelling is safe, no screen showed the hit.
+AddEventHandler('weaponDamageEvent', function(attacker)
+    local gameId = games.getFromPlayer(attacker)
+    if gameId and prophuntGames[gameId] then
         CancelEvent()
-        return
     end
-
-    local netId = data.hitGlobalIds?[1]
-    local prop = netId and disguiseOwners[netId]
-    if prop == nil then
-        return
-    end
-
-    CancelEvent()
-    if games.getFromPlayer(prop) ~= gameId or prophunt.found[prop] then
-        return
-    end
-
-    games.creditDeath(prop, attacker)
-    lib.emitClient(prop, lib.CLIENT_EVENT.DAMAGE_TAKEN, { damage = data.weaponDamage and data.weaponDamage > 0 and math.floor(data.weaponDamage) or HIT_DAMAGE })
 end)
 
 modes.register({
@@ -285,6 +293,7 @@ modes.register({
     lobby = true,
     onDeath = 'none',
     hud = false, -- draws its own timer bars, team scores mean nothing once the sides swap
+    noWeaponDamage = true,
     group = 'prophunt',
     rewards = serverConfig.Rewards.prophunt,
     rounds = { count = ROUNDS, duration = HIDE_TIME + SEEK_TIME },
@@ -320,21 +329,14 @@ modes.register({
                 found = {},
                 disguises = {},
                 picked = {},
+                placedAt = {},
+                shot = {},
+                taunted = {},
                 wins = {},
             }
         end,
 
-        -- Lobby disguises hang on the lobby peds, round 1 spawns new ones.
-        gameStarted = function(gameId)
-            removeDisguises(prophuntGames[gameId])
-            broadcastState(gameId)
-        end,
-
         gameEnded = function(gameId)
-            local prophunt = prophuntGames[gameId]
-            if prophunt then
-                removeDisguises(prophunt)
-            end
             prophuntGames[gameId] = nil
         end,
 
@@ -349,7 +351,7 @@ modes.register({
                 return
             end
 
-            removeDisguise(prophunt, player)
+            prophunt.disguises[player] = nil
             prophunt.wins[player] = nil
             prophunt.found[player] = nil
             lib.emitClient(player, lib.CLIENT_EVENT.PROPHUNT_STATE, {})
@@ -419,7 +421,7 @@ modes.register({
 
             if prophunt.round > 0 and sideOf(player) == 'props' and not prophunt.found[player] then
                 prophunt.found[player] = true
-                removeDisguise(prophunt, player)
+                prophunt.disguises[player] = nil
                 broadcastState(gameId)
                 checkAllFound(gameId)
             end

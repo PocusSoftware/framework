@@ -84,7 +84,10 @@ return {
         seekTime = 180, -- seconds the hunters have to find every prop
         roundEndDelay = 4, -- seconds between the last prop found and the next round
         respawnDelay = 2, -- seconds until a hunter who shot themselves, or a found prop, is back
-        hitDamage = 20, -- health a hit on a disguise takes when the game reports no damage
+        hitDamage = 10, -- health a hit on a disguise takes, a prop has about 50
+        shotRange = 120.0, -- metres a hunter may be from the prop they hit
+        shotInterval = 60, -- ms between two hits of one hunter, faster than any loadout weapon fires
+        tauntCooldown = 3, -- seconds between two taunts of one prop
     },
 
     RocketLeague = {

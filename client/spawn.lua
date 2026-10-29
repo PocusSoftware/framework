@@ -91,6 +91,7 @@ end
 ---@param playerPed integer
 ---@param loadout string[]
 local function giveLoadout(playerPed, loadout)
+    lib.cache.set('loadout', loadout)
     RemoveAllPedWeapons(playerPed, false)
     for i = 1, #loadout do
         GiveWeaponToPed(playerPed, math.floor(joaat(loadout[i])), 255, false, i == 1)

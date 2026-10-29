@@ -5,7 +5,10 @@
 ---@field GAMEMODE_LEFT 'pocus_framework:server:gamemodeLeft'
 ---@field GAMEMODE_PICKED 'pocus_framework:server:gamemodePicked'
 ---@field PLAYER_SPAWNED 'pocus_framework:server:playerSpawned'
+---@field PROPHUNT_PLACED 'pocus_framework:server:prophuntPlaced'
 ---@field PROPHUNT_PROP_PICKED 'pocus_framework:server:prophuntPropPicked'
+---@field PROPHUNT_SHOT 'pocus_framework:server:prophuntShot'
+---@field PROPHUNT_TAUNT 'pocus_framework:server:prophuntTaunt'
 ---@field RECOIL_TOGGLED 'pocus_framework:server:recoilToggled'
 ---@field ROCKET_VEHICLE_PICKED 'pocus_framework:server:rocketVehiclePicked'
 ---@field SAVE_APPEARANCE 'pocus_framework:server:saveAppearance'
@@ -17,7 +20,10 @@ lib.SERVER_EVENT = {
     GAMEMODE_LEFT = 'pocus_framework:server:gamemodeLeft',
     GAMEMODE_PICKED = 'pocus_framework:server:gamemodePicked',
     PLAYER_SPAWNED = 'pocus_framework:server:playerSpawned',
+    PROPHUNT_PLACED = 'pocus_framework:server:prophuntPlaced',
     PROPHUNT_PROP_PICKED = 'pocus_framework:server:prophuntPropPicked',
+    PROPHUNT_SHOT = 'pocus_framework:server:prophuntShot',
+    PROPHUNT_TAUNT = 'pocus_framework:server:prophuntTaunt',
     RECOIL_TOGGLED = 'pocus_framework:server:recoilToggled',
     ROCKET_VEHICLE_PICKED = 'pocus_framework:server:rocketVehiclePicked',
     SAVE_APPEARANCE = 'pocus_framework:server:saveAppearance',
@@ -41,6 +47,7 @@ lib.SERVER_EVENT = {
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
 ---@field PROPHUNT_STATE 'pocus_framework:client:prophuntState'
+---@field PROPHUNT_TAUNTED 'pocus_framework:client:prophuntTaunted'
 ---@field ROCKET_GOAL 'pocus_framework:client:rocketGoal'
 ---@field ROCKET_OVERTIME 'pocus_framework:client:rocketOvertime'
 ---@field ROCKET_STATE 'pocus_framework:client:rocketState'
@@ -77,6 +84,7 @@ lib.CLIENT_EVENT = {
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
     PROPHUNT_STATE = 'pocus_framework:client:prophuntState',
+    PROPHUNT_TAUNTED = 'pocus_framework:client:prophuntTaunted',
     ROCKET_GOAL = 'pocus_framework:client:rocketGoal',
     ROCKET_OVERTIME = 'pocus_framework:client:rocketOvertime',
     ROCKET_STATE = 'pocus_framework:client:rocketState',

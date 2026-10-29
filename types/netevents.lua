@@ -13,8 +13,18 @@
 
 ---@class ServerPayload.PlayerSpawned
 
+---@class ServerPayload.ProphuntPlaced
+---@field heading number
+---@field placed boolean
+
 ---@class ServerPayload.ProphuntPropPicked
 ---@field index integer
+---@field variation integer
+
+---@class ServerPayload.ProphuntShot
+---@field target integer
+
+---@class ServerPayload.ProphuntTaunt
 
 ---@class ServerPayload.RecoilToggled
 ---@field enabled boolean
@@ -71,10 +81,10 @@
 ---@field firstPerson? boolean
 ---@field friendlyFire? boolean
 ---@field group? string
----@field headshotOnly? boolean
 ---@field hud? boolean
 ---@field label? string
 ---@field mode? string
+---@field noWeaponDamage? boolean
 ---@field round? integer
 ---@field rounds? integer
 ---@field scoreLimit? integer
@@ -111,6 +121,10 @@
 ---@field sides? table
 ---@field timeLeft? number
 ---@field wins? table
+
+---@class ClientPayload.ProphuntTaunted
+---@field player integer
+---@field sound integer
 
 ---@class ClientPayload.RocketGoal
 ---@field team string
@@ -197,7 +211,10 @@
 ---@overload fun(name: 'pocus_framework:server:gamemodeLeft', handler: fun(src: integer, payload: ServerPayload.GamemodeLeft))
 ---@overload fun(name: 'pocus_framework:server:gamemodePicked', handler: fun(src: integer, payload: ServerPayload.GamemodePicked))
 ---@overload fun(name: 'pocus_framework:server:playerSpawned', handler: fun(src: integer, payload: ServerPayload.PlayerSpawned))
+---@overload fun(name: 'pocus_framework:server:prophuntPlaced', handler: fun(src: integer, payload: ServerPayload.ProphuntPlaced))
 ---@overload fun(name: 'pocus_framework:server:prophuntPropPicked', handler: fun(src: integer, payload: ServerPayload.ProphuntPropPicked))
+---@overload fun(name: 'pocus_framework:server:prophuntShot', handler: fun(src: integer, payload: ServerPayload.ProphuntShot))
+---@overload fun(name: 'pocus_framework:server:prophuntTaunt', handler: fun(src: integer, payload: ServerPayload.ProphuntTaunt))
 ---@overload fun(name: 'pocus_framework:server:recoilToggled', handler: fun(src: integer, payload: ServerPayload.RecoilToggled))
 ---@overload fun(name: 'pocus_framework:server:rocketVehiclePicked', handler: fun(src: integer, payload: ServerPayload.RocketVehiclePicked))
 ---@overload fun(name: 'pocus_framework:server:saveAppearance', handler: fun(src: integer, payload: ServerPayload.SaveAppearance))
@@ -210,7 +227,10 @@ function lib.onServer(name, handler) end
 ---@overload fun(name: 'pocus_framework:server:gamemodeLeft', payload: ServerPayload.GamemodeLeft)
 ---@overload fun(name: 'pocus_framework:server:gamemodePicked', payload: ServerPayload.GamemodePicked)
 ---@overload fun(name: 'pocus_framework:server:playerSpawned', payload: ServerPayload.PlayerSpawned)
+---@overload fun(name: 'pocus_framework:server:prophuntPlaced', payload: ServerPayload.ProphuntPlaced)
 ---@overload fun(name: 'pocus_framework:server:prophuntPropPicked', payload: ServerPayload.ProphuntPropPicked)
+---@overload fun(name: 'pocus_framework:server:prophuntShot', payload: ServerPayload.ProphuntShot)
+---@overload fun(name: 'pocus_framework:server:prophuntTaunt', payload: ServerPayload.ProphuntTaunt)
 ---@overload fun(name: 'pocus_framework:server:recoilToggled', payload: ServerPayload.RecoilToggled)
 ---@overload fun(name: 'pocus_framework:server:rocketVehiclePicked', payload: ServerPayload.RocketVehiclePicked)
 ---@overload fun(name: 'pocus_framework:server:saveAppearance', payload: ServerPayload.SaveAppearance)
@@ -235,6 +255,7 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:playerIdentified', handler: fun(payload: ClientPayload.PlayerIdentified))
 ---@overload fun(name: 'pocus_framework:client:playerRemoved', handler: fun(payload: ClientPayload.PlayerRemoved))
 ---@overload fun(name: 'pocus_framework:client:prophuntState', handler: fun(payload: ClientPayload.ProphuntState))
+---@overload fun(name: 'pocus_framework:client:prophuntTaunted', handler: fun(payload: ClientPayload.ProphuntTaunted))
 ---@overload fun(name: 'pocus_framework:client:rocketGoal', handler: fun(payload: ClientPayload.RocketGoal))
 ---@overload fun(name: 'pocus_framework:client:rocketOvertime', handler: fun(payload: ClientPayload.RocketOvertime))
 ---@overload fun(name: 'pocus_framework:client:rocketState', handler: fun(payload: ClientPayload.RocketState))
@@ -272,6 +293,7 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerIdentified', payload: ClientPayload.PlayerIdentified)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerRemoved', payload: ClientPayload.PlayerRemoved)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:prophuntState', payload: ClientPayload.ProphuntState)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:prophuntTaunted', payload: ClientPayload.ProphuntTaunted)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:rocketGoal', payload: ClientPayload.RocketGoal)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:rocketOvertime', payload: ClientPayload.RocketOvertime)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:rocketState', payload: ClientPayload.RocketState)
