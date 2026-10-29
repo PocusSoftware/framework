@@ -73,16 +73,17 @@ end
 ---@param previous ClientPayload.XpUpdated
 ---@param current ClientPayload.XpUpdated
 local function showRankChange(previous, current)
+    -- Before the bar loads, the rank up must not wait on it or get lost with it.
+    if current.level > previous.level then
+        sounds.play('rankUp')
+    end
+
     if not awaitRankBar() then return end
 
     if current.xp < previous.xp then
         local level = current.level
         drawRankBar(level, math.min(previous.xp, levelFloor(level + 1)), current.xp, RANK_BAR_LOSS_COLOUR)
         return
-    end
-
-    if current.level > previous.level then
-        sounds.play('rankUp')
     end
 
     local fromXp = previous.xp
