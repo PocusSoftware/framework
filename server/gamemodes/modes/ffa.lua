@@ -1,4 +1,5 @@
 local modes = require('server.gamemodes.modes')
+local games = require('server.gamemodes.games')
 local config = require('shared.config')
 local serverConfig = require('server.config')
 
@@ -7,7 +8,24 @@ local serverConfig = require('server.config')
 ---@field noCrits boolean?
 ---@field headshotOnly boolean?
 
---- All FFA variants share the ffa wallet, stats group and rewards.
+local SAFEZONE <const> = { coords = config.Safezone.coords, radius = config.Safezone.scale }
+
+--- The safezone around the spawn: players in it are ghosted and can not fight.
+---@type GameZoneOptions
+local SAFEZONE_EVENTS <const> = {
+    onEnter = function(player, entity)
+        if player and entity == GetPlayerPed(tostring(player)) then
+            lib.emitClient(player, lib.CLIENT_EVENT.ZONE_ENTERED, {})
+        end
+    end,
+    onExit = function(player, entity)
+        if player and entity == GetPlayerPed(tostring(player)) then
+            lib.emitClient(player, lib.CLIENT_EVENT.ZONE_EXITED, {})
+        end
+    end,
+}
+
+--- All FFA variants share the ffa wallet, stats group, rewards and the spawn safezone.
 ---@param id string
 ---@param label string
 ---@param options FFAOptions?
@@ -26,6 +44,11 @@ local function registerFFA(id, label, options)
         noCrits = options.noCrits,
         headshotOnly = options.headshotOnly,
         firstPerson = options.firstPersonOnly,
+        events = {
+            gameCreated = function(gameId)
+                games.addZone(gameId, 'sphere', SAFEZONE, SAFEZONE_EVENTS)
+            end,
+        },
     })
 end
 

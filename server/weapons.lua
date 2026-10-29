@@ -200,12 +200,12 @@ local function LoadPlayerWeapons(source)
     lib.emitClient(src, lib.CLIENT_EVENT.WEAPONS_RECEIVED, { weapons = playerWeapons })
 end
 
---- The shop belongs to the lobby and the modes that spend its wallet (FFA), not to other games.
+--- The shop belongs to the modes that spend its wallet (FFA). The lobby is weapon free.
 ---@param src integer
 ---@return boolean
 local function canUseShop(src)
     local gameId = games.getFromPlayer(src)
-    return gameId == nil or games.getMode(gameId)?.economy == SHOP_WALLET
+    return gameId ~= nil and games.getMode(gameId)?.economy == SHOP_WALLET
 end
 
 -- TEMP: the shop has no UI yet, its keybind asks for an AP pistol instead.
