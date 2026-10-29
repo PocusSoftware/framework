@@ -141,11 +141,25 @@ return {
         fallDepth = 4.0, -- metres below the field a car or the ball counts as fallen off
         kickoffDistance = 15.0, -- metres from the centre to a team's kickoff row
         spacing = 5.0, -- metres between cars of a team at kickoff
-        -- Picked in the lobby for the whole game, the first is the default. A car with a rocket
-        -- boost of its own boosts with it and shows GTA's boost bar.
+        -- Picked in the lobby for the whole game, the first is the default. Every car boosts the
+        -- same way, a car with a rocket of its own shows the boost in GTA's yellow bar.
+        -- `handling` overrides CHandlingData fields of that car, see SET_VEHICLE_HANDLING_FLOAT.
         vehicles = {
             { model = 'sultan', label = 'Sultan' },
-            { model = 'voltic2', label = 'Rocket Voltic' },
+            {
+                model = 'voltic2',
+                label = 'Rocket Voltic',
+                -- TEMP: guessed to make it drive like the Sultan, tune after testing.
+                handling = {
+                    fInitialDriveForce = 0.36,
+                    fInitialDriveMaxFlatVel = 165.0,
+                    fDriveInertia = 1.0,
+                    fTractionCurveMax = 2.6,
+                    fTractionCurveMin = 2.4,
+                    fSteeringLock = 40.0,
+                    fLowSpeedTractionLossMult = 0.6,
+                },
+            },
         },
         -- Mod types maxed out on every car, see SET_VEHICLE_MOD: engine, brakes, transmission,
         -- suspension, then spoiler, bumpers, skirts, exhaust, grille, hood and roof.
@@ -156,6 +170,7 @@ return {
         jumpVelocity = 7.0, -- m/s upwards
         doubleJumpWindow = 1.5, -- seconds after a jump the second one can follow
         dodgeVelocity = 9.0, -- m/s a second jump with a direction held pushes the car that way
+        flipSpeed = 7.0, -- radians per second the car spins on a dodge, about a turn per second
         boost = {
             max = 100,
             drain = 35, -- per second while boosting

@@ -363,7 +363,8 @@
         "hud_overtime": "OVERTIME",
         "hud_boost": "BOOST",
         "button_boost": "Boost",
-        "button_jump": "Jump (twice to double jump)",
+        "button_jump": "Jump (twice to flip)",
+        "button_slide": "Superslide",
         "hud_vehicle": "VEHICLE",
         "button_vehicle": "Change Vehicle"
     },
