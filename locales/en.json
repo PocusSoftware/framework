@@ -138,27 +138,13 @@
 
     "settings": {
         "title": "Settings",
-        "music": {
-            "label": "Job Music",
-            "enabled": "On",
-            "disabled": "Off"
-        },
-        "recoil": {
-            "label": "Recoil",
-            "enabled": "Enabled",
-            "disabled": "Disabled"
-        },
-        "radio_animation": {
-            "label": "Radio Animation",
-            "playing": "Playing",
-            "stopped": "Stopped"
-        },
-        "time": {
-            "label": "Time",
-            "current": "Current: %02d:%02d",
-            "menu_title": "Time Settings",
-            "currently_selected": "Currently selected"
-        }
+        "on": "On",
+        "off": "Off",
+        "close": "Close",
+        "music": { "label": "Job Music" },
+        "recoil": { "label": "Recoil" },
+        "radio_animation": { "label": "Radio Animation" },
+        "time": { "label": "Time" }
     },
 
     "money": {
