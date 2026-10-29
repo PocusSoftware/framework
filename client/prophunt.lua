@@ -39,13 +39,15 @@ local rounds = 0
 local hideEndsAt
 ---@type number? game timer when the round runs out
 local endsAt
----@type integer? net id of the disguise attached to the own ped
+---@type integer? net id of the disguise attached, or being attached, to the own ped
 local attachedNetId
+---@type integer? the ped it was attached to, every spawn makes a new one
+local attachedPed
 local frozen = false
 
 local function reset()
     sides, props, found, wins, hiding, round, rounds, hideEndsAt, endsAt = nil, {}, {}, {}, false, 0, 0, nil, nil
-    attachedNetId = nil
+    attachedNetId, attachedPed = nil, nil
     if frozen then
         FreezeEntityPosition(lib.cache.ped, false)
         frozen = false
@@ -79,7 +81,11 @@ local function attachDisguise(netId)
     while not NetworkDoesEntityExistWithNetworkId(netId) and GetGameTimer() < timeout do
         Wait(50)
     end
-    if attachedNetId ~= netId or not NetworkDoesEntityExistWithNetworkId(netId) then
+    if attachedNetId ~= netId then
+        return
+    end
+    if not NetworkDoesEntityExistWithNetworkId(netId) then
+        attachedNetId = nil
         return
     end
 
@@ -88,8 +94,12 @@ local function attachDisguise(netId)
         NetworkRequestControlOfEntity(object)
         Wait(50)
     end
-    if attachedNetId ~= netId or not NetworkHasControlOfEntity(object) then
+    if attachedNetId ~= netId then
+        return
+    end
+    if not NetworkHasControlOfEntity(object) then
         print(('prophunt: no control of disguise %s'):format(netId))
+        attachedNetId = nil
         return
     end
 
@@ -98,6 +108,7 @@ local function attachDisguise(netId)
     local ped = lib.cache.ped
     AttachEntityToEntity(object, ped, 0, 0.0, 0.0, -1.0 - min.z, 0.0, 0.0, 0.0, false, false, true, false, 2, true)
     SetEntityNoCollisionEntity(object, ped, false)
+    attachedPed = ped
 end
 
 --- Turns into the object in front of the camera, if its model is in the list and it is close.
@@ -149,7 +160,8 @@ local function controlProp()
     DisableControlAction(0, INPUT_MELEE_ATTACK_ALTERNATE, true)
 
     local netId = props[lib.cache.serverId]
-    if netId and netId ~= attachedNetId then
+    if netId and (netId ~= attachedNetId or attachedPed ~= nil and attachedPed ~= ped) then
+        attachedPed = nil
         CreateThread(function() attachDisguise(netId) end)
     end
 
@@ -221,13 +233,12 @@ local function controlHunter()
 
     if hiding then
         DisablePlayerFiring(lib.cache.playerId, true)
-        DrawRect(0.5, 0.5, 1.0, 1.0, 0, 0, 0, 255)
         return
     end
 
     markOutsideProps()
 
-    if IsPedShooting(ped) then
+    if round > 0 and IsPedShooting(ped) then
         local aiming, entity = GetEntityPlayerIsFreeAimingAt(lib.cache.playerId)
         if not aiming or not isPropEntity(entity) then
             ApplyDamageToPed(ped, PROPHUNT.missDamage, false)
@@ -298,7 +309,7 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     hideEndsAt = payload.hideLeft and GetGameTimer() + payload.hideLeft or nil
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
     if props[me] == nil then
-        attachedNetId = nil
+        attachedNetId, attachedPed = nil, nil
     end
 
     local colours = hud.HUD_COLOURS
@@ -323,9 +334,13 @@ CreateThread(function()
         if not sides then
             Wait(IDLE_WAIT)
         else
+            local side = mySide()
+            -- The hunters wait blind, the timer bars still show above the black.
+            if side == 'hunters' and hiding then
+                DrawRect(0.5, 0.5, 1.0, 1.0, 0, 0, 0, 255)
+            end
             drawHud()
 
-            local side = mySide()
             if side == 'hunters' then
                 controlHunter()
             elseif side == 'props' and lib.cache.spawned then
