@@ -157,6 +157,8 @@ end
 
 local deathTime = nil
 local isSpawning = false
+---@type ClientPayload.Spawn? the newest spawn that came in during another, run right after it
+local pendingSpawn
 
 --- The model to spawn as: the mode's, if the game has it, otherwise the freemode ped.
 ---@param name string?
@@ -174,9 +176,12 @@ local function resolveModel(name)
     return model
 end
 
+local spawn
+
 ---@param opts ClientPayload.Spawn
-local function spawn(opts)
+function spawn(opts)
     if isSpawning then
+        pendingSpawn = opts
         return
     end
 
@@ -205,8 +210,14 @@ local function spawn(opts)
     SetEntityHealth(playerPed, health)
     SetPedArmour(playerPed, opts.armour or 0)
 
+    -- The car stays put until the countdown is over, like the player.
+    local car = 0
     if vehicle then
         awaitSeat(playerPed, vehicle)
+        car = GetVehiclePedIsIn(playerPed, false)
+        if car ~= 0 then
+            FreezeEntityPosition(car, true)
+        end
     end
 
     RemoveAllPedWeapons(playerPed, false)
@@ -223,6 +234,10 @@ local function spawn(opts)
         awaitFadeIn()
     end
 
+    if car ~= 0 then
+        FreezeEntityPosition(car, false)
+    end
+
     -- After unfreezing, which always clears these.
     if opts.invincible then
         SetPlayerInvincible(lib.cache.playerId, true)
@@ -233,6 +248,13 @@ local function spawn(opts)
     end
 
     isSpawning = false
+
+    local pending = pendingSpawn
+    if pending then
+        pendingSpawn = nil
+        spawn(pending)
+        return
+    end
 
     lib.emitServer(lib.SERVER_EVENT.PLAYER_SPAWNED, {})
     lib.cache.set('spawned', true)
