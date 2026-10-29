@@ -17,6 +17,7 @@ local INPUT_MELEE_ATTACK_ALTERNATE <const> = 142
 local INPUT_CELLPHONE_LEFT <const> = 174
 local INPUT_CELLPHONE_RIGHT <const> = 175
 local OUTSIDE_RGB <const> = { 255, 60, 60 }
+local OUTSIDE_CHECK <const> = 500
 
 ---@type table<integer, integer> model hash -> index into `Prophunt.models`
 local modelIndex = {}
@@ -44,9 +45,21 @@ local attachedNetId
 ---@type integer? the ped it was attached to, every spawn makes a new one
 local attachedPed
 local frozen = false
+---@class ProphuntBar
+---@field title string
+---@field value string
+
+---@type ProphuntBar[] round, props left and every player's wins, built when the state changes
+local bars = {}
+---@type integer[] disguise objects of props outside the area, checked every `OUTSIDE_CHECK` ms
+local outsideProps = {}
+local nextOutsideCheck = 0
+---@type InstructionalButton[]?
+local propButtons
 
 local function reset()
     sides, props, found, wins, hiding, round, rounds, hideEndsAt, endsAt = nil, {}, {}, {}, false, 0, 0, nil, nil
+    bars, outsideProps = {}, {}
     attachedNetId, attachedPed = nil, nil
     if frozen then
         FreezeEntityPosition(lib.cache.ped, false)
@@ -63,13 +76,6 @@ end
 ---@return string
 local function playerName(serverId)
     return GetPlayerName(GetPlayerFromServerId(serverId))
-end
-
----@param ms number
----@return string
-local function formatTime(ms)
-    local seconds = math.max(math.ceil(ms / 1000), 0)
-    return ('%02d:%02d'):format(seconds // 60, seconds % 60)
 end
 
 --- Takes control of the disguise object the server made and pins it under the own ped.
@@ -180,11 +186,12 @@ local function controlProp()
         hud.helpText(lib.locale('prophunt.outside'))
     end
 
-    hud.instructional({
+    propButtons = propButtons or {
         { control = INPUT_CONTEXT, label = lib.locale('prophunt.button_copy') },
         { control = INPUT_CELLPHONE_LEFT, label = lib.locale('prophunt.button_previous') },
         { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('prophunt.button_next') },
-    })
+    }
+    hud.instructional(propButtons)
 end
 
 --- Whether the entity is a hidden prop, their disguise or their ped.
@@ -204,16 +211,29 @@ local function isPropEntity(entity)
     return false
 end
 
---- Points out props that left the area with an arrow above them.
+--- Points out props that left the area with an arrow above them. Who is outside is only
+--- checked twice a second, the arrows are drawn every frame.
 local function markOutsideProps()
-    for serverId, netId in pairs(props) do
-        if not found[serverId] and NetworkDoesEntityExistWithNetworkId(netId) then
-            local object = NetToObj(netId)
-            if isOutside(object) then
-                local position = GetEntityCoords(object)
-                ---@diagnostic disable-next-line: param-type-mismatch
-                DrawMarker(MARKER_ARROW, position.x, position.y, position.z + 2.0, 0.0, 0.0, 0.0, 180.0, 0.0, 0.0, 1.0, 1.0, 1.0, OUTSIDE_RGB[1], OUTSIDE_RGB[2], OUTSIDE_RGB[3], 200, true, true, 2, false, nil, nil, false)
+    local now = GetGameTimer()
+    if now >= nextOutsideCheck then
+        nextOutsideCheck = now + OUTSIDE_CHECK
+        outsideProps = {}
+        for serverId, netId in pairs(props) do
+            if not found[serverId] and NetworkDoesEntityExistWithNetworkId(netId) then
+                local object = NetToObj(netId)
+                if isOutside(object) then
+                    outsideProps[#outsideProps + 1] = object
+                end
             end
+        end
+    end
+
+    for i = 1, #outsideProps do
+        local object = outsideProps[i]
+        if DoesEntityExist(object) then
+            local position = GetEntityCoords(object)
+            ---@diagnostic disable-next-line: param-type-mismatch
+            DrawMarker(MARKER_ARROW, position.x, position.y, position.z + 2.0, 0.0, 0.0, 0.0, 180.0, 0.0, 0.0, 1.0, 1.0, 1.0, OUTSIDE_RGB[1], OUTSIDE_RGB[2], OUTSIDE_RGB[3], 200, true, true, 2, false, nil, nil, false)
         end
     end
 end
@@ -255,19 +275,9 @@ local function controlGhost()
     DisablePlayerFiring(lib.cache.playerId, true)
 end
 
---- Time to hide or to seek at the bottom, the round, props left, then every player's wins.
-local function drawHud()
-    if round == 0 then return end
-
-    if hiding and hideEndsAt then
-        hud.timerBar(1, lib.locale('prophunt.hud_hide'), formatTime(hideEndsAt - GetGameTimer()))
-    elseif endsAt then
-        hud.timerBar(1, lib.locale('prophunt.hud_time'), formatTime(endsAt - GetGameTimer()))
-        sounds.timerWarning('prophunt', endsAt - GetGameTimer())
-    end
-
-    hud.timerBar(2, lib.locale('prophunt.hud_round'), ('%d/%d'):format(round, rounds))
-
+--- The round, props left, then every player's wins, so a frame only draws them.
+---@return ProphuntBar[]
+local function buildBars()
     local total, left = 0, 0
     for serverId, side in pairs(sides --[[@as table<integer, string>]]) do
         if side == 'props' then
@@ -275,12 +285,30 @@ local function drawHud()
             if not found[serverId] then left += 1 end
         end
     end
-    hud.timerBar(3, lib.locale('prophunt.hud_props'), ('%d/%d'):format(left, total))
 
-    local index = 4
+    local list = {
+        { title = lib.locale('prophunt.hud_round'), value = ('%d/%d'):format(round, rounds) },
+        { title = lib.locale('prophunt.hud_props'), value = ('%d/%d'):format(left, total) },
+    }
     for serverId in pairs(sides --[[@as table<integer, string>]]) do
-        hud.timerBar(index, playerName(serverId), lib.locale('prophunt.hud_wins', wins[serverId] or 0))
-        index += 1
+        list[#list + 1] = { title = playerName(serverId), value = lib.locale('prophunt.hud_wins', wins[serverId] or 0) }
+    end
+    return list
+end
+
+--- Time to hide or to seek at the bottom, the prebuilt bars above it.
+local function drawHud()
+    if round == 0 then return end
+
+    if hiding and hideEndsAt then
+        hud.timerBar(1, lib.locale('prophunt.hud_hide'), hud.formatTime(hideEndsAt - GetGameTimer()))
+    elseif endsAt then
+        hud.timerBar(1, lib.locale('prophunt.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
+        sounds.timerWarning('prophunt', endsAt - GetGameTimer())
+    end
+
+    for i = 1, #bars do
+        hud.timerBar(i + 1, bars[i].title, bars[i].value)
     end
 end
 
@@ -311,6 +339,8 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     if props[me] == nil then
         attachedNetId, attachedPed = nil, nil
     end
+    bars = buildBars()
+    nextOutsideCheck = 0
 
     local colours = hud.HUD_COLOURS
     if roundStarted then

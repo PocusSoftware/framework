@@ -132,13 +132,6 @@ local function controlCar()
     end
 end
 
----@param ms number
----@return string
-local function formatTime(ms)
-    local seconds = math.max(math.ceil(ms / 1000), 0)
-    return ('%02d:%02d'):format(seconds // 60, seconds % 60)
-end
-
 --- GTA Online style timer bars: time or sudden death at the bottom, the round above, then
 --- every player's round wins.
 local function drawHud()
@@ -147,7 +140,7 @@ local function drawHud()
     if zoneStart then
         hud.timerBar(1, lib.locale('sumo.hud_sudden_death'), '', SUDDEN_DEATH_RGB)
     elseif endsAt then
-        hud.timerBar(1, lib.locale('sumo.hud_time'), formatTime(endsAt - GetGameTimer()))
+        hud.timerBar(1, lib.locale('sumo.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
         sounds.timerWarning('sumo', endsAt - GetGameTimer())
     end
 

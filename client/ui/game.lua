@@ -16,13 +16,6 @@ local FIRST_PERSON_VIEW_MODE <const> = 4
 ---@type number? game timer when the lobby countdown ends, nil outside of a lobby
 local lobbyEndsAt
 
----@param ms number
----@return string
-local function formatTime(ms)
-    local seconds = math.max(math.ceil(ms / 1000), 0)
-    return ('%02d:%02d'):format(seconds // 60, seconds % 60)
-end
-
 --- Keeps the card up with the players who joined so far and counts down to the start.
 local function runLobby()
     local nextRefresh = 0
@@ -31,12 +24,12 @@ local function runLobby()
         if GetGameTimer() >= nextRefresh then
             nextRefresh = GetGameTimer() + LOBBY_REFRESH
             CreateThread(function()
-                scoreboard.refresh(lib.locale('ui.starting_in', formatTime(left)))
+                scoreboard.refresh(lib.locale('ui.starting_in', hud.formatTime(left)))
             end)
         end
 
         scoreboard.draw()
-        hud.timerBar(1, lib.locale('ui.hud_starting'), formatTime(left))
+        hud.timerBar(1, lib.locale('ui.hud_starting'), hud.formatTime(left))
         sounds.timerWarning('lobby', left)
         Wait(0)
     end
@@ -70,7 +63,7 @@ local function runQueue()
             shown = queue
             nextUpdate = now + 1000 - (now - queuedAt - 1) % 1000
             players = ('%d/%d'):format(queue.queued or 0, queue.required or 0)
-            waited = formatTime(now - queuedAt)
+            waited = hud.formatTime(now - queuedAt)
         end
 
         hud.timerBar(1, playersTitle, players)
@@ -94,10 +87,47 @@ end)
 local game
 ---@type number? game timer when the round runs out
 local roundEndsAt
+---@class TeamBar
+---@field title string
+---@field score string
+---@field rgb integer[]?
+
+---@type TeamBar[] own team first, built when the state changes instead of every frame
+local teamBars = {}
+---@type string?
+local roundText
+
+--- Every team's timer bar text, the own team first.
+---@param state ClientPayload.GameState
+---@return TeamBar[]
+local function buildTeamBars(state)
+    local teams = state.teams
+    if teams == nil then return {} end
+
+    local order = {}
+    for id in pairs(teams) do
+        order[#order + 1] = id
+    end
+    table.sort(order, function(a, b)
+        if a == state.team or b == state.team then return a == state.team end
+        return a < b
+    end)
+
+    local bars = {}
+    for i = 1, #order do
+        local team = teams[order[i]]
+        bars[i] = {
+            title = team.label:upper(),
+            score = state.scoreLimit and ('%d/%d'):format(team.score, state.scoreLimit) or tostring(team.score),
+            rgb = hud.HUD_RGB[team.colour or 0],
+        }
+    end
+    return bars
+end
 
 lib.onClient(lib.CLIENT_EVENT.GAME_STATE, function(payload)
     if payload.mode == nil then
-        game, roundEndsAt = nil, nil
+        game, roundEndsAt, teamBars, roundText = nil, nil, {}, nil
         lib.cache.set('game', nil)
         lib.cache.set('gameTeam', nil)
         return
@@ -106,6 +136,8 @@ lib.onClient(lib.CLIENT_EVENT.GAME_STATE, function(payload)
     local previousTeam = game and game.team
     game = payload
     roundEndsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
+    teamBars = buildTeamBars(payload)
+    roundText = payload.round and payload.rounds and ('%d/%d'):format(payload.round, payload.rounds) or nil
     lib.cache.set('game', payload)
     lib.cache.set('gameTeam', payload.team)
 
@@ -117,35 +149,21 @@ lib.onClient(lib.CLIENT_EVENT.GAME_STATE, function(payload)
 end)
 
 --- Round and time left at the bottom, then every team's score with the own team first.
----@param state ClientPayload.GameState
-local function drawGameHud(state)
+local function drawGameHud()
     local index = 1
     if roundEndsAt then
-        hud.timerBar(index, lib.locale('ui.hud_time'), formatTime(roundEndsAt - GetGameTimer()))
+        hud.timerBar(index, lib.locale('ui.hud_time'), hud.formatTime(roundEndsAt - GetGameTimer()))
         sounds.timerWarning('round', roundEndsAt - GetGameTimer())
         index += 1
     end
-    if state.round and state.rounds then
-        hud.timerBar(index, lib.locale('ui.hud_round'), ('%d/%d'):format(state.round, state.rounds))
+    if roundText then
+        hud.timerBar(index, lib.locale('ui.hud_round'), roundText)
         index += 1
     end
 
-    local teams = state.teams
-    if teams == nil then return end
-
-    local order = {}
-    for id in pairs(teams) do
-        order[#order + 1] = id
-    end
-    table.sort(order, function(a, b)
-        if a == state.team or b == state.team then return a == state.team end
-        return a < b
-    end)
-
-    for i = 1, #order do
-        local team = teams[order[i]]
-        local score = state.scoreLimit and ('%d/%d'):format(team.score, state.scoreLimit) or tostring(team.score)
-        hud.timerBar(index, team.label:upper(), score, hud.HUD_RGB[team.colour or 0])
+    for i = 1, #teamBars do
+        local bar = teamBars[i]
+        hud.timerBar(index, bar.title, bar.score, bar.rgb)
         index += 1
     end
 end
@@ -159,7 +177,7 @@ CreateThread(function()
             -- Only every frame while there is something to draw or lock, FFA has neither.
             local drawHud = game.hud and game.state == 'running' and (roundEndsAt or game.rounds or game.teams)
             if drawHud then
-                drawGameHud(game)
+                drawGameHud()
             end
             if game.firstPerson then
                 SetFollowPedCamViewMode(FIRST_PERSON_VIEW_MODE)

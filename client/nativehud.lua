@@ -48,14 +48,36 @@ local HUD_RGB <const> = {
     [116] = { 45, 110, 185 },
 }
 
-local WHITE <const> = { 255, 255, 255 }
+local MAX_CACHED_SECONDS <const> = 3600
 
 local buttonsFrame = -2
+local timerBarsLoaded = false
+---@type table<integer, string> seconds -> "mm:ss", timer bars redraw the same text every frame
+local timeTexts = {}
 
+---@return boolean
 local function loadTimerBars()
-    if HasStreamedTextureDictLoaded(TIMERBAR_DICT) then return true end
-    RequestStreamedTextureDict(TIMERBAR_DICT, false)
-    return false
+    if timerBarsLoaded then return true end
+    timerBarsLoaded = HasStreamedTextureDictLoaded(TIMERBAR_DICT)
+    if not timerBarsLoaded then
+        RequestStreamedTextureDict(TIMERBAR_DICT, false)
+    end
+    return timerBarsLoaded
+end
+
+--- "mm:ss" of the whole seconds left in `ms`, rounded up like GTA Online's timers.
+---@param ms number
+---@return string
+local function formatTime(ms)
+    local seconds = math.max(math.ceil(ms / 1000), 0)
+    local text = timeTexts[seconds]
+    if text == nil then
+        text = ('%02d:%02d'):format(seconds // 60, seconds % 60)
+        if seconds <= MAX_CACHED_SECONDS then
+            timeTexts[seconds] = text
+        end
+    end
+    return text
 end
 
 ---@param text string
@@ -64,10 +86,11 @@ end
 ---@param scale number
 ---@param rgb integer[]?
 local function drawRightText(text, x, y, scale, rgb)
-    local r, g, b = table.unpack(rgb or WHITE)
-    SetTextFont(0)
+    -- Every draw resets the text settings to font 0 in white, only what differs is set.
     SetTextScale(scale, scale)
-    SetTextColour(r, g, b, 255)
+    if rgb then
+        SetTextColour(rgb[1], rgb[2], rgb[3], 255)
+    end
     SetTextJustification(2)
     SetTextWrap(0.0, x)
     BeginTextCommandDisplayText('STRING')
@@ -171,9 +194,12 @@ end
 local buttonsMovie
 local buttonsLoading = false
 local buttonsKey = ''
+---@type InstructionalButton[]? the list drawn last, the same list again skips building its key
+local lastButtons
 
 --- Draws instructional buttons at the bottom right for this frame. The movie is only filled
---- again when the buttons change.
+--- again when the buttons change. Pass the same list every frame, a new one is compared by
+--- its contents.
 ---@param buttons InstructionalButton[]
 local function instructional(buttons)
     if buttonsMovie == nil then
@@ -187,13 +213,17 @@ local function instructional(buttons)
         return
     end
 
-    local parts = {}
-    for i = 1, #buttons do
-        parts[i] = ('%d:%s'):format(buttons[i].control, buttons[i].label)
-    end
-    local key = table.concat(parts, '|')
-
     local movie = buttonsMovie
+    local key = buttonsKey
+    if buttons ~= lastButtons then
+        lastButtons = buttons
+        local parts = {}
+        for i = 1, #buttons do
+            parts[i] = ('%d:%s'):format(buttons[i].control, buttons[i].label)
+        end
+        key = table.concat(parts, '|')
+    end
+
     if key ~= buttonsKey then
         buttonsKey = key
         scaleform.call(movie, 'CLEAR_ALL')
@@ -236,6 +266,7 @@ return {
     HUD_COLOURS = HUD_COLOURS,
     HUD_RGB = HUD_RGB,
     timerBar = timerBar,
+    formatTime = formatTime,
     shard = shard,
     wasted = wasted,
     midsized = midsized,
