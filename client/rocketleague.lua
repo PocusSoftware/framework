@@ -520,6 +520,9 @@ local function controlCar()
         DisableControlAction(0, INPUT_VEH_HANDBRAKE, true)
         setFlames(vehicle, false)
         setBoostSound(0, false)
+        if GetHasRocketBoost(vehicle) and IsVehicleRocketBoostActive(vehicle) then
+            SetVehicleRocketBoostActive(vehicle, false)
+        end
         return
     end
 
@@ -546,8 +549,17 @@ local function controlCar()
 
     local cooling = GetGameTimer() < boostCooldownUntil
     local boosting = not cooling and IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and boost > 0
-    setFlames(vehicle, boosting)
-    setBoostSound(vehicle, boosting)
+    -- A car with its own rocket (the Rocket Voltic) fires it, with its flames, sound and push.
+    -- The meter here still decides when, the rocket's own charge is kept full.
+    local rocket = GetHasRocketBoost(vehicle)
+    if rocket then
+        SetVehicleRocketBoostPercentage(vehicle, 100.0)
+        if boosting ~= IsVehicleRocketBoostActive(vehicle) then
+            SetVehicleRocketBoostActive(vehicle, boosting)
+        end
+    end
+    setFlames(vehicle, boosting and not rocket)
+    setBoostSound(vehicle, boosting and not rocket)
 
     if boosting then
         boost = math.max(boost - BOOST.drain * frameTime, 0)
@@ -556,7 +568,7 @@ local function controlCar()
             sounds.play('back')
         end
         local forward = GetEntityForwardVector(vehicle)
-        if velocity.x * forward.x + velocity.y * forward.y + velocity.z * forward.z < BOOST.maxSpeed then
+        if not rocket and velocity.x * forward.x + velocity.y * forward.y + velocity.z * forward.z < BOOST.maxSpeed then
             -- Added to the velocity, so gravity still pulls a boosting car down.
             velocity += forward * (BOOST.acceleration * frameTime)
             SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z)
