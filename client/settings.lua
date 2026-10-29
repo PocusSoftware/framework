@@ -1,3 +1,5 @@
+local menu = require('client.ui.menu')
+
 ---@class RecoilState
 ---@field enabled boolean
 local recoil = {
@@ -35,33 +37,6 @@ local function setTime(hour, minute)
     NetworkOverrideClockTime(hour, minute, 0)
     SetResourceKvp('time_hour', tostring(hour))
     SetResourceKvp('time_minute', tostring(minute))
-end
-
-local openMenu
-
-local function openTimeMenu()
-    local options = {}
-    for i = 1, #TIME_OPTIONS do
-        local opt = TIME_OPTIONS[i]
-        local isCurrent = currentTime.hour == opt.hour and currentTime.minute == opt.minute
-        options[i] = {
-            title = opt.label,
-            description = isCurrent and lib.locale('settings.time.currently_selected') or nil,
-            icon = isCurrent and 'fas fa-check' or 'fas fa-clock',
-            onSelect = function()
-                setTime(opt.hour, opt.minute)
-                openTimeMenu()
-            end,
-        }
-    end
-
-    lib.registerContext({
-        id = 'time_selection_menu',
-        title = lib.locale('settings.time.menu_title'),
-        menu = 'settings_menu',
-        options = options,
-    })
-    lib.showContext('time_selection_menu')
 end
 
 local function stopRadioAnimation()
@@ -120,58 +95,70 @@ end)
 local function toggleRecoil()
     recoil.enabled = not recoil.enabled
     lib.emitServer(lib.SERVER_EVENT.RECOIL_TOGGLED, { enabled = recoil.enabled })
-    lib.notify({
-        title = lib.locale('settings.recoil.label'),
-        description = recoil.enabled and lib.locale('settings.recoil.enabled') or lib.locale('settings.recoil.disabled'),
-        type = 'success',
-    })
 end
 
-openMenu = function()
-    lib.registerContext({
-        id = 'settings_menu',
-        title = lib.locale('settings.title'),
-        options = {
-            {
-                title = lib.locale('settings.recoil.label'),
-                description = recoil.enabled and lib.locale('settings.recoil.enabled') or lib.locale('settings.recoil.disabled'),
-                icon = 'fas fa-gun',
-                onSelect = function()
-                    toggleRecoil()
-                    Wait(100)
-                    openMenu()
-                end,
-            },
-            {
-                title = lib.locale('settings.radio_animation.label'),
-                description = radioAnimation.isPlaying and lib.locale('settings.radio_animation.playing') or lib.locale('settings.radio_animation.stopped'),
-                icon = 'fas fa-music',
-                onSelect = function()
-                    toggleRadioAnimation()
-                    Wait(100)
-                    openMenu()
-                end,
-            },
-            {
-                title = lib.locale('settings.music.label'),
-                description = lib.locale(lib.cache.music and 'settings.music.enabled' or 'settings.music.disabled'),
-                icon = 'fas fa-music',
-                onSelect = function()
-                    lib.cache.set('music', not lib.cache.music)
-                    Wait(100)
-                    openMenu()
-                end,
-            },
-            {
-                title = lib.locale('settings.time.label'),
-                description = lib.locale('settings.time.current', currentTime.hour, currentTime.minute),
-                icon = 'fas fa-clock',
-                onSelect = openTimeMenu,
-            },
-        },
-    })
+--- Index of the current time in `TIME_OPTIONS`, 1 when it is none of them.
+---@return integer
+local function timeIndex()
+    for i = 1, #TIME_OPTIONS do
+        local option = TIME_OPTIONS[i]
+        if option.hour == currentTime.hour and option.minute == currentTime.minute then
+            return i
+        end
+    end
+    return 1
+end
 
-    lib.showContext('settings_menu')
+---@param on boolean
+---@return string
+local function onOff(on)
+    return lib.locale(on and 'settings.on' or 'settings.off')
+end
+
+---@type MenuOptions
+local SETTINGS_MENU <const> = {
+    title = lib.locale('settings.title'),
+    rows = {
+        {
+            label = lib.locale('settings.recoil.label'),
+            value = function() return onOff(recoil.enabled) end,
+            change = toggleRecoil,
+            select = toggleRecoil,
+        },
+        {
+            label = lib.locale('settings.radio_animation.label'),
+            value = function() return onOff(radioAnimation.isPlaying) end,
+            change = toggleRadioAnimation,
+            select = toggleRadioAnimation,
+        },
+        {
+            label = lib.locale('settings.music.label'),
+            value = function() return onOff(lib.cache.music == true) end,
+            change = function() lib.cache.set('music', not lib.cache.music) end,
+            select = function() lib.cache.set('music', not lib.cache.music) end,
+        },
+        {
+            label = lib.locale('settings.time.label'),
+            value = function() return TIME_OPTIONS[timeIndex()].label end,
+            change = function(step)
+                local option = TIME_OPTIONS[(timeIndex() - 1 + step) % #TIME_OPTIONS + 1]
+                setTime(option.hour, option.minute)
+            end,
+        },
+        {
+            label = lib.locale('settings.close'),
+            select = menu.close,
+        },
+    },
+}
+
+--- F3 opens the settings, pressing it again closes them.
+local function toggleMenu()
+    if menu.isOpen() then
+        menu.close()
+    else
+        menu.open(SETTINGS_MENU)
+    end
 end
 
 lib.addKeybind({
@@ -185,7 +172,7 @@ lib.addKeybind({
     name = 'open_settings',
     description = lib.locale('keybinds.open_settings'),
     defaultKey = 'F3',
-    onPressed = openMenu,
+    onPressed = toggleMenu,
 })
 
 ---@return boolean
