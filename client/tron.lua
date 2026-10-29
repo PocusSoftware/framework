@@ -1,7 +1,6 @@
 local Config = require('shared.config')
-local hud = require('client.nativehud')
-local sounds = require('client.ui.sounds')
-local effects = require('client.ui.effects')
+local hud = require('shared.hud')
+local ui = lib.ui
 
 local TRON <const> = Config.Tron
 local COLORS <const> = TRON.colors
@@ -155,7 +154,7 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
     if running and payload.running then
         for serverId, previous in pairs(lives) do
             if (newLives[serverId] or 0) < previous then
-                sounds.play('crash')
+                ui.sound('crash')
                 break
             end
         end
@@ -167,10 +166,10 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
 
     if suddenDeathStarted then
-        sounds.play('flash')
-        hud.shard(lib.locale('tron.sudden_death_title'), lib.locale('tron.sudden_death'), SHARD_DURATION)
+        ui.sound('flash')
+        ui.shard(lib.locale('tron.sudden_death_title'), lib.locale('tron.sudden_death'), SHARD_DURATION)
     elseif justOut then
-        hud.shard(lib.locale('tron.out_title'), lib.locale('tron.out'), SHARD_DURATION)
+        ui.shard(lib.locale('tron.out_title'), lib.locale('tron.out'), SHARD_DURATION)
     end
 
     -- Only on a new colour, every new outfit table is applied again.
@@ -202,15 +201,15 @@ end
 
 lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
     local kind = payload.kind
-    hud.feed(lib.locale('tron.powerup_' .. kind))
-    effects.burst('appear', GetEntityCoords(lib.cache.ped))
+    ui.feed(lib.locale('tron.powerup_' .. kind))
+    ui.effect('appear', GetEntityCoords(lib.cache.ped))
 
     if kind == 'hop' then
-        sounds.play('pickup')
+        ui.sound('pickup')
         hasHop = true
         return
     end
-    sounds.play(kind)
+    ui.sound(kind)
 
     local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
     if vehicle == 0 then return end
@@ -368,7 +367,7 @@ local function controlBike()
 
     if hasHop and IsControlJustPressed(0, INPUT_VEH_HORN) then
         hasHop = false
-        sounds.play('hop')
+        ui.sound('hop')
         local velocity = GetEntityVelocity(vehicle)
         SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z + POWERUPS.hopVelocity)
     end
@@ -382,21 +381,21 @@ local function drawHud()
     if not running then return end
 
     if zoneStart then
-        hud.timerBar(1, lib.locale('tron.hud_sudden_death'), '', SUDDEN_DEATH_RGB)
+        ui.timerBar(1, lib.locale('tron.hud_sudden_death'), '', SUDDEN_DEATH_RGB)
     elseif endsAt then
-        hud.timerBar(1, lib.locale('tron.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
-        sounds.timerWarning('tron', endsAt - GetGameTimer())
+        ui.timerBar(1, lib.locale('tron.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
+        ui.timerWarning('tron', endsAt - GetGameTimer())
     end
 
     local index = 2
     for serverId, color in pairs(riders --[[@as table<integer, integer>]]) do
-        hud.timerBar(index, riderName(serverId), lib.locale('tron.hud_lives', lives[serverId] or 0), COLORS[color].rgb)
+        ui.timerBar(index, riderName(serverId), lib.locale('tron.hud_lives', lives[serverId] or 0), COLORS[color].rgb)
         index += 1
     end
 
     if hasHop and isRiding() then
         hopButtons = hopButtons or { { control = INPUT_VEH_HORN, label = lib.locale('tron.button_hop') } }
-        hud.instructional(hopButtons)
+        ui.instructional(hopButtons)
     end
 end
 

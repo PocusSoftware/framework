@@ -4,7 +4,7 @@
 -- Up/Down picks a row, Left/Right changes it (Shift: 10 at a time), Enter runs Save, Dump or Close,
 -- Backspace closes.
 
-local sounds = require('client.ui.sounds')
+local ui = lib.ui
 
 local INPUT_SPRINT <const> = 21
 local INPUT_FRONTEND_UP <const> = 172
@@ -284,24 +284,24 @@ end
 local function handleInput()
     if IsDisabledControlJustPressed(0, INPUT_FRONTEND_UP) then
         selected = wrap(selected - 1, 1, #ROWS)
-        sounds.play('navUpDown')
+        ui.sound('navUpDown')
     elseif IsDisabledControlJustPressed(0, INPUT_FRONTEND_DOWN) then
         selected = wrap(selected + 1, 1, #ROWS)
-        sounds.play('navUpDown')
+        ui.sound('navUpDown')
     end
 
     local row = ROWS[selected]
     local step = horizontalStep()
     if step ~= 0 then
         changeRow(row, step)
-        sounds.play('navLeftRight')
+        ui.sound('navLeftRight')
     end
 
     if IsDisabledControlJustPressed(0, INPUT_FRONTEND_CANCEL) then
-        sounds.play('back')
+        ui.sound('back')
         isOpen = false
     elseif IsDisabledControlJustPressed(0, INPUT_FRONTEND_ACCEPT) then
-        sounds.play('select')
+        ui.sound('select')
         if row.kind == 'save' and current.onSave then
             current.onSave()
         elseif row.kind == 'dump' then

@@ -2,8 +2,8 @@
 --- the big centred "shard" messages, the midsized round messages, instructional buttons, help
 --- text and feed tickers.
 
-local scaleform = require('client.ui.scaleform')
-local sounds = require('client.ui.sounds')
+local scaleform = require('ui.native.scaleform')
+local sounds = require('ui.native.sounds')
 
 local TIMERBAR_DICT <const> = 'timerbars'
 local TIMERBAR_SPRITE <const> = 'all_black_bg'
@@ -19,41 +19,8 @@ local BUTTONS_MOVIE <const> = 'INSTRUCTIONAL_BUTTONS'
 local SHARD_OUT_TIME <const> = 750
 local BUTTON_PAD <const> = 2
 
---- HUD colour ids, as the scaleforms and `SET_COLOUR` take them.
-local HUD_COLOURS <const> = {
-    white = 1,
-    grey = 3,
-    red = 6,
-    blue = 9,
-    yellow = 12,
-    orange = 15,
-    green = 18,
-    purple = 21,
-    pink = 24,
-    freemode = 116,
-}
-
---- Close RGB values of those HUD colours, for text drawn in them.
----@type table<integer, integer[]>
-local HUD_RGB <const> = {
-    [1] = { 240, 240, 240 },
-    [3] = { 155, 155, 155 },
-    [6] = { 224, 50, 50 },
-    [9] = { 93, 182, 229 },
-    [12] = { 240, 200, 80 },
-    [15] = { 234, 142, 25 },
-    [18] = { 114, 204, 114 },
-    [21] = { 132, 102, 226 },
-    [24] = { 203, 54, 148 },
-    [116] = { 45, 110, 185 },
-}
-
-local MAX_CACHED_SECONDS <const> = 3600
-
 local buttonsFrame = -2
 local timerBarsLoaded = false
----@type table<integer, string> seconds -> "mm:ss", timer bars redraw the same text every frame
-local timeTexts = {}
 
 ---@return boolean
 local function loadTimerBars()
@@ -63,21 +30,6 @@ local function loadTimerBars()
         RequestStreamedTextureDict(TIMERBAR_DICT, false)
     end
     return timerBarsLoaded
-end
-
---- "mm:ss" of the whole seconds left in `ms`, rounded up like GTA Online's timers.
----@param ms number
----@return string
-local function formatTime(ms)
-    local seconds = math.max(math.ceil(ms / 1000), 0)
-    local text = timeTexts[seconds]
-    if text == nil then
-        text = ('%02d:%02d'):format(seconds // 60, seconds % 60)
-        if seconds <= MAX_CACHED_SECONDS then
-            timeTexts[seconds] = text
-        end
-    end
-    return text
 end
 
 ---@param text string
@@ -263,10 +215,7 @@ local function feed(text)
 end
 
 return {
-    HUD_COLOURS = HUD_COLOURS,
-    HUD_RGB = HUD_RGB,
     timerBar = timerBar,
-    formatTime = formatTime,
     shard = shard,
     wasted = wasted,
     midsized = midsized,

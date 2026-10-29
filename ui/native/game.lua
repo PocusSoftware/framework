@@ -1,9 +1,10 @@
---- What every mode shares: the synced game state with its timer bars, the first person lock,
---- the lobby card while a job is starting, the round and team banners and the WASTED screen.
+--- What every mode shares: the timer bars of the synced game state, the lobby card while a job
+--- is starting, the round and team banners and the WASTED screen.
 
-local hud = require('client.nativehud')
-local scoreboard = require('client.ui.scoreboard')
-local sounds = require('client.ui.sounds')
+local shared = require('shared.hud')
+local hud = require('ui.native.hud')
+local scoreboard = require('ui.native.scoreboard')
+local sounds = require('ui.native.sounds')
 
 local LOBBY_REFRESH <const> = 2000
 local ROUND_DURATION <const> = 3000
@@ -11,7 +12,6 @@ local WASTED_DURATION <const> = 3000
 local WASTED_EFFECT <const> = 'DeathFailMPIn'
 local TEAM_DURATION <const> = 3000
 local IDLE_WAIT <const> = 500
-local FIRST_PERSON_VIEW_MODE <const> = 4
 
 ---@type number? game timer when the lobby countdown ends, nil outside of a lobby
 local lobbyEndsAt
@@ -24,12 +24,12 @@ local function runLobby()
         if GetGameTimer() >= nextRefresh then
             nextRefresh = GetGameTimer() + LOBBY_REFRESH
             CreateThread(function()
-                scoreboard.refresh(lib.locale('ui.starting_in', hud.formatTime(left)))
+                scoreboard.refresh(lib.locale('ui.starting_in', shared.formatTime(left)))
             end)
         end
 
         scoreboard.draw()
-        hud.timerBar(1, lib.locale('ui.hud_starting'), hud.formatTime(left))
+        hud.timerBar(1, lib.locale('ui.hud_starting'), shared.formatTime(left))
         sounds.timerWarning('lobby', left)
         Wait(0)
     end
@@ -63,7 +63,7 @@ local function runQueue()
             shown = queue
             nextUpdate = now + 1000 - (now - queuedAt - 1) % 1000
             players = ('%d/%d'):format(queue.queued or 0, queue.required or 0)
-            waited = hud.formatTime(now - queuedAt)
+            waited = shared.formatTime(now - queuedAt)
         end
 
         hud.timerBar(1, playersTitle, players)
@@ -78,7 +78,7 @@ lib.onClient(lib.CLIENT_EVENT.GAME_QUEUE, function(payload)
 
     if queue and not wasQueued then
         queuedAt = GetGameTimer()
-        hud.midsized(queue.label:upper(), lib.locale('ui.queue_joined'), hud.HUD_COLOURS.freemode, ROUND_DURATION)
+        hud.midsized(queue.label:upper(), lib.locale('ui.queue_joined'), shared.HUD_COLOURS.freemode, ROUND_DURATION)
         CreateThread(runQueue)
     end
 end)
@@ -119,32 +119,27 @@ local function buildTeamBars(state)
         bars[i] = {
             title = team.label:upper(),
             score = state.scoreLimit and ('%d/%d'):format(team.score, state.scoreLimit) or tostring(team.score),
-            rgb = hud.HUD_RGB[team.colour or 0],
+            rgb = shared.HUD_RGB[team.colour or 0],
         }
     end
     return bars
 end
 
-lib.onClient(lib.CLIENT_EVENT.GAME_STATE, function(payload)
-    if payload.mode == nil then
+lib.onCache('game', function(payload, previous)
+    if payload == nil then
         game, roundEndsAt, teamBars, roundText = nil, nil, {}, nil
-        lib.cache.set('game', nil)
-        lib.cache.set('gameTeam', nil)
         return
     end
 
-    local previousTeam = game and game.team
     game = payload
     roundEndsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
     teamBars = buildTeamBars(payload)
     roundText = payload.round and payload.rounds and ('%d/%d'):format(payload.round, payload.rounds) or nil
-    lib.cache.set('game', payload)
-    lib.cache.set('gameTeam', payload.team)
 
     local team = payload.team and payload.teams?[payload.team]
-    if team and payload.team ~= previousTeam then
+    if team and payload.team ~= previous?.team then
         sounds.play('team')
-        hud.midsized(team.label:upper(), lib.locale('gamemodes.team_assigned', team.label), team.colour or hud.HUD_COLOURS.freemode, TEAM_DURATION)
+        hud.midsized(team.label:upper(), lib.locale('gamemodes.team_assigned', team.label), team.colour or shared.HUD_COLOURS.freemode, TEAM_DURATION)
     end
 end)
 
@@ -152,7 +147,7 @@ end)
 local function drawGameHud()
     local index = 1
     if roundEndsAt then
-        hud.timerBar(index, lib.locale('ui.hud_time'), hud.formatTime(roundEndsAt - GetGameTimer()))
+        hud.timerBar(index, lib.locale('ui.hud_time'), shared.formatTime(roundEndsAt - GetGameTimer()))
         sounds.timerWarning('round', roundEndsAt - GetGameTimer())
         index += 1
     end
@@ -168,28 +163,21 @@ local function drawGameHud()
     end
 end
 
--- Timer bars for modes without their own, and the first person camera where the mode wants it.
+-- Timer bars for modes without their own.
 CreateThread(function()
     while true do
-        if game == nil then
-            Wait(IDLE_WAIT)
-        else
-            -- Only every frame while there is something to draw or lock, FFA has neither.
-            local drawHud = game.hud and game.state == 'running' and (roundEndsAt or game.rounds or game.teams)
-            if drawHud then
-                drawGameHud()
-            end
-            if game.firstPerson then
-                SetFollowPedCamViewMode(FIRST_PERSON_VIEW_MODE)
-            end
-            Wait((drawHud or game.firstPerson) and 0 or IDLE_WAIT)
+        -- Only every frame while there is something to draw, FFA has nothing.
+        local drawHud = game and game.hud and game.state == 'running' and (roundEndsAt or game.rounds or game.teams)
+        if drawHud then
+            drawGameHud()
         end
+        Wait(drawHud and 0 or IDLE_WAIT)
     end
 end)
 
 lib.onClient(lib.CLIENT_EVENT.GAME_ROUND, function(payload)
     sounds.play('roundStart')
-    hud.midsized(lib.locale('ui.round', payload.round), lib.locale('ui.round_of', payload.round, payload.rounds), hud.HUD_COLOURS.freemode, ROUND_DURATION)
+    hud.midsized(lib.locale('ui.round', payload.round), lib.locale('ui.round_of', payload.round, payload.rounds), shared.HUD_COLOURS.freemode, ROUND_DURATION)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.KILL_CONFIRMED, function(payload)

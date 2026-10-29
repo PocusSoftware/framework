@@ -1,7 +1,6 @@
 local Config = require('shared.config')
-local hud = require('client.nativehud')
-local sounds = require('client.ui.sounds')
-local effects = require('client.ui.effects')
+local hud = require('shared.hud')
+local ui = lib.ui
 
 local SUMO <const> = Config.Sumo
 local COLORS <const> = SUMO.colors
@@ -65,7 +64,7 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
     if running and payload.running and not roundStarted then
         for id in pairs(alive) do
             if alive[id] and not newAlive[id] then
-                sounds.play('vehicleOut')
+                ui.sound('vehicleOut')
                 break
             end
         end
@@ -77,33 +76,33 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
 
     if roundStarted then
-        sounds.play('roundStart')
-        hud.midsized(lib.locale('ui.round', round), lib.locale('ui.round_of', round, rounds), hud.HUD_COLOURS.freemode, SHARD_DURATION)
+        ui.sound('roundStart')
+        ui.midsized(lib.locale('ui.round', round), lib.locale('ui.round_of', round, rounds), hud.HUD_COLOURS.freemode, SHARD_DURATION)
     elseif suddenDeathStarted then
-        sounds.play('flash')
-        hud.shard(lib.locale('sumo.sudden_death_title'), lib.locale('sumo.sudden_death'), SHARD_DURATION)
+        ui.sound('flash')
+        ui.shard(lib.locale('sumo.sudden_death_title'), lib.locale('sumo.sudden_death'), SHARD_DURATION)
     elseif justOut then
-        hud.shard(lib.locale('sumo.out_title'), lib.locale('sumo.out'), SHARD_DURATION)
+        ui.shard(lib.locale('sumo.out_title'), lib.locale('sumo.out'), SHARD_DURATION)
     end
 end)
 
 lib.onClient(lib.CLIENT_EVENT.SUMO_ROUND_ENDED, function(payload)
-    sounds.play('roundEnd')
+    ui.sound('roundEnd')
     local winner = payload.winner
 
     -- Confetti over the last car on the platform, in its colour.
     local winnerPlayer = winner and GetPlayerFromServerId(winner) or -1
     if winnerPlayer ~= -1 then
         local color = players and players[winner]
-        effects.burst('confetti', GetEntityCoords(GetPlayerPed(winnerPlayer)) + vec3(0.0, 0.0, 1.5), color and COLORS[color].rgb)
+        ui.effect('confetti', GetEntityCoords(GetPlayerPed(winnerPlayer)) + vec3(0.0, 0.0, 1.5), color and COLORS[color].rgb)
     end
     local colours = hud.HUD_COLOURS
     if winner == nil then
-        hud.midsized(lib.locale('sumo.round_draw_title'), lib.locale('sumo.round_draw'), colours.grey, SHARD_DURATION)
+        ui.midsized(lib.locale('sumo.round_draw_title'), lib.locale('sumo.round_draw'), colours.grey, SHARD_DURATION)
     elseif winner == lib.cache.serverId then
-        hud.midsized(lib.locale('sumo.round_won_title'), lib.locale('sumo.round_won'), colours.green, SHARD_DURATION)
+        ui.midsized(lib.locale('sumo.round_won_title'), lib.locale('sumo.round_won'), colours.green, SHARD_DURATION)
     else
-        hud.midsized(lib.locale('sumo.round_lost_title'), lib.locale('sumo.round_lost', playerName(winner)), colours.red, SHARD_DURATION)
+        ui.midsized(lib.locale('sumo.round_lost_title'), lib.locale('sumo.round_lost', playerName(winner)), colours.red, SHARD_DURATION)
     end
 end)
 
@@ -138,17 +137,17 @@ local function drawHud()
     if round == 0 then return end
 
     if zoneStart then
-        hud.timerBar(1, lib.locale('sumo.hud_sudden_death'), '', SUDDEN_DEATH_RGB)
+        ui.timerBar(1, lib.locale('sumo.hud_sudden_death'), '', SUDDEN_DEATH_RGB)
     elseif endsAt then
-        hud.timerBar(1, lib.locale('sumo.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
-        sounds.timerWarning('sumo', endsAt - GetGameTimer())
+        ui.timerBar(1, lib.locale('sumo.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
+        ui.timerWarning('sumo', endsAt - GetGameTimer())
     end
 
-    hud.timerBar(2, lib.locale('sumo.hud_round'), ('%d/%d'):format(round, rounds))
+    ui.timerBar(2, lib.locale('sumo.hud_round'), ('%d/%d'):format(round, rounds))
 
     local index = 3
     for serverId, color in pairs(players --[[@as table<integer, integer>]]) do
-        hud.timerBar(index, playerName(serverId), lib.locale('sumo.hud_wins', wins[serverId] or 0), COLORS[color].rgb)
+        ui.timerBar(index, playerName(serverId), lib.locale('sumo.hud_wins', wins[serverId] or 0), COLORS[color].rgb)
         index += 1
     end
 end

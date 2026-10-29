@@ -1,8 +1,10 @@
--- TEMP: this is a Temporary implementation to test the Money System, will replaced with a proper #nui
+--- Money, rank bar, player card and overhead ids while Z is held, and the rank bar filling up
+--- whenever XP changes.
+
 local ClientConfig = require('client.config')
 local progression = require('shared.progression')
-local scoreboard = require('client.ui.scoreboard')
-local sounds = require('client.ui.sounds')
+local scoreboard = require('ui.native.scoreboard')
+local sounds = require('ui.native.sounds')
 
 local RANK_BAR_COMPONENT <const> = 19 -- MP_RANK_BAR
 local RANK_BAR_COLOUR <const> = 116 -- HUD_COLOUR_FREEMODE
@@ -108,13 +110,13 @@ end
 ---@type ClientPayload.XpUpdated? last synced progression, nil until the first sync after joining
 local synced
 
-lib.onClient(lib.CLIENT_EVENT.XP_UPDATED, function(payload)
-    local previous = synced
+lib.onCache('progression', function(payload, previous)
     synced = payload
-    lib.cache.set('progression', payload)
-
-    if previous and payload.xp ~= previous.xp then
-        showRankChange(previous, payload)
+    if previous and payload and payload.xp ~= previous.xp then
+        -- Waits for the rank bar, the other cache listeners should not wait with it.
+        CreateThread(function()
+            showRankChange(previous, payload)
+        end)
     end
 end)
 

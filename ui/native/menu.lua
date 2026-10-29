@@ -2,7 +2,7 @@
 --- right. Up/Down picks a row, Left/Right changes it, Enter selects it. Opening a menu while
 --- one is open shows it as a submenu, Backspace goes back to the one before or closes.
 
-local sounds = require('client.ui.sounds')
+local sounds = require('ui.native.sounds')
 
 local INPUT_FRONTEND_UP <const> = 172
 local INPUT_FRONTEND_DOWN <const> = 173
@@ -16,17 +16,6 @@ local MENU_Y <const> = 0.15
 local MENU_WIDTH <const> = 0.24
 local ROW_HEIGHT <const> = 0.03
 local TEXT_SCALE <const> = 0.3
-
----@class MenuRow
----@field label string
----@field value (fun(): string)? shown on the right
----@field change fun(step: integer)? Left/Right, step is -1 or 1
----@field select fun()? Enter
-
----@class MenuOptions
----@field title string
----@field rows MenuRow[]
----@field onClose fun()? when it is left by Backspace or by closing the whole menu
 
 ---@class MenuPage
 ---@field options MenuOptions

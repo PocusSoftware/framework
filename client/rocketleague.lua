@@ -1,8 +1,7 @@
 local Config = require('shared.config')
 local field = require('shared.rocketleague')
-local hud = require('client.nativehud')
-local sounds = require('client.ui.sounds')
-local effects = require('client.ui.effects')
+local hud = require('shared.hud')
+local ui = lib.ui
 
 local FIELD <const> = Config.RocketLeague
 local TEAMS <const> = FIELD.teams
@@ -128,8 +127,8 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_STATE, function(payload)
     end
 
     if payload.ball and ballNetId == nil then
-        sounds.play('kickoff')
-        effects.burst('appear', field.toWorld(0.0, 0.0, BALL_DROP_HEIGHT))
+        ui.sound('kickoff')
+        ui.effect('appear', field.toWorld(0.0, 0.0, BALL_DROP_HEIGHT))
     end
 
     inGame, running, overtime = true, payload.running == true, payload.overtime == true
@@ -150,24 +149,24 @@ end
 
 lib.onClient(lib.CLIENT_EVENT.ROCKET_GOAL, function(payload)
     local own = payload.team == lib.cache.gameTeam
-    sounds.play('goal')
+    ui.sound('goal')
 
     -- The ball pops where it went in: the server removed it, the bomb ball explosion and
     -- confetti in the scoring team's colour take its place.
     local sign = payload.team == 'a' and 1 or -1
     local coords = payload.coords or field.toWorld(sign * (HALF_LENGTH + FIELD.goalDepth / 2), 0.0, FIELD.goalHeight / 2)
-    sounds.play('ballPop')
+    ui.sound('ballPop')
     ShakeGameplayCam('SMALL_EXPLOSION_SHAKE', 0.4)
     local rgb = TEAMS[payload.team]?.rgb
-    effects.burst('goal', coords)
-    effects.burst('confetti', coords, rgb)
+    ui.effect('goal', coords)
+    ui.effect('confetti', coords, rgb)
     local colour = TEAMS[payload.team]?.hudColour or hud.HUD_COLOURS.white
-    hud.midsized(lib.locale('rocketleague.goal_title'), lib.locale(own and 'rocketleague.goal_own' or 'rocketleague.goal_other', teamLabel(payload.team)), colour, SHARD_DURATION)
+    ui.midsized(lib.locale('rocketleague.goal_title'), lib.locale(own and 'rocketleague.goal_own' or 'rocketleague.goal_other', teamLabel(payload.team)), colour, SHARD_DURATION)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.ROCKET_OVERTIME, function()
-    sounds.play('periodOver')
-    hud.midsized(lib.locale('rocketleague.overtime_title'), lib.locale('rocketleague.overtime'), hud.HUD_COLOURS.red, SHARD_DURATION)
+    ui.sound('periodOver')
+    ui.midsized(lib.locale('rocketleague.overtime_title'), lib.locale('rocketleague.overtime'), hud.HUD_COLOURS.red, SHARD_DURATION)
 end)
 
 ---@return integer? ball entity, nil while it is not in play or not in scope yet
@@ -269,7 +268,7 @@ function setFlames(vehicle, on)
 
     if not on then
         for i = 1, #flames do
-            effects.stop(flames[i])
+            ui.stopEffect(flames[i])
         end
         flames = {}
         return
@@ -284,16 +283,16 @@ function setFlames(vehicle, on)
             if bone ~= -1 then
                 local position = GetWorldPositionOfEntityBone(vehicle, bone)
                 local offset = GetOffsetFromEntityGivenWorldCoords(vehicle, position.x, position.y, position.z)
-                started[#started + 1] = effects.attach('nitrous', vehicle, offset)
+                started[#started + 1] = ui.attachEffect('nitrous', vehicle, offset)
             end
         end
         if #started == 0 then
-            started[1] = effects.attach('nitrous', vehicle, FLAMES_OFFSET)
+            started[1] = ui.attachEffect('nitrous', vehicle, FLAMES_OFFSET)
         end
 
         if id ~= flamesId then
             for i = 1, #started do
-                effects.stop(started[i])
+                ui.stopEffect(started[i])
             end
             return
         end
@@ -357,13 +356,13 @@ local function jump(vehicle, velocity)
         local spin = forward * ((right.z >= 0 and 1 or -1) * UPRIGHT.spin)
         flipping, airSpin = false, nil
         setSpin(vehicle, spin)
-        sounds.play('hop')
+        ui.sound('hop')
         return vec3(velocity.x, velocity.y, math.max(velocity.z, 0.0) + UPRIGHT.lift)
     end
 
     if IsVehicleOnAllWheels(vehicle) then
         jumpedAt, canDoubleJump = now, true
-        sounds.play('hop')
+        ui.sound('hop')
         return vec3(velocity.x, velocity.y, velocity.z + FIELD.jumpVelocity)
     end
 
@@ -371,7 +370,7 @@ local function jump(vehicle, velocity)
         return velocity
     end
     canDoubleJump = false
-    sounds.play('hop')
+    ui.sound('hop')
 
     local side = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
     local ahead = GetDisabledControlNormal(0, INPUT_VEH_ACCELERATE) - GetDisabledControlNormal(0, INPUT_VEH_BRAKE)
@@ -565,7 +564,7 @@ local function controlCar()
         boost = math.max(boost - BOOST.drain * frameTime, 0)
         if boost == 0 then
             boostCooldownUntil = GetGameTimer() + BOOST.cooldown * 1000
-            sounds.play('back')
+            ui.sound('back')
         end
         local forward = GetEntityForwardVector(vehicle)
         if not rocket and velocity.x * forward.x + velocity.y * forward.y + velocity.z * forward.z < BOOST.maxSpeed then
@@ -622,18 +621,18 @@ local boostTexts = {}
 --- GTA Online style timer bars: time or overtime at the bottom, boost, then both scores.
 local function drawHud()
     if overtime then
-        hud.timerBar(1, lib.locale('rocketleague.hud_overtime'), '', OVERTIME_RGB)
+        ui.timerBar(1, lib.locale('rocketleague.hud_overtime'), '', OVERTIME_RGB)
     else
         local left = endsAt and endsAt - GetGameTimer() or stoppedTime
-        hud.timerBar(1, lib.locale('rocketleague.hud_time'), left and hud.formatTime(left) or '--:--')
+        ui.timerBar(1, lib.locale('rocketleague.hud_time'), left and hud.formatTime(left) or '--:--')
         if endsAt then
-            sounds.timerWarning('rocketleague', endsAt - GetGameTimer())
+            ui.timerWarning('rocketleague', endsAt - GetGameTimer())
         end
     end
 
     local cooldownLeft = boostCooldownUntil - GetGameTimer()
     if cooldownLeft > 0 then
-        hud.timerBar(2, lib.locale('rocketleague.hud_boost_cooldown'), hud.formatTime(cooldownLeft), COOLDOWN_RGB)
+        ui.timerBar(2, lib.locale('rocketleague.hud_boost_cooldown'), hud.formatTime(cooldownLeft), COOLDOWN_RGB)
     else
         local percent = math.floor(boost / BOOST.max * 100)
         local boostText = boostTexts[percent]
@@ -641,17 +640,17 @@ local function drawHud()
             boostText = ('%d%%'):format(percent)
             boostTexts[percent] = boostText
         end
-        hud.timerBar(2, lib.locale('rocketleague.hud_boost'), boostText)
+        ui.timerBar(2, lib.locale('rocketleague.hud_boost'), boostText)
     end
-    hud.timerBar(3, TEAM_TITLES.b, tostring(scores.b or 0), TEAMS.b.rgb)
-    hud.timerBar(4, TEAM_TITLES.a, tostring(scores.a or 0), TEAMS.a.rgb)
+    ui.timerBar(3, TEAM_TITLES.b, tostring(scores.b or 0), TEAMS.b.rgb)
+    ui.timerBar(4, TEAM_TITLES.a, tostring(scores.a or 0), TEAMS.a.rgb)
 
     driveButtons = driveButtons or {
         { control = INPUT_VEH_ATTACK, label = lib.locale('rocketleague.button_boost') },
         { control = INPUT_VEH_AIM, label = lib.locale('rocketleague.button_jump') },
         { control = INPUT_SPRINT, label = lib.locale('rocketleague.button_slide') },
     }
-    hud.instructional(driveButtons)
+    ui.instructional(driveButtons)
 end
 
 --- In the lobby, left and right pick the car everyone plays with.
@@ -660,16 +659,16 @@ local function drawVehiclePick()
 
     local step = IsControlJustPressed(0, INPUT_CELLPHONE_RIGHT) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_LEFT) and -1 or 0
     if step ~= 0 then
-        sounds.play('navLeftRight')
+        ui.sound('navLeftRight')
         lib.emitServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, { index = (vehicleIndex - 1 + step) % #VEHICLES + 1 })
     end
 
-    hud.timerBar(2, lib.locale('rocketleague.hud_vehicle'), VEHICLES[vehicleIndex].label)
+    ui.timerBar(2, lib.locale('rocketleague.hud_vehicle'), VEHICLES[vehicleIndex].label)
     pickButtons = pickButtons or {
         { control = INPUT_CELLPHONE_LEFT, label = '' },
         { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('rocketleague.button_vehicle') },
     }
-    hud.instructional(pickButtons)
+    ui.instructional(pickButtons)
 end
 
 -- Draws the field, runs the ball for the closest player and the car controls.
