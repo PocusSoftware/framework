@@ -16,6 +16,10 @@ return {
             name = 'pocus_framework:server:saveAppearance',
             payload = { appearance = 'table' },
         },
+        ROCKET_VEHICLE_PICKED = {
+            name = 'pocus_framework:server:rocketVehiclePicked',
+            payload = { index = 'integer' },
+        },
         TEMP_WEAPON_REQUESTED = {
             name = 'pocus_framework:server:tempWeaponRequested',
             payload = {},
@@ -45,7 +49,7 @@ return {
         },
         GAME_STATE = {
             name = 'pocus_framework:client:gameState',
-            payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?' },
+            payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?', group = 'string?' },
         },
         LOADOUT_SET = {
             name = 'pocus_framework:client:loadoutSet',
@@ -97,7 +101,7 @@ return {
         },
         ROCKET_STATE = {
             name = 'pocus_framework:client:rocketState',
-            payload = { running = 'boolean?', overtime = 'boolean?', timeLeft = 'number?', ball = 'integer?', scores = 'table?' },
+            payload = { running = 'boolean?', overtime = 'boolean?', timeLeft = 'number?', ball = 'integer?', scores = 'table?', vehicle = 'integer?' },
         },
         ROCKET_GOAL = {
             name = 'pocus_framework:client:rocketGoal',

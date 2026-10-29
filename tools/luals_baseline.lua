@@ -20,6 +20,4 @@ return {
     'server/events.lua [Warning] Cannot assign `number` to parameter `integer`.',
     'server/events.lua [Warning] Cannot assign `number` to parameter `integer`.',
     'server/functions.lua [Warning] Cannot assign `string|integer` to parameter `string`.',
-    'server/zone.lua [Warning] Cannot assign `integer` to parameter `string`.',
-    'server/zone.lua [Warning] Cannot assign `integer` to parameter `string`.',
 }

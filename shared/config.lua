@@ -141,11 +141,21 @@ return {
         fallDepth = 4.0, -- metres below the field a car or the ball counts as fallen off
         kickoffDistance = 15.0, -- metres from the centre to a team's kickoff row
         spacing = 5.0, -- metres between cars of a team at kickoff
-        vehicle = 'sultan',
+        -- Picked in the lobby for the whole game, the first is the default. A car with a rocket
+        -- boost of its own boosts with it and shows GTA's boost bar.
+        vehicles = {
+            { model = 'sultan', label = 'Sultan' },
+            { model = 'voltic2', label = 'Rocket Voltic' },
+        },
+        -- Mod types maxed out on every car, see SET_VEHICLE_MOD: engine, brakes, transmission,
+        -- suspension, then spoiler, bumpers, skirts, exhaust, grille, hood and roof.
+        tuning = { 11, 12, 13, 15, 0, 1, 2, 3, 4, 6, 7, 10 },
         -- Check in game, `IsModelInCdimage` tells in F8 when the model does not exist.
         ball = 'stt_prop_stunt_soccer_ball',
         ballMass = nil, -- kg, nil keeps the model's own physics
         jumpVelocity = 7.0, -- m/s upwards
+        doubleJumpWindow = 1.5, -- seconds after a jump the second one can follow
+        dodgeVelocity = 9.0, -- m/s a second jump with a direction held pushes the car that way
         boost = {
             max = 100,
             drain = 35, -- per second while boosting

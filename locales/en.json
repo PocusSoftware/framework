@@ -110,7 +110,13 @@
         "armour": "Use Armour",
         "weaponshop": "Open Weapon Shop",
         "clothing": "Open Clothing Menu",
-        "progress_cancel": "Cancel current action"
+        "progress_cancel": "Cancel current action",
+        "music": "Toggle job music"
+    },
+
+    "music": {
+        "enabled": "Job music on.",
+        "disabled": "Job music off."
     },
 
     "clothing": {
@@ -132,6 +138,11 @@
 
     "settings": {
         "title": "Settings",
+        "music": {
+            "label": "Job Music",
+            "enabled": "On",
+            "disabled": "Off"
+        },
         "recoil": {
             "label": "Recoil",
             "enabled": "Enabled",
@@ -352,7 +363,9 @@
         "hud_overtime": "OVERTIME",
         "hud_boost": "BOOST",
         "button_boost": "Boost",
-        "button_jump": "Jump"
+        "button_jump": "Jump (twice to double jump)",
+        "hud_vehicle": "VEHICLE",
+        "button_vehicle": "Change Vehicle"
     },
 
     "gungame": {
