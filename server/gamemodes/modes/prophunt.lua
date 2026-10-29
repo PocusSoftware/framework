@@ -426,7 +426,8 @@ modes.register({
 
             local round = prophunt.round
             SetTimeout(RESPAWN_DELAY, function()
-                if prophuntGames[gameId] == prophunt and prophunt.round == round and not prophunt.allFound then
+                -- Also once all are found, so nobody is sent to the safezone before the next round.
+                if prophuntGames[gameId] == prophunt and prophunt.round == round then
                     games.respawn(gameId, player)
                 end
             end)

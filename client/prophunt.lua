@@ -65,7 +65,8 @@ local propButtons
 local placedButtons
 ---@type integer? disguise object attached to the own ped
 local disguiseObject
---- Standing still as a placed prop: frozen, no ped collision, turned to `placedHeading`.
+--- Placed: the disguise stands frozen on the ground like a world object and carries the
+--- hidden ped. Moving: the ped carries the disguise, so it moves as smoothly as a player.
 local placed = false
 ---@type number? world heading the disguise faces once placed, taken from a copied object
 local placedHeading
@@ -73,7 +74,11 @@ local placedHeading
 local lookedAt
 local nextLookCheck = 0
 
+local releasePed
+local drawBlindHint
+
 local function reset()
+    releasePed()
     sides, props, found, wins, hiding, round, rounds, hideEndsAt, endsAt = nil, {}, {}, {}, false, 0, 0, nil, nil
     bars, outsideProps = {}, {}
     attachedNetId, attachedPed, disguiseObject, placed, placedHeading, lookedAt = nil, nil, nil, false, nil, nil
@@ -179,32 +184,70 @@ local function isOutside(ped)
     return #(GetEntityCoords(ped).xy - PROPHUNT.center.xy) > PROPHUNT.radius
 end
 
---- Stands still as a placed prop, or walks on again. Placed, the ped has no collision so
---- hunters bump into and shoot the disguise itself.
----@param ped integer
----@param place boolean
-local function setPlaced(ped, place)
-    placed = place
-    FreezeEntityPosition(ped, place)
-    SetEntityCollision(ped, not place, not place)
+--- Takes the ped off a placed disguise, e.g. before a spawn moves it or once the disguise
+--- is gone.
+function releasePed()
+    if not placed then return end
+    placed = false
 
-    if disguiseObject and DoesEntityExist(disguiseObject) then
-        local heading = placedHeading or GetEntityHeading(disguiseObject)
-        placedHeading = heading
-        pinDisguise(disguiseObject, ped, place and heading - GetEntityHeading(ped) or 0.0)
-    end
+    local ped = lib.cache.ped
+    DetachEntity(ped, true, false)
+    SetEntityCollision(ped, true, true)
 end
 
---- While placed, the mouse wheel turns the disguise.
+---@param object integer
+---@return boolean
+local function hasControl(object)
+    if NetworkHasControlOfEntity(object) then return true end
+    NetworkRequestControlOfEntity(object)
+    return false
+end
+
+--- Places the disguise: it leaves the ped, stands frozen on the ground facing `placedHeading`,
+--- and the ped hangs on it at walking height so the camera stays where it was.
 ---@param ped integer
-local function rotatePlaced(ped)
+---@param object integer
+local function place(ped, object)
+    placed = true
+    placedHeading = placedHeading or GetGameplayCamRot(2).z
+
+    DetachEntity(object, true, true)
+    SetEntityHeading(object, placedHeading)
+    PlaceObjectOnGroundProperly(object)
+    FreezeEntityPosition(object, true)
+
+    local min = GetModelDimensions(GetEntityModel(object))
+    SetEntityCollision(ped, false, false)
+    AttachEntityToEntity(ped, object, 0, 0.0, 0.0, min.z + 1.0, 0.0, 0.0, 0.0, false, false, false, true, 2, true)
+end
+
+--- Walks on: the ped stands where the disguise is and carries it again.
+---@param ped integer
+---@param object integer
+local function pickUp(ped, object)
+    releasePed()
+
+    local min = GetModelDimensions(GetEntityModel(object))
+    local base = GetOffsetFromEntityInWorldCoords(object, 0.0, 0.0, min.z)
+    SetEntityCoordsNoOffset(ped, base.x, base.y, base.z + 1.0, false, false, false)
+    SetEntityHeading(ped, GetEntityHeading(object))
+
+    FreezeEntityPosition(object, false)
+    pinDisguise(object, ped, 0.0)
+    SetEntityNoCollisionEntity(object, ped, false)
+end
+
+--- While placed, the mouse wheel turns the disguise on the spot.
+---@param object integer
+local function rotatePlaced(object)
     local step = IsControlJustPressed(0, INPUT_CURSOR_SCROLL_UP) and ROTATE_STEP or IsControlJustPressed(0, INPUT_CURSOR_SCROLL_DOWN) and -ROTATE_STEP or 0.0
-    if step == 0.0 or not disguiseObject or not DoesEntityExist(disguiseObject) then
+    if step == 0.0 or not hasControl(object) then
         return
     end
 
-    placedHeading = ((placedHeading or GetEntityHeading(disguiseObject)) + step) % 360.0
-    pinDisguise(disguiseObject, ped, placedHeading - GetEntityHeading(ped))
+    placedHeading = ((placedHeading or GetEntityHeading(object)) + step) % 360.0
+    SetEntityHeading(object, placedHeading)
+    PlaceObjectOnGroundProperly(object)
 end
 
 --- A hidden prop: no ped to see, no attacks, picks and copies disguises.
@@ -222,17 +265,23 @@ local function controlProp()
     local netId = props[lib.cache.serverId]
     if netId and (netId ~= attachedNetId or attachedPed ~= nil and attachedPed ~= ped) then
         attachedPed = nil
-        if placed then setPlaced(ped, false) end
+        releasePed()
         CreateThread(function() attachDisguise(netId) end)
     end
 
-    if IsControlJustPressed(0, INPUT_DETONATE) and disguiseObject then
-        sounds.play('select')
-        setPlaced(ped, not placed)
+    local object = disguiseObject
+    if object and not DoesEntityExist(object) then
+        object = nil
     end
 
-    if placed then
-        rotatePlaced(ped)
+    -- Both moves need the disguise, the other client may have taken it over meanwhile.
+    if IsControlJustPressed(0, INPUT_DETONATE) and object and hasControl(object) then
+        sounds.play('select')
+        if placed then pickUp(ped, object) else place(ped, object) end
+    end
+
+    if placed and object then
+        rotatePlaced(object)
         placedButtons = placedButtons or {
             { control = INPUT_DETONATE, label = lib.locale('prophunt.button_move') },
             { control = INPUT_CURSOR_SCROLL_UP, label = lib.locale('prophunt.button_rotate') },
@@ -359,6 +408,27 @@ local function controlGhost()
     DisablePlayerFiring(lib.cache.playerId, true)
 end
 
+---@param text string
+---@param y number
+---@param scale number
+local function drawCentredText(text, y, scale)
+    SetTextScale(scale, scale)
+    SetTextCentre(true)
+    SetTextOutline()
+    BeginTextCommandDisplayText('STRING')
+    AddTextComponentSubstringPlayerName(text)
+    EndTextCommandDisplayText(0.5, y)
+end
+
+--- Says on the black screen why it is black and how long it stays.
+function drawBlindHint()
+    drawCentredText(lib.locale('prophunt.blind_title'), 0.4, 0.9)
+    drawCentredText(lib.locale('prophunt.blind'), 0.47, 0.45)
+    if hideEndsAt then
+        drawCentredText(hud.formatTime(hideEndsAt - GetGameTimer()), 0.52, 0.7)
+    end
+end
+
 --- The round, props left, then every player's wins, so a frame only draws them.
 ---@return ProphuntBar[]
 local function buildBars()
@@ -396,6 +466,11 @@ local function drawHud()
     end
 end
 
+-- A spawn can not move a ped hanging on its disguise.
+lib.onCache('spawned', function(spawned)
+    if not spawned then releasePed() end
+end)
+
 lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     if payload.sides == nil then
         reset()
@@ -420,9 +495,11 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     hiding, round, rounds = payload.hiding == true, payload.round or 0, payload.rounds or 0
     hideEndsAt = payload.hideLeft and GetGameTimer() + payload.hideLeft or nil
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
+    if props[me] ~= attachedNetId then
+        releasePed()
+    end
     if props[me] == nil then
         attachedNetId, attachedPed, disguiseObject = nil, nil, nil
-        if placed then setPlaced(lib.cache.ped, false) end
     end
     bars = buildBars()
     nextOutsideCheck = 0
@@ -436,7 +513,11 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
         sounds.play('go')
         hud.midsized(lib.locale('prophunt.released_title'), lib.locale(sides[me] == 'hunters' and 'prophunt.released_hunt' or 'prophunt.released_hide'), colours.red, SHARD_DURATION)
     elseif justFound then
-        hud.shard(lib.locale('prophunt.found_title'), lib.locale('prophunt.found'), SHARD_DURATION)
+        local othersHidden = false
+        for serverId, side in pairs(sides) do
+            if side == 'props' and not found[serverId] then othersHidden = true end
+        end
+        hud.shard(lib.locale('prophunt.found_title'), lib.locale(othersHidden and 'prophunt.found' or 'prophunt.found_last'), SHARD_DURATION)
     end
 end)
 
@@ -449,6 +530,7 @@ CreateThread(function()
             -- The hunters wait blind, the timer bars still show above the black.
             if side == 'hunters' and hiding then
                 DrawRect(0.5, 0.5, 1.0, 1.0, 0, 0, 0, 255)
+                drawBlindHint()
             end
             drawHud()
 
