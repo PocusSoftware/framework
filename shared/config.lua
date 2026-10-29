@@ -63,18 +63,42 @@ return {
             zonedTimeScale = 0.5,
             hopVelocity = 8.0, -- m/s upwards, enough to clear a trail
         },
+        -- The Deadline suit, worn over the saved appearance during the game. The suit, pants, shoes
+        -- and helmet come in textures 0 to 10, each colour below picks its own.
+        outfit = {
+            components = {
+                [3] = { collection = 'Male_freemode_mpLTS', drawable = 0, texture = 0 },
+                [4] = { collection = 'mp_m_bikerdlc_01', drawable = 6, texture = 0 },
+                [5] = { collection = '', drawable = 0, texture = 0 },
+                [6] = { collection = 'mp_m_bikerdlc_01', drawable = 5, texture = 0 },
+                [7] = { collection = '', drawable = 0, texture = 0 },
+                [8] = { collection = '', drawable = 15, texture = 0 },
+                [9] = { collection = '', drawable = 0, texture = 0 },
+                [10] = { collection = '', drawable = 0, texture = 0 },
+                [11] = { collection = 'mp_m_bikerdlc_01', drawable = 21, texture = 0 },
+            },
+            props = {
+                [0] = { collection = 'mp_m_bikerdlc_01', drawable = 8, texture = 0 },
+                [1] = { collection = '', drawable = -1, texture = 0 },
+                [2] = { collection = '', drawable = -1, texture = 0 },
+                [6] = { collection = '', drawable = -1, texture = 0 },
+                [7] = { collection = '', drawable = -1, texture = 0 },
+            },
+        },
+        -- The slots whose texture follows the rider's colour.
+        outfitColored = { components = { 4, 6, 11 }, props = { 0 } },
         -- The eight Deadline colours, one per rider in join order. `hudColour` is the matching HUD
-        -- colour id for the scoreboard card. `outfit` is worn over the saved appearance during the
-        -- game, build it in `outfitmenu` (F8) and paste its dump here.
+        -- colour id for the scoreboard card, `texture` the suit texture for that colour.
+        -- TEMP: textures are guessed, check them in `outfitmenu` (Top colour row) and fix here.
         colors = {
-            { label = 'Yellow', rgb = { 255, 220, 0 }, hudColour = 12, outfit = nil },
-            { label = 'Green', rgb = { 60, 255, 60 }, hudColour = 18, outfit = nil },
-            { label = 'Orange', rgb = { 255, 120, 0 }, hudColour = 15, outfit = nil },
-            { label = 'Purple', rgb = { 150, 60, 255 }, hudColour = 21, outfit = nil },
-            { label = 'Pink', rgb = { 255, 40, 200 }, hudColour = 24, outfit = nil },
-            { label = 'Red', rgb = { 255, 30, 30 }, hudColour = 6, outfit = nil },
-            { label = 'Blue', rgb = { 30, 110, 255 }, hudColour = 9, outfit = nil },
-            { label = 'White', rgb = { 240, 240, 255 }, hudColour = 1, outfit = nil },
+            { label = 'Yellow', rgb = { 255, 220, 0 }, hudColour = 12, texture = 0 },
+            { label = 'Green', rgb = { 60, 255, 60 }, hudColour = 18, texture = 1 },
+            { label = 'Orange', rgb = { 255, 120, 0 }, hudColour = 15, texture = 2 },
+            { label = 'Purple', rgb = { 150, 60, 255 }, hudColour = 21, texture = 3 },
+            { label = 'Pink', rgb = { 255, 40, 200 }, hudColour = 24, texture = 4 },
+            { label = 'Red', rgb = { 255, 30, 30 }, hudColour = 6, texture = 5 },
+            { label = 'Blue', rgb = { 30, 110, 255 }, hudColour = 9, texture = 6 },
+            { label = 'White', rgb = { 240, 240, 255 }, hudColour = 1, texture = 7 },
         },
     },
 
