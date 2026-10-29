@@ -1,5 +1,8 @@
 local games = require('server.gamemodes.games')
 local damageRules = require('server.gamemodes.damage')
+local serverConfig = require('server.config')
+
+local HEADSHOT_DAMAGE <const> = serverConfig.HeadshotOnly.damage
 
 ---@enum PedFlag
 local PED_FLAG <const> = {
@@ -48,8 +51,20 @@ AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
     if not gameId then return end
 
     local mode <const> = games.getMode(gameId)
-    if mode?.headshotOnly and not damageRules.isHeadshot(data.hitComponent) then
+    -- The shooter's weapons deal no damage there (client/damage.lua), so cancelling cannot leave
+    -- a hit on the shooter's screen the victim never took. A headshot is dealt by the victim.
+    if mode?.headshotOnly then
         CancelEvent()
+        if damageRules.isHeadshot(data.hitComponent) and games.getFromPlayer(attackerSrc) == gameId then
+            games.creditDeath(victimSrc, attackerSrc)
+            lib.emitClient(victimSrc, lib.CLIENT_EVENT.DAMAGE_TAKEN, { damage = HEADSHOT_DAMAGE })
+            -- The victim deals it to themselves, so the health change has no attacker to tell.
+            lib.emitClient(attackerSrc, lib.CLIENT_EVENT.DAMAGE_DEALT, {
+                damage = HEADSHOT_DAMAGE,
+                hitType = 'health',
+                hitCoords = GetEntityCoords(GetPlayerPed(tostring(victimSrc))),
+            })
+        end
         return
     end
 

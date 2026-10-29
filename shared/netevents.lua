@@ -43,6 +43,10 @@ return {
             name = 'pocus_framework:client:spawn',
             payload = { coords = 'vector3|vector4', loadout = 'table?', showCountdown = 'boolean?', noCrits = 'boolean?', vehicle = 'integer?', model = 'string?', health = 'integer?', armour = 'integer?', invincible = 'boolean?', frozen = 'boolean?' },
         },
+        DAMAGE_TAKEN = {
+            name = 'pocus_framework:client:damageTaken',
+            payload = { damage = 'integer' },
+        },
         DAMAGE_DEALT = {
             name = 'pocus_framework:client:damageDealt',
             payload = { damage = 'number', hitType = 'string', hitCoords = 'vector3' },
@@ -57,7 +61,7 @@ return {
         },
         GAME_STATE = {
             name = 'pocus_framework:client:gameState',
-            payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?', group = 'string?' },
+            payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?', group = 'string?', headshotOnly = 'boolean?' },
         },
         LOADOUT_SET = {
             name = 'pocus_framework:client:loadoutSet',
@@ -126,10 +130,6 @@ return {
         PROPHUNT_STATE = {
             name = 'pocus_framework:client:prophuntState',
             payload = { running = 'boolean?', hiding = 'boolean?', round = 'integer?', rounds = 'integer?', hideLeft = 'number?', timeLeft = 'number?', sides = 'table?', props = 'table?', found = 'table?', wins = 'table?' },
-        },
-        PROPHUNT_HIT = {
-            name = 'pocus_framework:client:prophuntHit',
-            payload = { damage = 'integer' },
         },
         XP_UPDATED = {
             name = 'pocus_framework:client:xpUpdated',

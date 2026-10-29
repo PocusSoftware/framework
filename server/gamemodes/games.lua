@@ -301,6 +301,7 @@ local function statePayload(game, player)
         firstPerson = game.mode.firstPerson,
         data = game.data,
         group = game.mode.group,
+        headshotOnly = game.mode.headshotOnly,
     }
 end
 

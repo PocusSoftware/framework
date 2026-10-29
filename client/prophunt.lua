@@ -440,10 +440,6 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     end
 end)
 
-lib.onClient(lib.CLIENT_EVENT.PROPHUNT_HIT, function(payload)
-    ApplyDamageToPed(lib.cache.ped, payload.damage, false)
-end)
-
 CreateThread(function()
     while true do
         if not sides then

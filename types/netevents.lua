@@ -36,6 +36,9 @@
 ---@field hitCoords vector3
 ---@field hitType string
 
+---@class ClientPayload.DamageTaken
+---@field damage integer
+
 ---@class ClientPayload.GameLobby
 ---@field label? string
 ---@field timeLeft? number
@@ -67,6 +70,7 @@
 ---@field data? table
 ---@field firstPerson? boolean
 ---@field group? string
+---@field headshotOnly? boolean
 ---@field hud? boolean
 ---@field label? string
 ---@field mode? string
@@ -94,9 +98,6 @@
 
 ---@class ClientPayload.PlayerRemoved
 ---@field serverId number
-
----@class ClientPayload.ProphuntHit
----@field damage integer
 
 ---@class ClientPayload.ProphuntState
 ---@field found? table
@@ -219,6 +220,7 @@ function lib.emitServer(name, payload) end
 
 ---@overload fun(name: 'pocus_framework:client:crewUpdated', handler: fun(payload: ClientPayload.CrewUpdated))
 ---@overload fun(name: 'pocus_framework:client:damageDealt', handler: fun(payload: ClientPayload.DamageDealt))
+---@overload fun(name: 'pocus_framework:client:damageTaken', handler: fun(payload: ClientPayload.DamageTaken))
 ---@overload fun(name: 'pocus_framework:client:gameLobby', handler: fun(payload: ClientPayload.GameLobby))
 ---@overload fun(name: 'pocus_framework:client:gameQueue', handler: fun(payload: ClientPayload.GameQueue))
 ---@overload fun(name: 'pocus_framework:client:gameResult', handler: fun(payload: ClientPayload.GameResult))
@@ -231,7 +233,6 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:moneyUpdated', handler: fun(payload: ClientPayload.MoneyUpdated))
 ---@overload fun(name: 'pocus_framework:client:playerIdentified', handler: fun(payload: ClientPayload.PlayerIdentified))
 ---@overload fun(name: 'pocus_framework:client:playerRemoved', handler: fun(payload: ClientPayload.PlayerRemoved))
----@overload fun(name: 'pocus_framework:client:prophuntHit', handler: fun(payload: ClientPayload.ProphuntHit))
 ---@overload fun(name: 'pocus_framework:client:prophuntState', handler: fun(payload: ClientPayload.ProphuntState))
 ---@overload fun(name: 'pocus_framework:client:rocketGoal', handler: fun(payload: ClientPayload.RocketGoal))
 ---@overload fun(name: 'pocus_framework:client:rocketOvertime', handler: fun(payload: ClientPayload.RocketOvertime))
@@ -256,6 +257,7 @@ function lib.onClient(name, handler) end
 
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:crewUpdated', payload: ClientPayload.CrewUpdated)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:damageDealt', payload: ClientPayload.DamageDealt)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:damageTaken', payload: ClientPayload.DamageTaken)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameLobby', payload: ClientPayload.GameLobby)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameQueue', payload: ClientPayload.GameQueue)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameResult', payload: ClientPayload.GameResult)
@@ -268,7 +270,6 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:moneyUpdated', payload: ClientPayload.MoneyUpdated)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerIdentified', payload: ClientPayload.PlayerIdentified)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerRemoved', payload: ClientPayload.PlayerRemoved)
----@overload fun(target: integer|string, name: 'pocus_framework:client:prophuntHit', payload: ClientPayload.ProphuntHit)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:prophuntState', payload: ClientPayload.ProphuntState)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:rocketGoal', payload: ClientPayload.RocketGoal)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:rocketOvertime', payload: ClientPayload.RocketOvertime)
