@@ -1,11 +1,11 @@
 --- The end of match screen GTA Online plays after a job: winner or loser, the placement, the
 --- RP earned filling the rank bar and the cash earned, over the blurred game.
 
-local scaleform = require('client.ui.scaleform')
+local scaleform = require('ui.native.scaleform')
 local progression = require('shared.progression')
-local hud = require('client.nativehud')
-local sounds = require('client.ui.sounds')
-local effects = require('client.ui.effects')
+local hud = require('shared.hud')
+local sounds = require('ui.native.sounds')
+local effects = require('ui.native.effects')
 
 local WALL <const> = 'ending'
 local BACKGROUND_ALPHA <const> = 70

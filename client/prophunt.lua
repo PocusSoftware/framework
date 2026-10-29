@@ -1,6 +1,6 @@
 local Config = require('shared.config')
-local hud = require('client.nativehud')
-local sounds = require('client.ui.sounds')
+local hud = require('shared.hud')
+local ui = lib.ui
 
 local PROPHUNT <const> = Config.Prophunt
 local MODELS <const> = PROPHUNT.models
@@ -295,7 +295,7 @@ end
 ---@param own ProphuntDisguiseState
 local function controlPlaced(own)
     if IsControlJustPressed(0, INPUT_DETONATE) then
-        sounds.play('select')
+        ui.sound('select')
         setPlaced(false, own.heading)
         return
     end
@@ -310,7 +310,7 @@ local function controlPlaced(own)
         { control = INPUT_CURSOR_SCROLL_UP, label = lib.locale('prophunt.button_rotate') },
         { control = INPUT_CONTEXT, label = lib.locale('prophunt.button_taunt') },
     }
-    hud.instructional(placedButtons)
+    ui.instructional(placedButtons)
 end
 
 --- A hidden prop: no ped to see, no attacks. Picks, copies, places and taunts.
@@ -329,7 +329,7 @@ local function controlProp()
     if own == nil then return end
 
     if isOutside(GetEntityCoords(ped)) then
-        hud.helpText(lib.locale('prophunt.outside'))
+        ui.helpText(lib.locale('prophunt.outside'))
     end
 
     if placed then
@@ -348,11 +348,11 @@ local function controlProp()
 
     -- E copies the object ahead, with nothing to copy it taunts.
     if lookedAt then
-        hud.helpText(lib.locale('prophunt.copy_hint'))
+        ui.helpText(lib.locale('prophunt.copy_hint'))
     end
     if IsControlJustPressed(0, INPUT_CONTEXT) then
         if lookedAt then
-            sounds.play('select')
+            ui.sound('select')
             placedHeading = lookedAt.heading
             pick(lookedAt.index, lookedAt.variation)
         else
@@ -361,20 +361,20 @@ local function controlProp()
     end
 
     if IsControlJustPressed(0, INPUT_DETONATE) then
-        sounds.play('select')
+        ui.sound('select')
         setPlaced(true, placedHeading or GetGameplayCamRot(2).z)
     end
 
     local modelStep = IsControlJustPressed(0, INPUT_CELLPHONE_RIGHT) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_LEFT) and -1 or 0
     if modelStep ~= 0 then
-        sounds.play('navLeftRight')
+        ui.sound('navLeftRight')
         placedHeading = nil
         pick((own.model - 1 + modelStep) % #MODELS + 1, 0)
     end
 
     local variationStep = IsControlJustPressed(0, INPUT_CELLPHONE_UP) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_DOWN) and -1 or 0
     if variationStep ~= 0 then
-        sounds.play('navUpDown')
+        ui.sound('navUpDown')
         pick(own.model, (own.variation + variationStep) % VARIATIONS)
     end
 
@@ -385,7 +385,7 @@ local function controlProp()
         { control = INPUT_CELLPHONE_LEFT, label = lib.locale('prophunt.button_previous') },
         { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('prophunt.button_next') },
     }
-    hud.instructional(propButtons)
+    ui.instructional(propButtons)
 end
 
 --- The hidden prop a shot hit, by their disguise or their ped.
@@ -517,14 +517,14 @@ local function drawHud()
     if round == 0 then return end
 
     if hiding and hideEndsAt then
-        hud.timerBar(1, lib.locale('prophunt.hud_hide'), hud.formatTime(hideEndsAt - GetGameTimer()))
+        ui.timerBar(1, lib.locale('prophunt.hud_hide'), hud.formatTime(hideEndsAt - GetGameTimer()))
     elseif endsAt then
-        hud.timerBar(1, lib.locale('prophunt.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
-        sounds.timerWarning('prophunt', endsAt - GetGameTimer())
+        ui.timerBar(1, lib.locale('prophunt.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
+        ui.timerWarning('prophunt', endsAt - GetGameTimer())
     end
 
     for i = 1, #bars do
-        hud.timerBar(i + 1, bars[i].title, bars[i].value)
+        ui.timerBar(i + 1, bars[i].title, bars[i].value)
     end
 end
 
@@ -581,19 +581,19 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
 
     local colours = hud.HUD_COLOURS
     if roundStarted then
-        sounds.play('roundStart')
+        ui.sound('roundStart')
         placedHeading = nil
         local hunting = sides[me] == 'hunters'
-        hud.midsized(lib.locale('ui.round', round), lib.locale(hunting and 'prophunt.round_hunt' or 'prophunt.round_hide'), hunting and colours.red or colours.blue, SHARD_DURATION)
+        ui.midsized(lib.locale('ui.round', round), lib.locale(hunting and 'prophunt.round_hunt' or 'prophunt.round_hide'), hunting and colours.red or colours.blue, SHARD_DURATION)
     elseif released then
-        sounds.play('go')
-        hud.midsized(lib.locale('prophunt.released_title'), lib.locale(sides[me] == 'hunters' and 'prophunt.released_hunt' or 'prophunt.released_hide'), colours.red, SHARD_DURATION)
+        ui.sound('go')
+        ui.midsized(lib.locale('prophunt.released_title'), lib.locale(sides[me] == 'hunters' and 'prophunt.released_hunt' or 'prophunt.released_hide'), colours.red, SHARD_DURATION)
     elseif justFound then
         local othersHidden = false
         for serverId, side in pairs(sides) do
             if side == 'props' and not found[serverId] then othersHidden = true end
         end
-        hud.shard(lib.locale('prophunt.found_title'), lib.locale(othersHidden and 'prophunt.found' or 'prophunt.found_last'), SHARD_DURATION)
+        ui.shard(lib.locale('prophunt.found_title'), lib.locale(othersHidden and 'prophunt.found' or 'prophunt.found_last'), SHARD_DURATION)
     end
 end)
 

@@ -1,4 +1,4 @@
-local menu = require('client.ui.menu')
+local ui = lib.ui
 
 --- Builds the menu from the server's current list: every mode with how many play or queue
 --- for it, Enter joins one. Leave only shows while in a mode.
@@ -16,7 +16,7 @@ local function buildMenu(data)
                 return lib.locale('gamemode_menu.players', mode.players, mode.maxPlayers)
             end,
             select = function()
-                menu.close()
+                ui.closeMenu()
                 if mode.id ~= data.current then
                     lib.emitServer(lib.SERVER_EVENT.GAMEMODE_PICKED, { id = mode.id })
                 end
@@ -28,27 +28,27 @@ local function buildMenu(data)
         rows[#rows + 1] = {
             label = lib.locale('gamemode_menu.leave'),
             select = function()
-                menu.close()
+                ui.closeMenu()
                 lib.emitServer(lib.SERVER_EVENT.GAMEMODE_LEFT, {})
             end,
         }
     end
 
-    rows[#rows + 1] = { label = lib.locale('gamemode_menu.close'), select = menu.close }
+    rows[#rows + 1] = { label = lib.locale('gamemode_menu.close'), select = ui.closeMenu }
     return { title = lib.locale('gamemode_menu.title'), rows = rows }
 end
 
 --- F5 opens the gamemodes, pressing it again closes them.
 local function toggleMenu()
-    if menu.isOpen() then
-        menu.close()
+    if ui.isMenuOpen() then
+        ui.closeMenu()
         return
     end
 
     CreateThread(function()
         local data = lib.callback.await(lib.CALLBACK.GET_GAMEMODES)
-        if data and not menu.isOpen() then
-            menu.open(buildMenu(data))
+        if data and not ui.isMenuOpen() then
+            ui.openMenu(buildMenu(data))
         end
     end)
 end

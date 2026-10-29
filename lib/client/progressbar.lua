@@ -8,7 +8,6 @@ local TaskPlayAnim = TaskPlayAnim
 local ClearPedTasks = ClearPedTasks
 local DisableControlAction = DisableControlAction
 local IsPedDeadOrDying = IsPedDeadOrDying
-local SendNUIMessage = SendNUIMessage
 
 local lib = _G.lib
 
@@ -101,7 +100,7 @@ local function progressBar(options)
         cancelKeybind:disable(not options.canCancel)
     end
 
-    SendNUIMessage({ type = 'progressBar', data = { active = true, label = options.label or '', duration = options.duration } })
+    lib.ui.progress(true, options.label or '', options.duration)
 
     local disabledControls = options.disable and flattenDisabledControls(options.disable)
 
@@ -142,7 +141,7 @@ local function progressBar(options)
         currentAnimDict = nil
     end
 
-    SendNUIMessage({ type = 'progressBar', data = { active = false } })
+    lib.ui.progress(false)
 
     return completed
 end

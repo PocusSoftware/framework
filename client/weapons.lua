@@ -1,6 +1,5 @@
 local Config = require('shared.config')
-local menu = require('client.ui.menu')
-local nativehud = require('client.nativehud')
+local ui = lib.ui
 
 local NONE <const> = -1 -- attachment value for an empty slot
 
@@ -102,7 +101,7 @@ local function equipAttachment(weaponHash, attachmentType, hash)
     local attachments <const> = table.clone(weaponData.attachments or {})
     attachments[attachmentType] = hash
     lib.callback.trigger(lib.CALLBACK.UPDATE_WEAPON_ATTACHMENTS, function(success)
-        nativehud.feed(lib.locale(success and 'weapon_attachments.updated' or 'weapon_attachments.update_failed'))
+        ui.feed(lib.locale(success and 'weapon_attachments.updated' or 'weapon_attachments.update_failed'))
     end, weaponHash, attachments)
 end
 
@@ -112,9 +111,9 @@ end
 local function purchaseAttachment(weaponHash, attachmentType, choice)
     lib.callback.trigger(lib.CALLBACK.PURCHASE_ATTACHMENT, function(success)
         if success then
-            nativehud.feed(lib.locale('weapon_shop.purchased', choice.label, choice.price))
+            ui.feed(lib.locale('weapon_shop.purchased', choice.label, choice.price))
         else
-            nativehud.feed(lib.locale('weapon_attachments.purchase_failed'))
+            ui.feed(lib.locale('weapon_attachments.purchase_failed'))
         end
     end, weaponHash, attachmentType, choice.hash)
 end
@@ -123,9 +122,9 @@ end
 local function purchaseWeapon(weapon)
     lib.callback.trigger(lib.CALLBACK.PURCHASE_WEAPON, function(success)
         if success then
-            nativehud.feed(lib.locale('weapon_shop.purchased', weapon.label, weapon.price))
+            ui.feed(lib.locale('weapon_shop.purchased', weapon.label, weapon.price))
         else
-            nativehud.feed(lib.locale('weapon_shop.purchase_failed'))
+            ui.feed(lib.locale('weapon_shop.purchase_failed'))
         end
     end, weapon.hash)
 end
@@ -207,9 +206,9 @@ local function openAttachments(weapon)
         end
         rows[i] = attachmentRow(weapon.hash, attachmentType, choices)
     end
-    rows[#rows + 1] = { label = lib.locale('weapon_shop.back'), select = menu.back }
+    rows[#rows + 1] = { label = lib.locale('weapon_shop.back'), select = ui.menuBack }
 
-    menu.open({ title = lib.locale('weapon_attachments.title', weapon.label), rows = rows })
+    ui.openMenu({ title = lib.locale('weapon_attachments.title', weapon.label), rows = rows })
 end
 
 local shopOpen = false
@@ -234,10 +233,10 @@ local function openShop()
             end,
         }
     end
-    rows[#rows + 1] = { label = lib.locale('weapon_shop.close'), select = menu.close }
+    rows[#rows + 1] = { label = lib.locale('weapon_shop.close'), select = ui.closeMenu }
 
     shopOpen = true
-    menu.open({
+    ui.openMenu({
         title = lib.locale('weapon_shop.title'),
         rows = rows,
         onClose = function() shopOpen = false end,
@@ -252,18 +251,18 @@ end
 
 --- F6 opens the weapon shop, pressing it again closes it.
 local function toggleMenu()
-    if menu.isOpen() then
-        menu.close()
+    if ui.isMenuOpen() then
+        ui.closeMenu()
     elseif inFFA() then
         openShop()
     else
-        nativehud.feed(lib.locale('weapon_shop.ffa_only'))
+        ui.feed(lib.locale('weapon_shop.ffa_only'))
     end
 end
 
 lib.onCache('game', function()
     if shopOpen and not inFFA() then
-        menu.close()
+        ui.closeMenu()
     end
 end)
 

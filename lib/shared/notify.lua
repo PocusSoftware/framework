@@ -1,6 +1,5 @@
 local RegisterNetEvent = RegisterNetEvent
 local TriggerClientEvent = TriggerClientEvent
-local print = print
 
 local NOTIFY_EVENT <const> = 'pocus_framework:client:notify'
 
@@ -17,13 +16,10 @@ if lib.isServer then
         TriggerClientEvent(NOTIFY_EVENT, source, options)
     end
 else
+    --- Shown by the UI pack, `lib.ui` is set up later but before anything can notify.
     ---@param options NotifyOptions
     function lib.notify(options)
-        print(('[notify:%s] %s%s'):format(
-            options.type or 'info',
-            options.title or '',
-            options.description and (' - ' .. options.description) or ''
-        ))
+        lib.ui.notify(options)
     end
 
     RegisterNetEvent(NOTIFY_EVENT, lib.notify)

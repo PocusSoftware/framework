@@ -2,7 +2,7 @@
 --- player is out of the countdown. `music` turns it off and on, the choice is kept. The song
 --- is `lib.cache.musicSong`, an index into `Music.playlist` that F3 switches.
 
-local hud = require('client.nativehud')
+local ui = lib.ui
 local ClientConfig = require('client.config')
 
 local MUSIC <const> = ClientConfig.Music
@@ -70,7 +70,7 @@ lib.onCache('musicSong', update)
 lib.onCache('music', function(on)
     enabled = on == true
     SetResourceKvp(KVP_KEY, tostring(enabled))
-    hud.feed(lib.locale(enabled and 'music.enabled' or 'music.disabled'))
+    ui.feed(lib.locale(enabled and 'music.enabled' or 'music.disabled'))
     update()
 end)
 

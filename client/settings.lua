@@ -1,4 +1,4 @@
-local menu = require('client.ui.menu')
+local ui = lib.ui
 local ClientConfig = require('client.config')
 
 local PLAYLIST <const> = ClientConfig.Music.playlist
@@ -157,17 +157,17 @@ local SETTINGS_MENU <const> = {
         },
         {
             label = lib.locale('settings.close'),
-            select = menu.close,
+            select = function() ui.closeMenu() end,
         },
     },
 }
 
 --- F3 opens the settings, pressing it again closes them.
 local function toggleMenu()
-    if menu.isOpen() then
-        menu.close()
+    if ui.isMenuOpen() then
+        ui.closeMenu()
     else
-        menu.open(SETTINGS_MENU)
+        ui.openMenu(SETTINGS_MENU)
     end
 end
 
