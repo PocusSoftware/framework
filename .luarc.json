@@ -58,7 +58,6 @@
   "workspace": {
     "useGitIgnore": false,
     "ignoreDir": [
-      "nui",
       "node_modules",
       ".git",
       ".github",

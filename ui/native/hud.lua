@@ -1,5 +1,5 @@
 --- GTA's own HUD pieces, drawn the way GTA Online draws them: timer bars at the bottom right,
---- the big centred "shard" messages, the midsized round messages, instructional buttons, help
+--- progress bars in the same style, the big centred "shard" messages, the midsized round messages, instructional buttons, help
 --- text and feed tickers.
 
 local scaleform = require('ui.native.scaleform')
@@ -13,6 +13,10 @@ local TIMERBAR_WIDTH <const> = 0.165
 local TIMERBAR_HEIGHT <const> = 0.035
 local TIMERBAR_GAP <const> = 0.038
 local TIMERBAR_BUTTONS_OFFSET <const> = 0.045 -- timer bars move up while instructional buttons show
+local PROGRESS_X <const> = 0.96 -- the bar sits where a timer bar's value is
+local PROGRESS_WIDTH <const> = 0.069
+local PROGRESS_HEIGHT <const> = 0.011
+local PROGRESS_RGB <const> = { 240, 240, 240 }
 local SHARD_MOVIE <const> = 'MP_BIG_MESSAGE_FREEMODE'
 local MIDSIZED_MOVIE <const> = 'MIDSIZED_MESSAGE'
 local BUTTONS_MOVIE <const> = 'INSTRUCTIONAL_BUTTONS'
@@ -21,6 +25,8 @@ local BUTTON_PAD <const> = 2
 
 local buttonsFrame = -2
 local timerBarsLoaded = false
+local barsFrame = -2
+local barsTop = 0 -- highest timer bar index drawn in `barsFrame`
 
 ---@return boolean
 local function loadTimerBars()
@@ -50,19 +56,51 @@ local function drawRightText(text, x, y, scale, rgb)
     EndTextCommandDisplayText(x, y)
 end
 
+---@param index integer
+---@return number? y of that bar this frame, nil while the sprite loads
+local function timerBarY(index)
+    if not loadTimerBars() then return nil end
+
+    local bottom = GetFrameCount() - buttonsFrame <= 1 and TIMERBAR_BOTTOM - TIMERBAR_BUTTONS_OFFSET or TIMERBAR_BOTTOM
+    local y = bottom - (index - 1) * TIMERBAR_GAP
+    DrawSprite(TIMERBAR_DICT, TIMERBAR_SPRITE, TIMERBAR_X, y, TIMERBAR_WIDTH, TIMERBAR_HEIGHT, 0.0, 255, 255, 255, 160)
+    return y
+end
+
 --- Draws one timer bar for this frame. Index 1 is the lowest bar.
 ---@param index integer
 ---@param title string
 ---@param value string
 ---@param rgb integer[]? colour of the value
 local function timerBar(index, title, value, rgb)
-    if not loadTimerBars() then return end
+    local frame = GetFrameCount()
+    if frame ~= barsFrame then
+        barsFrame, barsTop = frame, 0
+    end
+    barsTop = math.max(barsTop, index)
 
-    local bottom = GetFrameCount() - buttonsFrame <= 1 and TIMERBAR_BOTTOM - TIMERBAR_BUTTONS_OFFSET or TIMERBAR_BOTTOM
-    local y = bottom - (index - 1) * TIMERBAR_GAP
-    DrawSprite(TIMERBAR_DICT, TIMERBAR_SPRITE, TIMERBAR_X, y, TIMERBAR_WIDTH, TIMERBAR_HEIGHT, 0.0, 255, 255, 255, 160)
+    local y = timerBarY(index)
+    if y == nil then return end
     drawRightText(title, TIMERBAR_X - 0.005, y - 0.011, 0.3)
     drawRightText(value, TIMERBAR_X + TIMERBAR_WIDTH / 2 - 0.005, y - 0.0175, 0.425, rgb)
+end
+
+--- Draws a timer bar with a filling bar for this frame, above the timer bars drawn this or the
+--- last frame, like GTA Online's capture and hacking progress.
+---@param title string
+---@param fraction number 0 to 1
+---@param rgb integer[]? colour of the fill
+local function progressBar(title, fraction, rgb)
+    local top = GetFrameCount() - barsFrame <= 1 and barsTop or 0
+    local y = timerBarY(top + 1)
+    if y == nil then return end
+
+    rgb = rgb or PROGRESS_RGB
+    local left = PROGRESS_X - PROGRESS_WIDTH / 2
+    local fill = PROGRESS_WIDTH * math.max(0.0, math.min(1.0, fraction))
+    drawRightText(title, TIMERBAR_X - 0.005, y - 0.011, 0.3)
+    DrawRect(PROGRESS_X, y, PROGRESS_WIDTH, PROGRESS_HEIGHT, rgb[1] // 3, rgb[2] // 3, rgb[3] // 3, 255)
+    DrawRect(left + fill / 2, y, fill, PROGRESS_HEIGHT, rgb[1], rgb[2], rgb[3], 255)
 end
 
 local shardToken = 0
@@ -216,6 +254,7 @@ end
 
 return {
     timerBar = timerBar,
+    progressBar = progressBar,
     shard = shard,
     wasted = wasted,
     midsized = midsized,
