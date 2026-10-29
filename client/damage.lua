@@ -82,6 +82,14 @@ end
 
 lib.onCache('game', applyNoWeaponDamage)
 
+--- A mode's `damageMultiplier` scales the own weapon and melee hits, the shooter's client
+--- decides the damage.
+lib.onCache('game', function(game)
+    local multiplier = game?.damageMultiplier or 1.0
+    SetPlayerWeaponDamageModifier(lib.cache.playerId, multiplier)
+    SetPlayerMeleeWeaponDamageModifier(lib.cache.playerId, multiplier, false)
+end)
+
 -- A mode's loadout is muted as it is given, before the first shot.
 lib.onCache('loadout', function()
     applyNoWeaponDamage(lib.cache.game)

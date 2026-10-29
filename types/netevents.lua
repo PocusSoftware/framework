@@ -77,6 +77,7 @@
 ---@field rounds integer
 
 ---@class ClientPayload.GameState
+---@field damageMultiplier? number
 ---@field data? table
 ---@field firstPerson? boolean
 ---@field friendlyFire? boolean

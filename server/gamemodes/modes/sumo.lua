@@ -343,11 +343,8 @@ modes.register({
             local sumo = { running = false, round = 0, roundToken = 0, players = {} }
             sumoGames[gameId] = sumo
 
-            CreateThread(function()
-                while sumoGames[gameId] == sumo do
-                    tick(gameId, sumo)
-                    Wait(TICK_INTERVAL)
-                end
+            games.addTick(gameId, TICK_INTERVAL, function()
+                tick(gameId, sumo)
             end)
         end,
 

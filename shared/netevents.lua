@@ -73,7 +73,7 @@ return {
         },
         GAME_STATE = {
             name = 'pocus_framework:client:gameState',
-            payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?', group = 'string?', noWeaponDamage = 'boolean?', friendlyFire = 'boolean?' },
+            payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?', group = 'string?', noWeaponDamage = 'boolean?', damageMultiplier = 'number?', friendlyFire = 'boolean?' },
         },
         LOADOUT_SET = {
             name = 'pocus_framework:client:loadoutSet',

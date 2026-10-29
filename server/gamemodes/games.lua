@@ -247,7 +247,7 @@ local function spawnPlayer(game, player)
         model = options.model,
         health = options.health,
         armour = options.armour,
-        invincible = options.invincible,
+        invincible = options.invincible or game.mode.noDamage,
         frozen = options.frozen,
     })
 end
@@ -302,6 +302,7 @@ local function statePayload(game, player)
         data = game.data,
         group = game.mode.group,
         noWeaponDamage = game.mode.noWeaponDamage,
+        damageMultiplier = game.mode.damageMultiplier,
         friendlyFire = game.mode.friendlyFire,
     }
 end
@@ -1091,6 +1092,24 @@ local function addZone(id, shape, data, options)
     return zone
 end
 
+--- Runs `handler` every `interval` ms from now until the game ends, e.g. a fall or goal check.
+---@param id integer
+---@param interval integer ms
+---@param handler fun()
+local function addTick(id, interval, handler)
+    local game = games[id]
+    if game == nil then
+        return
+    end
+
+    CreateThread(function()
+        while games[id] == game do
+            handler()
+            Wait(interval)
+        end
+    end)
+end
+
 --- Kills and deaths of a player in their current game.
 ---@param player unknown
 ---@return integer? kills, integer? deaths
@@ -1117,6 +1136,7 @@ end
 
 return {
     addZone = addZone,
+    addTick = addTick,
     setState = setState,
     setLoadout = setLoadout,
     getStats = getStats,

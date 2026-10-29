@@ -333,11 +333,8 @@ modes.register({
             local rocket = { running = false, overtime = false, remaining = MATCH_DURATION, kickoffToken = 0, ready = {}, started = false, vehicle = 1 }
             rocketGames[gameId] = rocket
 
-            CreateThread(function()
-                while rocketGames[gameId] == rocket do
-                    tick(gameId, rocket)
-                    Wait(TICK_INTERVAL)
-                end
+            games.addTick(gameId, TICK_INTERVAL, function()
+                tick(gameId, rocket)
             end)
         end,
 
