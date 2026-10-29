@@ -12,6 +12,20 @@ return {
         color = { r = 139, g = 69, b = 119, a = 180 },
     },
 
+    -- GTA Online job scores under every running game. Players turn it off with `music`.
+    Music = {
+        enabled = true, -- default for players who never toggled it
+        tracks = {
+            'MP_MC_START_FUNK_JAM_3',
+            'MP_MC_START_CITY_8',
+            'MP_MC_START_HEIST_8',
+            'MP_MC_START_STREETS_OF_FORTUNE_8',
+            'MP_MC_START_DR_DESTRUCTO_8',
+            'MP_MC_START_TRACK_EIGHT_8',
+        },
+        stopEvent = 'MP_MC_STOP',
+    },
+
     Spawn = {
         deathRespawnDelay = 3000,
         loadTimeout = 5000,
