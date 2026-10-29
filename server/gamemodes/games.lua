@@ -38,6 +38,7 @@ local dbStats = require('server.database.stats')
 ---@field roundEndsAt integer? game timer when the current round runs out
 ---@field data table<string, any> mode state synced to every player, see `setState`
 ---@field zones CColshape[] removed with the game
+---@field spawnedOnStart table<integer, boolean>? players `gameStarted` spawned itself, only while it runs
 local gameApi = {} -- luacheck: ignore 211 (only anchors the Game class annotation)
 
 ---@class GameResult
@@ -183,6 +184,9 @@ end
 ---@return integer? netId
 local function spawnPlayerVehicle(game, player, coords)
     local vehicleConfig = game.mode.playerVehicle
+    if type(vehicleConfig) == 'function' then
+        vehicleConfig = vehicleConfig(game.id, player)
+    end
     if vehicleConfig == nil then
         return nil
     end
@@ -226,6 +230,10 @@ local function spawnPlayer(game, player)
 
     if coords == nil then
         return
+    end
+
+    if game.spawnedOnStart then
+        game.spawnedOnStart[player] = true
     end
 
     local options = game.mode.spawnOptions and game.mode.spawnOptions(game.id, player) or {}
@@ -292,6 +300,7 @@ local function statePayload(game, player)
         hud = game.mode.hud,
         firstPerson = game.mode.firstPerson,
         data = game.data,
+        group = game.mode.group,
     }
 end
 
@@ -801,7 +810,12 @@ local function begin(id)
             lib.emitClient(game.players[i], lib.CLIENT_EVENT.GAME_LOBBY, {})
         end
     end
+    -- A mode can spawn its players itself on start, e.g. a kickoff. A second spawn right after
+    -- would replace their car while the client still runs the first one.
+    game.spawnedOnStart = {}
     game.mode.events.gameStarted(id)
+    local spawnedOnStart = game.spawnedOnStart --[[@as table<integer, boolean>]]
+    game.spawnedOnStart = nil
 
     if game.mode.rounds then
         startRound(id)
@@ -810,7 +824,10 @@ local function begin(id)
 
     spawnModeVehicles(game)
     for i = 1, #game.players do
-        spawnPlayer(game, game.players[i])
+        local player = game.players[i]
+        if not spawnedOnStart[player] then
+            spawnPlayer(game, player)
+        end
     end
 end
 
