@@ -9,6 +9,7 @@ local TEAMS <const> = FIELD.teams
 local TEAM_TITLES <const> = { a = TEAMS.a.label:upper(), b = TEAMS.b.label:upper() }
 local BOOST <const> = FIELD.boost
 local COOLDOWN_RGB <const> = { 255, 60, 60 }
+local SPIN_STOP <const> = 0.3 -- radians per second below which the script lets the spin go
 local BALL_HASH <const> = math.floor(joaat(FIELD.ball))
 local HALF_LENGTH <const> = field.HALF_LENGTH
 local HALF_WIDTH <const> = FIELD.fieldWidth / 2
@@ -396,12 +397,17 @@ end
 local function spinFlip(vehicle, frameTime)
     if not flipping or airSpin == nil then return end
 
-    if IsVehicleOnAllWheels(vehicle) then
+    -- Hitting the ground, a wall or the ball hands the spin back to the game's physics.
+    if IsVehicleOnAllWheels(vehicle) or HasEntityCollidedWithAnything(vehicle) then
         flipping, airSpin = false, nil
         return
     end
 
     airSpin = airSpin * math.max(1.0 - FIELD.flipDamping * frameTime, 0.0)
+    if #airSpin < SPIN_STOP then
+        flipping, airSpin = false, nil
+        return
+    end
     setSpin(vehicle, airSpin)
 end
 
@@ -418,7 +424,15 @@ local function airRoll(vehicle, frameTime)
 
     local side = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
     local ahead = GetDisabledControlNormal(0, INPUT_VEH_ACCELERATE) - GetDisabledControlNormal(0, INPUT_VEH_BRAKE)
-    if math.abs(side) < STEER_DEADZONE and math.abs(ahead) < STEER_DEADZONE then return end
+    if math.abs(side) < STEER_DEADZONE and math.abs(ahead) < STEER_DEADZONE then
+        -- Let go, an air roll's spin dies down. A flip slows down by itself in `spinFlip`.
+        if airSpin and not flipping then
+            airSpin = airSpin * math.max(1.0 - AIR_ROLL.damping * frameTime, 0.0)
+            setSpin(vehicle, airSpin)
+            if #airSpin < SPIN_STOP or HasEntityCollidedWithAnything(vehicle) then airSpin = nil end
+        end
+        return
+    end
 
     local forward, right = GetEntityMatrix(vehicle)
     local axis = right * -ahead + forward * side
@@ -461,9 +475,11 @@ local function applyGrip(vehicle, velocity, frameTime)
 
     -- Steering right lowers the heading, so it spins the other way around up.
     local steer = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
-    if math.abs(steer) > STEER_DEADZONE then
+    local speed = #velocity.xy
+    if math.abs(steer) > STEER_DEADZONE and speed >= SLIDE.minSpeed then
+        local turn = SLIDE.turnRate * math.min(speed / SLIDE.fullSpeed, 1.0)
         -- On its wheels the car only turns, around world up.
-        setSpin(vehicle, vec3(0.0, 0.0, -steer * SLIDE.turnRate))
+        setSpin(vehicle, vec3(0.0, 0.0, -steer * turn))
     end
     return velocity
 end
