@@ -1,5 +1,5 @@
---- GTA Online job music under every running game, starting once the player is out of the
---- countdown. `music` turns it off and on, the choice is kept.
+--- GTA Online adversary and Arena War music under every running game, starting once the
+--- player is out of the countdown. `music` turns it off and on, the choice is kept.
 
 local hud = require('client.nativehud')
 local ClientConfig = require('client.config')
@@ -35,7 +35,8 @@ local function update()
 
     if not playing then
         playing = true
-        TriggerMusicEvent(MUSIC.tracks[math.random(#MUSIC.tracks)])
+        local tracks = MUSIC.tracks[game.group] or MUSIC.tracks.default
+        TriggerMusicEvent(tracks[math.random(#tracks)])
     end
 end
 
@@ -51,6 +52,14 @@ RegisterCommand('music', function()
 end, false)
 
 RegisterKeyMapping('music', lib.locale('keybinds.music'), 'keyboard', '')
+
+-- TEMP: plays any music event to pick tracks, `musictest` alone stops it.
+RegisterCommand('musictest', function(_, args)
+    TriggerMusicEvent(MUSIC.stopEvent)
+    if args[1] then
+        print(('musictest: %s %s'):format(args[1], TriggerMusicEvent(args[1]) and 'started' or 'failed'))
+    end
+end, false)
 
 AddEventHandler('onResourceStop', function(resource)
     if resource == lib.cache.resource then
