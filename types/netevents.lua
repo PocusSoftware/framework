@@ -34,6 +34,11 @@
 ---@field label? string
 ---@field timeLeft? number
 
+---@class ClientPayload.GameQueue
+---@field label? string
+---@field queued? integer
+---@field required? integer
+
 ---@class ClientPayload.GameResult
 ---@field label string
 ---@field money integer
@@ -190,6 +195,7 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:crewUpdated', handler: fun(payload: ClientPayload.CrewUpdated))
 ---@overload fun(name: 'pocus_framework:client:damageDealt', handler: fun(payload: ClientPayload.DamageDealt))
 ---@overload fun(name: 'pocus_framework:client:gameLobby', handler: fun(payload: ClientPayload.GameLobby))
+---@overload fun(name: 'pocus_framework:client:gameQueue', handler: fun(payload: ClientPayload.GameQueue))
 ---@overload fun(name: 'pocus_framework:client:gameResult', handler: fun(payload: ClientPayload.GameResult))
 ---@overload fun(name: 'pocus_framework:client:gameRoleAssigned', handler: fun(payload: ClientPayload.GameRoleAssigned))
 ---@overload fun(name: 'pocus_framework:client:gameRoleRevealed', handler: fun(payload: ClientPayload.GameRoleRevealed))
@@ -224,6 +230,7 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:crewUpdated', payload: ClientPayload.CrewUpdated)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:damageDealt', payload: ClientPayload.DamageDealt)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameLobby', payload: ClientPayload.GameLobby)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:gameQueue', payload: ClientPayload.GameQueue)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameResult', payload: ClientPayload.GameResult)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameRoleAssigned', payload: ClientPayload.GameRoleAssigned)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameRoleRevealed', payload: ClientPayload.GameRoleRevealed)

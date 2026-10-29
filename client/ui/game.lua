@@ -52,6 +52,31 @@ lib.onClient(lib.CLIENT_EVENT.GAME_LOBBY, function(payload)
     end
 end)
 
+---@type ClientPayload.GameQueue? the queue the player waits in, nil outside of one
+local queue
+---@type number game timer when the player joined the queue
+local queuedAt = 0
+
+--- Counts the time spent waiting and how many players are in, bottom right like the lobby.
+local function runQueue()
+    while queue do
+        hud.timerBar(1, lib.locale('ui.hud_queue_players'), ('%d/%d'):format(queue.queued or 0, queue.required or 0))
+        hud.timerBar(2, lib.locale('ui.hud_queue'), formatTime(GetGameTimer() - queuedAt))
+        Wait(0)
+    end
+end
+
+lib.onClient(lib.CLIENT_EVENT.GAME_QUEUE, function(payload)
+    local wasQueued = queue ~= nil
+    queue = payload.label and payload or nil
+
+    if queue and not wasQueued then
+        queuedAt = GetGameTimer()
+        hud.midsized(queue.label:upper(), lib.locale('ui.queue_joined'), hud.HUD_COLOURS.freemode, ROUND_DURATION)
+        CreateThread(runQueue)
+    end
+end)
+
 ---@type ClientPayload.GameState? the player's game, nil outside of one
 local game
 ---@type number? game timer when the round runs out

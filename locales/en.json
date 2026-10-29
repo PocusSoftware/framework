@@ -275,6 +275,9 @@
         "players": "%d PLAYERS",
         "starting_in": "STARTING IN %s",
         "hud_starting": "STARTING IN",
+        "hud_queue": "IN QUEUE",
+        "queue_joined": "Waiting for more players",
+        "hud_queue_players": "PLAYERS",
         "hud_time": "TIME LEFT",
         "hud_round": "ROUND"
     },
