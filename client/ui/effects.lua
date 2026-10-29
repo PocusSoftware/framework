@@ -65,20 +65,6 @@ local function attach(key, entity, offset)
     return StartNetworkedParticleFxLoopedOnEntity(effect.name, entity, offset.x, offset.y, offset.z, 0.0, 0.0, 0.0, effect.scale, false, false, false)
 end
 
---- Starts a looped effect on a bone of an entity that every player sees, e.g. flames out of
---- an exhaust. Must run inside a thread.
----@param key string a key of `EFFECTS`
----@param entity integer
----@param boneIndex integer
----@return integer? handle for `stop`
-local function attachToBone(key, entity, boneIndex)
-    local effect = EFFECTS[key]
-    if effect == nil or not loadAsset(effect.asset) then return nil end
-
-    UseParticleFxAsset(effect.asset)
-    return StartNetworkedParticleFxLoopedOnEntityBone(effect.name, entity, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, boneIndex, effect.scale, false, false, false)
-end
-
 ---@param handle integer
 local function stop(handle)
     StopParticleFxLooped(handle, false)
@@ -87,6 +73,5 @@ end
 return {
     burst = burst,
     attach = attach,
-    attachToBone = attachToBone,
     stop = stop,
 }

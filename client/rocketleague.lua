@@ -35,6 +35,9 @@ local FLAMES_OFFSET <const> = vec3(0.0, -2.3, 0.2) -- behind a car without exhau
 local MOD_TURBO <const> = 18
 local MOD_XENON <const> = 22
 local DODGE_DEADZONE <const> = 0.3
+local STEER_DEADZONE <const> = 0.1
+local FULL_TURN <const> = 2 * math.pi
+local SLIDE <const> = FIELD.superslide
 local DOUBLE_JUMP_WINDOW <const> = FIELD.doubleJumpWindow * 1000
 local VEHICLES <const> = FIELD.vehicles
 local BALL_DROP_HEIGHT <const> = 2.0
@@ -62,14 +65,29 @@ local tunedVehicle
 ---@type number game timer of the last jump off the ground
 local jumpedAt = 0
 local canDoubleJump = false
-local sliding = false
+---@type vector3? world axis of the flip in progress
+local flipAxis
+local flipTurned = 0.0
 
 local setFlames
 
+local abilityBarShown = false
+
+--- GTA's yellow ability bar under the minimap, the boost meter of every car without a rocket
+--- of its own. A rocket car shows the boost in its rocket bar instead.
+---@param shown boolean
+local function showAbilityBar(shown)
+    if shown == abilityBarShown then return end
+    abilityBarShown = shown
+    SetAllowAbilityBarInMultiplayer(shown)
+    SetAbilityBarVisibilityInMultiplayer(shown)
+end
+
 local function reset()
     inGame, running, overtime, endsAt, stoppedTime, ballNetId, scores, boost, controlledBall = false, false, false, nil, nil, nil, { a = 0, b = 0 }, BOOST.max, nil
-    vehicleIndex, tunedVehicle, canDoubleJump, sliding = 1, nil, false, false
+    vehicleIndex, tunedVehicle, canDoubleJump, flipAxis = 1, nil, false, nil
     setFlames(0, false)
+    showAbilityBar(false)
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
 
@@ -237,11 +255,15 @@ function setFlames(vehicle, on)
     end
 
     CreateThread(function()
+        -- Attached to the car at each exhaust's spot, the effect does not show attached to the
+        -- exhaust bones themselves.
         local started = {}
         for i = 1, MAX_EXHAUSTS do
             local bone = GetEntityBoneIndexByName(vehicle, i == 1 and 'exhaust' or ('exhaust_%d'):format(i))
             if bone ~= -1 then
-                started[#started + 1] = effects.attachToBone('nitrous', vehicle, bone)
+                local position = GetWorldPositionOfEntityBone(vehicle, bone)
+                local offset = GetOffsetFromEntityGivenWorldCoords(vehicle, position.x, position.y, position.z)
+                started[#started + 1] = effects.attach('nitrous', vehicle, offset)
             end
         end
         if #started == 0 then
@@ -314,20 +336,54 @@ local function jump(vehicle, velocity)
     local forward, right = GetEntityMatrix(vehicle)
     local flat = norm(vec3(forward.x * ahead + right.x * side, forward.y * ahead + right.y * side, 0.0))
 
-    -- Spinning around -right tips the nose down, around forward drops the right side.
-    local spin = norm(right * -ahead + forward * side) * FIELD.flipSpeed
-    SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
+    -- Spinning around -right tips the nose down, around forward drops the right side. The
+    -- axis stays put in the world while the car turns around it.
+    flipAxis, flipTurned = norm(right * -ahead + forward * side), 0.0
 
     return velocity + flat * FIELD.dodgeVelocity + vec3(0.0, 0.0, FIELD.jumpVelocity / 2)
 end
 
---- Superslide while shift is held: the tyres lose most of their grip, so the car drifts round.
+--- Keeps a flip spinning for exactly one turn, it stops early once the car is back on its
+--- wheels.
 ---@param vehicle integer
----@param on boolean
-local function setSliding(vehicle, on)
-    if on == sliding then return end
-    sliding = on
-    SetVehicleReduceGrip(vehicle, on)
+---@param frameTime number
+local function spinFlip(vehicle, frameTime)
+    if flipAxis == nil then return end
+
+    if flipTurned >= FULL_TURN or (flipTurned > math.pi / 2 and IsVehicleOnAllWheels(vehicle)) then
+        flipAxis = nil
+        SetEntityAngularVelocity(vehicle, 0.0, 0.0, 0.0)
+        return
+    end
+
+    local spin = flipAxis * FIELD.flipSpeed
+    SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
+    flipTurned += FIELD.flipSpeed * frameTime
+end
+
+--- Superslide while shift is held on the ground: the car grips harder sideways and turns in
+--- sharper with the steering.
+---@param vehicle integer
+---@param velocity vector3
+---@param frameTime number
+---@return vector3
+local function superslide(vehicle, velocity, frameTime)
+    if not IsDisabledControlPressed(0, INPUT_SPRINT) or not IsVehicleOnAllWheels(vehicle) then
+        return velocity
+    end
+
+    local _, right = GetEntityMatrix(vehicle)
+    local sideways = velocity.x * right.x + velocity.y * right.y
+    velocity -= vec3(right.x, right.y, 0.0) * (sideways * math.min(SLIDE.grip * frameTime, 1.0))
+    SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z)
+
+    -- Steering right lowers the heading, so it spins the other way around up.
+    local steer = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
+    if math.abs(steer) > STEER_DEADZONE then
+        local rotation = GetEntityRotationVelocity(vehicle)
+        SetEntityAngularVelocity(vehicle, rotation.x, rotation.y, -steer * SLIDE.turnRate)
+    end
+    return velocity
 end
 
 --- Boost on attack, jump on right click, superslide on shift, no getting out and a car that
@@ -348,7 +404,8 @@ local function controlCar()
     local vehicle = GetVehiclePedIsIn(ped, false)
     if vehicle == 0 or IsEntityDead(ped) then
         setFlames(0, false)
-        sliding = false
+        showAbilityBar(false)
+        flipAxis = nil
         return
     end
     SetEntityInvincible(vehicle, true)
@@ -359,8 +416,12 @@ local function controlCar()
     end
 
     -- Only GTA's bar, the car's own rocket pushes far harder than the boost here.
-    if GetHasRocketBoost(vehicle) then
+    local rocketCar = GetHasRocketBoost(vehicle)
+    showAbilityBar(not rocketCar)
+    if rocketCar then
         SetVehicleRocketBoostPercentage(vehicle, boost / BOOST.max * 100.0)
+    else
+        SetAbilityBarValue(boost + 0.0, BOOST.max + 0.0)
     end
 
     -- The freeze from the spawn only holds once the car is ours, these always do.
@@ -369,14 +430,12 @@ local function controlCar()
         DisableControlAction(0, INPUT_VEH_BRAKE, true)
         DisableControlAction(0, INPUT_VEH_HANDBRAKE, true)
         setFlames(vehicle, false)
-        setSliding(vehicle, false)
         return
     end
 
-    setSliding(vehicle, IsDisabledControlPressed(0, INPUT_SPRINT))
-
     local frameTime = GetFrameTime()
-    local velocity = GetEntityVelocity(vehicle)
+    spinFlip(vehicle, frameTime)
+    local velocity = superslide(vehicle, GetEntityVelocity(vehicle), frameTime)
 
     if IsDisabledControlJustPressed(0, INPUT_VEH_AIM) then
         local jumped = jump(vehicle, velocity)
@@ -458,15 +517,9 @@ local function drawHud()
         end
     end
 
-    -- A rocket car shows its boost in GTA's own bar.
-    local index = 2
-    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
-    if vehicle == 0 or not GetHasRocketBoost(vehicle) then
-        hud.timerBar(index, lib.locale('rocketleague.hud_boost'), ('%d%%'):format(math.floor(boost / BOOST.max * 100)))
-        index += 1
-    end
-    hud.timerBar(index, TEAMS.b.label:upper(), tostring(scores.b or 0), TEAMS.b.rgb)
-    hud.timerBar(index + 1, TEAMS.a.label:upper(), tostring(scores.a or 0), TEAMS.a.rgb)
+    -- The boost shows in GTA's yellow bar under the minimap.
+    hud.timerBar(2, TEAMS.b.label:upper(), tostring(scores.b or 0), TEAMS.b.rgb)
+    hud.timerBar(3, TEAMS.a.label:upper(), tostring(scores.a or 0), TEAMS.a.rgb)
 
     hud.instructional({
         { control = INPUT_VEH_ATTACK, label = lib.locale('rocketleague.button_boost') },
