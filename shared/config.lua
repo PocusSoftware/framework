@@ -104,16 +104,25 @@ return {
     },
 
     Sumo = {
-        -- TEMP: the sumo map is not done, cars start in a ring on the usual platform.
-        center = vec4(942.6111, -3075.3169, 341.2969, 308.1449),
+        -- Its own arena high above the sea, cars spawn at this height and start in a ring.
+        center = vec4(-2200.0, -1600.0, 250.0, 0.0),
         startRadius = 12.0, -- metres from the centre to the start ring
         vehicle = 'sultan',
-        -- A car below the platform by this much is out. TEMP: sized for the usual platform.
+        -- A round floor of stunt blocks, every client builds it for itself. The blocks are
+        -- measured in game, so any model tiles without gaps. Check in game, `IsModelInCdimage`
+        -- tells in F8 when the model does not exist.
+        arena = {
+            model = 'stt_prop_stunt_bblock_huge_01',
+            radius = 25.0, -- metres, blocks with their middle inside this make the floor
+            floorDepth = 1.0, -- metres the floor's top lies below `center`
+            tints = { 0, 1 }, -- texture variations, alternated like a chessboard
+        },
+        -- A car below `center` by this much is out.
         fallDepth = 4.0, -- metres
         -- When time runs out with more than one car left, a dome around the centre shrinks and
-        -- leaving it is out. TEMP: sized for the usual platform.
+        -- leaving it is out.
         suddenDeath = {
-            startRadius = 30.0, -- metres
+            startRadius = 25.0, -- metres
             endRadius = 6.0, -- metres
             shrinkTime = 45, -- seconds
         },
