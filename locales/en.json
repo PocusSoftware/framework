@@ -236,7 +236,8 @@
         "role_revealed": "%s is %s.",
         "team_score": "Team A %d - %d Team B",
         "team_invalid": "No team %s here, or the player is not in a team game.",
-        "not_in_game": "That player is not in a game."
+        "not_in_game": "That player is not in a game.",
+        "full": "This game is full."
     },
 
     "duel": {

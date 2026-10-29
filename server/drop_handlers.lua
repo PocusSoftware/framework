@@ -1,5 +1,6 @@
 local dbWeapons = require('server.database.weapons')
 local dbStats = require('server.database.stats')
+local dbModeData = require('server.database.modedata')
 local dbSkinmenu = require('server.database.skinmenu')
 local dbFunctions = require('server.database.functions')
 
@@ -7,6 +8,7 @@ AddEventHandler('playerDropped', function()
     local src = source
     dbWeapons.OnPlayerDropped(src)
     dbStats.OnPlayerDropped(src)
+    dbModeData.OnPlayerDropped(src)
     dbSkinmenu.OnPlayerDropped(src)
     dbFunctions.OnPlayerDropped(src)
     ClearLicenseCache(src)
