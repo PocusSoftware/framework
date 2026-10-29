@@ -69,6 +69,7 @@
 ---@class ClientPayload.GameState
 ---@field data? table
 ---@field firstPerson? boolean
+---@field friendlyFire? boolean
 ---@field group? string
 ---@field headshotOnly? boolean
 ---@field hud? boolean

@@ -283,7 +283,7 @@ local function statePayload(game, player)
             for _, candidate in ipairs(game.mode.teams or {}) do
                 if candidate.id == id then teamConfig = candidate end
             end
-            teams[id] = { label = team.label, score = team.score, colour = teamConfig and teamConfig.hudColour }
+            teams[id] = { label = team.label, score = team.score, colour = teamConfig and teamConfig.hudColour, players = team.players }
         end
     end
 
@@ -302,6 +302,7 @@ local function statePayload(game, player)
         data = game.data,
         group = game.mode.group,
         headshotOnly = game.mode.headshotOnly,
+        friendlyFire = game.mode.friendlyFire,
     }
 end
 

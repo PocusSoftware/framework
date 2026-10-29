@@ -15,7 +15,10 @@ local checkpoint
 
 ---@param state boolean
 local function enablePvP(state)
-    SetCanAttackFriendly(PlayerPedId(), state, false)
+    -- Teammates are friendlies (client/teams.lua), unless the mode has friendly fire.
+    local game = lib.cache.game
+    local protectTeam = game ~= nil and game.teams ~= nil and not game.friendlyFire
+    SetCanAttackFriendly(PlayerPedId(), state and not protectTeam, false)
     NetworkSetFriendlyFireOption(state)
 end
 
