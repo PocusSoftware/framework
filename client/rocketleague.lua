@@ -8,6 +8,7 @@ local FIELD <const> = Config.RocketLeague
 local TEAMS <const> = FIELD.teams
 local TEAM_TITLES <const> = { a = TEAMS.a.label:upper(), b = TEAMS.b.label:upper() }
 local BOOST <const> = FIELD.boost
+local COOLDOWN_RGB <const> = { 255, 60, 60 }
 local BALL_HASH <const> = math.floor(joaat(FIELD.ball))
 local HALF_LENGTH <const> = field.HALF_LENGTH
 local HALF_WIDTH <const> = FIELD.fieldWidth / 2
@@ -60,6 +61,8 @@ local stoppedTime
 local ballNetId
 local scores = { a = 0, b = 0 }
 local boost = BOOST.max
+---@type number game timer until which an emptied boost waits before it refills
+local boostCooldownUntil = 0
 ---@type integer? the ball entity this client last set up after taking it over
 local controlledBall
 ---@type integer index into `RocketLeague.vehicles` the game plays with
@@ -100,7 +103,7 @@ end
 
 local function reset()
     inGame, running, overtime, endsAt, stoppedTime, ballNetId, scores, boost, controlledBall = false, false, false, nil, nil, nil, { a = 0, b = 0 }, BOOST.max, nil
-    vehicleIndex, tunedVehicle, canDoubleJump, flipping, airSpin = 1, nil, false, false, nil
+    vehicleIndex, tunedVehicle, canDoubleJump, flipping, airSpin, boostCooldownUntil = 1, nil, false, false, nil, 0
     setFlames(0, false)
     setBoostSound(0, false)
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
@@ -109,7 +112,7 @@ end
 -- Every kickoff respawns the car, it starts with a full boost.
 lib.onCache('spawned', function(spawned)
     if spawned and inGame then
-        boost, canDoubleJump = BOOST.max, false
+        boost, canDoubleJump, boostCooldownUntil = BOOST.max, false, 0
     end
 end)
 
@@ -525,19 +528,24 @@ local function controlCar()
         end
     end
 
-    local boosting = IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and boost > 0
+    local cooling = GetGameTimer() < boostCooldownUntil
+    local boosting = not cooling and IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and boost > 0
     setFlames(vehicle, boosting)
     setBoostSound(vehicle, boosting)
 
     if boosting then
         boost = math.max(boost - BOOST.drain * frameTime, 0)
+        if boost == 0 then
+            boostCooldownUntil = GetGameTimer() + BOOST.cooldown * 1000
+            sounds.play('back')
+        end
         local forward = GetEntityForwardVector(vehicle)
         if velocity.x * forward.x + velocity.y * forward.y + velocity.z * forward.z < BOOST.maxSpeed then
             -- Added to the velocity, so gravity still pulls a boosting car down.
             velocity += forward * (BOOST.acceleration * frameTime)
             SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z)
         end
-    else
+    elseif not cooling then
         boost = math.min(boost + BOOST.regen * frameTime, BOOST.max)
     end
 end
@@ -595,13 +603,18 @@ local function drawHud()
         end
     end
 
-    local percent = math.floor(boost / BOOST.max * 100)
-    local boostText = boostTexts[percent]
-    if boostText == nil then
-        boostText = ('%d%%'):format(percent)
-        boostTexts[percent] = boostText
+    local cooldownLeft = boostCooldownUntil - GetGameTimer()
+    if cooldownLeft > 0 then
+        hud.timerBar(2, lib.locale('rocketleague.hud_boost_cooldown'), hud.formatTime(cooldownLeft), COOLDOWN_RGB)
+    else
+        local percent = math.floor(boost / BOOST.max * 100)
+        local boostText = boostTexts[percent]
+        if boostText == nil then
+            boostText = ('%d%%'):format(percent)
+            boostTexts[percent] = boostText
+        end
+        hud.timerBar(2, lib.locale('rocketleague.hud_boost'), boostText)
     end
-    hud.timerBar(2, lib.locale('rocketleague.hud_boost'), boostText)
     hud.timerBar(3, TEAM_TITLES.b, tostring(scores.b or 0), TEAMS.b.rgb)
     hud.timerBar(4, TEAM_TITLES.a, tostring(scores.a or 0), TEAMS.a.rgb)
 
