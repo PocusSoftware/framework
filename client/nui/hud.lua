@@ -13,7 +13,9 @@ local HUD_CASH <const> = 3
 local HUD_MP_CASH <const> = 4
 local HUD_CASH_CHANGE <const> = 13
 local CASH_FADE_TIME <const> = 1000 -- ms the cash would take to fade out by itself
-local RANK_UP_INTERVAL <const> = 1000 -- ms one queued rank bar takes to fill, a rank up sound plays after each
+-- The rank bar has no callback when a bar is full, so the rank up sounds follow these timings.
+local RANK_UP_FIRST_DELAY <const> = 1500 -- ms until the first bar is full, it slides in first
+local RANK_UP_INTERVAL <const> = 1500 -- ms every further queued bar takes to fill
 
 ---@type string?
 local activeWallet
@@ -79,8 +81,8 @@ local function showRankChange(previous, current)
     local levelsUp = current.level - previous.level
     if levelsUp > 0 then
         CreateThread(function()
-            for _ = 1, levelsUp do
-                Wait(RANK_UP_INTERVAL)
+            for i = 1, levelsUp do
+                Wait(i == 1 and RANK_UP_FIRST_DELAY or RANK_UP_INTERVAL)
                 sounds.play('rankUp')
             end
         end)
