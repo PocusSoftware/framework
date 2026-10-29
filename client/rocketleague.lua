@@ -25,11 +25,13 @@ local INPUT_VEH_MOVE_LR <const> = 59
 local INPUT_VEH_ACCELERATE <const> = 71
 local INPUT_VEH_BRAKE <const> = 72
 local INPUT_VEH_HANDBRAKE <const> = 76
+local INPUT_SPRINT <const> = 21 -- shift, the superslide
 local INPUT_VEH_ROCKET_BOOST <const> = 351
 local INPUT_CELLPHONE_LEFT <const> = 174
 local INPUT_CELLPHONE_RIGHT <const> = 175
 local FLAG_FLY_THROUGH_WINDSCREEN <const> = 32
 local MAX_EXHAUSTS <const> = 16
+local FLAMES_OFFSET <const> = vec3(0.0, -2.3, 0.2) -- behind a car without exhaust bones
 local MOD_TURBO <const> = 18
 local MOD_XENON <const> = 22
 local DODGE_DEADZONE <const> = 0.3
@@ -60,12 +62,13 @@ local tunedVehicle
 ---@type number game timer of the last jump off the ground
 local jumpedAt = 0
 local canDoubleJump = false
+local sliding = false
 
 local setFlames
 
 local function reset()
     inGame, running, overtime, endsAt, stoppedTime, ballNetId, scores, boost, controlledBall = false, false, false, nil, nil, nil, { a = 0, b = 0 }, BOOST.max, nil
-    vehicleIndex, tunedVehicle, canDoubleJump = 1, nil, false
+    vehicleIndex, tunedVehicle, canDoubleJump, sliding = 1, nil, false, false
     setFlames(0, false)
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
@@ -241,6 +244,9 @@ function setFlames(vehicle, on)
                 started[#started + 1] = effects.attachToBone('nitrous', vehicle, bone)
             end
         end
+        if #started == 0 then
+            started[1] = effects.attach('nitrous', vehicle, FLAMES_OFFSET)
+        end
 
         if id ~= flamesId then
             for i = 1, #started do
@@ -252,9 +258,21 @@ function setFlames(vehicle, on)
     end)
 end
 
---- Maxes out the mods in `RocketLeague.tuning`, plus turbo and xenon lights.
+--- Maxes out the mods in `RocketLeague.tuning`, plus turbo and xenon lights, applies the
+--- car's handling overrides and keeps it from taking any damage, dents included.
 ---@param vehicle integer
 local function tune(vehicle)
+    SetVehicleFixed(vehicle)
+    SetVehicleCanBeVisiblyDamaged(vehicle, false)
+    SetVehicleCanDeformWheels(vehicle, false)
+    SetVehicleCanBreak(vehicle, false)
+    SetVehicleTyresCanBurst(vehicle, false)
+    SetVehicleStrong(vehicle, true)
+
+    for name, value in pairs(VEHICLES[vehicleIndex].handling or {}) do
+        SetVehicleHandlingFloat(vehicle, 'CHandlingData', name, value + 0.0)
+    end
+
     SetVehicleModKit(vehicle, 0)
     for _, modType in ipairs(FIELD.tuning) do
         local count = GetNumVehicleMods(vehicle, modType)
@@ -267,7 +285,8 @@ local function tune(vehicle)
 end
 
 --- Jump off the ground, then a second jump in the air. With a direction held the second one
---- is a dodge that way, like a flip.
+--- is a dodge that way and spins the car with it: W a front flip, S a back flip, A and D a
+--- barrel roll to that side.
 ---@param vehicle integer
 ---@param velocity vector3
 ---@return vector3
@@ -294,11 +313,26 @@ local function jump(vehicle, velocity)
 
     local forward, right = GetEntityMatrix(vehicle)
     local flat = norm(vec3(forward.x * ahead + right.x * side, forward.y * ahead + right.y * side, 0.0))
+
+    -- Spinning around -right tips the nose down, around forward drops the right side.
+    local spin = norm(right * -ahead + forward * side) * FIELD.flipSpeed
+    SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
+
     return velocity + flat * FIELD.dodgeVelocity + vec3(0.0, 0.0, FIELD.jumpVelocity / 2)
 end
 
---- Boost on attack, jump on right click, no getting out and a car that does not break. Boost
---- and jumps wait for the countdown, disabled controls still read while the player is frozen.
+--- Superslide while shift is held: the tyres lose most of their grip, so the car drifts round.
+---@param vehicle integer
+---@param on boolean
+local function setSliding(vehicle, on)
+    if on == sliding then return end
+    sliding = on
+    SetVehicleReduceGrip(vehicle, on)
+end
+
+--- Boost on attack, jump on right click, superslide on shift, no getting out and a car that
+--- does not break. Boost, jumps and the slide wait for the countdown, disabled controls still
+--- read while the player is frozen.
 local function controlCar()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
     DisableControlAction(0, INPUT_VEH_ATTACK, true)
@@ -306,6 +340,7 @@ local function controlCar()
     DisableControlAction(0, INPUT_VEH_HORN, true)
     DisableControlAction(0, INPUT_VEH_AIM, true)
     DisableControlAction(0, INPUT_VEH_ROCKET_BOOST, true)
+    DisableControlAction(0, INPUT_SPRINT, true)
 
     local ped = lib.cache.ped
     SetPedConfigFlag(ped, FLAG_FLY_THROUGH_WINDSCREEN, false)
@@ -313,6 +348,7 @@ local function controlCar()
     local vehicle = GetVehiclePedIsIn(ped, false)
     if vehicle == 0 or IsEntityDead(ped) then
         setFlames(0, false)
+        sliding = false
         return
     end
     SetEntityInvincible(vehicle, true)
@@ -322,8 +358,8 @@ local function controlCar()
         tune(vehicle)
     end
 
-    local rocketCar = GetHasRocketBoost(vehicle)
-    if rocketCar then
+    -- Only GTA's bar, the car's own rocket pushes far harder than the boost here.
+    if GetHasRocketBoost(vehicle) then
         SetVehicleRocketBoostPercentage(vehicle, boost / BOOST.max * 100.0)
     end
 
@@ -333,8 +369,11 @@ local function controlCar()
         DisableControlAction(0, INPUT_VEH_BRAKE, true)
         DisableControlAction(0, INPUT_VEH_HANDBRAKE, true)
         setFlames(vehicle, false)
+        setSliding(vehicle, false)
         return
     end
+
+    setSliding(vehicle, IsDisabledControlPressed(0, INPUT_SPRINT))
 
     local frameTime = GetFrameTime()
     local velocity = GetEntityVelocity(vehicle)
@@ -348,12 +387,7 @@ local function controlCar()
     end
 
     local boosting = IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and boost > 0
-    if rocketCar then
-        -- The car's own rocket pushes it, with its flames.
-        SetVehicleRocketBoostActive(vehicle, boosting)
-    else
-        setFlames(vehicle, boosting)
-    end
+    setFlames(vehicle, boosting)
 
     if boosting then
         if IsDisabledControlJustPressed(0, INPUT_VEH_ATTACK) then
@@ -361,7 +395,7 @@ local function controlCar()
         end
         boost = math.max(boost - BOOST.drain * frameTime, 0)
         local forward = GetEntityForwardVector(vehicle)
-        if not rocketCar and velocity.x * forward.x + velocity.y * forward.y + velocity.z * forward.z < BOOST.maxSpeed then
+        if velocity.x * forward.x + velocity.y * forward.y + velocity.z * forward.z < BOOST.maxSpeed then
             -- Added to the velocity, so gravity still pulls a boosting car down.
             velocity += forward * (BOOST.acceleration * frameTime)
             SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z)
@@ -437,6 +471,7 @@ local function drawHud()
     hud.instructional({
         { control = INPUT_VEH_ATTACK, label = lib.locale('rocketleague.button_boost') },
         { control = INPUT_VEH_AIM, label = lib.locale('rocketleague.button_jump') },
+        { control = INPUT_SPRINT, label = lib.locale('rocketleague.button_slide') },
     })
 end
 
