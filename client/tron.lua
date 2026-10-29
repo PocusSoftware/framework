@@ -334,12 +334,8 @@ local function controlBike()
     end
 end
 
----@param ms number
----@return string
-local function formatTime(ms)
-    local seconds = math.max(math.ceil(ms / 1000), 0)
-    return ('%02d:%02d'):format(seconds // 60, seconds % 60)
-end
+---@type InstructionalButton[]?
+local hopButtons
 
 --- GTA Online style timer bars: time or sudden death at the bottom, the riders' lives above.
 local function drawHud()
@@ -348,7 +344,7 @@ local function drawHud()
     if zoneStart then
         hud.timerBar(1, lib.locale('tron.hud_sudden_death'), '', SUDDEN_DEATH_RGB)
     elseif endsAt then
-        hud.timerBar(1, lib.locale('tron.hud_time'), formatTime(endsAt - GetGameTimer()))
+        hud.timerBar(1, lib.locale('tron.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
         sounds.timerWarning('tron', endsAt - GetGameTimer())
     end
 
@@ -359,7 +355,8 @@ local function drawHud()
     end
 
     if hasHop and isRiding() then
-        hud.instructional({ { control = INPUT_VEH_HORN, label = lib.locale('tron.button_hop') } })
+        hopButtons = hopButtons or { { control = INPUT_VEH_HORN, label = lib.locale('tron.button_hop') } }
+        hud.instructional(hopButtons)
     end
 end
 

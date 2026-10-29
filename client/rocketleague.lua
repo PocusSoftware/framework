@@ -6,6 +6,7 @@ local effects = require('client.ui.effects')
 
 local FIELD <const> = Config.RocketLeague
 local TEAMS <const> = FIELD.teams
+local TEAM_TITLES <const> = { a = TEAMS.a.label:upper(), b = TEAMS.b.label:upper() }
 local BOOST <const> = FIELD.boost
 local BALL_HASH <const> = math.floor(joaat(FIELD.ball))
 local HALF_LENGTH <const> = field.HALF_LENGTH
@@ -537,12 +538,12 @@ local function drawField()
     line(toWorld(0.0, -HALF_WIDTH, LINE_HEIGHT), toWorld(0.0, HALF_WIDTH, LINE_HEIGHT), FIELD_LINE_RGB)
 end
 
----@param ms number
----@return string
-local function formatTime(ms)
-    local seconds = math.max(math.ceil(ms / 1000), 0)
-    return ('%02d:%02d'):format(seconds // 60, seconds % 60)
-end
+---@type InstructionalButton[]?
+local driveButtons
+---@type InstructionalButton[]?
+local pickButtons
+---@type table<integer, string> boost percent -> its timer bar text
+local boostTexts = {}
 
 --- GTA Online style timer bars: time or overtime at the bottom, boost, then both scores.
 local function drawHud()
@@ -550,21 +551,28 @@ local function drawHud()
         hud.timerBar(1, lib.locale('rocketleague.hud_overtime'), '', OVERTIME_RGB)
     else
         local left = endsAt and endsAt - GetGameTimer() or stoppedTime
-        hud.timerBar(1, lib.locale('rocketleague.hud_time'), left and formatTime(left) or '--:--')
+        hud.timerBar(1, lib.locale('rocketleague.hud_time'), left and hud.formatTime(left) or '--:--')
         if endsAt then
             sounds.timerWarning('rocketleague', endsAt - GetGameTimer())
         end
     end
 
-    hud.timerBar(2, lib.locale('rocketleague.hud_boost'), ('%d%%'):format(math.floor(boost / BOOST.max * 100)))
-    hud.timerBar(3, TEAMS.b.label:upper(), tostring(scores.b or 0), TEAMS.b.rgb)
-    hud.timerBar(4, TEAMS.a.label:upper(), tostring(scores.a or 0), TEAMS.a.rgb)
+    local percent = math.floor(boost / BOOST.max * 100)
+    local boostText = boostTexts[percent]
+    if boostText == nil then
+        boostText = ('%d%%'):format(percent)
+        boostTexts[percent] = boostText
+    end
+    hud.timerBar(2, lib.locale('rocketleague.hud_boost'), boostText)
+    hud.timerBar(3, TEAM_TITLES.b, tostring(scores.b or 0), TEAMS.b.rgb)
+    hud.timerBar(4, TEAM_TITLES.a, tostring(scores.a or 0), TEAMS.a.rgb)
 
-    hud.instructional({
+    driveButtons = driveButtons or {
         { control = INPUT_VEH_ATTACK, label = lib.locale('rocketleague.button_boost') },
         { control = INPUT_VEH_AIM, label = lib.locale('rocketleague.button_jump') },
         { control = INPUT_SPRINT, label = lib.locale('rocketleague.button_slide') },
-    })
+    }
+    hud.instructional(driveButtons)
 end
 
 --- In the lobby, left and right pick the car everyone plays with.
@@ -578,10 +586,11 @@ local function drawVehiclePick()
     end
 
     hud.timerBar(2, lib.locale('rocketleague.hud_vehicle'), VEHICLES[vehicleIndex].label)
-    hud.instructional({
+    pickButtons = pickButtons or {
         { control = INPUT_CELLPHONE_LEFT, label = '' },
         { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('rocketleague.button_vehicle') },
-    })
+    }
+    hud.instructional(pickButtons)
 end
 
 -- Draws the field, runs the ball for the closest player and the car controls.
