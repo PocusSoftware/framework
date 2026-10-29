@@ -58,10 +58,23 @@ local queue
 local queuedAt = 0
 
 --- Counts the time spent waiting and how many players are in, bottom right like the lobby.
+--- The texts only change once a second or when the count does, so they are built then.
 local function runQueue()
+    local playersTitle, waitTitle = lib.locale('ui.hud_queue_players'), lib.locale('ui.hud_queue')
+    local players, waited, nextUpdate = '', '', 0
+    local shown
+
     while queue do
-        hud.timerBar(1, lib.locale('ui.hud_queue_players'), ('%d/%d'):format(queue.queued or 0, queue.required or 0))
-        hud.timerBar(2, lib.locale('ui.hud_queue'), formatTime(GetGameTimer() - queuedAt))
+        local now = GetGameTimer()
+        if now >= nextUpdate or queue ~= shown then
+            shown = queue
+            nextUpdate = now + 1000 - (now - queuedAt - 1) % 1000
+            players = ('%d/%d'):format(queue.queued or 0, queue.required or 0)
+            waited = formatTime(now - queuedAt)
+        end
+
+        hud.timerBar(1, playersTitle, players)
+        hud.timerBar(2, waitTitle, waited)
         Wait(0)
     end
 end

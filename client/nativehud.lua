@@ -48,6 +48,8 @@ local HUD_RGB <const> = {
     [116] = { 45, 110, 185 },
 }
 
+local WHITE <const> = { 255, 255, 255 }
+
 local buttonsFrame = -2
 
 local function loadTimerBars()
@@ -62,7 +64,7 @@ end
 ---@param scale number
 ---@param rgb integer[]?
 local function drawRightText(text, x, y, scale, rgb)
-    local r, g, b = table.unpack(rgb or { 255, 255, 255 })
+    local r, g, b = table.unpack(rgb or WHITE)
     SetTextFont(0)
     SetTextScale(scale, scale)
     SetTextColour(r, g, b, 255)
