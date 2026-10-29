@@ -4,6 +4,7 @@
 local scaleform = require('client.ui.scaleform')
 local progression = require('shared.progression')
 local hud = require('client.nativehud')
+local sounds = require('client.ui.sounds')
 
 local WALL <const> = 'ending'
 local BACKGROUND_ALPHA <const> = 70
@@ -79,6 +80,8 @@ local function show(payload)
 
     local duration = scaleform.callForInt(main, 'GET_TOTAL_WALL_DURATION') or FALLBACK_DURATION
     callAll(movies, 'SHOW_STAT_WALL')
+    sounds.play('flash')
+    sounds.play(payload.outcome == 'won' and 'winner' or 'loser')
 
     -- The server takes the player out of the game after a fixed time, the screen stops with the
     -- fade of that spawn at the latest.

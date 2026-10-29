@@ -1,4 +1,5 @@
 local Config = require('shared.config')
+local sounds = require('client.ui.sounds')
 local ClientConfig = require('client.config')
 
 local DEATH_RESPAWN_DELAY <const> = ClientConfig.Spawn.deathRespawnDelay
@@ -111,6 +112,7 @@ local function playRoundCountdown()
         PushScaleformMovieFunction(scaleform, 'SET_MESSAGE')
         PushScaleformMovieFunctionParameterInt(i)
         PopScaleformMovieFunctionVoid()
+        sounds.play('countdown')
 
         local stepEnd = GetGameTimer() + COUNTDOWN_STEP
         while GetGameTimer() < stepEnd do
@@ -120,6 +122,7 @@ local function playRoundCountdown()
     end
 
     SetScaleformMovieAsNoLongerNeeded(scaleform)
+    sounds.play('go')
 end
 
 ---@param playerPed integer
@@ -271,4 +274,5 @@ lib.onClient(lib.CLIENT_EVENT.SPAWN, spawn)
 
 lib.onClient(lib.CLIENT_EVENT.LOADOUT_SET, function(payload)
     giveLoadout(lib.cache.ped, payload.loadout)
+    sounds.play('upgrade')
 end)

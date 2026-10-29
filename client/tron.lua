@@ -1,5 +1,6 @@
 local Config = require('shared.config')
 local hud = require('client.nativehud')
+local sounds = require('client.ui.sounds')
 
 local TRON <const> = Config.Tron
 local COLORS <const> = TRON.colors
@@ -132,12 +133,23 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
     local justOut = running and lives[me] ~= nil and newLives[me] == nil
     local suddenDeathStarted = zoneStart == nil and payload.zoneElapsed ~= nil
 
+    -- The Deadline crash for every rider who just lost a life.
+    if running and payload.running then
+        for serverId, previous in pairs(lives) do
+            if (newLives[serverId] or 0) < previous then
+                sounds.play('crash')
+                break
+            end
+        end
+    end
+
     riders, lives, ready, running = newRiders, newLives, newReady, payload.running
     pickups = payload.pickups or {}
     zoneStart = payload.zoneElapsed and GetGameTimer() - payload.zoneElapsed or nil
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
 
     if suddenDeathStarted then
+        sounds.play('flash')
         hud.shard(lib.locale('tron.sudden_death_title'), lib.locale('tron.sudden_death'), SHARD_DURATION)
     elseif justOut then
         hud.shard(lib.locale('tron.out_title'), lib.locale('tron.out'), SHARD_DURATION)
@@ -175,9 +187,11 @@ lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
     hud.feed(lib.locale('tron.powerup_' .. kind))
 
     if kind == 'hop' then
+        sounds.play('pickup')
         hasHop = true
         return
     end
+    sounds.play(kind)
 
     local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
     if vehicle == 0 then return end
@@ -296,6 +310,7 @@ local function controlBike()
 
     if hasHop and IsControlJustPressed(0, INPUT_VEH_HORN) then
         hasHop = false
+        sounds.play('hop')
         local velocity = GetEntityVelocity(vehicle)
         SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z + POWERUPS.hopVelocity)
     end
@@ -316,6 +331,7 @@ local function drawHud()
         hud.timerBar(1, lib.locale('tron.hud_sudden_death'), '', SUDDEN_DEATH_RGB)
     elseif endsAt then
         hud.timerBar(1, lib.locale('tron.hud_time'), formatTime(endsAt - GetGameTimer()))
+        sounds.timerWarning('tron', endsAt - GetGameTimer())
     end
 
     local index = 2

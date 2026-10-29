@@ -2,6 +2,7 @@
 local ClientConfig = require('client.config')
 local progression = require('shared.progression')
 local scoreboard = require('client.ui.scoreboard')
+local sounds = require('client.ui.sounds')
 
 local RANK_BAR_COMPONENT <const> = 19 -- MP_RANK_BAR
 local RANK_BAR_COLOUR <const> = 116 -- HUD_COLOUR_FREEMODE
@@ -87,6 +88,10 @@ local function showRankChange(previous, current)
         return
     end
 
+    if current.level > previous.level then
+        sounds.play('rankUp')
+    end
+
     local fromXp = previous.xp
     for level = previous.level, current.level - 1 do
         drawRankBar(level, fromXp, levelFloor(level + 1), RANK_BAR_COLOUR)
@@ -149,6 +154,7 @@ lib.addKeybind({
     onPressed = function()
         if infoHeld then return end
         infoHeld = true
+        sounds.play('scoreboard')
         CreateThread(showInfo)
     end,
     onReleased = function()

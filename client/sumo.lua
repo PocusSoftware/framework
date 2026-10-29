@@ -1,5 +1,6 @@
 local Config = require('shared.config')
 local hud = require('client.nativehud')
+local sounds = require('client.ui.sounds')
 
 local SUMO <const> = Config.Sumo
 local COLORS <const> = SUMO.colors
@@ -57,14 +58,26 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
     local suddenDeathStarted = zoneStart == nil and payload.zoneElapsed ~= nil
     local roundStarted = payload.running and (payload.round or 0) > round
 
+    -- The Sumo knock out sound for every car that just left the platform.
+    if running and payload.running and not roundStarted then
+        for id in pairs(alive) do
+            if alive[id] and not newAlive[id] then
+                sounds.play('vehicleOut')
+                break
+            end
+        end
+    end
+
     players, alive, wins, running = newPlayers, newAlive, newWins, payload.running == true
     round, rounds = payload.round or 0, payload.rounds or 0
     zoneStart = payload.zoneElapsed and GetGameTimer() - payload.zoneElapsed or nil
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
 
     if roundStarted then
+        sounds.play('roundStart')
         hud.midsized(lib.locale('ui.round', round), lib.locale('ui.round_of', round, rounds), hud.HUD_COLOURS.freemode, SHARD_DURATION)
     elseif suddenDeathStarted then
+        sounds.play('flash')
         hud.shard(lib.locale('sumo.sudden_death_title'), lib.locale('sumo.sudden_death'), SHARD_DURATION)
     elseif justOut then
         hud.shard(lib.locale('sumo.out_title'), lib.locale('sumo.out'), SHARD_DURATION)
@@ -72,6 +85,7 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.SUMO_ROUND_ENDED, function(payload)
+    sounds.play('roundEnd')
     local winner = payload.winner
     local colours = hud.HUD_COLOURS
     if winner == nil then
@@ -124,6 +138,7 @@ local function drawHud()
         hud.timerBar(1, lib.locale('sumo.hud_sudden_death'), '', SUDDEN_DEATH_RGB)
     elseif endsAt then
         hud.timerBar(1, lib.locale('sumo.hud_time'), formatTime(endsAt - GetGameTimer()))
+        sounds.timerWarning('sumo', endsAt - GetGameTimer())
     end
 
     hud.timerBar(2, lib.locale('sumo.hud_round'), ('%d/%d'):format(round, rounds))
