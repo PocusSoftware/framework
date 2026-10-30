@@ -271,15 +271,28 @@ return {
             'prop_watercooler',
         },
         variations = 8, -- texture variations a prop can go through, models without them ignore it
-        -- Played at a prop that taunts (E), one at random. TEMP: check in game, a silent one
-        -- does not exist, the names are in DurtyFree's soundNames list.
-        taunts = {
-            { name = 'Horn', set = 'DLC_Apt_Yacht_Ambient_Soundset' },
-            { name = 'CONFIRM_BEEP', set = 'HUD_MINI_GAME_SOUNDSET' },
-            { name = 'Beep_Red', set = 'DLC_HEIST_HACKING_SNAKE_SOUNDS' },
-            { name = 'Beep_Green', set = 'DLC_HEIST_HACKING_SNAKE_SOUNDS' },
-            { name = 'TIMER_STOP', set = 'HUD_MINI_GAME_SOUNDSET' },
+        -- A taunt honks a short melody from a hidden horn vehicle at the prop, one at random.
+        -- The numbers are horn mods (slot 14): 16 Do, 17 Re, 18 Mi, 19 Fa, 20 Sol, 21 La, 22 Ti, 23 high Do.
+        horn = {
+            model = 'panto',
+            mod = 14,
+            noteLength = 250, -- ms a note sounds
+            noteGap = 320, -- ms from one note's start to the next
         },
+        taunts = {
+            { 16, 17, 18 },
+            { 18, 17, 16 },
+            { 16, 18, 20, 23 },
+            { 23, 20, 18, 16 },
+            { 16, 16, 20, 20, 21, 21, 20 },
+            { 20, 18, 18, 17, 17, 16 },
+        },
+        -- Played for everyone at a prop that got hit by a hunter.
+        hitEffects = {
+            { asset = 'scr_rcbarry2', name = 'scr_clown_appears', scale = 1.5 }, -- clown poof
+            { asset = 'scr_xs_celebration', name = 'scr_xs_confetti_burst', scale = 1.5 },
+        },
+        hitSound = { name = 'CHECKPOINT_PERFECT', set = 'HUD_MINI_GAME_SOUNDSET' }, -- the hunter hears it
         tauntRange = 60.0, -- metres the taunt carries
         teams = {
             hunters = { label = 'Hunters', hudColour = 6 },

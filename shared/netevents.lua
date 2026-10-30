@@ -147,6 +147,10 @@ return {
             name = 'pocus_framework:client:prophuntTaunted',
             payload = { player = 'integer', sound = 'integer' },
         },
+        PROPHUNT_HIT = {
+            name = 'pocus_framework:client:prophuntHit',
+            payload = { target = 'integer', hunter = 'integer' },
+        },
         XP_UPDATED = {
             name = 'pocus_framework:client:xpUpdated',
             payload = { xp = 'number', level = 'integer', levelXp = 'number', nextLevelXp = 'number' },
