@@ -57,11 +57,12 @@ local function drawRightText(text, x, y, scale, rgb)
 end
 
 ---@param index integer
+---@param frame integer `GetFrameCount()` of this frame
 ---@return number? y of that bar this frame, nil while the sprite loads
-local function timerBarY(index)
+local function timerBarY(index, frame)
     if not loadTimerBars() then return nil end
 
-    local bottom = GetFrameCount() - buttonsFrame <= 1 and TIMERBAR_BOTTOM - TIMERBAR_BUTTONS_OFFSET or TIMERBAR_BOTTOM
+    local bottom = frame - buttonsFrame <= 1 and TIMERBAR_BOTTOM - TIMERBAR_BUTTONS_OFFSET or TIMERBAR_BOTTOM
     local y = bottom - (index - 1) * TIMERBAR_GAP
     DrawSprite(TIMERBAR_DICT, TIMERBAR_SPRITE, TIMERBAR_X, y, TIMERBAR_WIDTH, TIMERBAR_HEIGHT, 0.0, 255, 255, 255, 160)
     return y
@@ -79,7 +80,7 @@ local function timerBar(index, title, value, rgb)
     end
     barsTop = math.max(barsTop, index)
 
-    local y = timerBarY(index)
+    local y = timerBarY(index, frame)
     if y == nil then return end
     drawRightText(title, TIMERBAR_X - 0.005, y - 0.011, 0.3)
     drawRightText(value, TIMERBAR_X + TIMERBAR_WIDTH / 2 - 0.005, y - 0.0175, 0.425, rgb)
@@ -91,8 +92,9 @@ end
 ---@param fraction number 0 to 1
 ---@param rgb integer[]? colour of the fill
 local function progressBar(title, fraction, rgb)
-    local top = GetFrameCount() - barsFrame <= 1 and barsTop or 0
-    local y = timerBarY(top + 1)
+    local frame = GetFrameCount()
+    local top = frame - barsFrame <= 1 and barsTop or 0
+    local y = timerBarY(top + 1, frame)
     if y == nil then return end
 
     rgb = rgb or PROGRESS_RGB
