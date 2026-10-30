@@ -87,7 +87,7 @@ lib.onCache('game', applyNoWeaponDamage)
 lib.onCache('game', function(game)
     local multiplier = game?.damageMultiplier or 1.0
     SetPlayerWeaponDamageModifier(lib.cache.playerId, multiplier)
-    SetPlayerMeleeWeaponDamageModifier(lib.cache.playerId, multiplier, false)
+    SetPlayerMeleeWeaponDamageModifier(lib.cache.playerId, multiplier)
 end)
 
 -- A mode's loadout is muted as it is given, before the first shot.
