@@ -18,20 +18,6 @@ local IDLE_WAIT <const> = 500
 local SHARD_DURATION <const> = 4000
 local CONTROL_MARGIN <const> = 3.0 -- metres closer than everyone else before taking the ball over
 local CAR_WALL_MARGIN <const> = 1.5 -- metres a car's middle stays inside the invisible walls
-local LINE_HEIGHT <const> = 0.03 -- metres above the floor the markings are painted at, over the grass
-local LINE_WIDTH <const> = 0.3 -- metres
--- Pitch markings, a real pitch's scaled up to this one, in metres.
-local CENTRE_RADIUS <const> = 11.3
-local BOX_HALF_WIDTH <const> = 25.0 -- penalty box
-local BOX_DEPTH <const> = 20.5
-local AREA_HALF_WIDTH <const> = 15.8 -- goal area
-local AREA_DEPTH <const> = 6.8
-local SPOT_DISTANCE <const> = 13.6 -- penalty spot from the goal line
-local SPOT_RADIUS <const> = 0.35
-local CORNER_RADIUS <const> = 1.25
-local ARC_SAG <const> = 0.05 -- metres a curved line's straight pieces may stray from the curve
-local SPOT_STEPS <const> = 8
-local CULL_MARGIN <const> = math.rad(10) -- radians added around the view, so edges never pop
 local CLOSEST_INTERVAL <const> = 250 -- ms between checks whether to take the ball over
 local INPUT_VEH_ATTACK <const> = 69
 local INPUT_VEH_ATTACK2 <const> = 70
@@ -65,7 +51,6 @@ local DOUBLE_JUMP_WINDOW <const> = FIELD.doubleJumpWindow * 1000
 local VEHICLES <const> = FIELD.vehicles
 local BALL_DROP_HEIGHT <const> = 2.0
 local OVERTIME_RGB <const> = { 255, 60, 60 }
-local FIELD_LINE_RGB <const> = { 255, 255, 255 }
 
 ---@type boolean whether this player is in a rocket league game
 local inGame = false
@@ -803,145 +788,6 @@ local function controlCar()
     bounceOffWalls(vehicle, CAR_WALL_MARGIN, 0.0)
 end
 
---- Plain numbers instead of vectors, so drawing them allocates nothing each frame.
----@class Marking
----@field [integer] number the three corners as x, y, z one after another
----@field x number centre
----@field y number
----@field z number
----@field radius number metres from the centre to its farthest point
-
---- Triangles of the painted pitch markings in world space, built once.
----@type Marking[]
-local markings = {}
-
----@param a vector3
----@param b vector3
----@param c vector3
-local function addTriangle(a, b, c)
-    local centre = (a + b + c) / 3
-    local radius = math.max(#(a - centre), #(b - centre), #(c - centre))
-    markings[#markings + 1] = {
-        a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z,
-        x = centre.x, y = centre.y, z = centre.z, radius = radius,
-    }
-end
-
---- A painted straight line between two field points (along, side), stretched by half its width
---- at both ends so corners close. DRAW_POLY only shows one side, along and side make a left-handed
---- pair on the ground, so the points go clockwise in field terms to face up in the world.
----@param from vector2
----@param to vector2
-local function paintLine(from, to)
-    local direction = (to - from) / #(to - from)
-    from, to = from - direction * (LINE_WIDTH / 2), to + direction * (LINE_WIDTH / 2)
-    local left = vec2(-direction.y, direction.x) * (LINE_WIDTH / 2)
-    local toWorld = field.toWorld
-    local a, b = toWorld(from.x - left.x, from.y - left.y, LINE_HEIGHT), toWorld(to.x - left.x, to.y - left.y, LINE_HEIGHT)
-    local c, d = toWorld(to.x + left.x, to.y + left.y, LINE_HEIGHT), toWorld(from.x + left.x, from.y + left.y, LINE_HEIGHT)
-    addTriangle(a, c, b)
-    addTriangle(a, d, c)
-end
-
---- A painted arc around a field point, angles in radians from the field's length. Small arcs
---- get fewer pieces, each piece strays at most `ARC_SAG` from the true curve.
----@param centre vector2
----@param radius number
----@param from number
----@param to number
-local function paintArc(centre, radius, from, to)
-    local step = 2 * math.acos(math.max(1 - ARC_SAG / radius, -1))
-    local steps = math.max(math.ceil(math.abs(to - from) / step), 1)
-    local last = centre + vec2(math.cos(from), math.sin(from)) * radius
-    for i = 1, steps do
-        local angle = from + (to - from) * i / steps
-        local point = centre + vec2(math.cos(angle), math.sin(angle)) * radius
-        paintLine(last, point)
-        last = point
-    end
-end
-
----@param centre vector2
-local function paintSpot(centre)
-    local toWorld = field.toWorld
-    local middle = toWorld(centre.x, centre.y, LINE_HEIGHT)
-    for i = 1, SPOT_STEPS do
-        local a, b = math.pi * 2 * (i - 1) / SPOT_STEPS, math.pi * 2 * i / SPOT_STEPS
-        local p = centre + vec2(math.cos(a), math.sin(a)) * SPOT_RADIUS
-        local q = centre + vec2(math.cos(b), math.sin(b)) * SPOT_RADIUS
-        addTriangle(middle, toWorld(q.x, q.y, LINE_HEIGHT), toWorld(p.x, p.y, LINE_HEIGHT))
-    end
-end
-
---- Touch and goal lines, halfway line, centre circle and spot, both boxes, penalty spots and
---- arcs, and the corner arcs. The lines sit on the field's edge, inside the walls.
-local function buildMarkings()
-    local length, width = HALF_LENGTH - LINE_WIDTH / 2, HALF_WIDTH - LINE_WIDTH / 2
-    local corners = { vec2(-length, -width), vec2(length, -width), vec2(length, width), vec2(-length, width) }
-    for i = 1, #corners do
-        paintLine(corners[i], corners[i % #corners + 1])
-    end
-    paintLine(vec2(0.0, -width), vec2(0.0, width))
-    paintArc(vec2(0.0, 0.0), CENTRE_RADIUS, 0.0, math.pi * 2)
-    paintSpot(vec2(0.0, 0.0))
-
-    for _, sign in ipairs({ -1, 1 }) do
-        local goalLine = sign * length
-        for _, size in ipairs({ { BOX_HALF_WIDTH, BOX_DEPTH }, { AREA_HALF_WIDTH, AREA_DEPTH } }) do
-            local front = goalLine - sign * size[2]
-            paintLine(vec2(goalLine, -size[1]), vec2(front, -size[1]))
-            paintLine(vec2(front, -size[1]), vec2(front, size[1]))
-            paintLine(vec2(front, size[1]), vec2(goalLine, size[1]))
-        end
-
-        local spot = vec2(goalLine - sign * SPOT_DISTANCE, 0.0)
-        paintSpot(spot)
-        -- The part of the penalty arc outside the box, facing the centre.
-        local reach = math.acos((BOX_DEPTH - SPOT_DISTANCE) / CENTRE_RADIUS)
-        local facing = sign > 0 and math.pi or 0.0
-        paintArc(spot, CENTRE_RADIUS, facing - reach, facing + reach)
-
-        for _, side in ipairs({ -1, 1 }) do
-            local start = sign > 0 and math.pi or 0.0
-            local turn = sign * side > 0 and math.pi / 2 or -math.pi / 2
-            paintArc(vec2(goalLine, side * width), CORNER_RADIUS, start, start + turn)
-        end
-    end
-end
-
-buildMarkings()
-
-local DrawPoly = DrawPoly
-
---- The painted pitch markings on the turf. Only the triangles inside the camera's view cone are
---- drawn, every DrawPoly is a native call each frame.
-local function drawField()
-    local camera = GetFinalRenderedCamCoord()
-    local rotation = GetFinalRenderedCamRot(2)
-    local pitch, yaw = math.rad(rotation.x), math.rad(rotation.z)
-    local fx, fy, fz = -math.sin(yaw) * math.cos(pitch), math.cos(yaw) * math.cos(pitch), math.sin(pitch)
-    -- The cone around the view reaches the screen's corners.
-    local halfHeight = math.tan(math.rad(GetFinalRenderedCamFov()) / 2)
-    local width, height = GetActualScreenResolution()
-    local halfDiagonal = halfHeight * math.sqrt(1 + (width / height) ^ 2)
-    local cone = math.min(math.atan(halfDiagonal) + CULL_MARGIN, math.pi / 2)
-    local coneSin, coneCos = math.sin(cone), math.cos(cone)
-
-    local r, g, b = FIELD_LINE_RGB[1], FIELD_LINE_RGB[2], FIELD_LINE_RGB[3]
-    local camX, camY, camZ = camera.x, camera.y, camera.z
-    local sqrt, max = math.sqrt, math.max
-    for i = 1, #markings do
-        local tri = markings[i]
-        local ox, oy, oz = tri.x - camX, tri.y - camY, tri.z - camZ
-        local along = ox * fx + oy * fy + oz * fz
-        local across = sqrt(max(ox * ox + oy * oy + oz * oz - along * along, 0.0))
-        -- Distance outside the cone's surface, the triangle shows unless it is all past it.
-        if across * coneCos - along * coneSin <= tri.radius then
-            DrawPoly(tri[1], tri[2], tri[3], tri[4], tri[5], tri[6], tri[7], tri[8], tri[9], r, g, b, 255)
-        end
-    end
-end
-
 ---@type InstructionalButton[]?
 local driveButtons
 ---@type InstructionalButton[]?
@@ -1026,13 +872,12 @@ AddEventHandler('onResourceStop', function(resource)
     RemoveIpl(FIELD.ipl)
 end)
 
--- Draws the field, runs the ball for the closest player and the car controls.
+-- Draws the HUD, runs the ball for the closest player and the car controls.
 CreateThread(function()
     while true do
         if not inGame then
             Wait(IDLE_WAIT)
         else
-            drawField()
             if running then
                 drawHud()
                 controlBall()
