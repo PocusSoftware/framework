@@ -183,6 +183,9 @@ return {
                 label = 'Raiden',
                 -- Steam jets out of the four wheels for `beamTime` seconds after every jump.
                 jumpBeams = true,
+                -- Boosting blows a steam burst out under the rear bumper, pointing backwards,
+                -- instead of nitrous flames.
+                boostSteam = { offset = vec3(0.0, -2.4, -0.35), rotation = vec3(90.0, 0.0, 0.0) },
                 -- TEMP: guessed to make it drive like the Sultan, tune after testing.
                 handling = {
                     fInitialDriveForce = 0.36,
