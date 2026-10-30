@@ -29,7 +29,10 @@ local AREA_DEPTH <const> = 6.8
 local SPOT_DISTANCE <const> = 13.6 -- penalty spot from the goal line
 local SPOT_RADIUS <const> = 0.35
 local CORNER_RADIUS <const> = 1.25
-local ARC_STEP <const> = math.rad(7.5) -- radians a curved line turns per painted piece
+local ARC_SAG <const> = 0.05 -- metres a curved line's straight pieces may stray from the curve
+local SPOT_STEPS <const> = 8
+local CULL_MARGIN <const> = math.rad(10) -- radians added around the view, so edges never pop
+local CLOSEST_INTERVAL <const> = 250 -- ms between checks whether to take the ball over
 local INPUT_VEH_ATTACK <const> = 69
 local INPUT_VEH_ATTACK2 <const> = 70
 local INPUT_VEH_EXIT <const> = 75
@@ -238,6 +241,9 @@ local function bounceOffWalls(entity, margin, bounce)
     end
 end
 
+---@type number game timer of the next `isClosest` check, it walks every player
+local nextClosestCheck = 0
+
 --- The closest player simulates the ball, so their hits feel right. Taking it over also wakes
 --- up its physics, a ball the server created starts without.
 local function controlBall()
@@ -249,6 +255,9 @@ local function controlBall()
 
     if not NetworkHasControlOfEntity(ball) then
         controlledBall = nil
+        local now = GetGameTimer()
+        if now < nextClosestCheck then return end
+        nextClosestCheck = now + CLOSEST_INTERVAL
         if isClosest(ball) then
             NetworkRequestControlOfEntity(ball)
         end
@@ -728,9 +737,25 @@ local function controlCar()
     bounceOffWalls(vehicle, CAR_WALL_MARGIN, 0.0)
 end
 
---- Triangles of the painted pitch markings in world space, three points each, built once.
----@type vector3[][]
+---@class Marking
+---@field [1] vector3
+---@field [2] vector3
+---@field [3] vector3
+---@field centre vector3
+---@field radius number metres from `centre` to its farthest point
+
+--- Triangles of the painted pitch markings in world space, built once.
+---@type Marking[]
 local markings = {}
+
+---@param a vector3
+---@param b vector3
+---@param c vector3
+local function addTriangle(a, b, c)
+    local centre = (a + b + c) / 3
+    local radius = math.max(#(a - centre), #(b - centre), #(c - centre))
+    markings[#markings + 1] = { a, b, c, centre = centre, radius = radius }
+end
 
 --- A painted straight line between two field points (along, side), stretched by half its width
 --- at both ends so corners close. DRAW_POLY only shows one side, along and side make a left-handed
@@ -744,17 +769,19 @@ local function paintLine(from, to)
     local toWorld = field.toWorld
     local a, b = toWorld(from.x - left.x, from.y - left.y, LINE_HEIGHT), toWorld(to.x - left.x, to.y - left.y, LINE_HEIGHT)
     local c, d = toWorld(to.x + left.x, to.y + left.y, LINE_HEIGHT), toWorld(from.x + left.x, from.y + left.y, LINE_HEIGHT)
-    markings[#markings + 1] = { a, c, b }
-    markings[#markings + 1] = { a, d, c }
+    addTriangle(a, c, b)
+    addTriangle(a, d, c)
 end
 
---- A painted arc around a field point, angles in radians from the field's length.
+--- A painted arc around a field point, angles in radians from the field's length. Small arcs
+--- get fewer pieces, each piece strays at most `ARC_SAG` from the true curve.
 ---@param centre vector2
 ---@param radius number
 ---@param from number
 ---@param to number
 local function paintArc(centre, radius, from, to)
-    local steps = math.max(math.ceil(math.abs(to - from) / ARC_STEP), 1)
+    local step = 2 * math.acos(math.max(1 - ARC_SAG / radius, -1))
+    local steps = math.max(math.ceil(math.abs(to - from) / step), 1)
     local last = centre + vec2(math.cos(from), math.sin(from)) * radius
     for i = 1, steps do
         local angle = from + (to - from) * i / steps
@@ -768,12 +795,11 @@ end
 local function paintSpot(centre)
     local toWorld = field.toWorld
     local middle = toWorld(centre.x, centre.y, LINE_HEIGHT)
-    local steps = 12
-    for i = 1, steps do
-        local a, b = math.pi * 2 * (i - 1) / steps, math.pi * 2 * i / steps
+    for i = 1, SPOT_STEPS do
+        local a, b = math.pi * 2 * (i - 1) / SPOT_STEPS, math.pi * 2 * i / SPOT_STEPS
         local p = centre + vec2(math.cos(a), math.sin(a)) * SPOT_RADIUS
         local q = centre + vec2(math.cos(b), math.sin(b)) * SPOT_RADIUS
-        markings[#markings + 1] = { middle, toWorld(q.x, q.y, LINE_HEIGHT), toWorld(p.x, p.y, LINE_HEIGHT) }
+        addTriangle(middle, toWorld(q.x, q.y, LINE_HEIGHT), toWorld(p.x, p.y, LINE_HEIGHT))
     end
 end
 
@@ -815,13 +841,30 @@ end
 
 buildMarkings()
 
---- The painted pitch markings on the turf.
+--- The painted pitch markings on the turf. Only the triangles inside the camera's view cone are
+--- drawn, every DrawPoly is a native call each frame.
 local function drawField()
+    local camera = GetFinalRenderedCamCoord()
+    local rotation = GetFinalRenderedCamRot(2)
+    local pitch, yaw = math.rad(rotation.x), math.rad(rotation.z)
+    local fx, fy, fz = -math.sin(yaw) * math.cos(pitch), math.cos(yaw) * math.cos(pitch), math.sin(pitch)
+    -- The cone around the view reaches the screen's corners.
+    local halfHeight = math.tan(math.rad(GetFinalRenderedCamFov()) / 2)
+    local halfDiagonal = halfHeight * math.sqrt(1 + GetAspectRatio(false) ^ 2)
+    local cone = math.min(math.atan(halfDiagonal) + CULL_MARGIN, math.pi / 2)
+    local coneSin, coneCos = math.sin(cone), math.cos(cone)
+
     local r, g, b = FIELD_LINE_RGB[1], FIELD_LINE_RGB[2], FIELD_LINE_RGB[3]
     for i = 1, #markings do
         local tri = markings[i]
-        local p, q, s = tri[1], tri[2], tri[3]
-        DrawPoly(p.x, p.y, p.z, q.x, q.y, q.z, s.x, s.y, s.z, r, g, b, 255)
+        local offset = tri.centre - camera
+        local along = offset.x * fx + offset.y * fy + offset.z * fz
+        local across = math.sqrt(math.max(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z - along * along, 0.0))
+        -- Distance outside the cone's surface, the triangle shows unless it is all past it.
+        if across * coneCos - along * coneSin <= tri.radius then
+            local p, q, s = tri[1], tri[2], tri[3]
+            DrawPoly(p.x, p.y, p.z, q.x, q.y, q.z, s.x, s.y, s.z, r, g, b, 255)
+        end
     end
 end
 
