@@ -317,7 +317,11 @@ function setFlames(vehicle, on)
         -- Attached to the car at each exhaust's spot, the effect does not show attached to the
         -- exhaust bones themselves.
         local started = {}
-        for i = 1, MAX_EXHAUSTS do
+        local burst = VEHICLES[vehicleIndex].boostSteam
+        if burst then
+            started[1] = ui.attachEffect('steam', vehicle, burst.offset, burst.rotation)
+        end
+        for i = 1, burst and 0 or MAX_EXHAUSTS do
             local bone = GetEntityBoneIndexByName(vehicle, i == 1 and 'exhaust' or ('exhaust_%d'):format(i))
             if bone ~= -1 then
                 local position = GetWorldPositionOfEntityBone(vehicle, bone)
