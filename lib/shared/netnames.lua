@@ -46,6 +46,7 @@ lib.SERVER_EVENT = {
 ---@field MONEY_UPDATED 'pocus_framework:client:moneyUpdated'
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
+---@field PROPHUNT_HIT 'pocus_framework:client:prophuntHit'
 ---@field PROPHUNT_STATE 'pocus_framework:client:prophuntState'
 ---@field PROPHUNT_TAUNTED 'pocus_framework:client:prophuntTaunted'
 ---@field ROCKET_GOAL 'pocus_framework:client:rocketGoal'
@@ -83,6 +84,7 @@ lib.CLIENT_EVENT = {
     MONEY_UPDATED = 'pocus_framework:client:moneyUpdated',
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
+    PROPHUNT_HIT = 'pocus_framework:client:prophuntHit',
     PROPHUNT_STATE = 'pocus_framework:client:prophuntState',
     PROPHUNT_TAUNTED = 'pocus_framework:client:prophuntTaunted',
     ROCKET_GOAL = 'pocus_framework:client:rocketGoal',

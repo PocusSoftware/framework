@@ -111,6 +111,10 @@
 ---@class ClientPayload.PlayerRemoved
 ---@field serverId number
 
+---@class ClientPayload.ProphuntHit
+---@field hunter integer
+---@field target integer
+
 ---@class ClientPayload.ProphuntState
 ---@field found? table
 ---@field hideLeft? number
@@ -122,10 +126,6 @@
 ---@field sides? table
 ---@field timeLeft? number
 ---@field wins? table
-
----@class ClientPayload.ProphuntHit
----@field hunter integer
----@field target integer
 
 ---@class ClientPayload.ProphuntTaunted
 ---@field player integer
