@@ -305,7 +305,7 @@ end)
 modes.register({
     id = 'rocketleague',
     label = 'Car Football',
-    requiredPlayers = TEAM_SIZE * 2,
+    requiredPlayers = SETTINGS.soloTest and 1 or TEAM_SIZE * 2,
     maxPlayers = MAX_TEAM_SIZE * 2,
     joinPolicy = 'lobby',
     lobby = true,
