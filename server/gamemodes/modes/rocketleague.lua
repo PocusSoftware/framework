@@ -12,7 +12,9 @@ local MATCH_DURATION <const> = SETTINGS.matchDuration * 1000
 local GOAL_DELAY <const> = SETTINGS.goalDelay * 1000
 local KICKOFF_DELAY <const> = SETTINGS.kickoffDelay * 1000
 local RESPAWN_DELAY <const> = SETTINGS.respawnDelay * 1000
+local PICK_COOLDOWN <const> = 1000 -- ms between lobby car picks
 local BALL_CREATE_TIMEOUT <const> = SETTINGS.ballCreateTimeout * 1000
+local LATE_BALL_GRACE <const> = 15000 -- ms a ball that never showed up is still watched for
 local TICK_INTERVAL <const> = SETTINGS.tickInterval
 local BALL_HASH <const> = joaat(FIELD.ball) & 0xFFFFFFFF
 local BALL_DROP_HEIGHT <const> = 2.0
@@ -42,6 +44,7 @@ end
 ---@field ready table<integer, boolean> players whose car is on the field
 ---@field started boolean the lobby is over
 ---@field vehicle integer index into `RocketLeague.vehicles`, picked in the lobby
+---@field pickedAt integer? game timer of the last lobby pick
 
 ---@type table<integer, RocketGame>
 local rocketGames = {}
@@ -83,6 +86,27 @@ local function deleteBall(rocket)
     end
 end
 
+--- Deletes a ball that was dropped for nothing. One that was slow to exist is deleted the moment
+--- it does, or it would stay behind as a second ball.
+---@param ball integer
+local function discardBall(ball)
+    if DoesEntityExist(ball) then
+        DeleteEntity(ball)
+        return
+    end
+
+    CreateThread(function()
+        local timeout = GetGameTimer() + LATE_BALL_GRACE
+        while GetGameTimer() < timeout do
+            Wait(250)
+            if DoesEntityExist(ball) then
+                DeleteEntity(ball)
+                return
+            end
+        end
+    end)
+end
+
 --- Stops the clock, it runs again once the ball drops.
 ---@param rocket RocketGame
 local function stopClock(rocket)
@@ -107,13 +131,15 @@ local function dropBall(gameId, token)
     end
 
     if rocketGames[gameId] ~= rocket or rocket.kickoffToken ~= token or not DoesEntityExist(ball) then
-        if DoesEntityExist(ball) then
-            DeleteEntity(ball)
-        else
+        if not DoesEntityExist(ball) and rocketGames[gameId] == rocket and rocket.kickoffToken == token then
             print(('rocketleague: failed to create ball %s for game %s'):format(FIELD.ball, gameId))
         end
+        discardBall(ball)
         return
     end
+
+    -- Never two at once, whatever the old one still is.
+    deleteBall(rocket)
 
     SetEntityOrphanMode(ball, ORPHAN_KEEP_ENTITY)
     SetEntityRoutingBucket(ball, games.getBucket(gameId) --[[@as integer]])
@@ -289,8 +315,20 @@ lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
         return
     end
 
-    rocket.vehicle = index
+    -- A respawn deletes and spawns every car, so quick presses wait for the last one to settle.
+    local now = GetGameTimer()
+    if index == rocket.vehicle or rocket.pickedAt and now - rocket.pickedAt < PICK_COOLDOWN then
+        return
+    end
+
+    rocket.vehicle, rocket.pickedAt = index, now
     broadcastState(gameId --[[@as integer]])
+
+    -- The lobby cars were spawned with the old pick, swap them for the new one.
+    for _, player in ipairs(games.getPlayers(gameId) or {}) do
+        rocket.ready[player] = false
+        games.respawn(gameId, player)
+    end
 end)
 
 --- A player's spawn finished: their car is on the field, falling off counts from now.
