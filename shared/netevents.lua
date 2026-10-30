@@ -55,6 +55,10 @@ return {
             name = 'pocus_framework:client:spawn',
             payload = { coords = 'vector3|vector4', loadout = 'table?', showCountdown = 'boolean?', noCrits = 'boolean?', vehicle = 'integer?', model = 'string?', health = 'integer?', armour = 'integer?', invincible = 'boolean?', frozen = 'boolean?' },
         },
+        VEHICLE_REPLACED = {
+            name = 'pocus_framework:client:vehicleReplaced',
+            payload = { vehicle = 'integer' },
+        },
         DAMAGE_TAKEN = {
             name = 'pocus_framework:client:damageTaken',
             payload = { damage = 'integer' },

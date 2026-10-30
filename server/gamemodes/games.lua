@@ -264,6 +264,29 @@ local function respawn(id, player)
     spawnPlayer(game, toPlayer(player))
 end
 
+--- Swaps a player's car for the mode's current `playerVehicle` where the old one stands and
+--- seats them in it, without a respawn.
+---@param id integer
+---@param player unknown
+local function replaceVehicle(id, player)
+    local game = games[id]
+    if game == nil then
+        return
+    end
+
+    player = toPlayer(player)
+    local old = vehicles.getOwned(id, player)
+    if old == nil then
+        return
+    end
+
+    local coords = GetEntityCoords(old)
+    local vehicle = spawnPlayerVehicle(game, player, vec4(coords.x, coords.y, coords.z, GetEntityHeading(old)))
+    if vehicle then
+        lib.emitClient(player, lib.CLIENT_EVENT.VEHICLE_REPLACED, { vehicle = vehicle })
+    end
+end
+
 --- Replaces a player's weapons right away, e.g. a gun game upgrade.
 ---@param player unknown
 ---@param loadout string[]
@@ -1190,6 +1213,7 @@ return {
     join = join,
     leave = leave,
     respawn = respawn,
+    replaceVehicle = replaceVehicle,
     endRound = endRound,
     endGame = endGame,
     reportDeath = reportDeath,

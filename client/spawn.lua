@@ -316,6 +316,10 @@ end)
 
 lib.onClient(lib.CLIENT_EVENT.SPAWN, spawn)
 
+lib.onClient(lib.CLIENT_EVENT.VEHICLE_REPLACED, function(payload)
+    awaitSeat(lib.cache.ped, payload.vehicle)
+end)
+
 lib.onClient(lib.CLIENT_EVENT.LOADOUT_SET, function(payload)
     giveLoadout(lib.cache.ped, payload.loadout)
     ui.sound('upgrade')
