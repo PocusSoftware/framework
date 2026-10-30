@@ -25,6 +25,8 @@ shared_scripts {
 
 files { 'client/**/*', 'ui/**/*', 'locales/*.json' }
 data_file 'WEAPONINFO_FILE_PATCH' 'client/weapons.meta'
+-- Archetypes of the rocket league arena's own models (grass, sponsor screens).
+data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/pocus_rocketleague.ytyp'
 
 server_scripts { 'lib/server/**/*.lua', 'server/**/*.lua' }
 client_scripts { 'lib/client/**/*.lua', 'client/**/*.lua' }
