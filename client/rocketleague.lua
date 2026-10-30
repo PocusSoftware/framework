@@ -794,14 +794,41 @@ local driveButtons
 local pickButtons
 ---@type table<integer, string> boost percent -> its timer bar text
 local boostTexts = {}
+---@type table<string, string> locale key -> its text, looked up once instead of every frame
+local hudTitles = {}
+---@type table<integer, string> score -> its timer bar text
+local scoreTexts = {}
+
+---@param key string
+---@return string
+local function hudTitle(key)
+    local title = hudTitles[key]
+    if title == nil then
+        title = lib.locale(key)
+        hudTitles[key] = title
+    end
+    return title
+end
+
+---@param score integer?
+---@return string
+local function scoreText(score)
+    score = score or 0
+    local text = scoreTexts[score]
+    if text == nil then
+        text = tostring(score)
+        scoreTexts[score] = text
+    end
+    return text
+end
 
 --- GTA Online style timer bars: time or overtime at the bottom, boost, then both scores.
 local function drawHud()
     if overtime then
-        ui.timerBar(1, lib.locale('rocketleague.hud_overtime'), '', OVERTIME_RGB)
+        ui.timerBar(1, hudTitle('rocketleague.hud_overtime'), '', OVERTIME_RGB)
     else
         local left = endsAt and endsAt - GetGameTimer() or stoppedTime
-        ui.timerBar(1, lib.locale('rocketleague.hud_time'), left and hud.formatTime(left) or '--:--')
+        ui.timerBar(1, hudTitle('rocketleague.hud_time'), left and hud.formatTime(left) or '--:--')
         if endsAt then
             ui.timerWarning('rocketleague', endsAt - GetGameTimer())
         end
@@ -809,7 +836,7 @@ local function drawHud()
 
     local cooldownLeft = boostCooldownUntil - GetGameTimer()
     if cooldownLeft > 0 then
-        ui.timerBar(2, lib.locale('rocketleague.hud_boost_cooldown'), hud.formatTime(cooldownLeft), COOLDOWN_RGB)
+        ui.timerBar(2, hudTitle('rocketleague.hud_boost_cooldown'), hud.formatTime(cooldownLeft), COOLDOWN_RGB)
     else
         local percent = math.floor(boost / BOOST.max * 100)
         local boostText = boostTexts[percent]
@@ -817,10 +844,10 @@ local function drawHud()
             boostText = ('%d%%'):format(percent)
             boostTexts[percent] = boostText
         end
-        ui.timerBar(2, lib.locale('rocketleague.hud_boost'), boostText)
+        ui.timerBar(2, hudTitle('rocketleague.hud_boost'), boostText)
     end
-    ui.timerBar(3, TEAM_TITLES.b, tostring(scores.b or 0), TEAMS.b.rgb)
-    ui.timerBar(4, TEAM_TITLES.a, tostring(scores.a or 0), TEAMS.a.rgb)
+    ui.timerBar(3, TEAM_TITLES.b, scoreText(scores.b), TEAMS.b.rgb)
+    ui.timerBar(4, TEAM_TITLES.a, scoreText(scores.a), TEAMS.a.rgb)
 
     driveButtons = driveButtons or {
         { control = INPUT_VEH_ATTACK, label = lib.locale('rocketleague.button_boost') },
