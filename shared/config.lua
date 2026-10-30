@@ -180,7 +180,7 @@ return {
         -- Check in game, `IsModelInCdimage` tells in F8 when the model does not exist.
         ball = 'stt_prop_stunt_soccer_ball',
         ballMass = nil, -- kg, nil keeps the model's own physics
-        jumpVelocity = 7.0, -- m/s upwards
+        jumpVelocity = 5.0, -- m/s upwards
         doubleJumpWindow = 1.5, -- seconds after a jump the second one can follow
         dodgeVelocity = 9.0, -- m/s a second jump with a direction held pushes the car that way
         flipSpeed = 7.0, -- radians per second the car spins at the start of a dodge
