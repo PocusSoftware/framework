@@ -144,14 +144,18 @@ return {
     },
 
     RocketLeague = {
-        -- TEMP: the map is not done, the field is laid out on the usual platform. Its length runs
-        -- along the heading, team a defends the goal behind the centre.
-        center = vec4(942.6111, -3075.3169, 341.2969, 308.1449),
-        fieldLength = 50.0, -- metres, goal line to goal line
-        fieldWidth = 30.0, -- metres, the ball bounces off invisible side and end walls
-        goalWidth = 10.0, -- metres
-        goalDepth = 4.0, -- metres behind the goal line
-        goalHeight = 6.0, -- metres
+        -- The arena over the sea west of the airport, streamed from `stream_enhanced/<ipl>.ymap`
+        -- and built in Blender by `tools/rocketleague_arena`. The field below matches its walls
+        -- and goals, move both together. Its length runs along the heading, team a defends the
+        -- goal behind the centre.
+        ipl = 'pocus_rocketleague',
+        center = vec4(-3000.0, -3000.0, 300.0, 0.0),
+        fieldLength = 84.0, -- metres, goal line to goal line
+        fieldWidth = 64.0, -- metres, the ball also bounces off invisible side and end walls
+        -- The goal posts stand 18 m apart and 9 m high, a ball counts a little inside them.
+        goalWidth = 17.0, -- metres
+        goalDepth = 5.5, -- metres behind the goal line
+        goalHeight = 8.5, -- metres
         fallDepth = 4.0, -- metres below the field a car or the ball counts as fallen off
         kickoffDistance = 15.0, -- metres from the centre to a team's kickoff row
         spacing = 5.0, -- metres between cars of a team at kickoff
@@ -182,22 +186,32 @@ return {
         ballMass = nil, -- kg, nil keeps the model's own physics
         jumpVelocity = 7.0, -- m/s upwards
         doubleJumpWindow = 1.5, -- seconds after a jump the second one can follow
+        jumpGrace = 0.2, -- seconds after a jump the still compressed wheels do not count as on the ground
         dodgeVelocity = 9.0, -- m/s a second jump with a direction held pushes the car that way
         flipSpeed = 7.0, -- radians per second the car spins at the start of a dodge
         flipDamping = 3.0, -- per second, how fast the flip's spin slows down in the air
+        flipCancel = 3.0, -- per second at a full stick against the flip, added to `flipDamping`
         grip = 8.0, -- how fast sideways sliding dies off on the ground, higher grips harder
-        -- W, S, A and D spin the car in the air, a dodge's spin can be steered too.
+        -- W, S, A and D spin the car in the air, a dodge's spin can be steered across its
+        -- direction. A tilted car on some of its wheels rolls with A and D too, weaker.
         airRoll = {
             acceleration = 6.0, -- radians per second, per second
             maxSpeed = 3.5, -- radians per second, the roll never adds speed beyond this
             damping = 2.0, -- per second, how fast a spin dies down once no direction is held
+            groundTilt = 0.95, -- the car's up vector pointing less up than this counts as tilted
+            groundFactor = 0.4, -- share of `acceleration` and `maxSpeed` a roll on some wheels gets
         },
-        -- A jump while on the roof or side flips the car back onto its wheels.
+        -- A jump while on the roof or side flips the car back onto its wheels. One on only some
+        -- wheels is a smaller hop that turns the car level, no double jump follows it.
         upright = {
             threshold = 0.3, -- the car's up vector pointing less up than this counts as capsized
             groundHeight = 1.5, -- metres, only counts as capsized this close to the ground
             lift = 4.0, -- m/s upwards
             spin = 5.0, -- radians per second the car rolls back over
+            correctLift = 3.0, -- m/s upwards of the hop on some wheels
+            correctSpin = 6.0, -- radians per second the hop turns the car at a 90 degree tilt
+            correctTime = 0.8, -- seconds at most the hop keeps turning the car
+            level = 0.98, -- the car's up vector pointing more up than this counts as level
         },
         -- Drift while shift is held, turning in harder with the steering.
         superslide = {
