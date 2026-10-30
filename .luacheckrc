@@ -335,6 +335,8 @@ stds.pocus = {
         lib = { other_fields = true },
         -- shared/clothing.lua
         Clothing = { other_fields = true },
+        -- server/functions.lua, server/identifier.lua
+        "GetLicense", "ClearLicenseCache", "GetPlayerByIdentifier",
     },
     read_globals = {
         "ClearTimeout",

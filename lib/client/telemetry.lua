@@ -59,7 +59,7 @@ end
 _G.CreateThread = function(fn)
     return rawCreateThread(wrap(fn))
 end
-Citizen.CreateThread = _G.CreateThread
+Citizen.CreateThread = _G.CreateThread -- luacheck: ignore 122
 
 ---@diagnostic disable-next-line: duplicate-set-field
 _G.SetTimeout = function(ms, fn)
