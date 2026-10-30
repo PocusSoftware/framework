@@ -217,6 +217,8 @@
         "cooldown": "%s is on cooldown. Try again in %s seconds.",
         "in_progress_title": "Action in Progress",
         "in_progress": "You are already performing an action.",
+        "ffa_only_title": "Not Available",
+        "ffa_only": "Medkits and armour can only be used in FFA games.",
         "completed_title": "Action Completed",
         "completed": "%s action has been completed successfully.",
         "using_medkit": "Using Medkit",

@@ -33,9 +33,20 @@ local function removeHeldProp(prop)
     end
 end
 
+--- Medkits and armour belong to FFA games only.
+---@return boolean
+local function inFFA()
+    return lib.cache.game?.group == 'ffa'
+end
+
 ---@param opts { key: 'health'|'armour', progress: table, prop: { model: number, pos: vector3, rot: vector3 }?, onComplete: fun() }
 local function performAction(opts)
     local key = opts.key
+
+    if not inFFA() then
+        lib.notify({ title = lib.locale('quickactions.ffa_only_title'), description = lib.locale('quickactions.ffa_only'), type = 'error' })
+        return
+    end
 
     if actionInProgress[key] then
         lib.notify({ title = lib.locale('quickactions.in_progress_title'), description = lib.locale('quickactions.in_progress'), type = 'error' })
