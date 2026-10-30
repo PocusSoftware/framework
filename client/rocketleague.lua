@@ -17,7 +17,19 @@ local GOAL_BACK <const> = HALF_LENGTH + FIELD.goalDepth
 local IDLE_WAIT <const> = 500
 local SHARD_DURATION <const> = 4000
 local CONTROL_MARGIN <const> = 3.0 -- metres closer than everyone else before taking the ball over
-local LINE_HEIGHT <const> = 0.1
+local CAR_WALL_MARGIN <const> = 1.5 -- metres a car's middle stays inside the invisible walls
+local LINE_HEIGHT <const> = 0.02 -- metres above the turf the markings are painted at
+local LINE_WIDTH <const> = 0.3 -- metres
+-- Pitch markings, a real pitch's scaled up to this one, in metres.
+local CENTRE_RADIUS <const> = 11.3
+local BOX_HALF_WIDTH <const> = 25.0 -- penalty box
+local BOX_DEPTH <const> = 20.5
+local AREA_HALF_WIDTH <const> = 15.8 -- goal area
+local AREA_DEPTH <const> = 6.8
+local SPOT_DISTANCE <const> = 13.6 -- penalty spot from the goal line
+local SPOT_RADIUS <const> = 0.35
+local CORNER_RADIUS <const> = 1.25
+local ARC_STEP <const> = math.rad(7.5) -- radians a curved line turns per painted piece
 local INPUT_VEH_ATTACK <const> = 69
 local INPUT_VEH_ATTACK2 <const> = 70
 local INPUT_VEH_EXIT <const> = 75
@@ -209,29 +221,32 @@ local function isClosest(ball)
     return true
 end
 
---- Bounces the ball off the invisible side and end walls, the goal mouths stay open.
----@param ball integer
-local function bounceOffWalls(ball)
-    local along, side, height = field.toField(GetEntityCoords(ball))
-    local velocity = GetEntityVelocity(ball)
+--- Keeps an entity inside the invisible side and end walls, which go on above the arena's
+--- walls up to any height. The goal mouths stay open.
+---@param entity integer
+---@param margin number metres the entity's middle stays inside the walls
+---@param bounce number share of the speed into a wall it bounces back with, 0 just stops
+local function bounceOffWalls(entity, margin, bounce)
+    local along, side, height = field.toField(GetEntityCoords(entity))
+    local velocity = GetEntityVelocity(entity)
     local forward, right = field.FORWARD, field.RIGHT
     local va = velocity.x * forward.x + velocity.y * forward.y
     local vs = velocity.x * right.x + velocity.y * right.y
     local bounced = false
 
-    if math.abs(side) > HALF_WIDTH and vs * side > 0 then
-        vs, bounced = -vs, true
+    if math.abs(side) > HALF_WIDTH - margin and vs * side > 0 then
+        vs, bounced = -vs * bounce, true
     end
 
     local inGoalMouth = math.abs(side) < HALF_GOAL and height < FIELD.goalHeight
-    local pastLine = math.abs(along) > (inGoalMouth and GOAL_BACK or HALF_LENGTH)
+    local pastLine = math.abs(along) > (inGoalMouth and GOAL_BACK or HALF_LENGTH) - margin
     if pastLine and va * along > 0 then
-        va, bounced = -va, true
+        va, bounced = -va * bounce, true
     end
 
     if bounced then
         local flat = forward * va + right * vs
-        SetEntityVelocity(ball, flat.x, flat.y, velocity.z)
+        SetEntityVelocity(entity, flat.x, flat.y, velocity.z)
     end
 end
 
@@ -262,7 +277,7 @@ local function controlBall()
         ActivatePhysics(ball)
     end
 
-    bounceOffWalls(ball)
+    bounceOffWalls(ball, 0.0, 1.0)
 end
 
 ---@type integer[] looped flames out of every exhaust while boosting
@@ -695,40 +710,106 @@ local function controlCar()
     elseif not cooling then
         boost = math.min(boost + BOOST.regen * frameTime, BOOST.max)
     end
+
+    -- A car jumping or boosting over the arena's walls stops at the invisible ones.
+    bounceOffWalls(vehicle, CAR_WALL_MARGIN, 0.0)
 end
 
----@param a vector3
----@param b vector3
----@param rgb integer[]
-local function line(a, b, rgb)
-    DrawLine(a.x, a.y, a.z, b.x, b.y, b.z, rgb[1], rgb[2], rgb[3], 255)
-end
+--- Triangles of the painted pitch markings in world space, three points each, built once.
+---@type vector3[][]
+local markings = {}
 
---- The goal frames in their team's colour and the field's outline on the ground.
-local function drawField()
+--- A painted straight line between two field points (along, side), stretched by half its width
+--- at both ends so corners close. DRAW_POLY only shows one side, along and side make a left-handed
+--- pair on the ground, so the points go clockwise in field terms to face up in the world.
+---@param from vector2
+---@param to vector2
+local function paintLine(from, to)
+    local direction = (to - from) / #(to - from)
+    from, to = from - direction * (LINE_WIDTH / 2), to + direction * (LINE_WIDTH / 2)
+    local left = vec2(-direction.y, direction.x) * (LINE_WIDTH / 2)
     local toWorld = field.toWorld
-    for team, sign in pairs({ a = -1, b = 1 }) do
-        local rgb = TEAMS[team].rgb
-        local lineAt, backAt, top = sign * HALF_LENGTH, sign * GOAL_BACK, FIELD.goalHeight
-        for _, side in ipairs({ -HALF_GOAL, HALF_GOAL }) do
-            line(toWorld(lineAt, side, 0.0), toWorld(lineAt, side, top), rgb)
-            line(toWorld(lineAt, side, top), toWorld(backAt, side, top), rgb)
-            line(toWorld(backAt, side, 0.0), toWorld(backAt, side, top), rgb)
-        end
-        line(toWorld(lineAt, -HALF_GOAL, top), toWorld(lineAt, HALF_GOAL, top), rgb)
-        line(toWorld(backAt, -HALF_GOAL, top), toWorld(backAt, HALF_GOAL, top), rgb)
-    end
+    local a, b = toWorld(from.x - left.x, from.y - left.y, LINE_HEIGHT), toWorld(to.x - left.x, to.y - left.y, LINE_HEIGHT)
+    local c, d = toWorld(to.x + left.x, to.y + left.y, LINE_HEIGHT), toWorld(from.x + left.x, from.y + left.y, LINE_HEIGHT)
+    markings[#markings + 1] = { a, c, b }
+    markings[#markings + 1] = { a, d, c }
+end
 
-    local corners = {
-        toWorld(-HALF_LENGTH, -HALF_WIDTH, LINE_HEIGHT),
-        toWorld(HALF_LENGTH, -HALF_WIDTH, LINE_HEIGHT),
-        toWorld(HALF_LENGTH, HALF_WIDTH, LINE_HEIGHT),
-        toWorld(-HALF_LENGTH, HALF_WIDTH, LINE_HEIGHT),
-    }
-    for i = 1, #corners do
-        line(corners[i], corners[i % #corners + 1], FIELD_LINE_RGB)
+--- A painted arc around a field point, angles in radians from the field's length.
+---@param centre vector2
+---@param radius number
+---@param from number
+---@param to number
+local function paintArc(centre, radius, from, to)
+    local steps = math.max(math.ceil(math.abs(to - from) / ARC_STEP), 1)
+    local last = centre + vec2(math.cos(from), math.sin(from)) * radius
+    for i = 1, steps do
+        local angle = from + (to - from) * i / steps
+        local point = centre + vec2(math.cos(angle), math.sin(angle)) * radius
+        paintLine(last, point)
+        last = point
     end
-    line(toWorld(0.0, -HALF_WIDTH, LINE_HEIGHT), toWorld(0.0, HALF_WIDTH, LINE_HEIGHT), FIELD_LINE_RGB)
+end
+
+---@param centre vector2
+local function paintSpot(centre)
+    local toWorld = field.toWorld
+    local middle = toWorld(centre.x, centre.y, LINE_HEIGHT)
+    local steps = 12
+    for i = 1, steps do
+        local a, b = math.pi * 2 * (i - 1) / steps, math.pi * 2 * i / steps
+        local p = centre + vec2(math.cos(a), math.sin(a)) * SPOT_RADIUS
+        local q = centre + vec2(math.cos(b), math.sin(b)) * SPOT_RADIUS
+        markings[#markings + 1] = { middle, toWorld(q.x, q.y, LINE_HEIGHT), toWorld(p.x, p.y, LINE_HEIGHT) }
+    end
+end
+
+--- Touch and goal lines, halfway line, centre circle and spot, both boxes, penalty spots and
+--- arcs, and the corner arcs. The lines sit on the field's edge, inside the walls.
+local function buildMarkings()
+    local length, width = HALF_LENGTH - LINE_WIDTH / 2, HALF_WIDTH - LINE_WIDTH / 2
+    local corners = { vec2(-length, -width), vec2(length, -width), vec2(length, width), vec2(-length, width) }
+    for i = 1, #corners do
+        paintLine(corners[i], corners[i % #corners + 1])
+    end
+    paintLine(vec2(0.0, -width), vec2(0.0, width))
+    paintArc(vec2(0.0, 0.0), CENTRE_RADIUS, 0.0, math.pi * 2)
+    paintSpot(vec2(0.0, 0.0))
+
+    for _, sign in ipairs({ -1, 1 }) do
+        local goalLine = sign * length
+        for _, size in ipairs({ { BOX_HALF_WIDTH, BOX_DEPTH }, { AREA_HALF_WIDTH, AREA_DEPTH } }) do
+            local front = goalLine - sign * size[2]
+            paintLine(vec2(goalLine, -size[1]), vec2(front, -size[1]))
+            paintLine(vec2(front, -size[1]), vec2(front, size[1]))
+            paintLine(vec2(front, size[1]), vec2(goalLine, size[1]))
+        end
+
+        local spot = vec2(goalLine - sign * SPOT_DISTANCE, 0.0)
+        paintSpot(spot)
+        -- The part of the penalty arc outside the box, facing the centre.
+        local reach = math.acos((BOX_DEPTH - SPOT_DISTANCE) / CENTRE_RADIUS)
+        local facing = sign > 0 and math.pi or 0.0
+        paintArc(spot, CENTRE_RADIUS, facing - reach, facing + reach)
+
+        for _, side in ipairs({ -1, 1 }) do
+            local start = sign > 0 and math.pi or 0.0
+            local turn = sign * side > 0 and math.pi / 2 or -math.pi / 2
+            paintArc(vec2(goalLine, side * width), CORNER_RADIUS, start, start + turn)
+        end
+    end
+end
+
+buildMarkings()
+
+--- The painted pitch markings on the turf.
+local function drawField()
+    local r, g, b = FIELD_LINE_RGB[1], FIELD_LINE_RGB[2], FIELD_LINE_RGB[3]
+    for i = 1, #markings do
+        local tri = markings[i]
+        local p, q, s = tri[1], tri[2], tri[3]
+        DrawPoly(p.x, p.y, p.z, q.x, q.y, q.z, s.x, s.y, s.z, r, g, b, 255)
+    end
 end
 
 ---@type InstructionalButton[]?

@@ -144,14 +144,14 @@ return {
     },
 
     RocketLeague = {
-        -- The arena over the sea west of the airport, streamed from `stream_enhanced/<ipl>.ymap`
-        -- and built in Blender by `tools/rocketleague_arena`. The field below matches its walls
-        -- and goals, move both together. Its length runs along the heading, team a defends the
-        -- goal behind the centre.
+        -- The arena over the sea west of the airport, streamed from `stream_enhanced/<ipl>.ymap`.
+        -- The field below matches its walls and goals, move both together. Its length runs along
+        -- the heading, team a defends the goal behind the centre.
         ipl = 'pocus_rocketleague',
         center = vec4(-3000.0, -3000.0, 300.0, 0.0),
-        fieldLength = 84.0, -- metres, goal line to goal line
-        fieldWidth = 64.0, -- metres, the ball also bounces off invisible side and end walls
+        -- Sized for 4 v 4, in a real pitch's proportions.
+        fieldLength = 130.0, -- metres, goal line to goal line
+        fieldWidth = 83.5, -- metres, the ball also bounces off invisible side and end walls
         -- The goal posts stand 18 m apart and 9 m high, a ball counts a little inside them.
         goalWidth = 17.0, -- metres
         goalDepth = 5.5, -- metres behind the goal line

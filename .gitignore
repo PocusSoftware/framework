@@ -10,6 +10,7 @@
 !*.cfg
 !.luacheckrc
 !*.meta
+!*.ymap
 !.editorconfig
 !.gitignore
 
