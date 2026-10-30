@@ -12,7 +12,7 @@ local MATCH_DURATION <const> = SETTINGS.matchDuration * 1000
 local GOAL_DELAY <const> = SETTINGS.goalDelay * 1000
 local KICKOFF_DELAY <const> = SETTINGS.kickoffDelay * 1000
 local RESPAWN_DELAY <const> = SETTINGS.respawnDelay * 1000
-local PICK_COOLDOWN <const> = 1000 ---@type integer ms between lobby car picks, each respawns every car
+local PICK_COOLDOWN <const> = 1000 ---@type integer ms between lobby car picks, each swaps every car
 local BALL_CREATE_TIMEOUT <const> = SETTINGS.ballCreateTimeout * 1000
 local LATE_BALL_GRACE <const> = 15000 ---@type integer ms a ball that was slow to exist is still watched for
 local TICK_INTERVAL <const> = SETTINGS.tickInterval
@@ -303,7 +303,7 @@ local function updateGame(gameId, rocket)
     end
 end
 
---- Anyone in the lobby picks the car everybody plays with, the lobby cars respawn as it.
+--- Anyone in the lobby picks the car everybody plays with, every lobby car is swapped in place.
 lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
     local gameId = games.getFromPlayer(src)
     local rocket = gameId and rocketGames[gameId]
@@ -321,8 +321,7 @@ lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
     broadcastState(gameId --[[@as integer]])
 
     for _, player in ipairs(games.getPlayers(gameId) or {}) do
-        rocket.ready[player] = false
-        games.respawn(gameId, player)
+        games.replaceVehicle(gameId, player)
     end
 end)
 

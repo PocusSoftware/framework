@@ -184,6 +184,9 @@
 ---@field timeLeft? number
 ---@field zoneElapsed? number
 
+---@class ClientPayload.VehicleReplaced
+---@field vehicle integer
+
 ---@class ClientPayload.WalletChanged
 ---@field money? number
 ---@field wallet? string
@@ -272,6 +275,7 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:tronCrashed', handler: fun(payload: ClientPayload.TronCrashed))
 ---@overload fun(name: 'pocus_framework:client:tronPowerup', handler: fun(payload: ClientPayload.TronPowerup))
 ---@overload fun(name: 'pocus_framework:client:tronState', handler: fun(payload: ClientPayload.TronState))
+---@overload fun(name: 'pocus_framework:client:vehicleReplaced', handler: fun(payload: ClientPayload.VehicleReplaced))
 ---@overload fun(name: 'pocus_framework:client:walletChanged', handler: fun(payload: ClientPayload.WalletChanged))
 ---@overload fun(name: 'pocus_framework:client:receiveWeapons', handler: fun(payload: ClientPayload.WeaponsReceived))
 ---@overload fun(name: 'pocus_framework:client:weaponAdded', handler: fun(payload: ClientPayload.WeaponAdded))
@@ -311,6 +315,7 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:tronCrashed', payload: ClientPayload.TronCrashed)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:tronPowerup', payload: ClientPayload.TronPowerup)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:tronState', payload: ClientPayload.TronState)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:vehicleReplaced', payload: ClientPayload.VehicleReplaced)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:walletChanged', payload: ClientPayload.WalletChanged)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:receiveWeapons', payload: ClientPayload.WeaponsReceived)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:weaponAdded', payload: ClientPayload.WeaponAdded)
