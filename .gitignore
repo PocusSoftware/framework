@@ -11,6 +11,9 @@
 !.luacheckrc
 !*.meta
 !*.ymap
+!*.ydr
+!*.ytd
+!*.ytyp
 !.editorconfig
 !.gitignore
 

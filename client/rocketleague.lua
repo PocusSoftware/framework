@@ -18,7 +18,7 @@ local IDLE_WAIT <const> = 500
 local SHARD_DURATION <const> = 4000
 local CONTROL_MARGIN <const> = 3.0 -- metres closer than everyone else before taking the ball over
 local CAR_WALL_MARGIN <const> = 1.5 -- metres a car's middle stays inside the invisible walls
-local LINE_HEIGHT <const> = 0.02 -- metres above the turf the markings are painted at
+local LINE_HEIGHT <const> = 0.03 -- metres above the floor the markings are painted at, over the grass
 local LINE_WIDTH <const> = 0.3 -- metres
 -- Pitch markings, a real pitch's scaled up to this one, in metres.
 local CENTRE_RADIUS <const> = 11.3
@@ -79,6 +79,8 @@ local boost = BOOST.max
 local boostCooldownUntil = 0
 ---@type integer? the ball entity this client last set up after taking it over
 local controlledBall
+---@type number metres from the ball's middle to its surface
+local ballRadius = 0.0
 ---@type integer index into `RocketLeague.vehicles` the game plays with
 local vehicleIndex = 1
 ---@type integer? the own car, once tuned
@@ -272,9 +274,12 @@ local function controlBall()
             SetObjectPhysicsParams(ball, FIELD.ballMass, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0)
         end
         ActivatePhysics(ball)
+        local _, size = GetModelDimensions(BALL_HASH)
+        ballRadius = size.x
     end
 
-    bounceOffWalls(ball, 0.0, 1.0)
+    -- The side fences have no collision, the ball stops at them with its surface.
+    bounceOffWalls(ball, ballRadius, 1.0)
 end
 
 ---@type integer[] looped flames out of every exhaust while boosting
