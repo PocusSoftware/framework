@@ -88,6 +88,7 @@ return {
         shotRange = 120.0, -- metres a hunter may be from the prop they hit
         shotInterval = 60, -- ms between two hits of one hunter, faster than any loadout weapon fires
         tauntCooldown = 3, -- seconds between two taunts of one prop
+        autoTauntInterval = 25, -- seconds a hidden prop is quiet until it taunts on its own
     },
 
     RocketLeague = {

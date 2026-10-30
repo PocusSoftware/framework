@@ -15,6 +15,8 @@ local HIT_DAMAGE <const> = SETTINGS.hitDamage
 local SHOT_RANGE <const> = SETTINGS.shotRange
 local SHOT_INTERVAL <const> = SETTINGS.shotInterval
 local TAUNT_COOLDOWN <const> = SETTINGS.tauntCooldown * 1000
+local AUTO_TAUNT_INTERVAL <const> = SETTINGS.autoTauntInterval * 1000
+local AUTO_TAUNT_TICK <const> = 1000
 local VARIATIONS <const> = PROPHUNT.variations
 local TAUNTS <const> = PROPHUNT.taunts
 local PICK_COOLDOWN <const> = 250
@@ -33,6 +35,7 @@ local PLACE_COOLDOWN <const> = 30
 ---@field round integer 0 in the lobby
 ---@field hiding boolean the hunters wait blind
 ---@field hideEndsAt integer? game timer when the hunters are let go
+---@field hideStartedAt integer game timer when the hunters were let go, auto taunts count from it
 ---@field endsAt integer? game timer when the round's time runs out
 ---@field allFound boolean every prop was found this round, the hunters win it
 ---@field found table<integer, boolean> props found this round
@@ -217,21 +220,47 @@ lib.onServer(lib.SERVER_EVENT.PROPHUNT_PLACED, function(src, payload)
     broadcastState(gameId --[[@as integer]])
 end)
 
---- Plays one of the taunt sounds at the prop for everyone in the game.
+--- Plays one of the taunt melodies at the prop for everyone in the game.
+---@param gameId integer
+---@param prophunt ProphuntGame
+---@param player integer
+local function taunt(gameId, prophunt, player)
+    prophunt.taunted[player] = GetGameTimer()
+    emitAll(gameId, lib.CLIENT_EVENT.PROPHUNT_TAUNTED, { player = player, sound = math.random(#TAUNTS) })
+end
+
 lib.onServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, function(src)
     local gameId, prophunt = hiddenPropGame(src)
     if not prophunt then
         return
     end
 
-    local now = GetGameTimer()
-    if now - (prophunt.taunted[src] or -TAUNT_COOLDOWN) < TAUNT_COOLDOWN then
+    if GetGameTimer() - (prophunt.taunted[src] or -TAUNT_COOLDOWN) < TAUNT_COOLDOWN then
         return
     end
-    prophunt.taunted[src] = now
-
-    emitAll(gameId --[[@as integer]], lib.CLIENT_EVENT.PROPHUNT_TAUNTED, { player = src, sound = math.random(#TAUNTS) })
+    taunt(gameId --[[@as integer]], prophunt, src)
 end)
+
+--- Every hidden prop that stayed quiet for the interval taunts on its own, so hiding
+--- without a sound is no safe strategy. Runs until the round it was started for is over.
+---@param gameId integer
+---@param prophunt ProphuntGame
+---@param round integer
+local function autoTaunt(gameId, prophunt, round)
+    if prophuntGames[gameId] ~= prophunt or prophunt.round ~= round or prophunt.allFound then
+        return
+    end
+
+    local now = GetGameTimer()
+    for _, player in ipairs(hiddenProps(gameId)) do
+        if prophunt.disguises[player] and now - (prophunt.taunted[player] or prophunt.hideStartedAt) >= AUTO_TAUNT_INTERVAL then
+            taunt(gameId, prophunt, player)
+        end
+    end
+    SetTimeout(AUTO_TAUNT_TICK, function()
+        autoTaunt(gameId, prophunt, round)
+    end)
+end
 
 --- A hunter's client saw their shot hit a disguise. Disguises are local objects the game
 --- reports no damage for, so the server checks what it can and deals the hit.
@@ -262,6 +291,7 @@ lib.onServer(lib.SERVER_EVENT.PROPHUNT_SHOT, function(src, payload)
 
     games.creditDeath(target, src)
     lib.emitClient(target, lib.CLIENT_EVENT.DAMAGE_TAKEN, { damage = HIT_DAMAGE })
+    emitAll(gameId, lib.CLIENT_EVENT.PROPHUNT_HIT, { target = target, hunter = src })
 end)
 
 --- Props get their first disguise once they stand at their spawn.
@@ -325,6 +355,7 @@ modes.register({
             prophuntGames[gameId] = {
                 round = 0,
                 hiding = false,
+                hideStartedAt = 0,
                 allFound = false,
                 found = {},
                 disguises = {},
@@ -382,7 +413,10 @@ modes.register({
             SetTimeout(HIDE_TIME, function()
                 if prophuntGames[gameId] == prophunt and prophunt.round == round then
                     prophunt.hiding = false
+                    prophunt.hideStartedAt = GetGameTimer()
+                    table.wipe(prophunt.taunted)
                     broadcastState(gameId)
+                    autoTaunt(gameId, prophunt, round)
                 end
             end)
         end,

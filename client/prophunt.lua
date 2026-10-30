@@ -6,6 +6,8 @@ local PROPHUNT <const> = Config.Prophunt
 local MODELS <const> = PROPHUNT.models
 local VARIATIONS <const> = PROPHUNT.variations
 local TAUNTS <const> = PROPHUNT.taunts
+local HORN <const> = PROPHUNT.horn
+local HORN_HOLD <const> = joaat('HELDDOWN')
 local IDLE_WAIT <const> = 500
 local SYNC_INTERVAL <const> = 100
 local SHARD_DURATION <const> = 4000
@@ -24,9 +26,21 @@ local INPUT_CELLPHONE_UP <const> = 172
 local INPUT_CELLPHONE_DOWN <const> = 173
 local INPUT_CELLPHONE_LEFT <const> = 174
 local INPUT_CELLPHONE_RIGHT <const> = 175
+local INPUT_NEXT_WEAPON <const> = 15
+local INPUT_WEAPON_WHEEL_NEXT <const> = 16
+local INPUT_WEAPON_WHEEL_PREV <const> = 17
+local INPUT_SELECT_WEAPON <const> = 37
+local INPUT_WEAPON_WHEEL_UD <const> = 99
+local INPUT_WEAPON_WHEEL_LR <const> = 100
+local INPUT_SELECT_NEXT_WEAPON <const> = 261
+local INPUT_SELECT_PREV_WEAPON <const> = 262
 local INPUT_CURSOR_SCROLL_UP <const> = 241
 local INPUT_CURSOR_SCROLL_DOWN <const> = 242
 local LOOK_CHECK <const> = 250
+local WEAPON_WHEEL_INPUTS <const> = {
+    INPUT_NEXT_WEAPON, 14, INPUT_WEAPON_WHEEL_NEXT, INPUT_WEAPON_WHEEL_PREV, INPUT_SELECT_WEAPON,
+    INPUT_WEAPON_WHEEL_UD, INPUT_WEAPON_WHEEL_LR, INPUT_SELECT_NEXT_WEAPON, INPUT_SELECT_PREV_WEAPON,
+}
 local ROTATE_STEP <const> = 15.0
 local OUTSIDE_RGB <const> = { 255, 60, 60 }
 local OUTSIDE_CHECK <const> = 500
@@ -324,6 +338,11 @@ local function controlProp()
     DisableControlAction(0, INPUT_MELEE_ATTACK_LIGHT, true)
     DisableControlAction(0, INPUT_MELEE_ATTACK_HEAVY, true)
     DisableControlAction(0, INPUT_MELEE_ATTACK_ALTERNATE, true)
+    -- The wheel would open on the mouse wheel, which turns the placed disguise.
+    for i = 1, #WEAPON_WHEEL_INPUTS do
+        DisableControlAction(0, WEAPON_WHEEL_INPUTS[i], true)
+    end
+    HideHudComponentThisFrame(19) -- weapon wheel
 
     local own = disguises[lib.cache.serverId]
     if own == nil then return end
@@ -597,13 +616,70 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     end
 end)
 
+--- Honks the melody from a hidden horn vehicle at `position`, a note after the other.
+---@param melody integer[] horn mods
+---@param position vector3
+local function playMelody(melody, position)
+    local model = joaat(HORN.model)
+    if not IsModelInCdimage(model) then return end
+
+    RequestModel(model)
+    local timeout = GetGameTimer() + 2000
+    while not HasModelLoaded(model) and GetGameTimer() < timeout do Wait(0) end
+    if not HasModelLoaded(model) then return end
+
+    local vehicle = CreateVehicle(model, position.x, position.y, position.z - 5.0, 0.0, false, false)
+    SetModelAsNoLongerNeeded(model)
+    SetEntityVisible(vehicle, false, false)
+    SetEntityCollision(vehicle, false, false)
+    FreezeEntityPosition(vehicle, true)
+    SetEntityCoordsNoOffset(vehicle, position.x, position.y, position.z, false, false, false)
+    SetVehicleEngineOn(vehicle, true, true, true)
+    SetVehicleModKit(vehicle, 0)
+
+    for i = 1, #melody do
+        SetVehicleMod(vehicle, HORN.mod, melody[i], false)
+        StartVehicleHorn(vehicle, HORN.noteLength, HORN_HOLD, false)
+        Wait(HORN.noteGap)
+    end
+    Wait(HORN.noteLength)
+    DeleteEntity(vehicle)
+end
+
 lib.onClient(lib.CLIENT_EVENT.PROPHUNT_TAUNTED, function(payload)
-    local taunt = TAUNTS[payload.sound]
+    local melody = TAUNTS[payload.sound]
     local player = GetPlayerFromServerId(payload.player)
-    if taunt == nil or player == -1 then return end
+    if melody == nil or player == -1 then return end
 
     local position = GetEntityCoords(GetPlayerPed(player))
-    PlaySoundFromCoord(-1, taunt.name, position.x, position.y, position.z, taunt.set, false, math.floor(PROPHUNT.tauntRange), false)
+    if #(position - GetEntityCoords(lib.cache.ped)) > PROPHUNT.tauntRange then return end
+    CreateThread(function()
+        playMelody(melody, position)
+    end)
+end)
+
+--- A hit on a prop is seen and heard: sparks on the disguise, a hit sound for the hunter.
+lib.onClient(lib.CLIENT_EVENT.PROPHUNT_HIT, function(payload)
+    local object = objects[payload.target]
+    local ped = GetPlayerPed(GetPlayerFromServerId(payload.target))
+    local entity = object and DoesEntityExist(object.entity) and object.entity or ped
+    if entity ~= 0 then
+        local position = GetEntityCoords(entity)
+        for _, effect in ipairs(PROPHUNT.hitEffects) do
+            CreateThread(function()
+                RequestNamedPtfxAsset(effect.asset)
+                local timeout = GetGameTimer() + 1000
+                while not HasNamedPtfxAssetLoaded(effect.asset) and GetGameTimer() < timeout do Wait(0) end
+                UseParticleFxAsset(effect.asset)
+                StartParticleFxNonLoopedAtCoord(effect.name, position.x, position.y, position.z + 0.5, 0.0, 0.0, 0.0, effect.scale, false, false, false)
+            end)
+        end
+    end
+
+    if payload.hunter == lib.cache.serverId then
+        local sound = PROPHUNT.hitSound
+        PlaySoundFrontend(-1, sound.name, sound.set, true)
+    end
 end)
 
 AddEventHandler('onResourceStop', function(resource)

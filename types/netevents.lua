@@ -123,6 +123,10 @@
 ---@field timeLeft? number
 ---@field wins? table
 
+---@class ClientPayload.ProphuntHit
+---@field hunter integer
+---@field target integer
+
 ---@class ClientPayload.ProphuntTaunted
 ---@field player integer
 ---@field sound integer
@@ -256,6 +260,7 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:moneyUpdated', handler: fun(payload: ClientPayload.MoneyUpdated))
 ---@overload fun(name: 'pocus_framework:client:playerIdentified', handler: fun(payload: ClientPayload.PlayerIdentified))
 ---@overload fun(name: 'pocus_framework:client:playerRemoved', handler: fun(payload: ClientPayload.PlayerRemoved))
+---@overload fun(name: 'pocus_framework:client:prophuntHit', handler: fun(payload: ClientPayload.ProphuntHit))
 ---@overload fun(name: 'pocus_framework:client:prophuntState', handler: fun(payload: ClientPayload.ProphuntState))
 ---@overload fun(name: 'pocus_framework:client:prophuntTaunted', handler: fun(payload: ClientPayload.ProphuntTaunted))
 ---@overload fun(name: 'pocus_framework:client:rocketGoal', handler: fun(payload: ClientPayload.RocketGoal))
@@ -294,6 +299,7 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:moneyUpdated', payload: ClientPayload.MoneyUpdated)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerIdentified', payload: ClientPayload.PlayerIdentified)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerRemoved', payload: ClientPayload.PlayerRemoved)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:prophuntHit', payload: ClientPayload.ProphuntHit)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:prophuntState', payload: ClientPayload.ProphuntState)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:prophuntTaunted', payload: ClientPayload.ProphuntTaunted)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:rocketGoal', payload: ClientPayload.RocketGoal)
