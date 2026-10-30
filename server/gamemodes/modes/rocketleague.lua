@@ -18,9 +18,6 @@ local BALL_HASH <const> = joaat(FIELD.ball) & 0xFFFFFFFF
 local BALL_DROP_HEIGHT <const> = 2.0
 local ORPHAN_KEEP_ENTITY <const> = 2
 
---- Kickoff rows: team a behind the centre facing forward, team b mirrored. Cars of a team fill
---- from the middle outwards. They spawn `spawnHeight` above the floor and drop onto it, a car
---- created right on the surface can end up with its wheels in it.
 ---@param sign number -1 for team a, 1 for team b
 ---@return vector4[]
 local function kickoffPositions(sign)

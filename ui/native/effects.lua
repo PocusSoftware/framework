@@ -15,6 +15,7 @@ local EFFECTS <const> = {
     appear = { asset = 'scr_rcbarry2', name = 'scr_clown_appears', scale = 1.0 },
     firework = { asset = 'scr_indep_fireworks', name = 'scr_indep_firework_starburst', scale = 1.0 },
     nitrous = { asset = 'veh_xs_vehicle_mods', name = 'veh_nitrous', scale = 1.0 },
+    steam = { asset = 'core', name = 'ent_sht_steam', scale = 1.5 },
 }
 
 --- Loads a particle asset. Must run inside a thread.
@@ -56,13 +57,15 @@ end
 ---@param key string a key of `EFFECTS`
 ---@param entity integer
 ---@param offset vector3
+---@param rotation vector3? degrees, defaults to none
 ---@return integer? handle for `stop`
-local function attach(key, entity, offset)
+local function attach(key, entity, offset, rotation)
     local effect = EFFECTS[key]
     if effect == nil or not loadAsset(effect.asset) then return nil end
 
+    rotation = rotation or vec3(0.0, 0.0, 0.0)
     UseParticleFxAsset(effect.asset)
-    return StartNetworkedParticleFxLoopedOnEntity(effect.name, entity, offset.x, offset.y, offset.z, 0.0, 0.0, 0.0, effect.scale, false, false, false)
+    return StartNetworkedParticleFxLoopedOnEntity(effect.name, entity, offset.x, offset.y, offset.z, rotation.x, rotation.y, rotation.z, effect.scale, false, false, false)
 end
 
 ---@param handle integer

@@ -51,6 +51,10 @@ local INPUT_CELLPHONE_RIGHT <const> = 175
 local FLAG_FLY_THROUGH_WINDSCREEN <const> = 32
 local MAX_EXHAUSTS <const> = 16
 local FLAMES_OFFSET <const> = vec3(0.0, -2.3, 0.2) -- behind a car without exhaust bones
+local WHEEL_BONES <const> = { 'wheel_lf', 'wheel_rf', 'wheel_lr', 'wheel_rr' }
+local BEAM_OFFSETS <const> = { vec3(-0.8, 1.3, -0.4), vec3(0.8, 1.3, -0.4), vec3(-0.8, -1.3, -0.4), vec3(0.8, -1.3, -0.4) }
+local BEAM_ROTATION <const> = vec3(180.0, 0.0, 0.0) -- the steam jet points up by default
+local BEAM_TIME <const> = FIELD.beamTime * 1000
 local MOD_TURBO <const> = 18
 local MOD_XENON <const> = 22
 local DODGE_DEADZONE <const> = 0.3
@@ -101,6 +105,9 @@ local airSpin
 local boostSoundVehicle
 
 local setFlames
+local setBeams
+---@type number game timer when the jump's steam beams end
+local beamsUntil = 0
 
 --- The game's own boost sound on the car while it boosts.
 ---@param vehicle integer 0 stops it on whatever car it played on
@@ -124,6 +131,7 @@ local function reset()
     inGame, running, overtime, endsAt, stoppedTime, ballNetId, scores, boost, controlledBall = false, false, false, nil, nil, nil, { a = 0, b = 0 }, BOOST.max, nil
     vehicleIndex, tunedVehicle, canDoubleJump, flipping, righting, airSpin, boostCooldownUntil = 1, nil, false, false, false, nil, 0
     setFlames(0, false)
+    setBeams(0, false)
     setBoostSound(0, false)
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
@@ -331,6 +339,50 @@ function setFlames(vehicle, on)
     end)
 end
 
+---@type integer[] looped steam jets under the car after a jump
+local beams = {}
+local beamsWanted = false
+local beamsId = 0
+
+--- Four steam beams shooting down out of the wheels, seen by every player.
+---@param vehicle integer
+---@param on boolean
+function setBeams(vehicle, on)
+    if on == beamsWanted then return end
+    beamsWanted = on
+    beamsId += 1
+    local id = beamsId
+
+    if not on then
+        for i = 1, #beams do
+            ui.stopEffect(beams[i])
+        end
+        beams = {}
+        return
+    end
+
+    CreateThread(function()
+        local started = {}
+        for i = 1, #WHEEL_BONES do
+            local bone = GetEntityBoneIndexByName(vehicle, WHEEL_BONES[i])
+            local offset = BEAM_OFFSETS[i]
+            if bone ~= -1 then
+                local position = GetWorldPositionOfEntityBone(vehicle, bone)
+                offset = GetOffsetFromEntityGivenWorldCoords(vehicle, position.x, position.y, position.z) + vec3(0.0, 0.0, -0.2)
+            end
+            started[#started + 1] = ui.attachEffect('steam', vehicle, offset, BEAM_ROTATION)
+        end
+
+        if id ~= beamsId then
+            for i = 1, #started do
+                ui.stopEffect(started[i])
+            end
+            return
+        end
+        beams = started
+    end)
+end
+
 --- Maxes out the mods in `RocketLeague.tuning`, plus turbo and xenon lights, applies the
 --- car's handling overrides and keeps it from taking any damage, dents included.
 ---@param vehicle integer
@@ -446,6 +498,7 @@ local function jump(vehicle, velocity)
 
     if grounded and now - jumpedAt > 120 then
         jumpedAt, canDoubleJump = now, true
+        beamsUntil = now + BEAM_TIME
         ui.sound('hop')
         return vec3(velocity.x, velocity.y, velocity.z + FIELD.jumpVelocity)
     end
@@ -454,6 +507,7 @@ local function jump(vehicle, velocity)
         return velocity
     end
     canDoubleJump = false
+    beamsUntil = now + BEAM_TIME
     ui.sound('hop')
 
     local side = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
@@ -513,7 +567,7 @@ local function spinFlip(vehicle, frameTime)
     if flipPitch ~= 0.0 then
         local pitchIn = GetDisabledControlNormal(0, INPUT_VEH_BRAKE) - GetDisabledControlNormal(0, INPUT_VEH_ACCELERATE)
         if pitchIn * flipPitch < -0.5 then
-            local rest = flipAxis - flipRight * (flipAxis.x * flipRight.x + flipAxis.y * flipRight.y + flipAxis.z * flipRight.z)
+            local rest = flipAxis - flipRight * (flipAxis?.x * flipRight?.x + flipAxis?.y * flipRight?.y + flipAxis?.z * flipRight?.z)
             flipPitch = 0.0
             if #rest < 0.2 then
                 flipTarget = flipDone
@@ -530,10 +584,10 @@ local function spinFlip(vehicle, frameTime)
 
     -- How far the car's up vector has turned around the axis, unwrapped frame by frame.
     local _, _, up = GetEntityMatrix(vehicle)
-    local cross = vec3(flipUp.y * up.z - flipUp.z * up.y, flipUp.z * up.x - flipUp.x * up.z, flipUp.x * up.y - flipUp.y * up.x)
+    local cross = vec3(flipUp?.y * up.z - flipUp?.z * up.y, flipUp?.z * up.x - flipUp?.x * up.z, flipUp?.x * up.y - flipUp?.y * up.x)
     local angle = math.atan(
-        cross.x * flipAxis.x + cross.y * flipAxis.y + cross.z * flipAxis.z,
-        flipUp.x * up.x + flipUp.y * up.y + flipUp.z * up.z
+        cross.x * flipAxis?.x + cross.y * flipAxis?.y + cross.z * flipAxis?.z,
+        flipUp?.x * up.x + flipUp?.y * up.y + flipUp?.z * up.z
     )
     local delta = angle - flipLastAngle
     if delta > math.pi then delta -= math.pi * 2 elseif delta < -math.pi then delta += math.pi * 2 end
@@ -662,6 +716,7 @@ local function controlCar()
     local vehicle = GetVehiclePedIsIn(ped, false)
     if vehicle == 0 or IsEntityDead(ped) then
         setFlames(0, false)
+        setBeams(0, false)
         setBoostSound(0, false)
         flipping, righting, airSpin = false, false, nil
         return
@@ -679,6 +734,7 @@ local function controlCar()
         DisableControlAction(0, INPUT_VEH_BRAKE, true)
         DisableControlAction(0, INPUT_VEH_HANDBRAKE, true)
         setFlames(vehicle, false)
+        setBeams(0, false)
         setBoostSound(0, false)
         if GetHasRocketBoost(vehicle) and IsVehicleRocketBoostActive(vehicle) then
             SetVehicleRocketBoostActive(vehicle, false)
@@ -720,6 +776,7 @@ local function controlCar()
         end
     end
     setFlames(vehicle, boosting and not rocket)
+    setBeams(vehicle, VEHICLES[vehicleIndex].jumpBeams == true and GetGameTimer() < beamsUntil)
     setBoostSound(vehicle, boosting and not rocket)
 
     if boosting then
@@ -742,12 +799,13 @@ local function controlCar()
     bounceOffWalls(vehicle, CAR_WALL_MARGIN, 0.0)
 end
 
+--- Plain numbers instead of vectors, so drawing them allocates nothing each frame.
 ---@class Marking
----@field [1] vector3
----@field [2] vector3
----@field [3] vector3
----@field centre vector3
----@field radius number metres from `centre` to its farthest point
+---@field [integer] number the three corners as x, y, z one after another
+---@field x number centre
+---@field y number
+---@field z number
+---@field radius number metres from the centre to its farthest point
 
 --- Triangles of the painted pitch markings in world space, built once.
 ---@type Marking[]
@@ -759,7 +817,10 @@ local markings = {}
 local function addTriangle(a, b, c)
     local centre = (a + b + c) / 3
     local radius = math.max(#(a - centre), #(b - centre), #(c - centre))
-    markings[#markings + 1] = { a, b, c, centre = centre, radius = radius }
+    markings[#markings + 1] = {
+        a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z,
+        x = centre.x, y = centre.y, z = centre.z, radius = radius,
+    }
 end
 
 --- A painted straight line between two field points (along, side), stretched by half its width
@@ -846,6 +907,8 @@ end
 
 buildMarkings()
 
+local DrawPoly = DrawPoly
+
 --- The painted pitch markings on the turf. Only the triangles inside the camera's view cone are
 --- drawn, every DrawPoly is a native call each frame.
 local function drawField()
@@ -855,20 +918,22 @@ local function drawField()
     local fx, fy, fz = -math.sin(yaw) * math.cos(pitch), math.cos(yaw) * math.cos(pitch), math.sin(pitch)
     -- The cone around the view reaches the screen's corners.
     local halfHeight = math.tan(math.rad(GetFinalRenderedCamFov()) / 2)
-    local halfDiagonal = halfHeight * math.sqrt(1 + GetAspectRatio(false) ^ 2)
+    local width, height = GetActualScreenResolution()
+    local halfDiagonal = halfHeight * math.sqrt(1 + (width / height) ^ 2)
     local cone = math.min(math.atan(halfDiagonal) + CULL_MARGIN, math.pi / 2)
     local coneSin, coneCos = math.sin(cone), math.cos(cone)
 
     local r, g, b = FIELD_LINE_RGB[1], FIELD_LINE_RGB[2], FIELD_LINE_RGB[3]
+    local camX, camY, camZ = camera.x, camera.y, camera.z
+    local sqrt, max = math.sqrt, math.max
     for i = 1, #markings do
         local tri = markings[i]
-        local offset = tri.centre - camera
-        local along = offset.x * fx + offset.y * fy + offset.z * fz
-        local across = math.sqrt(math.max(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z - along * along, 0.0))
+        local ox, oy, oz = tri.x - camX, tri.y - camY, tri.z - camZ
+        local along = ox * fx + oy * fy + oz * fz
+        local across = sqrt(max(ox * ox + oy * oy + oz * oz - along * along, 0.0))
         -- Distance outside the cone's surface, the triangle shows unless it is all past it.
         if across * coneCos - along * coneSin <= tri.radius then
-            local p, q, s = tri[1], tri[2], tri[3]
-            DrawPoly(p.x, p.y, p.z, q.x, q.y, q.z, s.x, s.y, s.z, r, g, b, 255)
+            DrawPoly(tri[1], tri[2], tri[3], tri[4], tri[5], tri[6], tri[7], tri[8], tri[9], r, g, b, 255)
         end
     end
 end
@@ -952,6 +1017,7 @@ AddEventHandler('onResourceStop', function(resource)
     if resource ~= lib.cache.resource then return end
 
     setFlames(0, false)
+    setBeams(0, false)
     setBoostSound(0, false)
     RemoveIpl(FIELD.ipl)
 end)
