@@ -93,6 +93,7 @@ return {
 
     RocketLeague = {
         teamSize = 1, -- TEMP: 1v1 for testing with two players, up to 4 per team
+        soloTest = true, -- TEMP: a match starts with a single player, for testing alone
         matchDuration = 300, -- seconds of play, the clock stops between a goal and the kickoff
         goalDelay = 4, -- seconds after a goal until the kickoff
         kickoffDelay = 4, -- seconds after the kickoff spawn until the ball drops
