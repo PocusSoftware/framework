@@ -11,6 +11,7 @@ local RANK_BAR_COLOUR <const> = 116 -- HUD_COLOUR_FREEMODE
 local RANK_BAR_LOSS_COLOUR <const> = 6 -- HUD_COLOUR_RED
 local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
 local RANK_BAR_REFRESH <const> = 3000 -- the rank bar hides itself, it is shown again while Z is held
+local RANK_BAR_RETRY <const> = 250 -- ms between load checks while the rank bar is not loaded
 local HUD_CASH <const> = 3
 local HUD_MP_CASH <const> = 4
 local HUD_CASH_CHANGE <const> = 13
@@ -147,6 +148,7 @@ local function showInfo()
                 nextRankBar = GetGameTimer() + RANK_BAR_REFRESH
                 drawRankBar(synced.level, synced.xp, synced.xp, RANK_BAR_COLOUR)
             else
+                nextRankBar = GetGameTimer() + RANK_BAR_RETRY
                 RequestScaleformScriptHudMovie(RANK_BAR_COMPONENT)
             end
         end
