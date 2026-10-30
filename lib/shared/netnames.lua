@@ -49,8 +49,8 @@ lib.SERVER_EVENT = {
 ---@field PROPHUNT_HIT 'pocus_framework:client:prophuntHit'
 ---@field PROPHUNT_STATE 'pocus_framework:client:prophuntState'
 ---@field PROPHUNT_TAUNTED 'pocus_framework:client:prophuntTaunted'
----@field ROCKET_GOAL 'pocus_framework:client:rocketGoal'
----@field ROCKET_OVERTIME 'pocus_framework:client:rocketOvertime'
+---@field ROCKET_GOAL_SCORED 'pocus_framework:client:rocketGoalScored'
+---@field ROCKET_OVERTIME_STARTED 'pocus_framework:client:rocketOvertimeStarted'
 ---@field ROCKET_STATE 'pocus_framework:client:rocketState'
 ---@field SPAWN 'pocus_framework:client:spawn'
 ---@field SUMO_ROUND_ENDED 'pocus_framework:client:sumoRoundEnded'
@@ -87,8 +87,8 @@ lib.CLIENT_EVENT = {
     PROPHUNT_HIT = 'pocus_framework:client:prophuntHit',
     PROPHUNT_STATE = 'pocus_framework:client:prophuntState',
     PROPHUNT_TAUNTED = 'pocus_framework:client:prophuntTaunted',
-    ROCKET_GOAL = 'pocus_framework:client:rocketGoal',
-    ROCKET_OVERTIME = 'pocus_framework:client:rocketOvertime',
+    ROCKET_GOAL_SCORED = 'pocus_framework:client:rocketGoalScored',
+    ROCKET_OVERTIME_STARTED = 'pocus_framework:client:rocketOvertimeStarted',
     ROCKET_STATE = 'pocus_framework:client:rocketState',
     SPAWN = 'pocus_framework:client:spawn',
     SUMO_ROUND_ENDED = 'pocus_framework:client:sumoRoundEnded',

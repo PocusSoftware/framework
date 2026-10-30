@@ -1,11 +1,11 @@
 --- Field geometry for the rocket league mode, shared so the server checks goals on the same
---- field the clients draw and bounce the ball on.
+--- field the clients bounce the ball on.
 
-local Config = require('shared.config')
+local config = require('shared.config')
 
-local FIELD <const> = Config.RocketLeague
+local FIELD <const> = config.RocketLeague
 local HEADING <const> = math.rad(FIELD.center.w)
--- GTA headings turn counter-clockwise from north, a heading faces (-sin, cos).
+---@type vector2 GTA headings turn counter-clockwise from north, a heading faces (-sin, cos)
 local FORWARD <const> = vec2(-math.sin(HEADING), math.cos(HEADING))
 local RIGHT <const> = vec2(math.cos(HEADING), math.sin(HEADING))
 local HALF_LENGTH <const> = FIELD.fieldLength / 2
@@ -17,7 +17,7 @@ local HALF_GOAL <const> = FIELD.goalWidth / 2
 ---@return number along, number side, number height
 local function toField(position)
     local offset = position.xy - FIELD.center.xy
-    return offset.x * FORWARD.x + offset.y * FORWARD.y, offset.x * RIGHT.x + offset.y * RIGHT.y, position.z - FIELD.center.z
+    return dot(offset, FORWARD), dot(offset, RIGHT), position.z - FIELD.center.z
 end
 
 --- A field position as world coordinates.

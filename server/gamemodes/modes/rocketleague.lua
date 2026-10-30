@@ -12,9 +12,9 @@ local MATCH_DURATION <const> = SETTINGS.matchDuration * 1000
 local GOAL_DELAY <const> = SETTINGS.goalDelay * 1000
 local KICKOFF_DELAY <const> = SETTINGS.kickoffDelay * 1000
 local RESPAWN_DELAY <const> = SETTINGS.respawnDelay * 1000
-local PICK_COOLDOWN <const> = 1000 -- ms between lobby car picks
+local PICK_COOLDOWN <const> = 1000 ---@type integer ms between lobby car picks, each respawns every car
 local BALL_CREATE_TIMEOUT <const> = SETTINGS.ballCreateTimeout * 1000
-local LATE_BALL_GRACE <const> = 15000 -- ms a ball that never showed up is still watched for
+local LATE_BALL_GRACE <const> = 15000 ---@type integer ms a ball that was slow to exist is still watched for
 local TICK_INTERVAL <const> = SETTINGS.tickInterval
 local BALL_HASH <const> = joaat(FIELD.ball) & 0xFFFFFFFF
 local BALL_DROP_HEIGHT <const> = 2.0
@@ -22,7 +22,7 @@ local ORPHAN_KEEP_ENTITY <const> = 2
 
 ---@param sign number -1 for team a, 1 for team b
 ---@return vector4[]
-local function kickoffPositions(sign)
+local function getKickoffPositions(sign)
     local heading = FIELD.center.w + (sign > 0 and 180.0 or 0.0)
     local positions = {}
     for i = 1, MAX_TEAM_SIZE do
@@ -52,7 +52,7 @@ local rocketGames = {}
 ---@param gameId integer
 ---@param event string
 ---@param payload table
-local function emitAll(gameId, event, payload)
+local function emitToGame(gameId, event, payload)
     local players = games.getPlayers(gameId) or {}
     for i = 1, #players do
         lib.emitClient(players[i], event, payload)
@@ -67,7 +67,7 @@ local function broadcastState(gameId)
     end
 
     local ball = rocket.ball
-    emitAll(gameId, lib.CLIENT_EVENT.ROCKET_STATE, {
+    emitToGame(gameId, lib.CLIENT_EVENT.ROCKET_STATE, {
         running = rocket.running,
         overtime = rocket.overtime,
         timeLeft = rocket.endsAt and math.max(rocket.endsAt - GetGameTimer(), 0) or (not rocket.overtime and rocket.remaining or nil),
@@ -86,8 +86,8 @@ local function deleteBall(rocket)
     end
 end
 
---- Deletes a ball that was dropped for nothing. One that was slow to exist is deleted the moment
---- it does, or it would stay behind as a second ball.
+--- Deletes a ball that is no longer wanted. One that does not exist yet is deleted once it does,
+--- or it would stay behind as a second ball.
 ---@param ball integer
 local function discardBall(ball)
     if DoesEntityExist(ball) then
@@ -107,24 +107,24 @@ local function discardBall(ball)
     end)
 end
 
---- Stops the clock, it runs again once the ball drops.
+--- Stops the clock until the next ball drops.
 ---@param rocket RocketGame
-local function stopClock(rocket)
+local function pauseClock(rocket)
     if rocket.endsAt then
         rocket.remaining = math.max(rocket.endsAt - GetGameTimer(), 0)
         rocket.endsAt = nil
     end
 end
 
---- Drops a new ball on the centre spot and starts the clock again.
+--- Drops a new ball on the centre spot and starts the clock again. The server asks a client to
+--- create it, so it exists a moment later.
 ---@param gameId integer
 ---@param token integer
-local function dropBall(gameId, token)
+local function spawnBall(gameId, token)
     local rocket = rocketGames[gameId]
     local position = field.toWorld(0.0, 0.0, BALL_DROP_HEIGHT)
     local ball = CreateObjectNoOffset(BALL_HASH, position.x, position.y, position.z, true, true, false)
 
-    -- The server asks a client to create it, it exists a moment later.
     local timeout = GetGameTimer() + BALL_CREATE_TIMEOUT
     while not DoesEntityExist(ball) and GetGameTimer() < timeout do
         Wait(50)
@@ -138,7 +138,6 @@ local function dropBall(gameId, token)
         return
     end
 
-    -- Never two at once, whatever the old one still is.
     deleteBall(rocket)
 
     SetEntityOrphanMode(ball, ORPHAN_KEEP_ENTITY)
@@ -151,15 +150,15 @@ local function dropBall(gameId, token)
     broadcastState(gameId)
 end
 
---- Puts every car back on its kickoff row and drops the ball once the countdown is over.
+--- Puts every car back on its kickoff row and drops the ball after the countdown.
 ---@param gameId integer
-local function kickoff(gameId)
+local function startKickoff(gameId)
     local rocket = rocketGames[gameId]
     rocket.kickoffToken += 1
     local token = rocket.kickoffToken
 
     deleteBall(rocket)
-    stopClock(rocket)
+    pauseClock(rocket)
 
     for _, player in ipairs(games.getPlayers(gameId) or {}) do
         rocket.ready[player] = false
@@ -169,14 +168,14 @@ local function kickoff(gameId)
 
     SetTimeout(KICKOFF_DELAY, function()
         if rocketGames[gameId] == rocket and rocket.kickoffToken == token and rocket.running then
-            dropBall(gameId, token)
+            spawnBall(gameId, token)
         end
     end)
 end
 
 ---@param gameId integer
 ---@param team string? nil is a draw
-local function finish(gameId, team)
+local function finishMatch(gameId, team)
     local rocket = rocketGames[gameId]
     rocket.running = false
     rocket.kickoffToken += 1
@@ -206,19 +205,18 @@ end
 --- `team` scored a goal. In overtime it wins, otherwise the next kickoff follows.
 ---@param gameId integer
 ---@param team string
-local function goal(gameId, team)
+local function scoreGoal(gameId, team)
     local rocket = rocketGames[gameId]
     rocket.kickoffToken += 1
     local token = rocket.kickoffToken
 
-    stopClock(rocket)
+    pauseClock(rocket)
     games.addTeamScore(gameId, team, 1)
 
-    -- The ball pops in the net: gone at once, every client shows the explosion where it was.
     local ball = rocket.ball
     local coords = ball and DoesEntityExist(ball) and GetEntityCoords(ball) or nil
     deleteBall(rocket)
-    emitAll(gameId, lib.CLIENT_EVENT.ROCKET_GOAL, { team = team, coords = coords })
+    emitToGame(gameId, lib.CLIENT_EVENT.ROCKET_GOAL_SCORED, { team = team, coords = coords })
     broadcastState(gameId)
 
     SetTimeout(GOAL_DELAY, function()
@@ -227,32 +225,32 @@ local function goal(gameId, team)
         end
 
         if rocket.overtime then
-            finish(gameId, team)
+            finishMatch(gameId, team)
         else
-            kickoff(gameId)
+            startKickoff(gameId)
         end
     end)
 end
 
 --- Time is up: the team ahead wins, a tie goes to overtime where the next goal wins.
 ---@param gameId integer
-local function timeUp(gameId)
+local function handleTimeUp(gameId)
     local rocket = rocketGames[gameId]
     local scoreA, scoreB = games.getTeamScore(gameId, 'a') or 0, games.getTeamScore(gameId, 'b') or 0
     if scoreA ~= scoreB then
-        finish(gameId, scoreA > scoreB and 'a' or 'b')
+        finishMatch(gameId, scoreA > scoreB and 'a' or 'b')
         return
     end
 
     rocket.overtime = true
     rocket.endsAt = nil
-    emitAll(gameId, lib.CLIENT_EVENT.ROCKET_OVERTIME, {})
+    emitToGame(gameId, lib.CLIENT_EVENT.ROCKET_OVERTIME_STARTED, {})
     broadcastState(gameId)
 end
 
 ---@param gameId integer
 ---@param player integer
-local function respawnLater(gameId, player)
+local function scheduleRespawn(gameId, player)
     local rocket = rocketGames[gameId]
     rocket.ready[player] = false
 
@@ -265,13 +263,13 @@ end
 
 ---@param gameId integer
 ---@param rocket RocketGame
-local function tick(gameId, rocket)
+local function updateGame(gameId, rocket)
     local fallHeight = FIELD.center.z - FIELD.fallDepth
 
     for player, ready in pairs(rocket.ready) do
         local ped = ready and GetPlayerPed(tostring(player)) or 0
         if ped ~= 0 and GetEntityCoords(ped).z < fallHeight then
-            respawnLater(gameId, player)
+            scheduleRespawn(gameId, player)
         end
     end
 
@@ -280,7 +278,7 @@ local function tick(gameId, rocket)
     end
 
     if rocket.endsAt and GetGameTimer() >= rocket.endsAt then
-        timeUp(gameId)
+        handleTimeUp(gameId)
         if not rocket.running then
             return
         end
@@ -292,21 +290,20 @@ local function tick(gameId, rocket)
     end
 
     if not DoesEntityExist(ball) then
-        kickoff(gameId)
+        startKickoff(gameId)
         return
     end
 
     local position = GetEntityCoords(ball)
     local goalOf = field.goalAt(position)
     if goalOf then
-        -- A ball in team a's goal is a goal for team b.
-        goal(gameId, goalOf == 'a' and 'b' or 'a')
+        scoreGoal(gameId, goalOf == 'a' and 'b' or 'a')
     elseif position.z < fallHeight then
-        kickoff(gameId)
+        startKickoff(gameId)
     end
 end
 
---- Anyone in the lobby picks the car everybody plays with.
+--- Anyone in the lobby picks the car everybody plays with, the lobby cars respawn as it.
 lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
     local gameId = games.getFromPlayer(src)
     local rocket = gameId and rocketGames[gameId]
@@ -315,7 +312,6 @@ lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
         return
     end
 
-    -- A respawn deletes and spawns every car, so quick presses wait for the last one to settle.
     local now = GetGameTimer()
     if index == rocket.vehicle or rocket.pickedAt and now - rocket.pickedAt < PICK_COOLDOWN then
         return
@@ -324,7 +320,6 @@ lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
     rocket.vehicle, rocket.pickedAt = index, now
     broadcastState(gameId --[[@as integer]])
 
-    -- The lobby cars were spawned with the old pick, swap them for the new one.
     for _, player in ipairs(games.getPlayers(gameId) or {}) do
         rocket.ready[player] = false
         games.respawn(gameId, player)
@@ -349,14 +344,13 @@ modes.register({
     lobby = true,
     countdown = true,
     onDeath = 'none',
-    hud = false, -- draws its own timer bars
+    hud = false,
     group = 'rocketleague',
     rewards = serverConfig.Rewards.rocketleague,
     teams = {
-        { id = 'a', label = FIELD.teams.a.label, spawnPoints = kickoffPositions(-1), hudColour = FIELD.teams.a.hudColour },
-        { id = 'b', label = FIELD.teams.b.label, spawnPoints = kickoffPositions(1), hudColour = FIELD.teams.b.hudColour },
+        { id = 'a', label = FIELD.teams.a.label, spawnPoints = getKickoffPositions(-1), hudColour = FIELD.teams.a.hudColour },
+        { id = 'b', label = FIELD.teams.b.label, spawnPoints = getKickoffPositions(1), hudColour = FIELD.teams.b.hudColour },
     },
-    -- Kills mean nothing here, the rows only show the team colour.
     scoreboard = function()
         return { text = '' }
     end,
@@ -370,14 +364,14 @@ modes.register({
             rocketGames[gameId] = rocket
 
             games.addTick(gameId, TICK_INTERVAL, function()
-                tick(gameId, rocket)
+                updateGame(gameId, rocket)
             end)
         end,
 
         gameStarted = function(gameId)
-            rocketGames[gameId].started = true
-            rocketGames[gameId].running = true
-            kickoff(gameId)
+            local rocket = rocketGames[gameId]
+            rocket.started, rocket.running = true, true
+            startKickoff(gameId)
         end,
 
         gameEnded = function(gameId)
@@ -428,7 +422,7 @@ modes.register({
 
         playerDied = function(gameId, player)
             if rocketGames[gameId] then
-                respawnLater(gameId, player)
+                scheduleRespawn(gameId, player)
             end
         end,
     },
