@@ -28,7 +28,7 @@ local function noop() end
 ---@field sound? fun(key: string) a named UI sound
 ---@field timerWarning? fun(timer: string, msLeft: number) called every frame while the timer named `timer` runs
 ---@field effect? fun(key: string, coords: vector3, rgb: integer[]?) a named one shot particle effect
----@field attachEffect? fun(key: string, entity: integer, offset: vector3): integer? a named looped effect on an entity, must run inside a thread
+---@field attachEffect? fun(key: string, entity: integer, offset: vector3, rotation?: vector3): integer? a named looped effect on an entity, must run inside a thread
 ---@field stopEffect? fun(handle: integer)
 ---@field openMenu? fun(options: MenuOptions) as a submenu when one is open
 ---@field menuBack? fun() back to the menu before, closes when there is none

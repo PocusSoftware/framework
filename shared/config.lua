@@ -178,7 +178,22 @@ return {
                     fLowSpeedTractionLossMult = 0.6,
                 },
             },
+            {
+                model = 'raiden',
+                label = 'Raiden',
+                -- Steam jets out of the four wheels for `beamTime` seconds after every jump.
+                jumpBeams = true,
+                -- TEMP: guessed to make it drive like the Sultan, tune after testing.
+                handling = {
+                    fInitialDriveForce = 0.36,
+                    fInitialDriveMaxFlatVel = 165.0,
+                    fTractionCurveMax = 2.6,
+                    fTractionCurveMin = 2.4,
+                    fSteeringLock = 40.0,
+                },
+            },
         },
+        beamTime = 0.6, -- seconds the jump's steam beams last
         -- Mod types maxed out on every car, see SET_VEHICLE_MOD: engine, brakes, transmission,
         -- suspension, then spoiler, bumpers, skirts, exhaust, grille, hood and roof.
         tuning = { 11, 12, 13, 15, 0, 1, 2, 3, 4, 6, 7, 10 },
