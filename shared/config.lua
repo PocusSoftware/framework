@@ -159,6 +159,7 @@ return {
         fallDepth = 4.0, -- metres below the field a car or the ball counts as fallen off
         kickoffDistance = 15.0, -- metres from the centre to a team's kickoff row
         spacing = 5.0, -- metres between cars of a team at kickoff
+        spawnHeight = 1.0, -- metres above the floor a car is placed at, it drops onto it
         -- Picked in the lobby for the whole game, the first is the default. Every car boosts the
         -- same way, `handling` overrides CHandlingData fields of that car, see SET_VEHICLE_HANDLING_FLOAT.
         vehicles = {
@@ -184,34 +185,19 @@ return {
         -- Check in game, `IsModelInCdimage` tells in F8 when the model does not exist.
         ball = 'stt_prop_stunt_soccer_ball',
         ballMass = nil, -- kg, nil keeps the model's own physics
-        jumpVelocity = 7.0, -- m/s upwards
+        jumpVelocity = 5.0, -- m/s upwards
         doubleJumpWindow = 1.5, -- seconds after a jump the second one can follow
-        jumpGrace = 0.2, -- seconds after a jump the still compressed wheels do not count as on the ground
         dodgeVelocity = 9.0, -- m/s a second jump with a direction held pushes the car that way
-        flipSpeed = 7.0, -- radians per second the car spins at the start of a dodge
-        flipDamping = 3.0, -- per second, how fast the flip's spin slows down in the air
-        flipCancel = 3.0, -- per second at a full stick against the flip, added to `flipDamping`
+        flipTime = 0.65, -- seconds a dodge turns the car for
+        flipAngle = math.pi * 2, -- radians a dodge turns the car in total
+        maxSpin = 5.5, -- radians per second the air control spins the car at most
         grip = 8.0, -- how fast sideways sliding dies off on the ground, higher grips harder
-        -- W, S, A and D spin the car in the air, a dodge's spin can be steered across its
-        -- direction. A tilted car on some of its wheels rolls with A and D too, weaker.
-        airRoll = {
-            acceleration = 6.0, -- radians per second, per second
-            maxSpeed = 3.5, -- radians per second, the roll never adds speed beyond this
-            damping = 2.0, -- per second, how fast a spin dies down once no direction is held
-            groundTilt = 0.95, -- the car's up vector pointing less up than this counts as tilted
-            groundFactor = 0.4, -- share of `acceleration` and `maxSpeed` a roll on some wheels gets
-        },
-        -- A jump while on the roof or side flips the car back onto its wheels. One on only some
-        -- wheels is a smaller hop that turns the car level, no double jump follows it.
+        -- A jump while on the roof or side flips the car back onto its wheels.
         upright = {
             threshold = 0.3, -- the car's up vector pointing less up than this counts as capsized
             groundHeight = 1.5, -- metres, only counts as capsized this close to the ground
             lift = 4.0, -- m/s upwards
             spin = 5.0, -- radians per second the car rolls back over
-            correctLift = 3.0, -- m/s upwards of the hop on some wheels
-            correctSpin = 6.0, -- radians per second the hop turns the car at a 90 degree tilt
-            correctTime = 0.8, -- seconds at most the hop keeps turning the car
-            level = 0.98, -- the car's up vector pointing more up than this counts as level
         },
         -- Drift while shift is held, turning in harder with the steering.
         superslide = {

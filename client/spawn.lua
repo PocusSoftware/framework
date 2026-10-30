@@ -156,6 +156,24 @@ local function awaitSeat(playerPed, netId)
     SetPedIntoVehicle(playerPed, NetToVeh(netId), -1)
 end
 
+--- The car came in before the ground around it streamed in and may have sunk into it or
+--- below, put it back on the spawn point once the collision is there.
+---@param car integer
+---@param coords vector3 | vector4
+local function awaitCarOnGround(car, coords)
+    RequestCollisionAtCoord(coords.x, coords.y, coords.z)
+
+    local timeout = GetGameTimer() + LOAD_TIMEOUT
+    while not HasCollisionLoadedAroundEntity(car) and GetGameTimer() < timeout do
+        RequestCollisionAtCoord(coords.x, coords.y, coords.z)
+        Wait(50)
+    end
+
+    SetEntityCoordsNoOffset(car, coords.x, coords.y, coords.z + 0.5, false, false, false)
+    SetEntityHeading(car, coords.w or 0.0)
+    SetVehicleOnGroundProperly(car)
+end
+
 local deathTime = nil
 local isSpawning = false
 ---@type ClientPayload.Spawn? the newest spawn that came in during another, run right after it
@@ -218,6 +236,7 @@ function spawn(opts)
         car = GetVehiclePedIsIn(playerPed, false)
         if car ~= 0 then
             FreezeEntityPosition(car, true)
+            awaitCarOnGround(car, coords)
         end
     end
 

@@ -19,7 +19,8 @@ local BALL_DROP_HEIGHT <const> = 2.0
 local ORPHAN_KEEP_ENTITY <const> = 2
 
 --- Kickoff rows: team a behind the centre facing forward, team b mirrored. Cars of a team fill
---- from the middle outwards.
+--- from the middle outwards. They spawn `spawnHeight` above the floor and drop onto it, a car
+--- created right on the surface can end up with its wheels in it.
 ---@param sign number -1 for team a, 1 for team b
 ---@return vector4[]
 local function kickoffPositions(sign)
@@ -28,7 +29,7 @@ local function kickoffPositions(sign)
     for i = 1, MAX_TEAM_SIZE do
         local step = i // 2
         local side = (i % 2 == 0 and step or -step) * FIELD.spacing
-        local point = field.toWorld(sign * FIELD.kickoffDistance, side, 0.0)
+        local point = field.toWorld(sign * FIELD.kickoffDistance, side, FIELD.spawnHeight)
         positions[i] = vec4(point.x, point.y, point.z, heading)
     end
     return positions
