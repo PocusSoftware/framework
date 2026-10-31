@@ -230,7 +230,7 @@ return {
         },
         USE_QUICK_ACTION = {
             name = 'pocus_framework:server:useQuickAction',
-            args = { { 'action', "'health'|'armour'" } },
+            args = { { 'action', 'string' } },
             returns = 'boolean',
         },
         PURCHASE_WEAPON = {
