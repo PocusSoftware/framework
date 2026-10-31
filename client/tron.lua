@@ -273,6 +273,8 @@ CreateThread(function()
     end
 end)
 
+local DrawPoly, DrawLine = DrawPoly, DrawLine
+
 ---@param a vector3
 ---@param b vector3
 ---@param r integer
@@ -280,20 +282,22 @@ end)
 ---@param bl integer
 ---@param fade number 1 fully shown, 0 gone
 local function drawWall(a, b, r, g, bl, fade)
+    -- Runs for every segment every frame, so plain numbers instead of new vectors.
     local wallAlpha = math.floor(WALL_ALPHA * fade)
     local edgeAlpha = math.floor(255 * fade)
-    local at = a + vec3(0.0, 0.0, TRAIL_HEIGHT)
-    local bt = b + vec3(0.0, 0.0, TRAIL_HEIGHT)
+    local ax, ay, az = a.x, a.y, a.z
+    local bx, by, bz = b.x, b.y, b.z
+    local atz, btz = az + TRAIL_HEIGHT, bz + TRAIL_HEIGHT
 
     -- Both windings, so the wall shows from either side.
-    DrawPoly(a.x, a.y, a.z, b.x, b.y, b.z, bt.x, bt.y, bt.z, r, g, bl, wallAlpha)
-    DrawPoly(bt.x, bt.y, bt.z, at.x, at.y, at.z, a.x, a.y, a.z, r, g, bl, wallAlpha)
-    DrawPoly(bt.x, bt.y, bt.z, b.x, b.y, b.z, a.x, a.y, a.z, r, g, bl, wallAlpha)
-    DrawPoly(a.x, a.y, a.z, at.x, at.y, at.z, bt.x, bt.y, bt.z, r, g, bl, wallAlpha)
+    DrawPoly(ax, ay, az, bx, by, bz, bx, by, btz, r, g, bl, wallAlpha)
+    DrawPoly(bx, by, btz, ax, ay, atz, ax, ay, az, r, g, bl, wallAlpha)
+    DrawPoly(bx, by, btz, bx, by, bz, ax, ay, az, r, g, bl, wallAlpha)
+    DrawPoly(ax, ay, az, ax, ay, atz, bx, by, btz, r, g, bl, wallAlpha)
     -- A bright top edge drawn twice for some thickness, and a faint line where the wall meets the ground.
-    DrawLine(at.x, at.y, at.z, bt.x, bt.y, bt.z, r, g, bl, edgeAlpha)
-    DrawLine(at.x, at.y, at.z - EDGE_THICKNESS, bt.x, bt.y, bt.z - EDGE_THICKNESS, r, g, bl, edgeAlpha)
-    DrawLine(a.x, a.y, a.z, b.x, b.y, b.z, r, g, bl, math.floor(120 * fade))
+    DrawLine(ax, ay, atz, bx, by, btz, r, g, bl, edgeAlpha)
+    DrawLine(ax, ay, atz - EDGE_THICKNESS, bx, by, btz - EDGE_THICKNESS, r, g, bl, edgeAlpha)
+    DrawLine(ax, ay, az, bx, by, bz, r, g, bl, math.floor(120 * fade))
 end
 
 --- A trail from its end to its newest point, the oldest `FADE_POINTS` fading out. The end
