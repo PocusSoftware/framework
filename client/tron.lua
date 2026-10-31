@@ -27,6 +27,11 @@ local SHARD_DURATION <const> = 4000
 local KNOCK_OFF_DEFAULT <const> = 0
 local KNOCK_OFF_NEVER <const> = 1
 local SUDDEN_DEATH_RGB <const> = { 255, 60, 60 }
+-- The locales load before this file, the HUD texts are looked up once instead of every frame.
+local TEXTS <const> = {
+    suddenDeath = lib.locale('tron.hud_sudden_death'),
+    time = lib.locale('tron.hud_time'),
+}
 local PICKUP_COLORS <const> = {
     boost = { 255, 200, 0 },
     zoned = { 0, 200, 255 },
@@ -61,6 +66,24 @@ local hasHop = false
 ---@type integer? colour of the outfit the player wears
 local outfitColor
 
+---@class TronBar
+---@field title string
+---@field value string
+---@field rgb integer[]
+
+---@type TronBar[] every rider's lives, built when the state changes instead of every frame
+local bars = {}
+
+---@return TronBar[]
+local function buildBars()
+    local list = {}
+    for serverId, color in pairs(riders --[[@as table<integer, integer>]]) do
+        local name = GetPlayerName(GetPlayerFromServerId(serverId))
+        list[#list + 1] = { title = name, value = lib.locale('tron.hud_lives', lives[serverId] or 0), rgb = COLORS[color].rgb }
+    end
+    return list
+end
+
 local function isRiding()
     return riders ~= nil and riders[lib.cache.serverId] ~= nil
 end
@@ -74,6 +97,7 @@ local function reset()
     riders, running, lives, ready, pickups, zoneStart, endsAt, trails, hasHop, outfitColor = nil, false, {}, {}, {}, nil, nil, {}, false, nil
     graceUntil = {}
     vanishing = {}
+    bars = {}
     lib.cache.set('outfit', nil)
 end
 
@@ -179,6 +203,7 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
     pickups = payload.pickups or {}
     zoneStart = payload.zoneElapsed and GetGameTimer() - payload.zoneElapsed or nil
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
+    bars = buildBars()
     startRecording()
     startDrawing()
 
@@ -209,12 +234,6 @@ lib.onClient(lib.CLIENT_EVENT.TRON_CRASHED, function()
     end
     SetEntityHealth(ped, 0)
 end)
-
----@param serverId integer
----@return string
-local function riderName(serverId)
-    return GetPlayerName(GetPlayerFromServerId(serverId))
-end
 
 lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
     local kind = payload.kind
@@ -399,16 +418,16 @@ local function drawHud()
     if not running then return end
 
     if zoneStart then
-        ui.timerBar(1, lib.locale('tron.hud_sudden_death'), '', SUDDEN_DEATH_RGB)
+        ui.timerBar(1, TEXTS.suddenDeath, '', SUDDEN_DEATH_RGB)
     elseif endsAt then
-        ui.timerBar(1, lib.locale('tron.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
-        ui.timerWarning('tron', endsAt - GetGameTimer())
+        local left = endsAt - GetGameTimer()
+        ui.timerBar(1, TEXTS.time, hud.formatTime(left))
+        ui.timerWarning('tron', left)
     end
 
-    local index = 2
-    for serverId, color in pairs(riders --[[@as table<integer, integer>]]) do
-        ui.timerBar(index, riderName(serverId), lib.locale('tron.hud_lives', lives[serverId] or 0), COLORS[color].rgb)
-        index += 1
+    for i = 1, #bars do
+        local bar = bars[i]
+        ui.timerBar(i + 1, bar.title, bar.value, bar.rgb)
     end
 
     if hasHop and isRiding() then
