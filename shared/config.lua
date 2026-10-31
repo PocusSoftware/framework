@@ -297,8 +297,10 @@ return {
         variations = 8, -- texture variations a prop can go through, models without them ignore it
         -- GTA sounds a prop can taunt with, played at the prop for everyone in range. A prop picks
         -- one, the automatic taunt plays the last picked. `set` is the soundset, nil plays the sound
-        -- by its own name. `bank` is a script audio bank the sound needs loaded first.
+        -- by its own name. `bank` is a script audio bank the sound needs loaded first. `duration` stops
+        -- the sound after that many ms, for sounds that loop like held horns.
         taunts = {
+            { label = 'Tug Horn', name = 'dlc_apt_resident_vehicles_tug_horn', duration = 1500 }, -- TEMP: check in game it plays without a soundset and how long
             { label = 'Crash', name = 'Crash', set = 'DLC_Biker_DL_Sounds' }, -- TEMP: check in game it plays positional
             { label = 'Knock Out', name = 'Vehicle_Destroyed', set = 'DLC_LOW2_Sumo_Soundset' }, -- TEMP: check in game it plays positional
             { label = 'Goal', name = 'Score_Goal', set = 'DLC_AW_BB_Sounds' }, -- TEMP: check in game it plays positional
