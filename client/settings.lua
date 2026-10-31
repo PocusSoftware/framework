@@ -2,6 +2,7 @@ local ui = lib.ui
 local ClientConfig = require('client.config')
 
 local PLAYLIST <const> = ClientConfig.Music.playlist
+local RADIO_CHECK <const> = 200
 
 ---@class RecoilState
 ---@field enabled boolean
@@ -50,11 +51,20 @@ local function stopRadioAnimation()
     StopAnimTask(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 1.0)
 end
 
+-- Plays the chatter again whenever something cancelled it, only while it is on.
+local startRadioLoop = lib.activeLoop(function() return radioAnimation.isPlaying end, function()
+    if not IsEntityPlayingAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then
+        TaskPlayAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
+    end
+    return RADIO_CHECK
+end)
+
 local function playRadioAnimation()
     RequestAnimDict(radioAnimation.animDict)
     while not HasAnimDictLoaded(radioAnimation.animDict) do Wait(0) end
     radioAnimation.isPlaying = true
     TaskPlayAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
+    startRadioLoop()
 end
 
 --- The radio chatter only belongs to FFA games.
@@ -79,19 +89,6 @@ end
 lib.onCache('game', function()
     if radioAnimation.isPlaying and not inFFA() then
         stopRadioAnimation()
-    end
-end)
-
-CreateThread(function()
-    while true do
-        if radioAnimation.isPlaying then
-            if not IsEntityPlayingAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then
-                TaskPlayAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
-            end
-            Wait(200)
-        else
-            Wait(500)
-        end
     end
 end)
 

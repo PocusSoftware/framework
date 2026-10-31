@@ -82,26 +82,16 @@ local function resetGroups()
     end
 end
 
-local protecting = false
-
--- A new ped, own or remote, starts in the default group again, so the groups are kept up.
-CreateThread(function()
-    while true do
-        local game = lib.cache.game
-        if protectsTeam(game) then
-            protecting = true
-            applyTeamGroups(game --[[@as ClientPayload.GameState]])
-        elseif protecting then
-            protecting = false
-            resetGroups()
-        end
-        Wait(TEAM_CHECK)
-    end
-end)
+-- A new ped, own or remote, starts in the default group again, so the groups are kept up while
+-- a game protects its teams and dropped once it stops.
+local startProtecting = lib.activeLoop(function() return protectsTeam(lib.cache.game) end, function()
+    applyTeamGroups(lib.cache.game --[[@as ClientPayload.GameState]])
+    return TEAM_CHECK
+end, resetGroups)
 
 lib.onCache('game', function(game)
     if protectsTeam(game) then
-        protecting = true
         applyTeamGroups(game)
+        startProtecting()
     end
 end)

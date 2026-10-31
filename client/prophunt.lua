@@ -8,7 +8,6 @@ local VARIATIONS <const> = PROPHUNT.variations
 local TAUNTS <const> = PROPHUNT.taunts
 local HORN <const> = PROPHUNT.horn
 local HORN_HOLD <const> = joaat('HELDDOWN')
-local IDLE_WAIT <const> = 500
 local SYNC_INTERVAL <const> = 100
 local SHARD_DURATION <const> = 4000
 local PED_FEET <const> = 1.0 -- metres from a standing ped's origin down to its feet
@@ -560,6 +559,9 @@ lib.onCache('spawned', function(spawned)
     end
 end)
 
+-- The loop further down, it only runs while the mode does.
+local startLoop
+
 lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     if payload.sides == nil then
         reset()
@@ -590,6 +592,7 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     hiding, round, rounds = payload.hiding == true, payload.round or 0, payload.rounds or 0
     hideEndsAt = payload.hideLeft and GetGameTimer() + payload.hideLeft or nil
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
+    startLoop()
 
     if not disguises[me]?.placed then
         unfreezeOwn()
@@ -689,36 +692,28 @@ AddEventHandler('onResourceStop', function(resource)
     end
 end)
 
-CreateThread(function()
-    while true do
-        if not sides then
-            Wait(IDLE_WAIT)
+startLoop = lib.activeLoop(function() return sides end, function()
+    local now = GetGameTimer()
+    if now >= nextSync then
+        nextSync = now + SYNC_INTERVAL
+        syncObjects()
+    end
+
+    local side = mySide()
+    -- The hunters wait blind, the timer bars still show above the black.
+    if side == 'hunters' and hiding then
+        DrawRect(0.5, 0.5, 1.0, 1.0, 0, 0, 0, 255)
+        drawBlindHint()
+    end
+    drawHud()
+
+    if side == 'hunters' then
+        controlHunter()
+    elseif side == 'props' and lib.cache.spawned then
+        if found[lib.cache.serverId] then
+            controlGhost()
         else
-            local now = GetGameTimer()
-            if now >= nextSync then
-                nextSync = now + SYNC_INTERVAL
-                syncObjects()
-            end
-
-            local side = mySide()
-            -- The hunters wait blind, the timer bars still show above the black.
-            if side == 'hunters' and hiding then
-                DrawRect(0.5, 0.5, 1.0, 1.0, 0, 0, 0, 255)
-                drawBlindHint()
-            end
-            drawHud()
-
-            if side == 'hunters' then
-                controlHunter()
-            elseif side == 'props' and lib.cache.spawned then
-                if found[lib.cache.serverId] then
-                    controlGhost()
-                else
-                    controlProp()
-                end
-            end
-
-            Wait(0)
+            controlProp()
         end
     end
 end)

@@ -18,7 +18,6 @@ local RESPAWN_GRACE <const> = TRON.respawnGrace * 1000
 local WALL_ALPHA <const> = 60 -- see-through like the Deadline walls, the solid top edge carries the colour
 local EDGE_THICKNESS <const> = 0.04 -- metres between the top edge lines
 local SAMPLE_INTERVAL <const> = 50
-local IDLE_WAIT <const> = 500
 local SPECTATE_HEIGHT <const> = 25.0
 local INPUT_VEH_EXIT <const> = 75
 local INPUT_VEH_HORN <const> = 86
@@ -122,6 +121,9 @@ local function outfitFor(color)
     return outfit
 end
 
+-- The loops further down, they only run while tron does.
+local startRecording, startDrawing
+
 lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
     if payload.riders == nil then
         reset()
@@ -167,6 +169,8 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
     pickups = payload.pickups or {}
     zoneStart = payload.zoneElapsed and GetGameTimer() - payload.zoneElapsed or nil
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
+    startRecording()
+    startDrawing()
 
     if suddenDeathStarted then
         ui.sound('flash')
@@ -258,19 +262,13 @@ local function recordPosition(serverId)
 end
 
 -- Records where every rider has been while the match runs.
-CreateThread(function()
-    while true do
-        if not (riders and running) then
-            Wait(IDLE_WAIT)
-        else
-            for serverId in pairs(riders) do
-                if ready[serverId] then
-                    recordPosition(serverId)
-                end
-            end
-            Wait(SAMPLE_INTERVAL)
+startRecording = lib.activeLoop(function() return riders and running end, function()
+    for serverId in pairs(riders) do
+        if ready[serverId] then
+            recordPosition(serverId)
         end
     end
+    return SAMPLE_INTERVAL
 end)
 
 local DrawPoly, DrawLine = DrawPoly, DrawLine
@@ -421,23 +419,15 @@ local function parkSpectator()
 end
 
 -- Draws the arena, controls the bike and parks riders who are out.
-CreateThread(function()
-    while true do
-        if not riders then
-            Wait(IDLE_WAIT)
-        else
-            drawTrails(riders)
-            drawPickups()
-            drawZone()
-            drawHud()
+startDrawing = lib.activeLoop(function() return riders end, function()
+    drawTrails(riders)
+    drawPickups()
+    drawZone()
+    drawHud()
 
-            if isRiding() then
-                controlBike()
-            elseif isSpectating() then
-                parkSpectator()
-            end
-
-            Wait(0)
-        end
+    if isRiding() then
+        controlBike()
+    elseif isSpectating() then
+        parkSpectator()
     end
 end)

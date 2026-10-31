@@ -7,7 +7,6 @@ local COLORS <const> = SUMO.colors
 local SUDDEN_DEATH <const> = SUMO.suddenDeath
 local ARENA <const> = SUMO.arena
 local MAX_ARENA_BLOCKS <const> = 400
-local IDLE_WAIT <const> = 500
 local SPECTATE_HEIGHT <const> = 25.0
 local INPUT_VEH_EXIT <const> = 75
 local INPUT_VEH_HANDBRAKE <const> = 76
@@ -40,6 +39,9 @@ end
 local function playerName(serverId)
     return GetPlayerName(GetPlayerFromServerId(serverId))
 end
+
+-- The loop further down, it only runs while the mode does.
+local startLoop
 
 lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
     if payload.players == nil then
@@ -74,6 +76,7 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
     round, rounds = payload.round or 0, payload.rounds or 0
     zoneStart = payload.zoneElapsed and GetGameTimer() - payload.zoneElapsed or nil
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
+    startLoop()
 
     if roundStarted then
         ui.sound('roundStart')
@@ -216,21 +219,13 @@ AddEventHandler('onResourceStop', function(resource)
 end)
 
 -- Draws the arena, controls the car and parks players who are out.
-CreateThread(function()
-    while true do
-        if not players then
-            Wait(IDLE_WAIT)
-        else
-            drawZone()
-            drawHud()
+startLoop = lib.activeLoop(function() return players end, function()
+    drawZone()
+    drawHud()
 
-            if running and not alive[lib.cache.serverId] then
-                parkSpectator()
-            else
-                controlCar()
-            end
-
-            Wait(0)
-        end
+    if running and not alive[lib.cache.serverId] then
+        parkSpectator()
+    else
+        controlCar()
     end
 end)

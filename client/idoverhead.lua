@@ -23,13 +23,6 @@ end)
 local myCrew = nil
 
 ---@param player integer
----@return boolean
-local function isTalking(player)
-    if player == PlayerId() or not NetworkIsPlayerActive(player) then return false end
-    return NetworkIsPlayerTalking(player)
-end
-
----@param player integer
 local function removeTag(player)
     if tags[player] then
         RemoveMpGamerTag(tags[player].tag)
@@ -156,11 +149,15 @@ end)
 
 CreateThread(function()
     while true do
+        -- The own tag never shows the icon, so it is skipped before any native.
+        local me = lib.cache.playerId
         for player, entry in pairs(tags) do
-            local talking = isTalking(player)
-            if entry.talking ~= talking then
-                entry.talking = talking
-                SetMpGamerTagVisibility(entry.tag, MP_TAG_AUDIO_ICON, talking)
+            if player ~= me then
+                local talking = NetworkIsPlayerActive(player) and NetworkIsPlayerTalking(player)
+                if entry.talking ~= talking then
+                    entry.talking = talking
+                    SetMpGamerTagVisibility(entry.tag, MP_TAG_AUDIO_ICON, talking)
+                end
             end
         end
         Wait(200)

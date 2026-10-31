@@ -11,7 +11,6 @@ local ROUND_DURATION <const> = 3000
 local WASTED_DURATION <const> = 3000
 local WASTED_EFFECT <const> = 'DeathFailMPIn'
 local TEAM_DURATION <const> = 3000
-local IDLE_WAIT <const> = 500
 
 ---@type number? game timer when the lobby countdown ends, nil outside of a lobby
 local lobbyEndsAt
@@ -125,6 +124,9 @@ local function buildTeamBars(state)
     return bars
 end
 
+-- The timer bar loop further down, it only runs while there is something to draw.
+local startHud
+
 lib.onCache('game', function(payload, previous)
     if payload == nil then
         game, roundEndsAt, teamBars, roundText = nil, nil, {}, nil
@@ -135,6 +137,7 @@ lib.onCache('game', function(payload, previous)
     roundEndsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
     teamBars = buildTeamBars(payload)
     roundText = payload.round and payload.rounds and ('%d/%d'):format(payload.round, payload.rounds) or nil
+    startHud()
 
     local team = payload.team and payload.teams?[payload.team]
     if team and payload.team ~= previous?.team then
@@ -163,17 +166,11 @@ local function drawGameHud()
     end
 end
 
--- Timer bars for modes without their own.
-CreateThread(function()
-    while true do
-        -- Only every frame while there is something to draw, FFA has nothing.
-        local drawHud = game and game.hud and game.state == 'running' and (roundEndsAt or game.rounds or game.teams)
-        if drawHud then
-            drawGameHud()
-        end
-        Wait(drawHud and 0 or IDLE_WAIT)
-    end
-end)
+-- Timer bars for modes without their own, FFA has nothing to draw.
+startHud = lib.activeLoop(function()
+    return game and game.hud and game.state == 'running' and (roundEndsAt or game.rounds or game.teams)
+end, drawGameHud)
+startHud()
 
 lib.onClient(lib.CLIENT_EVENT.GAME_ROUND, function(payload)
     sounds.play('roundStart')
