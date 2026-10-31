@@ -1,6 +1,7 @@
 local CreateThread = CreateThread
 local GetPlayerServerId = GetPlayerServerId
 local GetSelectedPedWeapon = GetSelectedPedWeapon
+local GetVehiclePedIsIn = GetVehiclePedIsIn
 local NetworkIsSessionStarted = NetworkIsSessionStarted
 local PlayerId = PlayerId
 local PlayerPedId = PlayerPedId
@@ -39,8 +40,13 @@ if isServer then
         error(('onCache is not available on the server (key=%s)'):format(tostring(key)), 2)
     end
 else
-    local function getSelectedWeapon(ped)
-        return ped ~= 0 and GetSelectedPedWeapon(ped) or nil
+    ---@param ped integer
+    ---@return integer? weapon
+    ---@return integer? vehicle the one the ped sits in
+    local function pedState(ped)
+        if ped == 0 then return nil, nil end
+        local vehicle = GetVehiclePedIsIn(ped, false)
+        return GetSelectedPedWeapon(ped), vehicle ~= 0 and vehicle or nil
     end
 
     local cache = {
@@ -51,7 +57,7 @@ else
         serverId = NetworkIsSessionStarted() and GetPlayerServerId(PlayerId()) or nil,
     }
 
-    cache.weapon = getSelectedWeapon(cache.ped)
+    cache.weapon, cache.vehicle = pedState(cache.ped)
     lib.cache = cache
 
     function lib.onCache(key, handler)
@@ -70,9 +76,11 @@ else
     local function trackCacheState()
         while true do
             local ped = PlayerPedId()
+            local weapon, vehicle = pedState(ped)
 
             setCacheValue(cache, 'ped', ped)
-            setCacheValue(cache, 'weapon', ped ~= 0 and GetSelectedPedWeapon(ped) or nil)
+            setCacheValue(cache, 'weapon', weapon)
+            setCacheValue(cache, 'vehicle', vehicle)
 
             Wait(100)
         end

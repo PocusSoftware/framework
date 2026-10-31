@@ -15,16 +15,11 @@ CreateThread(function()
 end)
 
 local INPUT_VEH_MOUSE_CONTROL_OVERRIDE <const> = 106
-local IDLE_WAIT <const> = 500
 
 -- No mouse steering in any car, GTA's own setting for it has no native.
-CreateThread(function()
-    while true do
-        if IsPedInAnyVehicle(lib.cache.ped, false) then
-            DisableControlAction(0, INPUT_VEH_MOUSE_CONTROL_OVERRIDE, true)
-            Wait(0)
-        else
-            Wait(IDLE_WAIT)
-        end
-    end
+local startNoMouseSteering = lib.activeLoop(function() return lib.cache.vehicle end, function()
+    DisableControlAction(0, INPUT_VEH_MOUSE_CONTROL_OVERRIDE, true)
 end)
+lib.onCache('vehicle', startNoMouseSteering)
+-- Already in a car on a resource restart, the cache sees no change then.
+startNoMouseSteering()
