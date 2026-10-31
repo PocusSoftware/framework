@@ -59,6 +59,7 @@ local function muteWeapon(weapon)
     SetWeaponDamageModifier(weapon, 0.0)
 end
 
+--- Shop weapons are never part of a loadout, so they are muted on their own list.
 --- In modes with `noWeaponDamage` (Headshot Only, Prop Hunt) the own weapons deal no damage,
 --- the server deals the hits. A hit it cancelled would otherwise still show on the shooter's screen.
 ---@param game ClientPayload.GameState?

@@ -118,6 +118,7 @@ lib.CLIENT_EVENT = {
 ---@field PURCHASE_ATTACHMENT 'pocus_framework:purchaseAttachment'
 ---@field PURCHASE_WEAPON 'pocus_framework:purchaseWeapon'
 ---@field UPDATE_WEAPON_ATTACHMENTS 'pocus_framework:updateWeaponAttachments'
+---@field USE_QUICK_ACTION 'pocus_framework:server:useQuickAction'
 
 ---@type CallbackNames
 lib.CALLBACK = {
@@ -130,4 +131,5 @@ lib.CALLBACK = {
     PURCHASE_ATTACHMENT = 'pocus_framework:purchaseAttachment',
     PURCHASE_WEAPON = 'pocus_framework:purchaseWeapon',
     UPDATE_WEAPON_ATTACHMENTS = 'pocus_framework:updateWeaponAttachments',
+    USE_QUICK_ACTION = 'pocus_framework:server:useQuickAction',
 }

@@ -3,14 +3,14 @@ local dbMoney = require('server.database.money')
 local dbXP = require('server.database.xp')
 local games = require('server.gamemodes.games')
 
-local LOBBY_ECONOMY <const> = config.LobbyEconomy
+local SHOP_ECONOMY <const> = config.ShopEconomy
 
---- The wallet of the player's current mode, or the lobby wallet outside of a game.
+--- The wallet of the player's current mode. The lobby has none.
 ---@param source integer
----@return string? nil when the current mode has no wallet
+---@return string? nil outside of a game or when the mode has no wallet
 local function getActiveWallet(source)
     local gameId = games.getFromPlayer(source)
-    if gameId == nil then return LOBBY_ECONOMY end
+    if gameId == nil then return nil end
 
     return games.getMode(gameId)?.economy
 end
@@ -82,7 +82,7 @@ lib.addCommand('givemoney', {
 }, function(source, args)
     local target = args.target
     local amount = args.amount or 10000
-    local wallet = args.wallet or LOBBY_ECONOMY
+    local wallet = args.wallet or SHOP_ECONOMY
 
     if not target or not GetPlayerName(target) then
         if source == 0 then

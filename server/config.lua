@@ -42,8 +42,15 @@ return {
         ffa = { startingMoney = 2000 },
     },
 
-    -- Wallet shown and spent from outside of a game (weapon shop, attachments).
-    LobbyEconomy = 'ffa',
+    -- Wallet of the weapon shop and attachments, only usable inside the modes that use it.
+    ShopEconomy = 'ffa',
+
+    -- Medkit and armour hotkeys, only usable in the groups listed.
+    QuickActions = {
+        groups = { ffa = true },
+        cooldown = 5, -- seconds per action
+        armour = 100,
+    },
 
     -- Headshot Only: shooters deal no damage of their own, a headshot deals this instead.
     HeadshotOnly = {

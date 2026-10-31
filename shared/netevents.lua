@@ -228,6 +228,11 @@ return {
             args = { { 'wallet', 'string' } },
             returns = 'number?',
         },
+        USE_QUICK_ACTION = {
+            name = 'pocus_framework:server:useQuickAction',
+            args = { { 'action', "'health'|'armour'" } },
+            returns = 'boolean',
+        },
         PURCHASE_WEAPON = {
             name = 'pocus_framework:purchaseWeapon',
             args = { { 'weaponHash', 'string' } },
