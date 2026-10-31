@@ -34,7 +34,7 @@ return {
         },
         PROPHUNT_TAUNT = {
             name = 'pocus_framework:server:prophuntTaunt',
-            payload = {},
+            payload = { sound = 'integer' },
         },
         GAMEMODE_PICKED = {
             name = 'pocus_framework:server:gamemodePicked',

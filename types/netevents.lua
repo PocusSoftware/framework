@@ -25,6 +25,7 @@
 ---@field target integer
 
 ---@class ServerPayload.ProphuntTaunt
+---@field sound integer
 
 ---@class ServerPayload.RecoilToggled
 ---@field enabled boolean
