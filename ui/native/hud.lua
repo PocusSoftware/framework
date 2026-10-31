@@ -60,7 +60,7 @@ end
 ---@param frame integer `GetFrameCount()` of this frame
 ---@return number? y of that bar this frame, nil while the sprite loads
 local function timerBarY(index, frame)
-    if not loadTimerBars() then return nil end
+    if not timerBarsLoaded and not loadTimerBars() then return nil end
 
     local bottom = frame - buttonsFrame <= 1 and TIMERBAR_BOTTOM - TIMERBAR_BUTTONS_OFFSET or TIMERBAR_BOTTOM
     local y = bottom - (index - 1) * TIMERBAR_GAP
@@ -78,7 +78,7 @@ local function timerBar(index, title, value, rgb)
     if frame ~= barsFrame then
         barsFrame, barsTop = frame, 0
     end
-    barsTop = math.max(barsTop, index)
+    if index > barsTop then barsTop = index end
 
     local y = timerBarY(index, frame)
     if y == nil then return end
