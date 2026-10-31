@@ -11,6 +11,12 @@ local ROUND_DURATION <const> = 3000
 local WASTED_DURATION <const> = 3000
 local WASTED_EFFECT <const> = 'DeathFailMPIn'
 local TEAM_DURATION <const> = 3000
+-- The locales load before this file, the timer bar titles are looked up once instead of every frame.
+local TEXTS <const> = {
+    starting = lib.locale('ui.hud_starting'),
+    time = lib.locale('ui.hud_time'),
+    round = lib.locale('ui.hud_round'),
+}
 
 ---@type number? game timer when the lobby countdown ends, nil outside of a lobby
 local lobbyEndsAt
@@ -19,16 +25,17 @@ local lobbyEndsAt
 local function runLobby()
     local nextRefresh = 0
     while lobbyEndsAt do
-        local left = lobbyEndsAt - GetGameTimer()
-        if GetGameTimer() >= nextRefresh then
-            nextRefresh = GetGameTimer() + LOBBY_REFRESH
+        local now = GetGameTimer()
+        local left = lobbyEndsAt - now
+        if now >= nextRefresh then
+            nextRefresh = now + LOBBY_REFRESH
             CreateThread(function()
                 scoreboard.refresh(lib.locale('ui.starting_in', shared.formatTime(left)))
             end)
         end
 
         scoreboard.draw()
-        hud.timerBar(1, lib.locale('ui.hud_starting'), shared.formatTime(left))
+        hud.timerBar(1, TEXTS.starting, shared.formatTime(left))
         sounds.timerWarning('lobby', left)
         Wait(0)
     end
@@ -150,12 +157,13 @@ end)
 local function drawGameHud()
     local index = 1
     if roundEndsAt then
-        hud.timerBar(index, lib.locale('ui.hud_time'), shared.formatTime(roundEndsAt - GetGameTimer()))
-        sounds.timerWarning('round', roundEndsAt - GetGameTimer())
+        local left = roundEndsAt - GetGameTimer()
+        hud.timerBar(index, TEXTS.time, shared.formatTime(left))
+        sounds.timerWarning('round', left)
         index += 1
     end
     if roundText then
-        hud.timerBar(index, lib.locale('ui.hud_round'), roundText)
+        hud.timerBar(index, TEXTS.round, roundText)
         index += 1
     end
 

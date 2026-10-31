@@ -14,6 +14,12 @@ local MARKER_SPHERE <const> = 28
 local SHARD_DURATION <const> = 4000
 local FLAG_FLY_THROUGH_WINDSCREEN <const> = 32
 local SUDDEN_DEATH_RGB <const> = { 255, 60, 60 }
+-- The locales load before this file, the HUD texts are looked up once instead of every frame.
+local TEXTS <const> = {
+    suddenDeath = lib.locale('sumo.hud_sudden_death'),
+    time = lib.locale('sumo.hud_time'),
+    round = lib.locale('sumo.hud_round'),
+}
 
 ---@type table<integer, integer>? server id -> colour index, nil outside of sumo
 local players
@@ -29,8 +35,19 @@ local zoneStart
 ---@type number? game timer when time runs out
 local endsAt
 
+---@class SumoBar
+---@field title string
+---@field value string
+---@field rgb integer[]
+
+---@type string round of rounds, built when the state changes
+local roundText = ''
+---@type SumoBar[] every player's round wins, built when the state changes instead of every frame
+local bars = {}
+
 local function reset()
     players, running, round, rounds, alive, wins, zoneStart, endsAt = nil, false, 0, 0, {}, {}, nil, nil
+    roundText, bars = '', {}
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
 
@@ -38,6 +55,15 @@ end
 ---@return string
 local function playerName(serverId)
     return GetPlayerName(GetPlayerFromServerId(serverId))
+end
+
+---@return SumoBar[]
+local function buildBars()
+    local list = {}
+    for serverId, color in pairs(players --[[@as table<integer, integer>]]) do
+        list[#list + 1] = { title = playerName(serverId), value = lib.locale('sumo.hud_wins', wins[serverId] or 0), rgb = COLORS[color].rgb }
+    end
+    return list
 end
 
 -- The loop further down, it only runs while the mode does.
@@ -76,6 +102,8 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
     round, rounds = payload.round or 0, payload.rounds or 0
     zoneStart = payload.zoneElapsed and GetGameTimer() - payload.zoneElapsed or nil
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
+    roundText = ('%d/%d'):format(round, rounds)
+    bars = buildBars()
     startLoop()
 
     if roundStarted then
@@ -140,18 +168,18 @@ local function drawHud()
     if round == 0 then return end
 
     if zoneStart then
-        ui.timerBar(1, lib.locale('sumo.hud_sudden_death'), '', SUDDEN_DEATH_RGB)
+        ui.timerBar(1, TEXTS.suddenDeath, '', SUDDEN_DEATH_RGB)
     elseif endsAt then
-        ui.timerBar(1, lib.locale('sumo.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
-        ui.timerWarning('sumo', endsAt - GetGameTimer())
+        local left = endsAt - GetGameTimer()
+        ui.timerBar(1, TEXTS.time, hud.formatTime(left))
+        ui.timerWarning('sumo', left)
     end
 
-    ui.timerBar(2, lib.locale('sumo.hud_round'), ('%d/%d'):format(round, rounds))
+    ui.timerBar(2, TEXTS.round, roundText)
 
-    local index = 3
-    for serverId, color in pairs(players --[[@as table<integer, integer>]]) do
-        ui.timerBar(index, playerName(serverId), lib.locale('sumo.hud_wins', wins[serverId] or 0), COLORS[color].rgb)
-        index += 1
+    for i = 1, #bars do
+        local bar = bars[i]
+        ui.timerBar(i + 2, bar.title, bar.value, bar.rgb)
     end
 end
 
