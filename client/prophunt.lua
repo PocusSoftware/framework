@@ -642,16 +642,22 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
 end)
 
 --- Plays a taunt sound from the prop's disguise, so it moves along with it.
----@param sound { name: string, set: string?, bank: string? }
+---@param sound { name: string, set: string?, bank: string?, duration: integer? }
 ---@param entity integer
 local function playTaunt(sound, entity)
     if sound.bank then
         local timeout = GetGameTimer() + AUDIO_BANK_TIMEOUT
         while not RequestScriptAudioBank(sound.bank, false) and GetGameTimer() < timeout do Wait(0) end
     end
-    if DoesEntityExist(entity) then
-        ---@diagnostic disable-next-line: param-type-mismatch
-        PlaySoundFromEntity(-1, sound.name, entity, sound.set, false, 0)
+    if not DoesEntityExist(entity) then return end
+
+    local soundId = sound.duration and GetSoundId() or -1
+    ---@diagnostic disable-next-line: param-type-mismatch
+    PlaySoundFromEntity(soundId, sound.name, entity, sound.set, false, 0)
+    if soundId ~= -1 then
+        Wait(sound.duration)
+        StopSound(soundId)
+        ReleaseSoundId(soundId)
     end
 end
 
@@ -664,7 +670,7 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_TAUNTED, function(payload)
     local entity = object and DoesEntityExist(object.entity) and object.entity or GetPlayerPed(player)
     if #(GetEntityCoords(entity) - GetEntityCoords(lib.cache.ped)) > PROPHUNT.tauntRange then return end
 
-    if sound.bank then
+    if sound.bank or sound.duration then
         CreateThread(function()
             playTaunt(sound, entity)
         end)
