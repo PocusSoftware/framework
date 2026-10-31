@@ -732,7 +732,7 @@ local function leave(player)
     game.mode.events.playerLeft(game.id, player)
     lib.emitClient(player, lib.CLIENT_EVENT.GAME_STATE, {})
     lib.emitClient(player, lib.CLIENT_EVENT.GAME_LOBBY, {})
-    lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, { coords = config.Safezone.coords })
+    lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, { coords = config.Lobby.coords })
 
     if #game.players == 0 and game.state ~= 'ended' and not game.mode.persistent then
         destroy(game)

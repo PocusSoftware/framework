@@ -341,6 +341,7 @@ lib.callback = {}
 ---@overload fun(name: 'pocus_framework:purchaseAttachment', cb: fun(source: integer, weaponHash: string, attachmentType: string, attachmentHash: string|integer): boolean)
 ---@overload fun(name: 'pocus_framework:purchaseWeapon', cb: fun(source: integer, weaponHash: string): boolean)
 ---@overload fun(name: 'pocus_framework:updateWeaponAttachments', cb: fun(source: integer, weaponHash: string, attachments: table): boolean)
+---@overload fun(name: 'pocus_framework:server:useQuickAction', cb: fun(source: integer, action: 'health'|'armour'): boolean)
 ---@param name never
 ---@param cb never
 function lib.callback.register(name, cb) end
@@ -354,6 +355,7 @@ function lib.callback.register(name, cb) end
 ---@overload fun(name: 'pocus_framework:purchaseAttachment', weaponHash: string, attachmentType: string, attachmentHash: string|integer): boolean
 ---@overload fun(name: 'pocus_framework:purchaseWeapon', weaponHash: string): boolean
 ---@overload fun(name: 'pocus_framework:updateWeaponAttachments', weaponHash: string, attachments: table): boolean
+---@overload fun(name: 'pocus_framework:server:useQuickAction', action: 'health'|'armour'): boolean
 ---@param name never
 function lib.callback.await(name, ...) end
 
@@ -366,5 +368,6 @@ function lib.callback.await(name, ...) end
 ---@overload fun(name: 'pocus_framework:purchaseAttachment', cb: fun(result: boolean), weaponHash: string, attachmentType: string, attachmentHash: string|integer)
 ---@overload fun(name: 'pocus_framework:purchaseWeapon', cb: fun(result: boolean), weaponHash: string)
 ---@overload fun(name: 'pocus_framework:updateWeaponAttachments', cb: fun(result: boolean), weaponHash: string, attachments: table)
+---@overload fun(name: 'pocus_framework:server:useQuickAction', cb: fun(result: boolean), action: 'health'|'armour')
 ---@param name never
 function lib.callback.trigger(name, ...) end

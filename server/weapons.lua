@@ -4,8 +4,7 @@ local Config = require('shared.config')
 local serverConfig = require('server.config')
 local games = require('server.gamemodes.games')
 
--- The shop and attachments are only reachable from the lobby, so they spend the lobby wallet.
-local SHOP_WALLET <const> = serverConfig.LobbyEconomy
+local SHOP_WALLET <const> = serverConfig.ShopEconomy
 
 local WeaponData = {}
 for i = 1, #Config.WeaponShop.weapons do
@@ -200,7 +199,7 @@ local function LoadPlayerWeapons(source)
     lib.emitClient(src, lib.CLIENT_EVENT.WEAPONS_RECEIVED, { weapons = playerWeapons })
 end
 
---- The shop belongs to the modes that spend its wallet (FFA). The lobby is weapon free.
+--- Weapons and the shop belong to the modes that spend its wallet (FFA). The lobby is weapon free.
 ---@param src integer
 ---@return boolean
 local function canUseShop(src)
@@ -243,7 +242,7 @@ lib.addCommand('giveweapon', {
 end)
 
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
-    if games.getFromPlayer(src) then return end
+    if not canUseShop(src) then return end
     LoadPlayerWeapons(src)
 end)
 
@@ -253,7 +252,7 @@ AddEventHandler('onResourceStart', function(resourceName)
     local players = GetPlayers()
     for i = 1, #players do
         local playerId = tonumber(players[i]) --[[@as integer]]
-        if playerId then
+        if playerId and canUseShop(playerId) then
             LoadPlayerWeapons(playerId)
         end
     end

@@ -39,7 +39,7 @@ local function inFFA()
     return lib.cache.game?.group == 'ffa'
 end
 
----@param opts { key: 'health'|'armour', progress: table, prop: { model: number, pos: vector3, rot: vector3 }?, onComplete: fun() }
+---@param opts { key: 'health'|'armour', progress: table, prop: { model: number, pos: vector3, rot: vector3 }? }
 local function performAction(opts)
     local key = opts.key
 
@@ -76,9 +76,8 @@ local function performAction(opts)
 
     removeHeldProp(prop)
 
-    if completed then
+    if completed and lib.callback.await(lib.CALLBACK.USE_QUICK_ACTION, key) then
         lastUse[key] = currentTime
-        opts.onComplete()
         lib.notify({ title = lib.locale('quickactions.completed_title'), description = lib.locale('quickactions.completed', key), type = 'success' })
     end
 
@@ -98,9 +97,6 @@ local function setHealth()
         },
         ---@diagnostic disable-next-line: assign-type-mismatch
         prop = { model = `prop_ld_health_pack`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
-        onComplete = function()
-            SetEntityHealth(lib.cache.ped, GetEntityMaxHealth(lib.cache.ped))
-        end,
     })
 end
 
@@ -117,9 +113,6 @@ local function setArmour()
         },
         ---@diagnostic disable-next-line: assign-type-mismatch
         prop = { model = `prop_bodyarmour_03`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
-        onComplete = function()
-            SetPedArmour(lib.cache.ped, GetPlayerMaxArmour(lib.cache.playerId))
-        end,
     })
 end
 
