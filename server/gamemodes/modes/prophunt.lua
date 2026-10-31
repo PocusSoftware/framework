@@ -44,6 +44,7 @@ local PLACE_COOLDOWN <const> = 30
 ---@field placedAt table<integer, integer> game timer of a prop's last placing change
 ---@field shot table<integer, integer> game timer of a hunter's last hit
 ---@field taunted table<integer, integer> game timer of a prop's last taunt
+---@field tauntSounds table<integer, integer> index into `Prophunt.taunts` a prop last taunted with
 ---@field wins table<integer, integer> rounds won per player
 
 ---@type table<integer, ProphuntGame>
@@ -220,25 +221,27 @@ lib.onServer(lib.SERVER_EVENT.PROPHUNT_PLACED, function(src, payload)
     broadcastState(gameId --[[@as integer]])
 end)
 
---- Plays one of the taunt melodies at the prop for everyone in the game.
+--- Plays a taunt sound at the prop for everyone in the game.
 ---@param gameId integer
 ---@param prophunt ProphuntGame
 ---@param player integer
-local function taunt(gameId, prophunt, player)
+---@param sound integer index into `Prophunt.taunts`
+local function taunt(gameId, prophunt, player, sound)
     prophunt.taunted[player] = GetGameTimer()
-    emitAll(gameId, lib.CLIENT_EVENT.PROPHUNT_TAUNTED, { player = player, sound = math.random(#TAUNTS) })
+    prophunt.tauntSounds[player] = sound
+    emitAll(gameId, lib.CLIENT_EVENT.PROPHUNT_TAUNTED, { player = player, sound = sound })
 end
 
-lib.onServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, function(src)
+lib.onServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, function(src, payload)
     local gameId, prophunt = hiddenPropGame(src)
-    if not prophunt then
+    if not prophunt or TAUNTS[payload.sound] == nil then
         return
     end
 
     if GetGameTimer() - (prophunt.taunted[src] or -TAUNT_COOLDOWN) < TAUNT_COOLDOWN then
         return
     end
-    taunt(gameId --[[@as integer]], prophunt, src)
+    taunt(gameId --[[@as integer]], prophunt, src, payload.sound)
 end)
 
 --- Every hidden prop that stayed quiet for the interval taunts on its own, so hiding
@@ -254,7 +257,7 @@ local function autoTaunt(gameId, prophunt, round)
     local now = GetGameTimer()
     for _, player in ipairs(hiddenProps(gameId)) do
         if prophunt.disguises[player] and now - (prophunt.taunted[player] or prophunt.hideStartedAt) >= AUTO_TAUNT_INTERVAL then
-            taunt(gameId, prophunt, player)
+            taunt(gameId, prophunt, player, prophunt.tauntSounds[player] or math.random(#TAUNTS))
         end
     end
     SetTimeout(AUTO_TAUNT_TICK, function()
@@ -363,6 +366,7 @@ modes.register({
                 placedAt = {},
                 shot = {},
                 taunted = {},
+                tauntSounds = {},
                 wins = {},
             }
         end,

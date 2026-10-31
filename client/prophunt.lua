@@ -6,8 +6,7 @@ local PROPHUNT <const> = Config.Prophunt
 local MODELS <const> = PROPHUNT.models
 local VARIATIONS <const> = PROPHUNT.variations
 local TAUNTS <const> = PROPHUNT.taunts
-local HORN <const> = PROPHUNT.horn
-local HORN_HOLD <const> = joaat('HELDDOWN')
+local AUDIO_BANK_TIMEOUT <const> = 1000
 local SYNC_INTERVAL <const> = 100
 local SHARD_DURATION <const> = 4000
 local PED_FEET <const> = 1.0 -- metres from a standing ped's origin down to its feet
@@ -17,6 +16,7 @@ local SHAPE_TEST_SHOT <const> = 1 | 2 | 8 | 16 -- world, vehicles, peds, objects
 local MARKER_ARROW <const> = 2
 local INPUT_ATTACK <const> = 24
 local INPUT_CONTEXT <const> = 38
+local INPUT_RELOAD <const> = 45
 local INPUT_DETONATE <const> = 47
 local INPUT_MELEE_ATTACK_LIGHT <const> = 140
 local INPUT_MELEE_ATTACK_HEAVY <const> = 141
@@ -113,6 +113,8 @@ local placedHeading
 ---@type { index: integer, variation: integer, heading: number }? copyable object ahead
 local lookedAt
 local nextLookCheck = 0
+---@type integer index into `Prophunt.taunts` the own taunts play
+local tauntSound = 1
 
 ---@param serverId integer
 ---@return string
@@ -328,7 +330,8 @@ local function controlPlaced(own)
     placedButtons = placedButtons or {
         { control = INPUT_DETONATE, label = lib.locale('prophunt.button_move') },
         { control = INPUT_CURSOR_SCROLL_UP, label = lib.locale('prophunt.button_rotate') },
-        { control = INPUT_CONTEXT, label = lib.locale('prophunt.button_taunt') },
+        { control = INPUT_CONTEXT, label = lib.locale('prophunt.button_taunt', TAUNTS[tauntSound].label) },
+        { control = INPUT_RELOAD, label = lib.locale('prophunt.button_taunt_next') },
     }
     ui.instructional(placedButtons)
 end
@@ -357,9 +360,17 @@ local function controlProp()
         ui.helpText(lib.locale('prophunt.outside'))
     end
 
+    -- R picks the next taunt, the buttons show it.
+    DisableControlAction(0, INPUT_RELOAD, true)
+    if IsDisabledControlJustPressed(0, INPUT_RELOAD) then
+        ui.sound('navLeftRight')
+        tauntSound = tauntSound % #TAUNTS + 1
+        propButtons, placedButtons = nil, nil
+    end
+
     if placed then
         if IsControlJustPressed(0, INPUT_CONTEXT) then
-            lib.emitServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, {})
+            lib.emitServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, { sound = tauntSound })
         end
         controlPlaced(own)
         return
@@ -381,7 +392,7 @@ local function controlProp()
             placedHeading = lookedAt.heading
             pick(lookedAt.index, lookedAt.variation)
         else
-            lib.emitServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, {})
+            lib.emitServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, { sound = tauntSound })
         end
     end
 
@@ -405,7 +416,8 @@ local function controlProp()
 
     propButtons = propButtons or {
         { control = INPUT_DETONATE, label = lib.locale('prophunt.button_place') },
-        { control = INPUT_CONTEXT, label = lib.locale('prophunt.button_taunt') },
+        { control = INPUT_CONTEXT, label = lib.locale('prophunt.button_taunt', TAUNTS[tauntSound].label) },
+        { control = INPUT_RELOAD, label = lib.locale('prophunt.button_taunt_next') },
         { control = INPUT_CELLPHONE_UP, label = lib.locale('prophunt.button_variation') },
         { control = INPUT_CELLPHONE_LEFT, label = lib.locale('prophunt.button_previous') },
         { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('prophunt.button_next') },
@@ -629,46 +641,36 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     end
 end)
 
---- Honks the melody from a hidden horn vehicle at `position`, a note after the other.
----@param melody integer[] horn mods
----@param position vector3
-local function playMelody(melody, position)
-    local model = joaat(HORN.model)
-    if not IsModelInCdimage(model) then return end
-
-    RequestModel(model)
-    local timeout = GetGameTimer() + 2000
-    while not HasModelLoaded(model) and GetGameTimer() < timeout do Wait(0) end
-    if not HasModelLoaded(model) then return end
-
-    local vehicle = CreateVehicle(model, position.x, position.y, position.z - 5.0, 0.0, false, false)
-    SetModelAsNoLongerNeeded(model)
-    SetEntityVisible(vehicle, false, false)
-    SetEntityCollision(vehicle, false, false)
-    FreezeEntityPosition(vehicle, true)
-    SetEntityCoordsNoOffset(vehicle, position.x, position.y, position.z, false, false, false)
-    SetVehicleEngineOn(vehicle, true, true, true)
-    SetVehicleModKit(vehicle, 0)
-
-    for i = 1, #melody do
-        SetVehicleMod(vehicle, HORN.mod, melody[i], false)
-        StartVehicleHorn(vehicle, HORN.noteLength, HORN_HOLD, false)
-        Wait(HORN.noteGap)
+--- Plays a taunt sound from the prop's disguise, so it moves along with it.
+---@param sound { name: string, set: string?, bank: string? }
+---@param entity integer
+local function playTaunt(sound, entity)
+    if sound.bank then
+        local timeout = GetGameTimer() + AUDIO_BANK_TIMEOUT
+        while not RequestScriptAudioBank(sound.bank, false) and GetGameTimer() < timeout do Wait(0) end
     end
-    Wait(HORN.noteLength)
-    DeleteEntity(vehicle)
+    if DoesEntityExist(entity) then
+        ---@diagnostic disable-next-line: param-type-mismatch
+        PlaySoundFromEntity(-1, sound.name, entity, sound.set, false, 0)
+    end
 end
 
 lib.onClient(lib.CLIENT_EVENT.PROPHUNT_TAUNTED, function(payload)
-    local melody = TAUNTS[payload.sound]
+    local sound = TAUNTS[payload.sound]
     local player = GetPlayerFromServerId(payload.player)
-    if melody == nil or player == -1 then return end
+    if sound == nil or player == -1 then return end
 
-    local position = GetEntityCoords(GetPlayerPed(player))
-    if #(position - GetEntityCoords(lib.cache.ped)) > PROPHUNT.tauntRange then return end
-    CreateThread(function()
-        playMelody(melody, position)
-    end)
+    local object = objects[payload.player]
+    local entity = object and DoesEntityExist(object.entity) and object.entity or GetPlayerPed(player)
+    if #(GetEntityCoords(entity) - GetEntityCoords(lib.cache.ped)) > PROPHUNT.tauntRange then return end
+
+    if sound.bank then
+        CreateThread(function()
+            playTaunt(sound, entity)
+        end)
+    else
+        playTaunt(sound, entity)
+    end
 end)
 
 --- A hit on a prop is seen and heard: sparks on the disguise, a hit sound for the hunter.

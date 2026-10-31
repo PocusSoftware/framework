@@ -295,21 +295,15 @@ return {
             'prop_watercooler',
         },
         variations = 8, -- texture variations a prop can go through, models without them ignore it
-        -- A taunt honks a short melody from a hidden horn vehicle at the prop, one at random.
-        -- The numbers are horn mods (slot 14): 16 Do, 17 Re, 18 Mi, 19 Fa, 20 Sol, 21 La, 22 Ti, 23 high Do.
-        horn = {
-            model = 'panto',
-            mod = 14,
-            noteLength = 250, -- ms a note sounds
-            noteGap = 320, -- ms from one note's start to the next
-        },
+        -- GTA sounds a prop can taunt with, played at the prop for everyone in range. A prop picks
+        -- one, the automatic taunt plays the last picked. `set` is the soundset, nil plays the sound
+        -- by its own name. `bank` is a script audio bank the sound needs loaded first.
         taunts = {
-            { 16, 17, 18 },
-            { 18, 17, 16 },
-            { 16, 18, 20, 23 },
-            { 23, 20, 18, 16 },
-            { 16, 16, 20, 20, 21, 21, 20 },
-            { 20, 18, 18, 17, 17, 16 },
+            { label = 'Crash', name = 'Crash', set = 'DLC_Biker_DL_Sounds' }, -- TEMP: check in game it plays positional
+            { label = 'Knock Out', name = 'Vehicle_Destroyed', set = 'DLC_LOW2_Sumo_Soundset' }, -- TEMP: check in game it plays positional
+            { label = 'Goal', name = 'Score_Goal', set = 'DLC_AW_BB_Sounds' }, -- TEMP: check in game it plays positional
+            { label = 'Pop', name = 'Bomb_Ball_Explode', set = 'DLC_AW_BB_Sounds' }, -- TEMP: check in game it plays positional
+            { label = 'Loser', name = 'LOSER', set = 'CELEBRATION_SOUNDSET' }, -- TEMP: check in game it plays positional
         },
         -- Played for everyone at a prop that got hit by a hunter.
         hitEffects = {
