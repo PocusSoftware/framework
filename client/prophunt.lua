@@ -43,6 +43,13 @@ local WEAPON_WHEEL_INPUTS <const> = {
 local ROTATE_STEP <const> = 15.0
 local OUTSIDE_RGB <const> = { 255, 60, 60 }
 local OUTSIDE_CHECK <const> = 500
+-- The locales load before this file, the HUD texts are looked up once instead of every frame.
+local TEXTS <const> = {
+    hide = lib.locale('prophunt.hud_hide'),
+    time = lib.locale('prophunt.hud_time'),
+    blindTitle = lib.locale('prophunt.blind_title'),
+    blind = lib.locale('prophunt.blind'),
+}
 
 ---@type table<integer, integer> model hash -> index into `Prophunt.models`
 local modelIndex = {}
@@ -501,11 +508,12 @@ local function drawCentredText(text, y, scale)
 end
 
 --- Says on the black screen why it is black and how long it stays.
-local function drawBlindHint()
-    drawCentredText(lib.locale('prophunt.blind_title'), 0.4, 0.9)
-    drawCentredText(lib.locale('prophunt.blind'), 0.47, 0.45)
+---@param now integer
+local function drawBlindHint(now)
+    drawCentredText(TEXTS.blindTitle, 0.4, 0.9)
+    drawCentredText(TEXTS.blind, 0.47, 0.45)
     if hideEndsAt then
-        drawCentredText(hud.formatTime(hideEndsAt - GetGameTimer()), 0.52, 0.7)
+        drawCentredText(hud.formatTime(hideEndsAt - now), 0.52, 0.7)
     end
 end
 
@@ -531,14 +539,16 @@ local function buildBars()
 end
 
 --- Time to hide or to seek at the bottom, the prebuilt bars above it.
-local function drawHud()
+---@param now integer
+local function drawHud(now)
     if round == 0 then return end
 
     if hiding and hideEndsAt then
-        ui.timerBar(1, lib.locale('prophunt.hud_hide'), hud.formatTime(hideEndsAt - GetGameTimer()))
+        ui.timerBar(1, TEXTS.hide, hud.formatTime(hideEndsAt - now))
     elseif endsAt then
-        ui.timerBar(1, lib.locale('prophunt.hud_time'), hud.formatTime(endsAt - GetGameTimer()))
-        ui.timerWarning('prophunt', endsAt - GetGameTimer())
+        local left = endsAt - now
+        ui.timerBar(1, TEXTS.time, hud.formatTime(left))
+        ui.timerWarning('prophunt', left)
     end
 
     for i = 1, #bars do
@@ -703,9 +713,9 @@ startLoop = lib.activeLoop(function() return sides end, function()
     -- The hunters wait blind, the timer bars still show above the black.
     if side == 'hunters' and hiding then
         DrawRect(0.5, 0.5, 1.0, 1.0, 0, 0, 0, 255)
-        drawBlindHint()
+        drawBlindHint(now)
     end
-    drawHud()
+    drawHud(now)
 
     if side == 'hunters' then
         controlHunter()
