@@ -25,6 +25,8 @@ local INPUT_VEH_HORN <const> = 86
 local MARKER_SPHERE <const> = 28
 local MARKER_PICKUP <const> = 32
 local SHARD_DURATION <const> = 4000
+local KNOCK_OFF_DEFAULT <const> = 0
+local KNOCK_OFF_NEVER <const> = 1
 local SUDDEN_DEATH_RGB <const> = { 255, 60, 60 }
 local PICKUP_COLORS <const> = {
     boost = { 255, 200, 0 },
@@ -67,6 +69,7 @@ local function isSpectating()
 end
 
 local function reset()
+    SetPedCanBeKnockedOffVehicle(lib.cache.ped, KNOCK_OFF_DEFAULT)
     riders, running, lives, ready, pickups, zoneStart, endsAt, trails, hasHop, outfitColor = nil, false, {}, {}, {}, nil, nil, {}, false, nil
     vanishing = {}
     lib.cache.set('outfit', nil)
@@ -360,6 +363,8 @@ local function controlBike()
     local ped = lib.cache.ped
     local vehicle = GetVehiclePedIsIn(ped, false)
     if vehicle == 0 or not running or not ready[lib.cache.serverId] or IsEntityDead(ped) then return end
+
+    SetPedCanBeKnockedOffVehicle(ped, KNOCK_OFF_NEVER)
 
     if GetEntitySpeed(vehicle) < MIN_SPEED then
         SetVehicleForwardSpeed(vehicle, MIN_SPEED)
