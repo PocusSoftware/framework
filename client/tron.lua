@@ -40,6 +40,8 @@ local running = false
 local lives = {}
 ---@type table<integer, boolean> server id -> on their bike, only these leave a trail
 local ready = {}
+---@type table<integer, integer> server id -> game timer their spawn protection ends, no trail until then
+local graceUntil = {}
 ---@type table<string, { kind: string, coords: vector3 }>
 local pickups = {}
 ---@type number? game timer when the sudden death dome started shrinking
@@ -70,6 +72,7 @@ end
 local function reset()
     SetPedCanBeKnockedOffVehicle(lib.cache.ped, KNOCK_OFF_DEFAULT)
     riders, running, lives, ready, pickups, zoneStart, endsAt, trails, hasHop, outfitColor = nil, false, {}, {}, {}, nil, nil, {}, false, nil
+    graceUntil = {}
     vanishing = {}
     lib.cache.set('outfit', nil)
 end
@@ -147,6 +150,13 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
             if color and #trail > 1 and payload.running then
                 vanishing[#vanishing + 1] = { points = trail, rgb = color.rgb, startedAt = GetGameTimer() }
             end
+        end
+    end
+
+    -- Matches the server, a rider who just got on their bike leaves no trail during the grace.
+    for serverId in pairs(newReady) do
+        if newReady[serverId] and not ready[serverId] then
+            graceUntil[serverId] = GetGameTimer() + RESPAWN_GRACE
         end
     end
 
@@ -263,8 +273,9 @@ end
 
 -- Records where every rider has been while the match runs.
 startRecording = lib.activeLoop(function() return riders and running end, function()
+    local now = GetGameTimer()
     for serverId in pairs(riders) do
-        if ready[serverId] then
+        if ready[serverId] and now >= (graceUntil[serverId] or 0) then
             recordPosition(serverId)
         end
     end

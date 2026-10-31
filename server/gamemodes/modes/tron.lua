@@ -254,13 +254,16 @@ local function advanceRider(gameId, tron, player, rider)
         return picked
     end
 
+    -- A rider in spawn protection leaves no trail, it starts once the grace is over.
+    if GetGameTimer() < rider.graceUntil then return picked end
+
     local trail = rider.trail
     local previous = trail[#trail]
     local back = trailEnd(ped, position)
     if previous and #(back - previous) < POINT_DISTANCE then return picked end
 
     -- From the last trail point up to the rider, the whole bike's way since then.
-    local owner = previous and GetGameTimer() >= rider.graceUntil and findHitTrail(tron, player, previous, position)
+    local owner = previous and findHitTrail(tron, player, previous, position)
     if owner then
         crash(gameId, player, owner)
         return picked
