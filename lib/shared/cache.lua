@@ -70,10 +70,9 @@ else
     local function trackCacheState()
         while true do
             local ped = PlayerPedId()
-            local weapon = getSelectedWeapon(ped)
 
             setCacheValue(cache, 'ped', ped)
-            setCacheValue(cache, 'weapon', weapon)
+            setCacheValue(cache, 'weapon', ped ~= 0 and GetSelectedPedWeapon(ped) or nil)
 
             Wait(100)
         end

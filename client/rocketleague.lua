@@ -17,7 +17,6 @@ local HALF_GOAL <const> = field.HALF_GOAL
 local GOAL_BACK <const> = HALF_LENGTH + FIELD.goalDepth
 local BALL_DROP_HEIGHT <const> = 2.0
 local WARNING_RGB <const> = { 255, 60, 60 }
-local IDLE_WAIT <const> = 500
 local SHARD_DURATION <const> = 4000
 local CONTROL_MARGIN <const> = 3.0 ---@type number metres closer than everyone else before taking the ball over
 local CLOSEST_INTERVAL <const> = 250 ---@type integer ms between `isClosestToBall` checks
@@ -825,6 +824,9 @@ lib.onCache('spawned', function(spawned)
     end
 end)
 
+-- The loop further down, it only runs while the mode does.
+local startLoop
+
 lib.onClient(lib.CLIENT_EVENT.ROCKET_STATE, function(payload)
     if payload.scores == nil then
         resetMatch()
@@ -846,6 +848,7 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_STATE, function(payload)
     vehicleIndex = payload.vehicle or vehicleIndex
     endsAt = ballNetId and payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
     stoppedTime = not ballNetId and payload.timeLeft or nil
+    startLoop()
 end)
 
 lib.onClient(lib.CLIENT_EVENT.ROCKET_GOAL_SCORED, function(payload)
@@ -887,19 +890,12 @@ AddEventHandler('onResourceStop', function(resource)
     RemoveIpl(FIELD.ipl)
 end)
 
-CreateThread(function()
-    while true do
-        if not inGame then
-            Wait(IDLE_WAIT)
-        else
-            if running then
-                drawMatchHud()
-                updateBallOwnership()
-            else
-                drawVehicleSelection()
-            end
-            updateVehicleControls()
-            Wait(0)
-        end
+startLoop = lib.activeLoop(function() return inGame end, function()
+    if running then
+        drawMatchHud()
+        updateBallOwnership()
+    else
+        drawVehicleSelection()
     end
+    updateVehicleControls()
 end)
