@@ -2,21 +2,6 @@ return {
 
     -- Per mode. Money is only paid in modes with an economy.
     Rewards = {
-        ffa = {
-            kill = { money = { min = 100, max = 500 }, xp = { min = 10, max = 30 } },
-        },
-        duel = {
-            kill = { xp = { min = 10, max = 30 } },
-            win = { xp = { min = 100, max = 150 } },
-        },
-        gungame = {
-            kill = { xp = { min = 10, max = 30 } },
-            win = { xp = { min = 150, max = 200 } },
-        },
-        doubles = {
-            kill = { xp = { min = 10, max = 30 } },
-            win = { xp = { min = 100, max = 150 } },
-        },
         tron = {
             kill = { xp = { min = 15, max = 35 } },
             win = { xp = { min = 150, max = 200 } },
@@ -52,11 +37,6 @@ return {
     Gamemodes = {
         lobbyCountdown = 30, -- seconds, for modes with `lobby`
         resultDuration = 8, -- seconds the end screen plays before players leave the game
-    },
-
-    Doubles = {
-        teamSize = 1, -- TEMP: 1v1 for testing with two players, 2 for real doubles
-        scoreLimit = 10, -- team kills to win
     },
 
     Tron = {
@@ -99,11 +79,6 @@ return {
         respawnDelay = 2, -- seconds after a car fell off or its driver died
         ballCreateTimeout = 3, -- seconds to wait for the ball entity to exist
         tickInterval = 100, -- ms between goal checks
-    },
-
-    Duel = {
-        rounds = 3,
-        roundDuration = 120, -- seconds
     },
 
     Crews = {

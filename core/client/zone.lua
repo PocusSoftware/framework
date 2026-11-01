@@ -1,12 +1,10 @@
 --- Outside of a game the whole lobby is safe: nobody can fight and weapons are taken away.
---- FFA games have a safezone around their spawn, where players are ghosted and can not fight.
+--- Modes with `options.safezone` have one around their spawn, where players are ghosted and
+--- can not fight.
 
-local SharedConfig = require('core.shared.config')
 local ClientConfig = require('core.client.config')
 
-local SAFEZONE <const> = SharedConfig.Safezone
 local CHECKPOINT <const> = ClientConfig.Safezone
-local FFA_GROUP <const> = 'ffa'
 local GHOST_ALPHA <const> = 100
 
 local inZone = false
@@ -22,24 +20,26 @@ local function enablePvP(state)
     NetworkSetFriendlyFireOption(state)
 end
 
---- The safezone's column, only drawn for players in an FFA game.
----@param shown boolean
-local function showCheckpoint(shown)
-    if shown == (checkpoint ~= nil) then return end
-
+--- The safezone's column, drawn while the player's mode has one.
+---@param safezone GameModeSafezone?
+local function showCheckpoint(safezone)
     if checkpoint then
         DeleteCheckpoint(checkpoint)
         checkpoint = nil
-        return
     end
+    if not safezone then return end
 
-    local coords, color = SAFEZONE.coords, CHECKPOINT.color
-    checkpoint = CreateCheckpoint(CHECKPOINT.checkpointType, coords.x, coords.y, coords.z, coords.x, coords.y, coords.z, SAFEZONE.scale, color.r, color.g, color.b, color.a, 0)
+    local coords, color = safezone.coords, CHECKPOINT.color
+    checkpoint = CreateCheckpoint(CHECKPOINT.checkpointType, coords.x, coords.y, coords.z, coords.x, coords.y, coords.z, safezone.radius, color.r, color.g, color.b, color.a, 0)
 end
+
+---@type GameModeSafezone?
+local shownSafezone
 
 local function enterLobby()
     inZone = false
-    showCheckpoint(false)
+    shownSafezone = nil
+    showCheckpoint(nil)
     SetEntityAlpha(PlayerPedId(), 255, false)
     enablePvP(false)
     RemoveAllPedWeapons(PlayerPedId(), false)
@@ -51,7 +51,12 @@ lib.onCache('game', function(game)
         return
     end
 
-    showCheckpoint(game.group == FFA_GROUP)
+    -- Every state sync brings a new table, the checkpoint is only redone when the zone moved.
+    local safezone = game.options?.safezone
+    if safezone?.coords ~= shownSafezone?.coords or safezone?.radius ~= shownSafezone?.radius then
+        shownSafezone = safezone
+        showCheckpoint(safezone)
+    end
     if not inZone then
         enablePvP(true)
     end
@@ -74,8 +79,9 @@ lib.onCache('spawned', function(spawned)
     end
 
     -- The new ped can appear inside the safezone without an enter event for it.
-    if lib.cache.game.group == FFA_GROUP then
-        inZone = #(GetEntityCoords(PlayerPedId()) - SAFEZONE.coords.xyz) <= SAFEZONE.scale
+    local safezone = lib.gamemode.option('safezone')
+    if safezone then
+        inZone = #(GetEntityCoords(PlayerPedId()) - safezone.coords.xyz) <= safezone.radius
     end
 
     SetEntityAlpha(PlayerPedId(), inZone and GHOST_ALPHA or 255, false)
@@ -100,5 +106,5 @@ CreateThread(enterLobby)
 
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= lib.cache.resource then return end
-    showCheckpoint(false)
+    showCheckpoint(nil)
 end)

@@ -1,7 +1,7 @@
-local modes = require('core.server.gamemodes.modes')
-local games = require('core.server.gamemodes.games')
-local config = require('core.shared.config')
-local serverConfig = require('core.server.config')
+local modes = lib.gamemode
+local games = lib.game
+local config = require('addons.doubles.shared.config')
+local serverConfig = require('addons.doubles.server.config')
 
 local TEAM_SIZE <const> = serverConfig.Doubles.teamSize
 
@@ -13,8 +13,8 @@ modes.register({
     loadout = { 'weapon_appistol' },
     rewards = serverConfig.Rewards.doubles,
     teams = {
-        { id = 'a', label = 'Team A', spawnPoints = config.Arenas.doubles.teamA, hudColour = 9 }, -- HUD_COLOUR_BLUE
-        { id = 'b', label = 'Team B', spawnPoints = config.Arenas.doubles.teamB, hudColour = 15 }, -- HUD_COLOUR_ORANGE
+        { id = 'a', label = 'Team A', spawnPoints = config.Arena.teamA, hudColour = 9 }, -- HUD_COLOUR_BLUE
+        { id = 'b', label = 'Team B', spawnPoints = config.Arena.teamB, hudColour = 15 }, -- HUD_COLOUR_ORANGE
     },
     scoreLimit = serverConfig.Doubles.scoreLimit,
     events = {
