@@ -1,7 +1,7 @@
 --- What every mode shares: the timer bars of the synced game state, the lobby card while a job
 --- is starting, the round and team banners and the WASTED screen.
 
-local shared = require('shared.hud')
+local shared = require('core.shared.hud')
 local hud = require('ui.native.hud')
 local scoreboard = require('ui.native.scoreboard')
 local sounds = require('ui.native.sounds')
