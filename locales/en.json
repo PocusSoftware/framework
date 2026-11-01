@@ -5,7 +5,7 @@
         "id": { "help": "Get your permanent id" },
         "join": {
             "help": "Join a gamemode queue",
-            "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, tron, sumo, rocketleague, headshot, bodyshot)"
+            "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, tron, sumo, carfootball, headshot, bodyshot)"
         },
         "leave": { "help": "Leave your current gamemode" },
         "setteam": {

@@ -1,5 +1,5 @@
 lib.addon.define({
-    name = 'rocketleague',
+    name = 'carfootball',
     type = 'gamemode',
     -- Car football: two teams, one ball, goals win.
     dependencies = { 'economy' },

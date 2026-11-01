@@ -1,5 +1,5 @@
-local config = require('addons.rocketleague.shared.config')
-local field = require('addons.rocketleague.shared.field')
+local config = require('addons.carfootball.shared.config')
+local field = require('addons.carfootball.shared.field')
 local hud = lib.hud
 local ui = lib.ui
 
@@ -12,9 +12,9 @@ lib.ui.defineSounds({
     periodOver = { name = 'Period_Over', set = 'DLC_AW_BB_Sounds' },
 })
 
-local FIELD <const> = config.RocketLeague
+local FIELD <const> = config.CarFootball
 local TEAMS <const> = FIELD.teams
-local TEAM_TITLES <const> = { a = lib.locale('rocketleague.teams.a'):upper(), b = lib.locale('rocketleague.teams.b'):upper() }
+local TEAM_TITLES <const> = { a = lib.locale('carfootball.teams.a'):upper(), b = lib.locale('carfootball.teams.b'):upper() }
 local BOOST <const> = FIELD.boost
 local UPRIGHT <const> = FIELD.upright
 local SLIDE <const> = FIELD.superslide
@@ -68,7 +68,7 @@ local RIGHTING_MAX_TIME <const> = 1.5 ---@type number s
 local WHEEL_CONTACT <const> = 0.001 ---@type number suspension compression that counts as touching
 local AIR_DELAY <const> = 50 ---@type integer ms with no wheel down before the air control takes over
 
----@type number rad/s, Rocket League's spin cap
+---@type number rad/s, Car football's spin cap
 local MAX_SPIN <const> = FIELD.maxSpin or 5.5
 local SPIN_STOP <const> = 0.3 ---@type number rad/s below which an idle spin is let go
 local AIR_ACCEL <const> = { pitch = 12.0, roll = 36.0, yaw = 9.0 } ---@type table<string, number> rad/s^2 per full input
@@ -107,7 +107,7 @@ local controlledBall
 local ballRadius = 0.0
 ---@type number game timer of the next `isClosestToBall` check
 local nextClosestCheck = 0
----@type integer index into `RocketLeague.vehicles` the game plays with
+---@type integer index into `CarFootball.vehicles` the game plays with
 local vehicleIndex = 1
 ---@type integer? the own car, once tuned
 local tunedVehicle
@@ -292,7 +292,7 @@ end
 ---@param team string
 ---@return string
 local function getTeamLabel(team)
-    return TEAMS[team] and lib.locale('rocketleague.teams.' .. team) or team
+    return TEAMS[team] and lib.locale('carfootball.teams.' .. team) or team
 end
 
 ---@return integer? ball entity, nil while it is not in play or not in scope yet
@@ -383,7 +383,7 @@ local function updateBallOwnership()
     bounceOffWalls(ball, ballRadius, 1.0)
 end
 
---- Maxes out the mods in `RocketLeague.tuning` plus turbo and xenons, applies the car's handling
+--- Maxes out the mods in `CarFootball.tuning` plus turbo and xenons, applies the car's handling
 --- overrides and keeps it from taking any damage.
 ---@param vehicle integer
 local function applyVehicleTuning(vehicle)
@@ -423,7 +423,7 @@ local function isCapsized(vehicle)
     return up.z < UPRIGHT.threshold and GetEntityHeightAboveGround(vehicle) < UPRIGHT.groundHeight
 end
 
---- Like Rocket League, a car with any wheel down is on the ground: no air control, it can jump.
+--- Like car football, a car with any wheel down is on the ground: no air control, it can jump.
 ---@param vehicle integer
 local function updateGroundContact(vehicle)
     local touching = false
@@ -566,7 +566,7 @@ local function updateFlip(vehicle, frameTime)
     setAngularVelocity(vehicle, axis * math.min(FLIP_RATE, math.max(left * FLIP_EASE, 1.0)))
 end
 
---- Rocket League's air control with every wheel off the ground: W/S pitch, A/D yaw, or roll
+--- Car football's air control with every wheel off the ground: W/S pitch, A/D yaw, or roll
 --- with shift held. A held pitch or yaw axis is not damped, roll always is. A hit hands the spin
 --- back to the game's physics.
 ---@param vehicle integer
@@ -783,28 +783,28 @@ end
 --- GTA Online style timer bars: time or overtime at the bottom, boost, then both scores.
 local function drawMatchHud()
     if overtime then
-        ui.timerBar(1, getHudTitle('rocketleague.hud_overtime'), '', WARNING_RGB)
+        ui.timerBar(1, getHudTitle('carfootball.hud_overtime'), '', WARNING_RGB)
     else
         local left = endsAt and endsAt - GetGameTimer() or stoppedTime
-        ui.timerBar(1, getHudTitle('rocketleague.hud_time'), left and hud.formatTime(left) or '--:--')
+        ui.timerBar(1, getHudTitle('carfootball.hud_time'), left and hud.formatTime(left) or '--:--')
         if endsAt then
-            ui.timerWarning('rocketleague', endsAt - GetGameTimer())
+            ui.timerWarning('carfootball', endsAt - GetGameTimer())
         end
     end
 
     local cooldownLeft = boostCooldownUntil - GetGameTimer()
     if cooldownLeft > 0 then
-        ui.timerBar(2, getHudTitle('rocketleague.hud_boost_cooldown'), hud.formatTime(cooldownLeft), WARNING_RGB)
+        ui.timerBar(2, getHudTitle('carfootball.hud_boost_cooldown'), hud.formatTime(cooldownLeft), WARNING_RGB)
     else
-        ui.timerBar(2, getHudTitle('rocketleague.hud_boost'), getBoostText())
+        ui.timerBar(2, getHudTitle('carfootball.hud_boost'), getBoostText())
     end
     ui.timerBar(3, TEAM_TITLES.b, getScoreText(scores.b), TEAMS.b.rgb)
     ui.timerBar(4, TEAM_TITLES.a, getScoreText(scores.a), TEAMS.a.rgb)
 
     driveButtons = driveButtons or {
-        { control = INPUT_VEH_ATTACK, label = lib.locale('rocketleague.button_boost') },
-        { control = INPUT_VEH_AIM, label = lib.locale('rocketleague.button_jump') },
-        { control = INPUT_SPRINT, label = lib.locale('rocketleague.button_slide') },
+        { control = INPUT_VEH_ATTACK, label = lib.locale('carfootball.button_boost') },
+        { control = INPUT_VEH_AIM, label = lib.locale('carfootball.button_jump') },
+        { control = INPUT_SPRINT, label = lib.locale('carfootball.button_slide') },
     }
     ui.instructional(driveButtons)
 end
@@ -819,10 +819,10 @@ local function drawVehicleSelection()
         lib.emitServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, { index = (vehicleIndex - 1 + step) % #VEHICLES + 1 })
     end
 
-    ui.timerBar(2, getHudTitle('rocketleague.hud_vehicle'), VEHICLES[vehicleIndex].label)
+    ui.timerBar(2, getHudTitle('carfootball.hud_vehicle'), VEHICLES[vehicleIndex].label)
     pickButtons = pickButtons or {
         { control = INPUT_CELLPHONE_LEFT, label = '' },
-        { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('rocketleague.button_vehicle') },
+        { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('carfootball.button_vehicle') },
     }
     ui.instructional(pickButtons)
 end
@@ -843,7 +843,7 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_STATE, function(payload)
     end
 
     if payload.ball and payload.ball ~= ballNetId and not IsModelInCdimage(BALL_HASH) then
-        print(('rocketleague: ball model %s does not exist, change RocketLeague.ball'):format(FIELD.ball))
+        print(('carfootball: ball model %s does not exist, change CarFootball.ball'):format(FIELD.ball))
     end
 
     if payload.ball and ballNetId == nil then
@@ -864,19 +864,19 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_GOAL_SCORED, function(payload)
     local team = payload.team
     local sign = team == 'a' and 1 or -1
     local coords = payload.coords or field.toWorld(sign * (HALF_LENGTH + FIELD.goalDepth / 2), 0.0, FIELD.goalHeight / 2)
-    local key = team == lib.cache.gameTeam and 'rocketleague.goal_own' or 'rocketleague.goal_other'
+    local key = team == lib.cache.gameTeam and 'carfootball.goal_own' or 'carfootball.goal_other'
 
     ui.sound('goal')
     ui.sound('ballPop')
     ShakeGameplayCam('SMALL_EXPLOSION_SHAKE', 0.4)
     ui.effect('goal', coords)
     ui.effect('confetti', coords, TEAMS[team]?.rgb)
-    ui.midsized(lib.locale('rocketleague.goal_title'), lib.locale(key, getTeamLabel(team)), TEAMS[team]?.hudColour or hud.HUD_COLOURS.white, SHARD_DURATION)
+    ui.midsized(lib.locale('carfootball.goal_title'), lib.locale(key, getTeamLabel(team)), TEAMS[team]?.hudColour or hud.HUD_COLOURS.white, SHARD_DURATION)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.ROCKET_OVERTIME_STARTED, function()
     ui.sound('periodOver')
-    ui.midsized(lib.locale('rocketleague.overtime_title'), lib.locale('rocketleague.overtime'), hud.HUD_COLOURS.red, SHARD_DURATION)
+    ui.midsized(lib.locale('carfootball.overtime_title'), lib.locale('carfootball.overtime'), hud.HUD_COLOURS.red, SHARD_DURATION)
 end)
 
 --- The arena is a scripted ymap out over the sea. A restart removes the old copy and requests it
