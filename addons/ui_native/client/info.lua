@@ -1,14 +1,14 @@
 --- Money, rank bar, player card and overhead ids while Z is held, and the rank bar filling up
 --- whenever XP changes.
 
-local ClientConfig = require('core.client.config')
-local scoreboard = require('ui.native.scoreboard')
-local sounds = require('ui.native.sounds')
+local ClientConfig = require('addons.ui_native.client.config')
+local scoreboard = require('addons.ui_native.client.scoreboard')
+local sounds = require('addons.ui_native.client.sounds')
 
 local RANK_BAR_COMPONENT <const> = 19 -- MP_RANK_BAR
 local RANK_BAR_COLOUR <const> = 116 -- HUD_COLOUR_FREEMODE
 local RANK_BAR_LOSS_COLOUR <const> = 6 -- HUD_COLOUR_RED
-local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
+local LOAD_TIMEOUT <const> = ClientConfig.loadTimeout
 local RANK_BAR_REFRESH <const> = 3000 -- the rank bar hides itself, it is shown again while Z is held
 local RANK_BAR_RETRY <const> = 250 -- ms between load checks while the rank bar is not loaded
 local HUD_CASH <const> = 3

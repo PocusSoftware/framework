@@ -1,4 +1,4 @@
-local Config = require('core.client.config')
+local Config = require('addons.ui_native.client.config')
 
 local MP_TAG_GAMER_NAME <const> = 0
 local MP_TAG_CREW_TAG <const> = 1

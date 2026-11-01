@@ -2,8 +2,8 @@
 --- progress bars in the same style, the big centred "shard" messages, the midsized round messages, instructional buttons, help
 --- text and feed tickers.
 
-local scaleform = require('ui.native.scaleform')
-local sounds = require('ui.native.sounds')
+local scaleform = require('addons.ui_native.client.scaleform')
+local sounds = require('addons.ui_native.client.sounds')
 
 local TIMERBAR_DICT <const> = 'timerbars'
 local TIMERBAR_SPRITE <const> = 'all_black_bg'

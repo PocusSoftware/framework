@@ -2,12 +2,15 @@
 --- fills in how each hook looks by registering itself. Without a pack every hook falls back to
 --- doing nothing (or printing), so the framework runs headless.
 ---
---- The pack named by the `pocus:ui` convar is loaded from `ui/<name>/init.lua`, `native` by
---- default. Clients only see it when it is set with `setr`. `none` loads no pack, for a UI that registers itself from its own resource through
---- `exports.pocus_framework:registerUi(provider)`. Hooks called every frame (timer bars,
---- instructional buttons) are slow across resources, an in-resource pack is preferred.
+--- UI packs are addons (`addons/ui_native` ships with the framework). The `pocus:ui` convar names
+--- the one that registers, `native` by default; clients only see it when it is set with `setr`.
+--- A pack checks `lib.ui.isSelected(name)` before registering. `none` selects no addon, for a
+--- UI that registers itself from its own resource through `exports.pocus_framework:registerUi`.
+--- Hooks called every frame (timer bars, instructional buttons) are slow across resources, an
+--- in-resource pack is preferred.
 
 local GetConvar = GetConvar
+local Wait = Wait
 local print = print
 
 local lib = _G.lib
@@ -36,6 +39,8 @@ local function noop() end
 ---@field isMenuOpen? fun(): boolean
 ---@field notify? fun(options: NotifyOptions)
 ---@field progress? fun(active: boolean, label: string?, duration: integer?) shows or hides the progress of `lib.progressBar`
+---@field countdown? fun(from: integer, stepMs: integer) the round start countdown, from `from` down to go; blocks until it is done
+---@field damageNumber? fun(damage: number, hitType: 'armor'|'health', coords: vector3) a hit the player dealt, shown where it landed
 
 ---@class MenuRow
 ---@field label string
@@ -77,6 +82,9 @@ local FALLBACK <const> = {
         ))
     end,
     progress = noop,
+    -- Without a pack the countdown still takes its time, players stay frozen as long.
+    countdown = function(from, stepMs) Wait(from * stepMs) end,
+    damageNumber = noop,
 }
 
 ---@class LibUi : UiProvider
@@ -118,8 +126,11 @@ end
 lib.ui = ui
 exports('registerUi', ui.register)
 
-local pack = GetConvar('pocus:ui', DEFAULT_PACK)
-if pack ~= NO_PACK then
-    assert(pack:match('^[%w_]+$'), ('pocus:ui must be a folder name in ui/, got "%s"'):format(pack))
-    require(('ui.%s.init'):format(pack))
+local selectedPack <const> = GetConvar('pocus:ui', DEFAULT_PACK)
+
+--- Whether the `pocus:ui` convar picks the pack named `name`.
+---@param name string
+---@return boolean
+function ui.isSelected(name)
+    return selectedPack ~= NO_PACK and selectedPack == name
 end

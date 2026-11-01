@@ -1,7 +1,7 @@
 --- The GTA Online player card at the top left: rank, name, mugshot and what the mode counts,
 --- in team or player colours.
 
-local scaleform = require('ui.native.scaleform')
+local scaleform = require('addons.ui_native.client.scaleform')
 
 local CARD_X <const> = 0.122
 local CARD_Y <const> = 0.3
