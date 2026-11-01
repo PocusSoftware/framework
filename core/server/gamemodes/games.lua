@@ -328,6 +328,7 @@ local function statePayload(game, player)
         noWeaponDamage = game.mode.noWeaponDamage,
         damageMultiplier = game.mode.damageMultiplier,
         friendlyFire = game.mode.friendlyFire,
+        options = game.mode.options,
     }
 end
 

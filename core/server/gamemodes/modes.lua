@@ -114,6 +114,7 @@ local events = {
 ---@field noWeaponDamage boolean? Weapons deal no damage of their own, the mode deals every hit.
 ---@field noDamage boolean? Players take no damage at all, from weapons, falls or anything else.
 ---@field damageMultiplier number? Scales the damage of every weapon and melee hit, 1.0 by default.
+---@field options table<string, any>? Free settings that addons read, synced to the mode's players (client: `lib.gamemode.option`). E.g. `safezone`, `weaponShop`, `quickActions`, `overheadIds`, `music`.
 
 ---@class GameMode : GameModeData
 ---@field hud boolean
@@ -132,6 +133,7 @@ local events = {
 ---@field group string
 ---@field store string
 ---@field persistent boolean
+---@field options table<string, any>
 ---@field events GameModeEvents
 ---@field gameIds integer[]
 ---@field queue integer[]
@@ -228,6 +230,7 @@ local function register(data)
         persistent = data.persistent or false,
         rewards = data.rewards,
         scoreboard = data.scoreboard,
+        options = data.options or {},
         gameIds = {},
         queue = {},
         events = setmetatable(data.events or {}, {
