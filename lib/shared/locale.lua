@@ -28,21 +28,6 @@ local function flattenDict(source, target, prefix)
     return target
 end
 
----@param target table
----@param source table
----@return table
-local function mergeDict(target, source)
-    for key, value in pairs(source) do
-        if type(value) == 'table' and type(target[key]) == 'table' then
-            mergeDict(target[key], value)
-        else
-            target[key] = value
-        end
-    end
-
-    return target
-end
-
 ---@param str string
 ---@param ... string | number
 ---@return string
@@ -65,83 +50,95 @@ function lib.getLocaleKey()
     return GetConvar('pocus:locale', 'en')
 end
 
+--- The language in use, set by lib.setLocale.
+local currentLang = 'en'
+--- Keys whose string came from `currentLang`. English never overwrites them, so a translation
+--- wins over the English of any addon, whatever order they load in.
+---@type table<string, true>
+local translated = {}
+--- Whether any locale folder had a file for `currentLang`, to warn once when none has.
+local foundLang = false
+
 ---@param root string folder holding `<key>.json`
 ---@param key string
----@return table
+---@return table? nil when the folder has no file for that language
 local function loadLocaleFile(root, key)
     local data = LoadResourceFile(resourceName, ('%s/%s.json'):format(root, key))
-
-    if not data then
-        if key ~= 'en' then
-            print(("^3[locale] could not load '%s/%s.json'^7"):format(root, key))
-        end
-
-        return {}
-    end
-
-    return json.decode(data) or {}
-end
-
---- Core strings, then each loaded addon's. Addons key their strings under their own name.
----@param key string
----@return table
-local function loadLocales(key)
-    local locales = loadLocaleFile('locales', key)
-    local roots = lib.addon and lib.addon.localeRoots() or {}
-
-    for i = 1, #roots do
-        mergeDict(locales, loadLocaleFile(roots[i], key))
-    end
-
-    return locales
+    return data and json.decode(data) or nil
 end
 
 --- Flattens `locales` into the dictionary, resolving `${key}` references against its top level.
 ---@param locales table
-local function addToDict(locales)
+---@param isTranslation boolean strings of `currentLang` (not English)
+local function addToDict(locales, isTranslation)
     for k, v in pairs(flattenDict(locales, {})) do
-        if type(v) == 'string' then
-            for var in v:gmatch('${[%w%s%p]-}') do
-                local ref = locales[var:sub(3, -2)]
+        if isTranslation or not translated[k] then
+            if type(v) == 'string' then
+                for var in v:gmatch('${[%w%s%p]-}') do
+                    local ref = locales[var:sub(3, -2)]
 
-                if ref then
-                    ref = ref:gsub('%%', '%%%%')
-                    v = v:gsub(var, ref)
+                    if ref then
+                        ref = ref:gsub('%%', '%%%%')
+                        v = v:gsub(var, ref)
+                    end
                 end
             end
-        end
 
-        dict[k] = v
+            dict[k] = v
+            if isTranslation then translated[k] = true end
+        end
     end
 end
 
----@param key? string
-function lib.setLocale(key)
-    local lang = key or lib.getLocaleKey()
-    local locales = loadLocales('en')
+--- Adds a locale folder's English and `currentLang` strings. A folder may hold strings for any
+--- key, not only its own: a translation addon can ship `de.json` for core and every mode.
+---@param root string folder holding `<key>.json`
+local function addRoot(root)
+    local english = loadLocaleFile(root, 'en')
+    if english then addToDict(english, false) end
 
-    if lang ~= 'en' then
-        mergeDict(locales, loadLocales(lang))
+    if currentLang ~= 'en' then
+        local translation = loadLocaleFile(root, currentLang)
+        if translation then
+            foundLang = true
+            addToDict(translation, true)
+        end
+    end
+end
+
+local function warnIfUntranslated()
+    if currentLang ~= 'en' and not foundLang then
+        print(("^3[locale] no locale folder has '%s.json', falling back to English^7"):format(currentLang))
+    end
+end
+
+--- Switches the language: core's strings, then every loaded addon's, in load order.
+---@param key? string defaults to the `pocus:locale` convar
+function lib.setLocale(key)
+    currentLang = key or lib.getLocaleKey()
+    table.wipe(dict)
+    table.wipe(translated)
+    foundLang = false
+
+    addRoot('locales')
+    local roots = lib.addon and lib.addon.localeRoots() or {}
+    for i = 1, #roots do
+        addRoot(roots[i])
     end
 
-    table.wipe(dict)
-    addToDict(locales)
-
-    TriggerEvent('lib:localeChanged', lang)
+    -- Before boot only core is in, the addons' files are still to come.
+    if lib.addon and lib.addon.isBooted() then warnIfUntranslated() end
+    TriggerEvent('lib:localeChanged', currentLang)
 end
 
 --- Adds one addon's strings to the current dictionary, before its modules load, so the
 --- locale calls they make at load time already resolve.
 ---@param root string folder holding `<key>.json`
 function lib.addLocaleRoot(root)
-    local lang = lib.getLocaleKey()
-    local locales = loadLocaleFile(root, 'en')
-
-    if lang ~= 'en' then
-        mergeDict(locales, loadLocaleFile(root, lang))
-    end
-
-    addToDict(locales)
+    addRoot(root)
 end
+
+--- Warns when the chosen language has no strings anywhere, the addon boot calls it once.
+lib.checkLocale = warnIfUntranslated
 
 lib.setLocale()
