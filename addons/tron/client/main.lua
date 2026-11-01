@@ -1,6 +1,14 @@
-local Config = require('core.shared.config')
-local hud = require('core.shared.hud')
+local Config = require('addons.tron.shared.config')
+local hud = lib.hud
 local ui = lib.ui
+
+-- The mode's own GTA frontend sounds for `ui.sound`, played by the native UI pack.
+lib.ui.defineSounds({
+    crash = { name = 'Crash', set = 'DLC_Biker_DL_Sounds' },
+    boost = { name = 'Use_Boost', set = 'DLC_Biker_DL_Sounds' },
+    hop = { name = 'Use_Bunnyhop', set = 'DLC_Biker_DL_Sounds' },
+    zoned = { name = 'Use_Zoned', set = 'DLC_Biker_DL_Sounds' },
+})
 
 local TRON <const> = Config.Tron
 local COLORS <const> = TRON.colors
@@ -293,7 +301,7 @@ end
 -- Records where every rider has been while the match runs.
 startRecording = lib.activeLoop(function() return riders and running end, function()
     local now = GetGameTimer()
-    for serverId in pairs(riders) do
+    for serverId in pairs(riders --[[@as table<integer, integer>]]) do
         if ready[serverId] and now >= (graceUntil[serverId] or 0) then
             recordPosition(serverId)
         end
@@ -450,7 +458,7 @@ end
 
 -- Draws the arena, controls the bike and parks riders who are out.
 startDrawing = lib.activeLoop(function() return riders end, function()
-    drawTrails(riders)
+    drawTrails(riders --[[@as table<integer, integer>]])
     drawPickups()
     drawZone()
     drawHud()

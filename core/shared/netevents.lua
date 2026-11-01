@@ -16,26 +16,6 @@ return {
             name = 'pocus_framework:server:saveAppearance',
             payload = { appearance = 'table' },
         },
-        ROCKET_VEHICLE_PICKED = {
-            name = 'pocus_framework:server:rocketVehiclePicked',
-            payload = { index = 'integer' },
-        },
-        PROPHUNT_PROP_PICKED = {
-            name = 'pocus_framework:server:prophuntPropPicked',
-            payload = { index = 'integer', variation = 'integer' },
-        },
-        PROPHUNT_PLACED = {
-            name = 'pocus_framework:server:prophuntPlaced',
-            payload = { placed = 'boolean', heading = 'number' },
-        },
-        PROPHUNT_SHOT = {
-            name = 'pocus_framework:server:prophuntShot',
-            payload = { target = 'integer' },
-        },
-        PROPHUNT_TAUNT = {
-            name = 'pocus_framework:server:prophuntTaunt',
-            payload = { sound = 'integer' },
-        },
         GAMEMODE_PICKED = {
             name = 'pocus_framework:server:gamemodePicked',
             payload = { id = 'string' },
@@ -102,50 +82,6 @@ return {
         GAME_ROUND = {
             name = 'pocus_framework:client:gameRound',
             payload = { round = 'integer', rounds = 'integer' },
-        },
-        TRON_STATE = {
-            name = 'pocus_framework:client:tronState',
-            payload = { running = 'boolean?', riders = 'table?', lives = 'table?', ready = 'table?', pickups = 'table?', zoneElapsed = 'number?', timeLeft = 'number?' },
-        },
-        TRON_CRASHED = {
-            name = 'pocus_framework:client:tronCrashed',
-            payload = {},
-        },
-        TRON_POWERUP = {
-            name = 'pocus_framework:client:tronPowerup',
-            payload = { kind = 'string' },
-        },
-        SUMO_STATE = {
-            name = 'pocus_framework:client:sumoState',
-            payload = { running = 'boolean?', round = 'integer?', rounds = 'integer?', players = 'table?', alive = 'table?', wins = 'table?', zoneElapsed = 'number?', timeLeft = 'number?' },
-        },
-        SUMO_ROUND_ENDED = {
-            name = 'pocus_framework:client:sumoRoundEnded',
-            payload = { winner = 'integer?' },
-        },
-        ROCKET_STATE = {
-            name = 'pocus_framework:client:rocketState',
-            payload = { running = 'boolean?', overtime = 'boolean?', timeLeft = 'number?', ball = 'integer?', scores = 'table?', vehicle = 'integer?' },
-        },
-        ROCKET_GOAL_SCORED = {
-            name = 'pocus_framework:client:rocketGoalScored',
-            payload = { team = 'string', coords = 'vector3?' },
-        },
-        ROCKET_OVERTIME_STARTED = {
-            name = 'pocus_framework:client:rocketOvertimeStarted',
-            payload = {},
-        },
-        PROPHUNT_STATE = {
-            name = 'pocus_framework:client:prophuntState',
-            payload = { running = 'boolean?', hiding = 'boolean?', round = 'integer?', rounds = 'integer?', hideLeft = 'number?', timeLeft = 'number?', sides = 'table?', props = 'table?', found = 'table?', wins = 'table?' },
-        },
-        PROPHUNT_TAUNTED = {
-            name = 'pocus_framework:client:prophuntTaunted',
-            payload = { player = 'integer', sound = 'integer' },
-        },
-        PROPHUNT_HIT = {
-            name = 'pocus_framework:client:prophuntHit',
-            payload = { target = 'integer', hunter = 'integer' },
         },
         PLAYER_IDENTIFIED = {
             name = 'pocus_framework:client:playerIdentified',

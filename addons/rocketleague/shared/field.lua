@@ -1,7 +1,7 @@
 --- Field geometry for the rocket league mode, shared so the server checks goals on the same
 --- field the clients bounce the ball on.
 
-local config = require('core.shared.config')
+local config = require('addons.rocketleague.shared.config')
 
 local FIELD <const> = config.RocketLeague
 local HEADING <const> = math.rad(FIELD.center.w)

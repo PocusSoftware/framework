@@ -1,7 +1,7 @@
-local modes = require('core.server.gamemodes.modes')
-local games = require('core.server.gamemodes.games')
-local config = require('core.shared.config')
-local serverConfig = require('core.server.config')
+local modes = lib.gamemode
+local games = lib.game
+local config = require('addons.prophunt.shared.config')
+local serverConfig = require('addons.prophunt.server.config')
 
 local PROPHUNT <const> = config.Prophunt
 local SETTINGS <const> = serverConfig.Prophunt
@@ -269,7 +269,8 @@ end
 --- reports no damage for, so the server checks what it can and deals the hit.
 lib.onServer(lib.SERVER_EVENT.PROPHUNT_SHOT, function(src, payload)
     local gameId = games.getFromPlayer(src)
-    local prophunt = gameId and prophuntGames[gameId]
+    if not gameId then return end
+    local prophunt = prophuntGames[gameId]
     local target = payload.target
     if not prophunt or prophunt.round == 0 or prophunt.hiding or prophunt.allFound or sideOf(src) ~= 'hunters' then
         return

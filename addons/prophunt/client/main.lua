@@ -1,5 +1,5 @@
-local Config = require('core.shared.config')
-local hud = require('core.shared.hud')
+local Config = require('addons.prophunt.shared.config')
+local hud = lib.hud
 local ui = lib.ui
 
 local PROPHUNT <const> = Config.Prophunt

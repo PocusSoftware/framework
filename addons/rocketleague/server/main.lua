@@ -1,8 +1,8 @@
-local modes = require('core.server.gamemodes.modes')
-local games = require('core.server.gamemodes.games')
-local config = require('core.shared.config')
-local serverConfig = require('core.server.config')
-local field = require('core.shared.rocketleague')
+local modes = lib.gamemode
+local games = lib.game
+local config = require('addons.rocketleague.shared.config')
+local serverConfig = require('addons.rocketleague.server.config')
+local field = require('addons.rocketleague.shared.field')
 
 local FIELD <const> = config.RocketLeague
 local SETTINGS <const> = serverConfig.RocketLeague
@@ -306,7 +306,8 @@ end
 --- Anyone in the lobby picks the car everybody plays with, every lobby car is swapped in place.
 lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
     local gameId = games.getFromPlayer(src)
-    local rocket = gameId and rocketGames[gameId]
+    if not gameId then return end
+    local rocket = rocketGames[gameId]
     local index = payload.index
     if not rocket or rocket.started or FIELD.vehicles[index] == nil then
         return
@@ -318,7 +319,7 @@ lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
     end
 
     rocket.vehicle, rocket.pickedAt = index, now
-    broadcastState(gameId --[[@as integer]])
+    broadcastState(gameId)
 
     for _, player in ipairs(games.getPlayers(gameId) or {}) do
         games.replaceVehicle(gameId, player)
