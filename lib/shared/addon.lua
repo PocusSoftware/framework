@@ -101,6 +101,8 @@ local function loadAddon(entry)
     local definition = entry.definition
     local name = definition.name
 
+    lib.addLocaleRoot(('addons/%s/locales'):format(name))
+
     if definition.netevents then
         lib.defineNetEvents(lib.require(('addons.%s.shared.netevents'):format(name)))
     end
@@ -168,8 +170,6 @@ function addon.boot()
     for i = 1, #definedOrder do
         visit(definedOrder[i], disabled, {})
     end
-
-    lib.setLocale()
 
     local loaded = 0
     for i = 1, #definedOrder do

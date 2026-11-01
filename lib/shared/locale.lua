@@ -96,17 +96,9 @@ local function loadLocales(key)
     return locales
 end
 
----@param key? string
-function lib.setLocale(key)
-    local lang = key or lib.getLocaleKey()
-    local locales = loadLocales('en')
-
-    if lang ~= 'en' then
-        mergeDict(locales, loadLocales(lang))
-    end
-
-    table.wipe(dict)
-
+--- Flattens `locales` into the dictionary, resolving `${key}` references against its top level.
+---@param locales table
+local function addToDict(locales)
     for k, v in pairs(flattenDict(locales, {})) do
         if type(v) == 'string' then
             for var in v:gmatch('${[%w%s%p]-}') do
@@ -121,8 +113,35 @@ function lib.setLocale(key)
 
         dict[k] = v
     end
+end
+
+---@param key? string
+function lib.setLocale(key)
+    local lang = key or lib.getLocaleKey()
+    local locales = loadLocales('en')
+
+    if lang ~= 'en' then
+        mergeDict(locales, loadLocales(lang))
+    end
+
+    table.wipe(dict)
+    addToDict(locales)
 
     TriggerEvent('lib:localeChanged', lang)
+end
+
+--- Adds one addon's strings to the current dictionary, before its modules load, so the
+--- locale calls they make at load time already resolve.
+---@param root string folder holding `<key>.json`
+function lib.addLocaleRoot(root)
+    local lang = lib.getLocaleKey()
+    local locales = loadLocaleFile(root, 'en')
+
+    if lang ~= 'en' then
+        mergeDict(locales, loadLocaleFile(root, lang))
+    end
+
+    addToDict(locales)
 end
 
 lib.setLocale()
