@@ -5,7 +5,7 @@ local RemovePlayerFromVoiceChannel = RemovePlayerFromVoiceChannel
 local SetPlayerMutedInVoiceChannel = SetPlayerMutedInVoiceChannel
 
 local lib = _G.lib
-local Config = require('shared.config')
+local Config = require('core.shared.config')
 
 lib.voice = {}
 

@@ -2,8 +2,8 @@
 --- RP earned filling the rank bar and the cash earned, over the blurred game.
 
 local scaleform = require('ui.native.scaleform')
-local progression = require('shared.progression')
-local hud = require('shared.hud')
+local progression = require('core.shared.progression')
+local hud = require('core.shared.hud')
 local sounds = require('ui.native.sounds')
 local effects = require('ui.native.effects')
 

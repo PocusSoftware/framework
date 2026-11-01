@@ -20,13 +20,14 @@ shared_scripts {
     'lib/shared/require.lua',
     'lib/shared/netevent.lua',
     'lib/shared/netnames.lua',
-    'shared/**/*.lua',
+    'core/shared/main.lua',
 }
 
-files { 'client/**/*', 'ui/**/*', 'locales/*.json' }
-data_file 'WEAPONINFO_FILE_PATCH' 'client/weapons.meta'
+-- Only client and shared code is sent to clients. Server code never goes in here.
+files { 'core/client/**/*', 'core/shared/**/*', 'ui/**/*', 'locales/*.json' }
+data_file 'WEAPONINFO_FILE_PATCH' 'core/client/weapons.meta'
 -- Archetypes of the rocket league arena's own models (grass, sponsor screens).
 data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/pocus_rocketleague.ytyp'
 
-server_scripts { 'lib/server/**/*.lua', 'server/**/*.lua' }
-client_scripts { 'lib/client/**/*.lua', 'client/**/*.lua' }
+server_scripts { 'lib/server/**/*.lua', 'core/server/main.lua' }
+client_scripts { 'lib/client/**/*.lua', 'core/client/main.lua' }

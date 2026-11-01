@@ -1,8 +1,8 @@
 --- Money, rank bar, player card and overhead ids while Z is held, and the rank bar filling up
 --- whenever XP changes.
 
-local ClientConfig = require('client.config')
-local progression = require('shared.progression')
+local ClientConfig = require('core.client.config')
+local progression = require('core.shared.progression')
 local scoreboard = require('ui.native.scoreboard')
 local sounds = require('ui.native.sounds')
 

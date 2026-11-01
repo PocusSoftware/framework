@@ -5,7 +5,7 @@ local select = select
 local type = type
 
 local lib = _G.lib
-local schemas = require('shared.netevents')
+local schemas = require('core.shared.netevents')
 
 local CHECKS <const> = {
     integer = function(value) return math_type(value) == 'integer' end,
