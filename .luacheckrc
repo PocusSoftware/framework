@@ -333,9 +333,9 @@ stds.menuv = {
 stds.pocus = {
     globals = {
         lib = { other_fields = true },
-        -- shared/clothing.lua
+        -- core/shared/clothing.lua
         Clothing = { other_fields = true },
-        -- server/functions.lua, server/identifier.lua
+        -- core/server/functions.lua, core/server/identifier.lua
         "GetLicense", "ClearLicenseCache", "GetPlayerByIdentifier",
     },
     read_globals = {
