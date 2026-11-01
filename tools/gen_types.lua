@@ -204,13 +204,18 @@ names[#names] = nil
 writeFile(NAMES_PATH, names)
 writeFile(TYPES_PATH, buildTypes(coreSchemas, SCHEMA_PATH, true))
 
--- Addons: editor types only, next to the schema they come from.
+-- Addons and the addon template: editor types only, next to the schema they come from.
+local folders = { 'tools/addon_template' }
 local listing <close> = assert(io.popen('ls -1 addons 2>/dev/null'))
 for name in listing:lines() do
-    local schemaPath = ('addons/%s/shared/netevents.lua'):format(name)
+    folders[#folders + 1] = 'addons/' .. name
+end
+
+for _, folder in ipairs(folders) do
+    local schemaPath = folder .. '/shared/netevents.lua'
     local probe = io.open(schemaPath)
     if probe then
         probe:close()
-        writeFile(('addons/%s/types.lua'):format(name), buildTypes(dofile(schemaPath), schemaPath, false))
+        writeFile(folder .. '/types.lua', buildTypes(dofile(schemaPath), schemaPath, false))
     end
 end
