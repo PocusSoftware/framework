@@ -99,31 +99,7 @@ local function giveLoadout(playerPed, loadout)
 end
 
 local function playRoundCountdown()
-    local scaleform = RequestScaleformMovie('COUNTDOWN')
-    local timeout = GetGameTimer() + LOAD_TIMEOUT
-    while not HasScaleformMovieLoaded(scaleform) and GetGameTimer() < timeout do
-        Wait(0)
-    end
-
-    if not HasScaleformMovieLoaded(scaleform) then
-        return
-    end
-
-    for i = 3, 1, -1 do
-        PushScaleformMovieFunction(scaleform, 'SET_MESSAGE')
-        PushScaleformMovieFunctionParameterInt(i)
-        PopScaleformMovieFunctionVoid()
-        ui.sound('countdown')
-
-        local stepEnd = GetGameTimer() + COUNTDOWN_STEP
-        while GetGameTimer() < stepEnd do
-            DrawScaleformMovieFullscreen(scaleform, 255, 255, 255, 255, 0)
-            Wait(0)
-        end
-    end
-
-    SetScaleformMovieAsNoLongerNeeded(scaleform)
-    ui.sound('go')
+    ui.countdown(3, COUNTDOWN_STEP)
 end
 
 ---@param playerPed integer

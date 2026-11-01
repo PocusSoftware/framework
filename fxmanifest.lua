@@ -31,7 +31,6 @@ shared_scripts {
 files {
     'core/client/**/*',
     'core/shared/**/*',
-    'ui/**/*',
     'locales/*.json',
     'addons/*/client/**/*',
     'addons/*/shared/**/*',

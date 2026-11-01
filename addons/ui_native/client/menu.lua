@@ -2,7 +2,7 @@
 --- right. Up/Down picks a row, Left/Right changes it, Enter selects it. Opening a menu while
 --- one is open shows it as a submenu, Backspace goes back to the one before or closes.
 
-local sounds = require('ui.native.sounds')
+local sounds = require('addons.ui_native.client.sounds')
 
 local INPUT_SPRINT <const> = 21
 local INPUT_FRONTEND_UP <const> = 172

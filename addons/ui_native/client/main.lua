@@ -1,10 +1,14 @@
 --- The default UI pack: GTA's own scaleforms, timer bars, sounds and particle effects, the way
---- GTA Online shows every game moment.
+--- GTA Online shows every game moment. Only registers when `pocus:ui` is `native` (the default).
 
-local hud = require('ui.native.hud')
-local sounds = require('ui.native.sounds')
-local effects = require('ui.native.effects')
-local menu = require('ui.native.menu')
+if not lib.ui.isSelected('native') then return end
+
+local hud = require('addons.ui_native.client.hud')
+local sounds = require('addons.ui_native.client.sounds')
+local effects = require('addons.ui_native.client.effects')
+local menu = require('addons.ui_native.client.menu')
+local countdown = require('addons.ui_native.client.countdown')
+local damageNumber = require('addons.ui_native.client.damage')
 
 ---@type integer bumped on every start or stop, an older progress thread ends with it
 local progressToken = 0
@@ -45,9 +49,12 @@ lib.ui.register({
     closeMenu = menu.close,
     isMenuOpen = menu.isOpen,
     progress = progress,
+    countdown = countdown,
+    damageNumber = damageNumber,
 })
 
 -- The parts that show game events by themselves.
-require('ui.native.game')
-require('ui.native.celebration')
-require('ui.native.info')
+require('addons.ui_native.client.game')
+require('addons.ui_native.client.celebration')
+require('addons.ui_native.client.info')
+require('addons.ui_native.client.idoverhead')
