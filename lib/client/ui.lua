@@ -98,6 +98,23 @@ function ui.register(provider)
     end
 end
 
+---@class UiSoundSpec
+---@field name string GTA frontend sound name
+---@field set string? its soundset
+
+--- GTA frontend sounds addons bring along for their `ui.sound` keys, e.g. a mode's own
+--- goal horn. The native pack plays them, other packs may map the keys however they like.
+---@type table<string, UiSoundSpec>
+ui.soundSpecs = {}
+
+--- Adds or replaces sounds by key. Several addons may define the same key.
+---@param specs table<string, UiSoundSpec>
+function ui.defineSounds(specs)
+    for key, spec in pairs(specs) do
+        ui.soundSpecs[key] = spec
+    end
+end
+
 lib.ui = ui
 exports('registerUi', ui.register)
 

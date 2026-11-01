@@ -3,6 +3,6 @@
 
 require('core.shared.clothing')
 require('core.shared.config')
-require('core.shared.hud')
+--- HUD colour ids and their RGB, for modes and UI packs alike.
+lib.hud = require('core.shared.hud')
 require('core.shared.netevents')
-require('core.shared.rocketleague')

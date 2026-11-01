@@ -1,7 +1,16 @@
-local config = require('core.shared.config')
-local field = require('core.shared.rocketleague')
-local hud = require('core.shared.hud')
+local config = require('addons.rocketleague.shared.config')
+local field = require('addons.rocketleague.shared.field')
+local hud = lib.hud
 local ui = lib.ui
+
+-- The mode's own GTA frontend sounds for `ui.sound`, played by the native UI pack.
+lib.ui.defineSounds({
+    hop = { name = 'Use_Bunnyhop', set = 'DLC_Biker_DL_Sounds' },
+    goal = { name = 'Score_Goal', set = 'DLC_AW_BB_Sounds' },
+    ballPop = { name = 'Bomb_Ball_Explode', set = 'DLC_AW_BB_Sounds' }, -- TEMP: check in game
+    kickoff = { name = 'Period_Start', set = 'DLC_AW_BB_Sounds' },
+    periodOver = { name = 'Period_Over', set = 'DLC_AW_BB_Sounds' },
+})
 
 local FIELD <const> = config.RocketLeague
 local TEAMS <const> = FIELD.teams

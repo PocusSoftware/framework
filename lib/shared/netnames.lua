@@ -5,12 +5,7 @@
 ---@field GAMEMODE_LEFT 'pocus_framework:server:gamemodeLeft'
 ---@field GAMEMODE_PICKED 'pocus_framework:server:gamemodePicked'
 ---@field PLAYER_SPAWNED 'pocus_framework:server:playerSpawned'
----@field PROPHUNT_PLACED 'pocus_framework:server:prophuntPlaced'
----@field PROPHUNT_PROP_PICKED 'pocus_framework:server:prophuntPropPicked'
----@field PROPHUNT_SHOT 'pocus_framework:server:prophuntShot'
----@field PROPHUNT_TAUNT 'pocus_framework:server:prophuntTaunt'
 ---@field RECOIL_TOGGLED 'pocus_framework:server:recoilToggled'
----@field ROCKET_VEHICLE_PICKED 'pocus_framework:server:rocketVehiclePicked'
 ---@field SAVE_APPEARANCE 'pocus_framework:server:saveAppearance'
 ---@field SET_CUSTOM_BUCKET 'pocus_framework:server:setCustomBucket'
 
@@ -20,12 +15,7 @@ lib.SERVER_EVENT = {
     GAMEMODE_LEFT = 'pocus_framework:server:gamemodeLeft',
     GAMEMODE_PICKED = 'pocus_framework:server:gamemodePicked',
     PLAYER_SPAWNED = 'pocus_framework:server:playerSpawned',
-    PROPHUNT_PLACED = 'pocus_framework:server:prophuntPlaced',
-    PROPHUNT_PROP_PICKED = 'pocus_framework:server:prophuntPropPicked',
-    PROPHUNT_SHOT = 'pocus_framework:server:prophuntShot',
-    PROPHUNT_TAUNT = 'pocus_framework:server:prophuntTaunt',
     RECOIL_TOGGLED = 'pocus_framework:server:recoilToggled',
-    ROCKET_VEHICLE_PICKED = 'pocus_framework:server:rocketVehiclePicked',
     SAVE_APPEARANCE = 'pocus_framework:server:saveAppearance',
     SET_CUSTOM_BUCKET = 'pocus_framework:server:setCustomBucket',
 } --[[@as ServerEventNames]]
@@ -44,18 +34,7 @@ lib.SERVER_EVENT = {
 ---@field LOADOUT_SET 'pocus_framework:client:loadoutSet'
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
----@field PROPHUNT_HIT 'pocus_framework:client:prophuntHit'
----@field PROPHUNT_STATE 'pocus_framework:client:prophuntState'
----@field PROPHUNT_TAUNTED 'pocus_framework:client:prophuntTaunted'
----@field ROCKET_GOAL_SCORED 'pocus_framework:client:rocketGoalScored'
----@field ROCKET_OVERTIME_STARTED 'pocus_framework:client:rocketOvertimeStarted'
----@field ROCKET_STATE 'pocus_framework:client:rocketState'
 ---@field SPAWN 'pocus_framework:client:spawn'
----@field SUMO_ROUND_ENDED 'pocus_framework:client:sumoRoundEnded'
----@field SUMO_STATE 'pocus_framework:client:sumoState'
----@field TRON_CRASHED 'pocus_framework:client:tronCrashed'
----@field TRON_POWERUP 'pocus_framework:client:tronPowerup'
----@field TRON_STATE 'pocus_framework:client:tronState'
 ---@field VEHICLE_REPLACED 'pocus_framework:client:vehicleReplaced'
 ---@field ZONE_ENTERED 'pocus_framework:client:zoneEntered'
 ---@field ZONE_EXITED 'pocus_framework:client:zoneExited'
@@ -75,18 +54,7 @@ lib.CLIENT_EVENT = {
     LOADOUT_SET = 'pocus_framework:client:loadoutSet',
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
-    PROPHUNT_HIT = 'pocus_framework:client:prophuntHit',
-    PROPHUNT_STATE = 'pocus_framework:client:prophuntState',
-    PROPHUNT_TAUNTED = 'pocus_framework:client:prophuntTaunted',
-    ROCKET_GOAL_SCORED = 'pocus_framework:client:rocketGoalScored',
-    ROCKET_OVERTIME_STARTED = 'pocus_framework:client:rocketOvertimeStarted',
-    ROCKET_STATE = 'pocus_framework:client:rocketState',
     SPAWN = 'pocus_framework:client:spawn',
-    SUMO_ROUND_ENDED = 'pocus_framework:client:sumoRoundEnded',
-    SUMO_STATE = 'pocus_framework:client:sumoState',
-    TRON_CRASHED = 'pocus_framework:client:tronCrashed',
-    TRON_POWERUP = 'pocus_framework:client:tronPowerup',
-    TRON_STATE = 'pocus_framework:client:tronState',
     VEHICLE_REPLACED = 'pocus_framework:client:vehicleReplaced',
     ZONE_ENTERED = 'pocus_framework:client:zoneEntered',
     ZONE_EXITED = 'pocus_framework:client:zoneExited',

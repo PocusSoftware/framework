@@ -1,6 +1,11 @@
-local Config = require('core.shared.config')
-local hud = require('core.shared.hud')
+local Config = require('addons.sumo.shared.config')
+local hud = lib.hud
 local ui = lib.ui
+
+-- The mode's own GTA frontend sounds for `ui.sound`, played by the native UI pack.
+lib.ui.defineSounds({
+    vehicleOut = { name = 'Vehicle_Destroyed', set = 'DLC_LOW2_Sumo_Soundset' },
+})
 
 local SUMO <const> = Config.Sumo
 local COLORS <const> = SUMO.colors

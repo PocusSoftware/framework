@@ -38,8 +38,10 @@ files {
     'addons/*/locales/*.json',
 }
 data_file 'WEAPONINFO_FILE_PATCH' 'core/client/weapons.meta'
+-- Streamed assets live in stream_enhanced/<addon>/, FiveM only streams from the resource root.
 -- Archetypes of the rocket league arena's own models (grass, sponsor screens).
-data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/pocus_rocketleague.ytyp'
+-- TEMP: an explicit path until a data_file glob is checked in game.
+data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/rocketleague/pocus_rocketleague.ytyp'
 
 server_scripts { 'lib/server/**/*.lua', 'core/server/main.lua' }
 client_scripts { 'lib/client/**/*.lua', 'core/client/main.lua' }

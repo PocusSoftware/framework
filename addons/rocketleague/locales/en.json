@@ -1,0 +1,24 @@
+{
+    "rocketleague": {
+        "won_title": "Match Won!",
+        "lost_title": "Match Lost",
+        "draw_title": "Draw",
+        "score": "%d - %d",
+        "goal_title": "Goal!",
+        "goal_own": "Team %s scored, nice!",
+        "goal_other": "Team %s scored.",
+        "overtime_title": "Overtime",
+        "overtime": "Time is up and it is a tie. The next goal wins.",
+        "match_ended_title": "Match Ended",
+        "match_ended": "A team has no players left.",
+        "hud_time": "TIME LEFT",
+        "hud_overtime": "OVERTIME",
+        "hud_boost": "BOOST",
+        "hud_boost_cooldown": "BOOST EMPTY",
+        "button_boost": "Boost",
+        "button_jump": "Jump (twice to flip)",
+        "button_slide": "Superslide",
+        "hud_vehicle": "VEHICLE",
+        "button_vehicle": "Change Vehicle"
+    }
+}

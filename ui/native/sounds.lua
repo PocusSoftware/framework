@@ -1,5 +1,5 @@
---- GTA's own frontend sounds for every UI moment, by name. Most come from the GTA Online mode
---- they belong to: Deadline for tron, Sumo for sumo, Bomb Ball for car football.
+--- GTA's own frontend sounds for the generic UI moments, by name. Modes bring their own
+--- through lib.ui.defineSounds.
 
 ---@type table<string, { name: string, set: string }>
 local SOUNDS <const> = {
@@ -20,25 +20,16 @@ local SOUNDS <const> = {
     banner = { name = 'Shard_Disappear', set = 'GTAO_FM_Events_Soundset' },
     roundStart = { name = 'Round_Start', set = 'DLC_LOW2_Sumo_Soundset' },
     roundEnd = { name = 'Round_End', set = 'DLC_LOW2_Sumo_Soundset' },
-    vehicleOut = { name = 'Vehicle_Destroyed', set = 'DLC_LOW2_Sumo_Soundset' },
-    crash = { name = 'Crash', set = 'DLC_Biker_DL_Sounds' },
-    boost = { name = 'Use_Boost', set = 'DLC_Biker_DL_Sounds' },
-    hop = { name = 'Use_Bunnyhop', set = 'DLC_Biker_DL_Sounds' },
-    zoned = { name = 'Use_Zoned', set = 'DLC_Biker_DL_Sounds' },
     pickup = { name = 'PICK_UP', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
-    goal = { name = 'Score_Goal', set = 'DLC_AW_BB_Sounds' },
-    ballPop = { name = 'Bomb_Ball_Explode', set = 'DLC_AW_BB_Sounds' }, -- TEMP: check in game
-    kickoff = { name = 'Period_Start', set = 'DLC_AW_BB_Sounds' },
-    periodOver = { name = 'Period_Over', set = 'DLC_AW_BB_Sounds' },
     navUpDown = { name = 'NAV_UP_DOWN', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
     navLeftRight = { name = 'NAV_LEFT_RIGHT', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
     select = { name = 'SELECT', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
     back = { name = 'BACK', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
 }
 
----@param key string a key of `SOUNDS`
+---@param key string a key of `SOUNDS`, or of a sound an addon defined with lib.ui.defineSounds
 local function play(key)
-    local sound = SOUNDS[key]
+    local sound = SOUNDS[key] or lib.ui.soundSpecs[key]
     if sound then
         PlaySoundFrontend(-1, sound.name, sound.set, true)
     end
