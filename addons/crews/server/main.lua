@@ -1,17 +1,12 @@
-local functions = require('core.server.database.functions')
-local modes = require('core.server.gamemodes.modes')
-local games = require('core.server.gamemodes.games')
-local config = require('core.server.config')
+local config = require('addons.crews.server.config')
+local db = lib.db
 
 local SetResourceKvpNoSync = SetResourceKvpNoSync
 local DeleteResourceKvpNoSync = DeleteResourceKvpNoSync
 local FlushResourceKvp = FlushResourceKvp
-local GetGameTimer = GetGameTimer
 local json = json
 
 local MAX_MEMBERS <const> = config.Crews.maxMembers
-local FIGHT_SIZE <const> = config.Crews.fightSize
-local CHALLENGE_TIMEOUT <const> = config.Crews.challengeTimeout * 1000
 
 ---@class Crew
 ---@field id integer
@@ -26,8 +21,6 @@ local crews = {}
 local crewOfPid = {}
 ---@type table<integer, integer> invited player's permanent id -> crew id
 local pendingInvites = {}
----@type table<integer, { fromCrewId: integer, expires: integer }> target crew id -> challenge
-local pendingChallenges = {}
 
 local nextCrewId = 0
 
@@ -40,13 +33,13 @@ end
 ---@param crew Crew
 local function deleteCrew(crew)
     crews[crew.id] = nil
-    pendingChallenges[crew.id] = nil
+    lib.hook.emit('crew:deleted', crew.id)
     DeleteResourceKvpNoSync('crew:' .. crew.id)
     FlushResourceKvp()
 end
 
 local function loadCrews()
-    functions.iterateKvp('crew:', function(_, crew)
+    db.iterateKvp('crew:', function(_, crew)
         crews[crew.id] = crew
 
         for i = 1, #crew.members do
@@ -85,7 +78,7 @@ end
 ---@param targetPid integer
 ---@param crew Crew?
 local function pushCrewToPid(targetPid, crew)
-    local src = functions.GetSourceFromPermanentId(targetPid)
+    local src = db.getSourceFromPermanentId(targetPid)
     if src then
         lib.emitClient(src, lib.CLIENT_EVENT.CREW_UPDATED, { crew = toClientCrew(crew) })
     end
@@ -110,7 +103,7 @@ local function onlineSources(crew, count)
             break
         end
 
-        local src = functions.GetSourceFromPermanentId(crew.members[i])
+        local src = db.getSourceFromPermanentId(crew.members[i])
         if src then
             size += 1
             sources[size] = src
@@ -121,7 +114,7 @@ local function onlineSources(crew, count)
 end
 
 lib.callback.register(lib.CALLBACK.GET_MY_CREW, function(source)
-    local pid = functions.GetPermanentId(source)
+    local pid = db.getPermanentId(source)
     local crew = pid and crews[crewOfPid[pid]]
     if not crew then
         return nil
@@ -137,7 +130,7 @@ lib.addCommand('crewcreate', {
         { name = 'visibility', type = 'string', help = lib.locale('commands.crewcreate.visibility_help') },
     },
 }, function(source, args)
-    local pid = functions.GetPermanentId(source)
+    local pid = db.getPermanentId(source)
     if not pid then return end
 
     if crewOfPid[pid] then
@@ -186,7 +179,7 @@ lib.addCommand('crewinvite', {
         { name = 'target', type = 'playerId', help = lib.locale('commands.crewinvite.target_help') },
     },
 }, function(source, args)
-    local pid = functions.GetPermanentId(source)
+    local pid = db.getPermanentId(source)
     local crew = pid and crews[crewOfPid[pid]]
     if not crew then
         lib.notify(source, { title = lib.locale('crew.not_in_crew_title'), description = lib.locale('crew.not_in_crew'), type = 'error' })
@@ -203,7 +196,7 @@ lib.addCommand('crewinvite', {
         return
     end
 
-    local targetPid = functions.GetPermanentId(args.target)
+    local targetPid = db.getPermanentId(args.target)
     if not targetPid then return end
 
     if crewOfPid[targetPid] then
@@ -220,7 +213,7 @@ end)
 lib.addCommand('crewacceptinvite', {
     help = lib.locale('commands.crewacceptinvite.help'),
 }, function(source)
-    local pid = functions.GetPermanentId(source)
+    local pid = db.getPermanentId(source)
     if not pid then return end
 
     if crewOfPid[pid] then
@@ -256,7 +249,7 @@ lib.addCommand('crewjoin', {
         { name = 'name', type = 'string', help = lib.locale('commands.crewjoin.name_help') },
     },
 }, function(source, args)
-    local pid = functions.GetPermanentId(source)
+    local pid = db.getPermanentId(source)
     if not pid then return end
 
     if crewOfPid[pid] then
@@ -294,7 +287,7 @@ lib.addCommand('crewkick', {
         { name = 'target', type = 'playerId', help = lib.locale('commands.crewkick.target_help') },
     },
 }, function(source, args)
-    local pid = functions.GetPermanentId(source)
+    local pid = db.getPermanentId(source)
     local crew = pid and crews[crewOfPid[pid]]
     if not crew then
         lib.notify(source, { title = lib.locale('crew.not_in_crew_title'), description = lib.locale('crew.not_in_crew'), type = 'error' })
@@ -306,7 +299,7 @@ lib.addCommand('crewkick', {
         return
     end
 
-    local targetPid = functions.GetPermanentId(args.target)
+    local targetPid = db.getPermanentId(args.target)
     if not targetPid then return end
 
     if targetPid == pid then
@@ -338,7 +331,7 @@ end)
 lib.addCommand('crewleave', {
     help = lib.locale('commands.crewleave.help'),
 }, function(source)
-    local pid = functions.GetPermanentId(source)
+    local pid = db.getPermanentId(source)
     local crew = pid and crews[crewOfPid[pid]]
     if not pid or not crew then
         lib.notify(source, { title = lib.locale('crew.not_in_crew_title'), description = lib.locale('crew.not_in_crew'), type = 'error' })
@@ -363,7 +356,7 @@ lib.addCommand('crewleave', {
 
     if crew.owner == pid then
         crew.owner = crew.members[1]
-        local newOwnerSource = functions.GetSourceFromPermanentId(crew.owner)
+        local newOwnerSource = db.getSourceFromPermanentId(crew.owner)
         if newOwnerSource then
             lib.notify(newOwnerSource, { title = lib.locale('crew.promoted_title'), description = lib.locale('crew.promoted', crew.name), type = 'info' })
         end
@@ -376,7 +369,7 @@ end)
 lib.addCommand('crewinfo', {
     help = lib.locale('commands.crewinfo.help'),
 }, function(source)
-    local pid = functions.GetPermanentId(source)
+    local pid = db.getPermanentId(source)
     local crew = pid and crews[crewOfPid[pid]]
     if not crew then
         lib.notify(source, { title = lib.locale('crew.not_in_crew_title'), description = lib.locale('crew.not_in_crew'), type = 'error' })
@@ -410,121 +403,31 @@ lib.addCommand('crewlist', {
     })
 end)
 
-lib.addCommand('crewchallenge', {
-    help = lib.locale('commands.crewchallenge.help'),
-    params = {
-        { name = 'name', type = 'string', help = lib.locale('commands.crewchallenge.name_help') },
-    },
-}, function(source, args)
-    local pid = functions.GetPermanentId(source)
-    local crew = pid and crews[crewOfPid[pid]]
-    if not crew then
-        lib.notify(source, { title = lib.locale('crew.not_in_crew_title'), description = lib.locale('crew.not_in_crew'), type = 'error' })
-        return
-    end
-
-    if crew.owner ~= pid then
-        lib.notify(source, { title = lib.locale('crew.not_owner_title'), description = lib.locale('crew.not_owner'), type = 'error' })
-        return
-    end
-
-    if #crew.members < FIGHT_SIZE then
-        lib.notify(source, { title = lib.locale('crew.not_enough_members_title'), description = lib.locale('crew.not_enough_members', FIGHT_SIZE), type = 'error' })
-        return
-    end
-
-    local target = crews[findCrewByName(args.name)]
-    if not target then
-        lib.notify(source, { title = lib.locale('crew.crew_not_found_title'), description = lib.locale('crew.crew_not_found'), type = 'error' })
-        return
-    end
-
-    if target.id == crew.id then
-        lib.notify(source, { title = lib.locale('crew.same_crew_title'), description = lib.locale('crew.same_crew'), type = 'error' })
-        return
-    end
-
-    if #target.members < FIGHT_SIZE then
-        lib.notify(source, { title = lib.locale('crew.not_enough_members_title'), description = lib.locale('crew.target_not_enough_members', FIGHT_SIZE), type = 'error' })
-        return
-    end
-
-    pendingChallenges[target.id] = { fromCrewId = crew.id, expires = GetGameTimer() + CHALLENGE_TIMEOUT }
-
-    lib.notify(source, { title = lib.locale('crew.challenge_sent_title'), description = lib.locale('crew.challenge_sent', target.name), type = 'success' })
-
-    local targetOwnerSource = functions.GetSourceFromPermanentId(target.owner)
-    if targetOwnerSource then
-        lib.notify(targetOwnerSource, { title = lib.locale('crew.challenge_received_title'), description = lib.locale('crew.challenge_received', crew.name), type = 'info' })
-    end
-end)
-
-lib.addCommand('crewacceptchallenge', {
-    help = lib.locale('commands.crewacceptchallenge.help'),
-}, function(source)
-    local pid = functions.GetPermanentId(source)
-    local crew = pid and crews[crewOfPid[pid]]
-    if not crew then
-        lib.notify(source, { title = lib.locale('crew.not_in_crew_title'), description = lib.locale('crew.not_in_crew'), type = 'error' })
-        return
-    end
-
-    if crew.owner ~= pid then
-        lib.notify(source, { title = lib.locale('crew.not_owner_title'), description = lib.locale('crew.not_owner'), type = 'error' })
-        return
-    end
-
-    local challenge = pendingChallenges[crew.id]
-    if not challenge then
-        lib.notify(source, { title = lib.locale('crew.no_challenge_title'), description = lib.locale('crew.no_challenge'), type = 'error' })
-        return
-    end
-
-    pendingChallenges[crew.id] = nil
-
-    if GetGameTimer() > challenge.expires then
-        lib.notify(source, { title = lib.locale('crew.challenge_expired_title'), description = lib.locale('crew.challenge_expired'), type = 'error' })
-        return
-    end
-
-    local challenger = crews[challenge.fromCrewId]
-    if not challenger or #challenger.members < FIGHT_SIZE or #crew.members < FIGHT_SIZE then
-        lib.notify(source, { title = lib.locale('crew.not_enough_members_title'), description = lib.locale('crew.not_enough_members', FIGHT_SIZE), type = 'error' })
-        return
-    end
-
-    local sourcesA = onlineSources(challenger, FIGHT_SIZE)
-    local sourcesB = onlineSources(crew, FIGHT_SIZE)
-    if #sourcesA < FIGHT_SIZE or #sourcesB < FIGHT_SIZE then
-        lib.notify(source, { title = lib.locale('crew.not_enough_online_title'), description = lib.locale('crew.not_enough_online', FIGHT_SIZE), type = 'error' })
-        return
-    end
-
-    for i = 1, FIGHT_SIZE do
-        modes.leave(sourcesA[i])
-        modes.leave(sourcesB[i])
-    end
-
-    local mode <const> = modes.getMode('crewfight')
-    assert(mode, 'crewfight game mode is not registered')
-    -- Each crew is one team of the fight.
-    local players, teams = {}, {}
-    for i = 1, FIGHT_SIZE do
-        players[#players + 1] = sourcesA[i]
-        players[#players + 1] = sourcesB[i]
-        teams[sourcesA[i]] = 'a'
-        teams[sourcesB[i]] = 'b'
-    end
-    games.create(mode, players, { teams = teams })
-
-    for i = 1, FIGHT_SIZE do
-        lib.notify(sourcesA[i], { title = lib.locale('crew.match_starting_title'), description = lib.locale('crew.match_starting'), type = 'success' })
-        lib.notify(sourcesB[i], { title = lib.locale('crew.match_starting_title'), description = lib.locale('crew.match_starting'), type = 'success' })
-    end
-end)
-
 AddEventHandler('onResourceStart', function(resourceName)
     if resourceName ~= lib.resourceName then return end
 
     loadCrews()
 end)
+
+--- Crews for other addons, e.g. crew fights.
+lib.crews = {
+    --- The crew of an online player.
+    ---@param source integer
+    ---@return Crew?
+    ofPlayer = function(source)
+        local pid = db.getPermanentId(source)
+        return pid and crews[crewOfPid[pid]] or nil
+    end,
+    ---@param name string
+    ---@return Crew?
+    findByName = function(name)
+        local id = findCrewByName(name)
+        return id and crews[id] or nil
+    end,
+    ---@param id integer
+    ---@return Crew?
+    get = function(id)
+        return crews[id]
+    end,
+    onlineSources = onlineSources,
+}

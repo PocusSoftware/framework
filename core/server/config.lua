@@ -6,10 +6,6 @@ return {
             kill = { xp = { min = 15, max = 35 } },
             win = { xp = { min = 150, max = 200 } },
         },
-        crewfight = {
-            kill = { xp = { min = 10, max = 30 } },
-            win = { xp = { min = 150, max = 200 } },
-        },
         sumo = {
             win = { xp = { min = 150, max = 200 } },
         },
@@ -79,13 +75,6 @@ return {
         respawnDelay = 2, -- seconds after a car fell off or its driver died
         ballCreateTimeout = 3, -- seconds to wait for the ball entity to exist
         tickInterval = 100, -- ms between goal checks
-    },
-
-    Crews = {
-        maxMembers = 5,
-        fightSize = 1, -- TEMP: 1v1 for testing with two players, 5 for real crew fights
-        fightScoreLimit = 20, -- team kills to win a fight
-        challengeTimeout = 60, -- seconds
     },
 
 }

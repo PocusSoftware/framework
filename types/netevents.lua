@@ -39,9 +39,6 @@
 ---@class ServerPayload.SetCustomBucket
 ---@field bucket number
 
----@class ClientPayload.CrewUpdated
----@field crew? table
-
 ---@class ClientPayload.DamageDealt
 ---@field damage number
 ---@field hitCoords vector3
@@ -221,7 +218,6 @@ function lib.onServer(name, handler) end
 ---@param payload never
 function lib.emitServer(name, payload) end
 
----@overload fun(name: 'pocus_framework:client:crewUpdated', handler: fun(payload: ClientPayload.CrewUpdated))
 ---@overload fun(name: 'pocus_framework:client:damageDealt', handler: fun(payload: ClientPayload.DamageDealt))
 ---@overload fun(name: 'pocus_framework:client:damageTaken', handler: fun(payload: ClientPayload.DamageTaken))
 ---@overload fun(name: 'pocus_framework:client:gameLobby', handler: fun(payload: ClientPayload.GameLobby))
@@ -254,7 +250,6 @@ function lib.emitServer(name, payload) end
 ---@param handler never
 function lib.onClient(name, handler) end
 
----@overload fun(target: integer|string, name: 'pocus_framework:client:crewUpdated', payload: ClientPayload.CrewUpdated)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:damageDealt', payload: ClientPayload.DamageDealt)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:damageTaken', payload: ClientPayload.DamageTaken)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameLobby', payload: ClientPayload.GameLobby)
@@ -293,7 +288,6 @@ lib.callback = {}
 
 ---@overload fun(name: 'pocus_framework:server:getAppearance', cb: fun(source: integer): AppearanceData|false)
 ---@overload fun(name: 'pocus_framework:server:getGamemodes', cb: fun(source: integer): { modes: GameModeListing[], current: string? })
----@overload fun(name: 'pocus_framework:server:GetMyCrew', cb: fun(source: integer): { name: string, public: boolean, members: integer[] }?)
 ---@overload fun(name: 'pocus_framework:server:GetPlayers', cb: fun(source: integer): table<string, integer?>)
 ---@overload fun(name: 'pocus_framework:server:getScoreboard', cb: fun(source: integer): { title: string, rows: ScoreboardRow[] })
 ---@overload fun(name: 'pocus_framework:server:useQuickAction', cb: fun(source: integer, action: string): boolean)
@@ -303,7 +297,6 @@ function lib.callback.register(name, cb) end
 
 ---@overload fun(name: 'pocus_framework:server:getAppearance'): AppearanceData|false
 ---@overload fun(name: 'pocus_framework:server:getGamemodes'): { modes: GameModeListing[], current: string? }
----@overload fun(name: 'pocus_framework:server:GetMyCrew'): { name: string, public: boolean, members: integer[] }?
 ---@overload fun(name: 'pocus_framework:server:GetPlayers'): table<string, integer?>
 ---@overload fun(name: 'pocus_framework:server:getScoreboard'): { title: string, rows: ScoreboardRow[] }
 ---@overload fun(name: 'pocus_framework:server:useQuickAction', action: string): boolean
@@ -312,7 +305,6 @@ function lib.callback.await(name, ...) end
 
 ---@overload fun(name: 'pocus_framework:server:getAppearance', cb: fun(result: AppearanceData|false))
 ---@overload fun(name: 'pocus_framework:server:getGamemodes', cb: fun(result: { modes: GameModeListing[], current: string? }))
----@overload fun(name: 'pocus_framework:server:GetMyCrew', cb: fun(result: { name: string, public: boolean, members: integer[] }?))
 ---@overload fun(name: 'pocus_framework:server:GetPlayers', cb: fun(result: table<string, integer?>))
 ---@overload fun(name: 'pocus_framework:server:getScoreboard', cb: fun(result: { title: string, rows: ScoreboardRow[] }))
 ---@overload fun(name: 'pocus_framework:server:useQuickAction', cb: fun(result: boolean), action: string)

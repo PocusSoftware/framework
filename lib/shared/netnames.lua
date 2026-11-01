@@ -31,7 +31,6 @@ lib.SERVER_EVENT = {
 } --[[@as ServerEventNames]]
 
 ---@class ClientEventNames
----@field CREW_UPDATED 'pocus_framework:client:crewUpdated'
 ---@field DAMAGE_DEALT 'pocus_framework:client:damageDealt'
 ---@field DAMAGE_TAKEN 'pocus_framework:client:damageTaken'
 ---@field GAME_LOBBY 'pocus_framework:client:gameLobby'
@@ -63,7 +62,6 @@ lib.SERVER_EVENT = {
 
 ---@diagnostic disable-next-line: missing-fields
 lib.CLIENT_EVENT = {
-    CREW_UPDATED = 'pocus_framework:client:crewUpdated',
     DAMAGE_DEALT = 'pocus_framework:client:damageDealt',
     DAMAGE_TAKEN = 'pocus_framework:client:damageTaken',
     GAME_LOBBY = 'pocus_framework:client:gameLobby',
@@ -97,7 +95,6 @@ lib.CLIENT_EVENT = {
 ---@class CallbackNames
 ---@field GET_APPEARANCE 'pocus_framework:server:getAppearance'
 ---@field GET_GAMEMODES 'pocus_framework:server:getGamemodes'
----@field GET_MY_CREW 'pocus_framework:server:GetMyCrew'
 ---@field GET_PLAYERS 'pocus_framework:server:GetPlayers'
 ---@field GET_SCOREBOARD 'pocus_framework:server:getScoreboard'
 ---@field USE_QUICK_ACTION 'pocus_framework:server:useQuickAction'
@@ -106,7 +103,6 @@ lib.CLIENT_EVENT = {
 lib.CALLBACK = {
     GET_APPEARANCE = 'pocus_framework:server:getAppearance',
     GET_GAMEMODES = 'pocus_framework:server:getGamemodes',
-    GET_MY_CREW = 'pocus_framework:server:GetMyCrew',
     GET_PLAYERS = 'pocus_framework:server:GetPlayers',
     GET_SCOREBOARD = 'pocus_framework:server:getScoreboard',
     USE_QUICK_ACTION = 'pocus_framework:server:useQuickAction',

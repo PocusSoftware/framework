@@ -6,7 +6,6 @@ local MP_TAG_AUDIO_ICON <const> = 4
 
 local tags = {}
 local MAX_TAG_DISTANCE <const> = Config.IdOverhead.maxTagDistance
-local HIDDEN_IN <const> = Config.IdOverhead.hiddenIn
 
 ---@type table<string, integer>
 local serverPlayers = {}
@@ -47,9 +46,8 @@ local function applyCrewUpdate(crew)
     end
 end
 
-lib.onClient(lib.CLIENT_EVENT.CREW_UPDATED, function(payload)
-    applyCrewUpdate(payload.crew)
-end)
+-- Set by the crews addon. Without it nobody has a crew tag.
+lib.onCache('crew', applyCrewUpdate)
 
 --- Ids and crew tags only show while Z is held, the talking icon always.
 ---@param entry { tag: integer, crewmate: boolean }
@@ -74,10 +72,10 @@ local function crewInfoFor(permId)
     return false, '', false
 end
 
+--- Modes where ids would give players away turn them off with `options.overheadIds = false`.
 ---@return boolean
 local function tagsHidden()
-    local mode = lib.cache.game?.mode
-    return mode ~= nil and HIDDEN_IN[mode] == true
+    return lib.gamemode.option('overheadIds') == false
 end
 
 local function registerTags()
@@ -127,7 +125,6 @@ end)
 
 CreateThread(function()
     SetMpGamerTagsVisibleDistance(MAX_TAG_DISTANCE)
-    applyCrewUpdate(lib.callback.await(lib.CALLBACK.GET_MY_CREW))
 
     local initialPlayers = lib.callback.await(lib.CALLBACK.GET_PLAYERS) or {}
     for netId, permId in pairs(initialPlayers) do
