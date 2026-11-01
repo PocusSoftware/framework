@@ -65,7 +65,6 @@ lib.CLIENT_EVENT = {
 ---@field GET_GAMEMODES 'pocus_framework:server:getGamemodes'
 ---@field GET_PLAYERS 'pocus_framework:server:GetPlayers'
 ---@field GET_SCOREBOARD 'pocus_framework:server:getScoreboard'
----@field USE_QUICK_ACTION 'pocus_framework:server:useQuickAction'
 
 ---@diagnostic disable-next-line: missing-fields
 lib.CALLBACK = {
@@ -73,5 +72,4 @@ lib.CALLBACK = {
     GET_GAMEMODES = 'pocus_framework:server:getGamemodes',
     GET_PLAYERS = 'pocus_framework:server:GetPlayers',
     GET_SCOREBOARD = 'pocus_framework:server:getScoreboard',
-    USE_QUICK_ACTION = 'pocus_framework:server:useQuickAction',
 } --[[@as CallbackNames]]

@@ -3,7 +3,7 @@
 --- is `lib.cache.musicSong`, an index into `Music.playlist` that F3 switches.
 
 local ui = lib.ui
-local ClientConfig = require('core.client.config')
+local ClientConfig = require('addons.music.client.config')
 
 local MUSIC <const> = ClientConfig.Music
 local PLAYLIST <const> = MUSIC.playlist
@@ -56,10 +56,20 @@ local function update()
     play()
 end
 
--- Every game starts with its own song, the player can switch from there.
+--- The playlist index of a music event, nil when it is not in the playlist.
+---@param event string?
+---@return integer?
+local function songOf(event)
+    for i = 1, #PLAYLIST do
+        if PLAYLIST[i].event == event then return i end
+    end
+end
+
+-- Every game starts with the song its mode picks with `options.music`, the player can switch
+-- from there.
 lib.onCache('game', function(game, previous)
     if game and previous == nil then
-        lib.cache.set('musicSong', MUSIC.modeSongs[game.group] or math.random(#PLAYLIST))
+        lib.cache.set('musicSong', songOf(game.options?.music) or math.random(#PLAYLIST))
     end
     update()
 end)
@@ -94,3 +104,18 @@ AddEventHandler('onResourceStop', function(resource)
         stop()
     end
 end)
+
+lib.settings.addRow({
+    label = lib.locale('settings.music.label'),
+    value = function() return lib.locale(lib.cache.music and 'settings.on' or 'settings.off') end,
+    change = function() lib.cache.set('music', not lib.cache.music) end,
+    select = function() lib.cache.set('music', not lib.cache.music) end,
+})
+
+lib.settings.addRow({
+    label = lib.locale('settings.song.label'),
+    value = function() return PLAYLIST[lib.cache.musicSong or 1].label end,
+    change = function(step)
+        lib.cache.set('musicSong', ((lib.cache.musicSong or 1) - 1 + step) % #PLAYLIST + 1)
+    end,
+})

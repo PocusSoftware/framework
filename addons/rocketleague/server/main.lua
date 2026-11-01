@@ -347,6 +347,7 @@ modes.register({
     hud = false,
     group = 'rocketleague',
     rewards = serverConfig.Rewards.rocketleague,
+    options = { music = 'AW_LOBBY_MUSIC_START' },
     teams = {
         { id = 'a', label = FIELD.teams.a.label, spawnPoints = getKickoffPositions(-1), hudColour = FIELD.teams.a.hudColour },
         { id = 'b', label = FIELD.teams.b.label, spawnPoints = getKickoffPositions(1), hudColour = FIELD.teams.b.hudColour },

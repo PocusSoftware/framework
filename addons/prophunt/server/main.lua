@@ -330,7 +330,7 @@ modes.register({
     noWeaponDamage = true,
     group = 'prophunt',
     rewards = serverConfig.Rewards.prophunt,
-    options = { overheadIds = false },
+    options = { overheadIds = false, music = 'KILL_LIST_START_MUSIC' },
     rounds = { count = ROUNDS, duration = HIDE_TIME + SEEK_TIME },
     teams = {
         { id = 'hunters', label = PROPHUNT.teams.hunters.label, hudColour = PROPHUNT.teams.hunters.hudColour, spawnPoints = { PROPHUNT.hunterSpawn } },

@@ -1,4 +1,7 @@
-local Config = require('core.client.config')
+local Config = require('addons.quickactions.shared.config')
+
+local COOLDOWN_MS <const> = Config.QuickActions.cooldown * 1000
+local PROGRESS_MS <const> = Config.QuickActions.progressDuration * 1000
 
 local SKEL_R_HAND <const> = 0xDEAD
 local HELD_PROP_MODELS <const> = { [`prop_ld_health_pack`] = true, [`prop_bodyarmour_03`] = true }
@@ -6,7 +9,7 @@ local HELD_PROP_MODELS <const> = { [`prop_ld_health_pack`] = true, [`prop_bodyar
 local lastUse = { health = 0, armour = 0 }
 local actionInProgress = { health = false, armour = false }
 
----@param model number
+---@param model integer
 ---@param pos vector3
 ---@param rot vector3
 ---@return integer
@@ -33,18 +36,18 @@ local function removeHeldProp(prop)
     end
 end
 
---- Medkits and armour belong to FFA games only.
+--- Modes turn the actions on with `options.quickActions`, like on the server.
 ---@return boolean
-local function inFFA()
-    return lib.cache.game?.group == 'ffa'
+local function inAllowedMode()
+    return lib.gamemode.option('quickActions') == true
 end
 
----@param opts { key: 'health'|'armour', progress: table, prop: { model: number, pos: vector3, rot: vector3 }? }
+---@param opts { key: 'health'|'armour', progress: table, prop: { model: integer, pos: vector3, rot: vector3 }? }
 local function performAction(opts)
     local key = opts.key
 
-    if not inFFA() then
-        lib.notify({ title = lib.locale('quickactions.ffa_only_title'), description = lib.locale('quickactions.ffa_only'), type = 'error' })
+    if not inAllowedMode() then
+        lib.notify({ title = lib.locale('quickactions.unavailable_title'), description = lib.locale('quickactions.unavailable'), type = 'error' })
         return
     end
 
@@ -54,7 +57,7 @@ local function performAction(opts)
     end
 
     local currentTime = GetGameTimer()
-    local remaining = Config.ActioncooldownTime - (currentTime - lastUse[key])
+    local remaining = COOLDOWN_MS - (currentTime - lastUse[key])
 
     if remaining > 0 then
         lib.notify({
@@ -88,7 +91,7 @@ local function setHealth()
     performAction({
         key = 'health',
         progress = {
-            duration = Config.ActionProgressDuration,
+            duration = PROGRESS_MS,
             label = lib.locale('quickactions.using_medkit'),
             useWhileDead = false,
             canCancel = true,
@@ -104,7 +107,7 @@ local function setArmour()
     performAction({
         key = 'armour',
         progress = {
-            duration = Config.ActionProgressDuration,
+            duration = PROGRESS_MS,
             label = lib.locale('quickactions.putting_on_armour'),
             useWhileDead = false,
             canCancel = true,
