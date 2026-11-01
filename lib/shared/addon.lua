@@ -10,7 +10,7 @@ local isServer in lib
 ---@class AddonDefinition
 ---@field name string folder name under addons/, also the module root (`addons.<name>.*`)
 ---@field version? string
----@field type? 'gamemode'|'ui'|'map'|'feature'
+---@field type? 'gamemode'|'ui'|'map'|'feature'|'locale' a `locale` addon (translations only) loads after all others, so its strings win
 ---@field dependencies? string[] addons that must load first; a missing one skips this addon
 ---@field optionalDependencies? string[] addons loaded first when present; never skips this addon
 ---@field netevents? boolean load `shared/netevents.lua` and register its events before the entries
@@ -32,6 +32,8 @@ lib.addon = addon
 local addons = {}
 ---@type string[] names in definition order
 local definedOrder = {}
+---@type string[] names in the order they loaded
+local loadOrder = {}
 local booted = false
 
 --- Always visible, unlike print, which the debug convar gates.
@@ -158,6 +160,7 @@ visit = function(name, disabled, visiting)
     end
 
     entry.state = 'loaded'
+    loadOrder[#loadOrder + 1] = name
 end
 
 --- Loads every defined addon in dependency order. Each side's core entry calls this once,
@@ -167,8 +170,24 @@ function addon.boot()
     booted = true
 
     local disabled = disabledSet()
+
+    -- Translation addons go first for the strings other addons read while loading (command
+    -- help, keybind and setting labels), and load last so their strings win over the
+    -- translations the others ship themselves.
     for i = 1, #definedOrder do
-        visit(definedOrder[i], disabled, {})
+        local name = definedOrder[i]
+        if addons[name].definition.type == 'locale' and not disabled[name] then
+            lib.addLocaleRoot(('addons/%s/locales'):format(name))
+        end
+    end
+
+    for pass = 1, 2 do
+        for i = 1, #definedOrder do
+            local name = definedOrder[i]
+            if (addons[name].definition.type == 'locale') == (pass == 2) then
+                visit(name, disabled, {})
+            end
+        end
     end
 
     local loaded = 0
@@ -176,6 +195,12 @@ function addon.boot()
         if addons[definedOrder[i]].state == 'loaded' then loaded += 1 end
     end
     log(('%d of %d loaded'):format(loaded, #definedOrder))
+    lib.checkLocale()
+end
+
+---@return boolean
+function addon.isBooted()
+    return booted
 end
 
 ---@param name string
@@ -196,15 +221,12 @@ function addon.list()
     return list
 end
 
---- Locale folders of loaded addons, read by lib.setLocale.
+--- Locale folders of loaded addons in load order, read by lib.setLocale.
 ---@return string[]
 function addon.localeRoots()
     local roots = {}
-    for i = 1, #definedOrder do
-        local name = definedOrder[i]
-        if addons[name].state == 'loaded' then
-            roots[#roots + 1] = ('addons/%s/locales'):format(name)
-        end
+    for i = 1, #loadOrder do
+        roots[i] = ('addons/%s/locales'):format(loadOrder[i])
     end
     return roots
 end
