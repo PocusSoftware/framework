@@ -2,7 +2,6 @@
 --- whenever XP changes.
 
 local ClientConfig = require('core.client.config')
-local progression = require('core.shared.progression')
 local scoreboard = require('ui.native.scoreboard')
 local sounds = require('ui.native.sounds')
 
@@ -27,14 +26,10 @@ local balance = 0
 
 -- The balance is only written to the stat when Z is pressed. Writing it on every change makes
 -- GTA pop up the cash change by itself.
-lib.onClient(lib.CLIENT_EVENT.WALLET_CHANGED, function(payload)
-    activeWallet = payload.wallet
-    balance = math.floor(payload.money or 0)
-end)
-
-lib.onClient(lib.CLIENT_EVENT.MONEY_UPDATED, function(payload)
-    if payload.wallet ~= activeWallet then return end
-    balance = math.floor(payload.money)
+-- Set by whatever owns wallets (the economy addon). Without one there is no cash to show.
+lib.onCache('wallet', function(wallet)
+    activeWallet = wallet?.wallet
+    balance = math.floor(wallet?.money or 0)
 end)
 
 
@@ -52,7 +47,12 @@ local function awaitRankBar()
     return HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT)
 end
 
-local levelFloor = progression.levelFloor
+--- The `progression` cache only fills with the economy addon loaded, which also sets lib.economy.
+---@param level integer
+---@return integer
+local function levelFloor(level)
+    return lib.economy.levelFloor(level)
+end
 
 --- Queues one rank bar for `level`, filling from `fromXp` to `toXp` (total XP).
 --- Bars queued back to back play one after another.

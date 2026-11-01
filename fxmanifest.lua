@@ -20,6 +20,7 @@ shared_scripts {
     'lib/shared/require.lua',
     'lib/shared/netevent.lua',
     'lib/shared/netnames.lua',
+    'lib/shared/hook.lua',
     'lib/shared/addon.lua',
     'core/shared/main.lua',
     -- Each addon.lua only declares its addon; lib.addon.boot() loads them after core.

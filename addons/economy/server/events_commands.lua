@@ -1,4 +1,4 @@
-local events = require('core.server.events')
+local events = require('addons.economy.server.events')
 
 lib.addCommand('startdoubleevent', {
     help = lib.locale('commands.startdoubleevent.help'),

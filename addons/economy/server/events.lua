@@ -1,4 +1,4 @@
-local config = require('core.server.config')
+local config = require('addons.economy.server.config')
 
 ---@enum EventState
 local EVENT_STATE <const> = {

@@ -1,6 +1,6 @@
-local dbEvents = require('core.server.events')
-local dbMoney = require('core.server.database.money')
-local dbXP = require('core.server.database.xp')
+local dbEvents = require('addons.economy.server.events')
+local dbMoney = require('addons.economy.server.database.money')
+local dbXP = require('addons.economy.server.database.xp')
 
 ---@param range RewardRange?
 ---@param multiplier number

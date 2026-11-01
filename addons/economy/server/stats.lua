@@ -1,5 +1,4 @@
-local dbStats = require('core.server.database.stats')
-local games = require('core.server.gamemodes.games')
+local dbStats = require('addons.economy.server.database.stats')
 
 lib.addCommand('stats', {
     help = lib.locale('commands.stats.help'),
@@ -21,8 +20,8 @@ lib.addCommand('stats', {
         type = 'success',
     })
 
-    local gameId = games.getFromPlayer(source)
-    local group = gameId and games.getMode(gameId)?.group
+    local gameId = lib.game.getFromPlayer(source)
+    local group = gameId and lib.game.getMode(gameId)?.group
     if not group then return end
 
     local groupStats = dbStats.GetPlayerStats(source, group)

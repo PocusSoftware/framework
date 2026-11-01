@@ -12,6 +12,7 @@ local isServer in lib
 ---@field version? string
 ---@field type? 'gamemode'|'ui'|'map'|'feature'
 ---@field dependencies? string[] addons that must load first; a missing one skips this addon
+---@field optionalDependencies? string[] addons loaded first when present; never skips this addon
 ---@field netevents? boolean load `shared/netevents.lua` and register its events before the entries
 ---@field shared? string[] module paths relative to the addon folder, loaded on both sides
 ---@field client? string[]
@@ -59,6 +60,7 @@ function addon.define(definition)
     assert(not addons[name], ('addon %s is defined twice'):format(name))
     assert(not booted, ('addon %s defined after boot'):format(name))
     assertList(definition.dependencies, 'dependencies', name)
+    assertList(definition.optionalDependencies, 'optionalDependencies', name)
     assertList(definition.shared, 'shared', name)
     assertList(definition.client, 'client', name)
     assertList(definition.server, 'server', name)
@@ -140,6 +142,11 @@ visit = function(name, disabled, visiting)
             visiting[name] = nil
             return setState(entry, 'skipped', ('dependency %s is %s'):format(dependency, depEntry.state))
         end
+    end
+
+    local optional = entry.definition.optionalDependencies or {}
+    for i = 1, #optional do
+        if addons[optional[i]] and not visiting[optional[i]] then visit(optional[i], disabled, visiting) end
     end
     visiting[name] = nil
 

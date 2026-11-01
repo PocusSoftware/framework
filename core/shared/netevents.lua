@@ -67,14 +67,6 @@ return {
             name = 'pocus_framework:client:damageDealt',
             payload = { damage = 'number', hitType = 'string', hitCoords = 'vector3' },
         },
-        MONEY_UPDATED = {
-            name = 'pocus_framework:client:moneyUpdated',
-            payload = { wallet = 'string', money = 'number' },
-        },
-        WALLET_CHANGED = {
-            name = 'pocus_framework:client:walletChanged',
-            payload = { wallet = 'string?', money = 'number?' },
-        },
         GAME_STATE = {
             name = 'pocus_framework:client:gameState',
             payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?', group = 'string?', noWeaponDamage = 'boolean?', damageMultiplier = 'number?', friendlyFire = 'boolean?', options = 'table?' },
@@ -155,10 +147,6 @@ return {
             name = 'pocus_framework:client:prophuntHit',
             payload = { target = 'integer', hunter = 'integer' },
         },
-        XP_UPDATED = {
-            name = 'pocus_framework:client:xpUpdated',
-            payload = { xp = 'number', level = 'integer', levelXp = 'number', nextLevelXp = 'number' },
-        },
         CREW_UPDATED = {
             name = 'pocus_framework:client:crewUpdated',
             payload = { crew = 'table?' },
@@ -170,22 +158,6 @@ return {
         PLAYER_REMOVED = {
             name = 'pocus_framework:client:playerRemoved',
             payload = { serverId = 'number' },
-        },
-        WEAPONS_RECEIVED = {
-            name = 'pocus_framework:client:receiveWeapons',
-            payload = { weapons = 'table' },
-        },
-        WEAPON_ADDED = {
-            name = 'pocus_framework:client:weaponAdded',
-            payload = { weaponHash = 'string', attachments = 'table' },
-        },
-        WEAPON_REMOVED = {
-            name = 'pocus_framework:client:weaponRemoved',
-            payload = { weaponHash = 'string' },
-        },
-        WEAPON_ATTACHMENTS_UPDATED = {
-            name = 'pocus_framework:client:weaponAttachmentsUpdated',
-            payload = { weaponHash = 'string', attachments = 'table', ownedAttachments = 'table?' },
         },
         ZONE_ENTERED = {
             name = 'pocus_framework:client:zoneEntered',
@@ -223,29 +195,9 @@ return {
             args = {},
             returns = 'AppearanceData|false',
         },
-        GET_PLAYER_MONEY = {
-            name = 'pocus_framework:server:getPlayerMoney',
-            args = { { 'wallet', 'string' } },
-            returns = 'number?',
-        },
         USE_QUICK_ACTION = {
             name = 'pocus_framework:server:useQuickAction',
             args = { { 'action', 'string' } },
-            returns = 'boolean',
-        },
-        PURCHASE_WEAPON = {
-            name = 'pocus_framework:purchaseWeapon',
-            args = { { 'weaponHash', 'string' } },
-            returns = 'boolean',
-        },
-        UPDATE_WEAPON_ATTACHMENTS = {
-            name = 'pocus_framework:updateWeaponAttachments',
-            args = { { 'weaponHash', 'string' }, { 'attachments', 'table' } },
-            returns = 'boolean',
-        },
-        PURCHASE_ATTACHMENT = {
-            name = 'pocus_framework:purchaseAttachment',
-            args = { { 'weaponHash', 'string' }, { 'attachmentType', 'string' }, { 'attachmentHash', 'string|integer' } },
             returns = 'boolean',
         },
     },

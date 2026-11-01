@@ -1,4 +1,4 @@
-local functions = require('core.server.database.functions')
+local functions = lib.db
 
 ---@type table<string, table>
 local cache = {}

@@ -2,7 +2,6 @@
 --- RP earned filling the rank bar and the cash earned, over the blurred game.
 
 local scaleform = require('ui.native.scaleform')
-local progression = require('core.shared.progression')
 local hud = require('core.shared.hud')
 local sounds = require('ui.native.sounds')
 local effects = require('ui.native.effects')
@@ -41,7 +40,8 @@ local function fillWall(movies, payload)
     end
 
     local current = lib.cache.progression
-    if current and payload.xp > 0 then
+    local progression = lib.economy
+    if current and progression and payload.xp > 0 then
         -- The rewards are already in, the bar fills from where the player was before the match.
         local startXp = math.max(current.xp - payload.xp, 0)
         local level = progression.levelOf(startXp)

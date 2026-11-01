@@ -14,7 +14,7 @@
 ---@field SAVE_APPEARANCE 'pocus_framework:server:saveAppearance'
 ---@field SET_CUSTOM_BUCKET 'pocus_framework:server:setCustomBucket'
 
----@type ServerEventNames
+---@diagnostic disable-next-line: missing-fields
 lib.SERVER_EVENT = {
     CLIENT_ERROR = 'pocus_framework:server:clientError',
     GAMEMODE_LEFT = 'pocus_framework:server:gamemodeLeft',
@@ -28,7 +28,7 @@ lib.SERVER_EVENT = {
     ROCKET_VEHICLE_PICKED = 'pocus_framework:server:rocketVehiclePicked',
     SAVE_APPEARANCE = 'pocus_framework:server:saveAppearance',
     SET_CUSTOM_BUCKET = 'pocus_framework:server:setCustomBucket',
-}
+} --[[@as ServerEventNames]]
 
 ---@class ClientEventNames
 ---@field CREW_UPDATED 'pocus_framework:client:crewUpdated'
@@ -43,7 +43,6 @@ lib.SERVER_EVENT = {
 ---@field GAME_STATE 'pocus_framework:client:gameState'
 ---@field KILL_CONFIRMED 'pocus_framework:client:killConfirmed'
 ---@field LOADOUT_SET 'pocus_framework:client:loadoutSet'
----@field MONEY_UPDATED 'pocus_framework:client:moneyUpdated'
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
 ---@field PROPHUNT_HIT 'pocus_framework:client:prophuntHit'
@@ -59,16 +58,10 @@ lib.SERVER_EVENT = {
 ---@field TRON_POWERUP 'pocus_framework:client:tronPowerup'
 ---@field TRON_STATE 'pocus_framework:client:tronState'
 ---@field VEHICLE_REPLACED 'pocus_framework:client:vehicleReplaced'
----@field WALLET_CHANGED 'pocus_framework:client:walletChanged'
----@field WEAPONS_RECEIVED 'pocus_framework:client:receiveWeapons'
----@field WEAPON_ADDED 'pocus_framework:client:weaponAdded'
----@field WEAPON_ATTACHMENTS_UPDATED 'pocus_framework:client:weaponAttachmentsUpdated'
----@field WEAPON_REMOVED 'pocus_framework:client:weaponRemoved'
----@field XP_UPDATED 'pocus_framework:client:xpUpdated'
 ---@field ZONE_ENTERED 'pocus_framework:client:zoneEntered'
 ---@field ZONE_EXITED 'pocus_framework:client:zoneExited'
 
----@type ClientEventNames
+---@diagnostic disable-next-line: missing-fields
 lib.CLIENT_EVENT = {
     CREW_UPDATED = 'pocus_framework:client:crewUpdated',
     DAMAGE_DEALT = 'pocus_framework:client:damageDealt',
@@ -82,7 +75,6 @@ lib.CLIENT_EVENT = {
     GAME_STATE = 'pocus_framework:client:gameState',
     KILL_CONFIRMED = 'pocus_framework:client:killConfirmed',
     LOADOUT_SET = 'pocus_framework:client:loadoutSet',
-    MONEY_UPDATED = 'pocus_framework:client:moneyUpdated',
     PLAYER_IDENTIFIED = 'pocus_framework:client:playerIdentified',
     PLAYER_REMOVED = 'pocus_framework:client:playerRemoved',
     PROPHUNT_HIT = 'pocus_framework:client:prophuntHit',
@@ -98,38 +90,24 @@ lib.CLIENT_EVENT = {
     TRON_POWERUP = 'pocus_framework:client:tronPowerup',
     TRON_STATE = 'pocus_framework:client:tronState',
     VEHICLE_REPLACED = 'pocus_framework:client:vehicleReplaced',
-    WALLET_CHANGED = 'pocus_framework:client:walletChanged',
-    WEAPONS_RECEIVED = 'pocus_framework:client:receiveWeapons',
-    WEAPON_ADDED = 'pocus_framework:client:weaponAdded',
-    WEAPON_ATTACHMENTS_UPDATED = 'pocus_framework:client:weaponAttachmentsUpdated',
-    WEAPON_REMOVED = 'pocus_framework:client:weaponRemoved',
-    XP_UPDATED = 'pocus_framework:client:xpUpdated',
     ZONE_ENTERED = 'pocus_framework:client:zoneEntered',
     ZONE_EXITED = 'pocus_framework:client:zoneExited',
-}
+} --[[@as ClientEventNames]]
 
 ---@class CallbackNames
 ---@field GET_APPEARANCE 'pocus_framework:server:getAppearance'
 ---@field GET_GAMEMODES 'pocus_framework:server:getGamemodes'
 ---@field GET_MY_CREW 'pocus_framework:server:GetMyCrew'
 ---@field GET_PLAYERS 'pocus_framework:server:GetPlayers'
----@field GET_PLAYER_MONEY 'pocus_framework:server:getPlayerMoney'
 ---@field GET_SCOREBOARD 'pocus_framework:server:getScoreboard'
----@field PURCHASE_ATTACHMENT 'pocus_framework:purchaseAttachment'
----@field PURCHASE_WEAPON 'pocus_framework:purchaseWeapon'
----@field UPDATE_WEAPON_ATTACHMENTS 'pocus_framework:updateWeaponAttachments'
 ---@field USE_QUICK_ACTION 'pocus_framework:server:useQuickAction'
 
----@type CallbackNames
+---@diagnostic disable-next-line: missing-fields
 lib.CALLBACK = {
     GET_APPEARANCE = 'pocus_framework:server:getAppearance',
     GET_GAMEMODES = 'pocus_framework:server:getGamemodes',
     GET_MY_CREW = 'pocus_framework:server:GetMyCrew',
     GET_PLAYERS = 'pocus_framework:server:GetPlayers',
-    GET_PLAYER_MONEY = 'pocus_framework:server:getPlayerMoney',
     GET_SCOREBOARD = 'pocus_framework:server:getScoreboard',
-    PURCHASE_ATTACHMENT = 'pocus_framework:purchaseAttachment',
-    PURCHASE_WEAPON = 'pocus_framework:purchaseWeapon',
-    UPDATE_WEAPON_ATTACHMENTS = 'pocus_framework:updateWeaponAttachments',
     USE_QUICK_ACTION = 'pocus_framework:server:useQuickAction',
-}
+} --[[@as CallbackNames]]

@@ -78,12 +78,13 @@ local function addEnums(schemas, add, withValues)
         end
         add('')
         if withValues then
-            add(('---@type %s'):format(enum.class))
+            -- Addons extend the class with their own fields, which they add at runtime.
+            add('---@diagnostic disable-next-line: missing-fields')
             add(('lib.%s = {'):format(enum.global))
             for _, key in ipairs(sortedKeys(section)) do
                 add(("    %s = '%s',"):format(key, section[key].name))
             end
-            add('}')
+            add(('} --[[@as %s]]'):format(enum.class))
             add('')
         end
     end

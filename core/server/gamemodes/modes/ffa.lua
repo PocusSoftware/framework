@@ -41,6 +41,7 @@ local function registerFFA(id, label, options)
         economy = 'ffa',
         group = 'ffa',
         rewards = serverConfig.Rewards.ffa,
+        options = { weaponShop = true, quickActions = true, safezone = true },
         noCrits = options.noCrits,
         headshotOnly = options.headshotOnly,
         firstPerson = options.firstPersonOnly,
