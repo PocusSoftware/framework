@@ -1,0 +1,16 @@
+{
+    "duel": {
+        "opponent_left_title": "Duel Ended",
+        "opponent_left": "Your opponent left the match.",
+        "round_won_title": "Round Won",
+        "round_won": "You won the round!",
+        "round_lost_title": "Round Lost",
+        "round_lost": "You lost the round.",
+        "draw_title": "Duel Over",
+        "draw": "Draw, %d - %d.",
+        "won_title": "Duel Won!",
+        "won": "You won %d - %d!",
+        "lost_title": "Duel Lost",
+        "lost": "You lost %d - %d."
+    }
+}

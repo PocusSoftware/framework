@@ -154,27 +154,6 @@
         "full": "This game is full."
     },
 
-    "duel": {
-        "opponent_left_title": "Duel Ended",
-        "opponent_left": "Your opponent left the match.",
-        "round_won_title": "Round Won",
-        "round_won": "You won the round!",
-        "round_lost_title": "Round Lost",
-        "round_lost": "You lost the round.",
-        "draw_title": "Duel Over",
-        "draw": "Draw, %d - %d.",
-        "won_title": "Duel Won!",
-        "won": "You won %d - %d!",
-        "lost_title": "Duel Lost",
-        "lost": "You lost %d - %d."
-    },
-
-    "doubles": {
-        "title": "Doubles",
-        "match_ended_title": "Match Ended",
-        "match_ended": "A player left the match."
-    },
-
     "crewfight": {
         "title": "Crew Fight",
         "match_ended_title": "Match Ended",
@@ -305,16 +284,6 @@
         "button_slide": "Superslide",
         "hud_vehicle": "VEHICLE",
         "button_vehicle": "Change Vehicle"
-    },
-
-    "gungame": {
-        "weapon_upgraded_title": "Weapon Upgraded",
-        "weapon_upgraded": "You upgraded to the %s!",
-        "won_title": "Gun Game Won!",
-        "won": "You reached the final weapon and won!",
-        "match_ended_title": "Match Ended",
-        "match_ended": "The Gun Game match has ended.",
-        "scoreboard": "LEVEL %d/%d"
     },
 
     "crew": {

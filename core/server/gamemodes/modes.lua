@@ -2,6 +2,21 @@ local games = require('core.server.gamemodes.games')
 
 local NOOP <const> = function() end
 
+--- Players inside a mode's `options.safezone` are ghosted and can not fight (client/zone.lua).
+---@type GameZoneOptions
+local SAFEZONE_EVENTS <const> = {
+    onEnter = function(player, entity)
+        if player and entity == GetPlayerPed(tostring(player)) then
+            lib.emitClient(player, lib.CLIENT_EVENT.ZONE_ENTERED, {})
+        end
+    end,
+    onExit = function(player, entity)
+        if player and entity == GetPlayerPed(tostring(player)) then
+            lib.emitClient(player, lib.CLIENT_EVENT.ZONE_EXITED, {})
+        end
+    end,
+}
+
 ---@class GameModeEvents
 local events = {
     --- Before the first players join, set up per-game state here.
@@ -82,6 +97,19 @@ local events = {
 ---@field frozen boolean? Stays in place without control until the next spawn.
 ---@field loadout string[]? Replaces the mode's `loadout` for this spawn.
 
+---@class GameModeSafezone
+---@field coords vector3|vector4
+---@field radius number
+
+--- Open table: core reads the fields below, addons read their own keys.
+---@class GameModeOptions
+---@field safezone GameModeSafezone? A spawn safezone, added to every game: players in it are ghosted and can not fight.
+---@field weaponShop boolean? The weapon shop addon is open, paid from the mode's `economy`.
+---@field quickActions boolean? The quick actions addon (medkit, armour hotkeys) works.
+---@field overheadIds boolean? Overhead player ids are shown, true unless set to false.
+---@field music string? Song of the music addon, by its id there.
+---@field [string] any
+
 ---@class GameModeData
 ---@field id string
 ---@field label string
@@ -114,7 +142,7 @@ local events = {
 ---@field noWeaponDamage boolean? Weapons deal no damage of their own, the mode deals every hit.
 ---@field noDamage boolean? Players take no damage at all, from weapons, falls or anything else.
 ---@field damageMultiplier number? Scales the damage of every weapon and melee hit, 1.0 by default.
----@field options table<string, any>? Free settings that addons read, synced to the mode's players (client: `lib.gamemode.option`). E.g. `safezone`, `weaponShop`, `quickActions`, `overheadIds`, `music`.
+---@field options GameModeOptions? Settings that addons read, synced to the mode's players (client: `lib.gamemode.option`).
 
 ---@class GameMode : GameModeData
 ---@field hud boolean
@@ -133,7 +161,7 @@ local events = {
 ---@field group string
 ---@field store string
 ---@field persistent boolean
----@field options table<string, any>
+---@field options GameModeOptions
 ---@field events GameModeEvents
 ---@field gameIds integer[]
 ---@field queue integer[]
@@ -239,6 +267,16 @@ local function register(data)
     }, {
         __index = gamemodeApi,
     })
+
+    local gamemode = gamemodes[id]
+    local safezone = gamemode.options.safezone
+    if safezone then
+        local modeCreated = gamemode.events.gameCreated
+        gamemode.events.gameCreated = function(gameId)
+            games.addZone(gameId, 'sphere', { coords = safezone.coords, radius = safezone.radius }, SAFEZONE_EVENTS)
+            modeCreated(gameId)
+        end
+    end
 
     local resource = GetInvokingResource()
     if resource ~= nil then

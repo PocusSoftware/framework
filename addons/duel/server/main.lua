@@ -1,7 +1,7 @@
-local modes = require('core.server.gamemodes.modes')
-local games = require('core.server.gamemodes.games')
-local config = require('core.shared.config')
-local serverConfig = require('core.server.config')
+local modes = lib.gamemode
+local games = lib.game
+local config = require('addons.duel.shared.config')
+local serverConfig = require('addons.duel.server.config')
 
 ---@type table<integer, table<integer, integer>>
 local duelWins = {}
@@ -11,7 +11,7 @@ modes.register({
     label = 'Duel (1 vs. 1)',
     requiredPlayers = 2,
     joinPolicy = 'closed',
-    spawnPoints = config.Arenas.duel,
+    spawnPoints = config.Arena,
     loadout = { 'weapon_appistol' },
     rewards = serverConfig.Rewards.duel,
     rounds = {
