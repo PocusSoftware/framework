@@ -2,12 +2,10 @@
 -- a module loaded through require, so each one runs exactly once.
 
 require('core.client.clothing.init')
-require('core.client.clothing.outfitmenu')
-require('core.client.clothing.skinmenu')
+require('core.client.clothing.editor')
 require('core.client.config')
 require('core.client.damage')
 require('core.client.game')
-require('core.client.gamemodemenu')
 require('core.client.settings')
 require('core.client.spawn')
 require('core.client.teams')

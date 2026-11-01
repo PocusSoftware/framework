@@ -1,5 +1,4 @@
 local Config = require('addons.weaponshop.shared.config')
-local ui = lib.ui
 
 local NONE <const> = -1 -- attachment value for an empty slot
 
@@ -93,185 +92,49 @@ end
 ---@param weaponHash string
 ---@param attachmentType string
 ---@param hash integer|string
-local function equipAttachment(weaponHash, attachmentType, hash)
+---@param cb fun(success: boolean)
+local function equipAttachment(weaponHash, attachmentType, hash, cb)
     local weaponData = getWeaponByHash(weaponHash)
-    if not weaponData then return end
+    if not weaponData then return cb(false) end
 
     -- The local state follows WEAPON_ATTACHMENTS_UPDATED, so only the request gets the change.
     local attachments <const> = table.clone(weaponData.attachments or {})
     attachments[attachmentType] = hash
-    lib.callback.trigger(lib.CALLBACK.UPDATE_WEAPON_ATTACHMENTS, function(success)
-        ui.feed(lib.locale(success and 'weapon_attachments.updated' or 'weapon_attachments.update_failed'))
-    end, weaponHash, attachments)
+    lib.callback.trigger(lib.CALLBACK.UPDATE_WEAPON_ATTACHMENTS, cb, weaponHash, attachments)
 end
 
 ---@param weaponHash string
 ---@param attachmentType string
----@param choice AttachmentChoice
-local function purchaseAttachment(weaponHash, attachmentType, choice)
-    lib.callback.trigger(lib.CALLBACK.PURCHASE_ATTACHMENT, function(success)
-        if success then
-            ui.feed(lib.locale('weapon_shop.purchased', choice.label, choice.price))
-        else
-            ui.feed(lib.locale('weapon_attachments.purchase_failed'))
-        end
-    end, weaponHash, attachmentType, choice.hash)
+---@param hash integer|string
+---@param cb fun(success: boolean)
+local function purchaseAttachment(weaponHash, attachmentType, hash, cb)
+    lib.callback.trigger(lib.CALLBACK.PURCHASE_ATTACHMENT, cb, weaponHash, attachmentType, hash)
 end
 
----@param weapon { hash: string, label: string, price: integer }
-local function purchaseWeapon(weapon)
-    lib.callback.trigger(lib.CALLBACK.PURCHASE_WEAPON, function(success)
-        if success then
-            ui.feed(lib.locale('weapon_shop.purchased', weapon.label, weapon.price))
-        else
-            ui.feed(lib.locale('weapon_shop.purchase_failed'))
-        end
-    end, weapon.hash)
-end
-
----@param price integer
----@return string
-local function priceText(price)
-    return price > 0 and lib.locale('weapon_shop.price', price) or lib.locale('weapon_shop.free')
-end
-
---- One row per slot: Left/Right looks through its attachments, Enter equips the one shown or
---- buys it when it is not owned yet. Values are read live, a purchase shows once it lands.
 ---@param weaponHash string
----@param attachmentType string
----@param choices AttachmentChoice[] the empty slot first
----@return MenuRow
-local function attachmentRow(weaponHash, attachmentType, choices)
-    ---@return integer|string
-    local function equipped()
-        local weaponData = getWeaponByHash(weaponHash)
-        return weaponData and weaponData.attachments and weaponData.attachments[attachmentType] or NONE
-    end
-
-    local shown = 1
-    local current <const> = equipped()
-    for i = 1, #choices do
-        if choices[i].hash == current then shown = i end
-    end
-
-    return {
-        label = lib.locale('weapon_attachments.types.' .. attachmentType),
-        value = function()
-            local choice = choices[shown]
-            local weaponData = getWeaponByHash(weaponHash)
-            local status
-            if choice.hash == equipped() then
-                status = lib.locale('weapon_attachments.equipped')
-            elseif choice.hash == NONE then
-                return choice.label
-            elseif weaponData and ownsAttachment(weaponData, attachmentType, choice.hash) then
-                status = lib.locale('weapon_shop.owned')
-            else
-                status = priceText(choice.price)
-            end
-            return lib.locale('weapon_attachments.value', choice.label, status)
-        end,
-        change = function(step)
-            shown = (shown - 1 + step) % #choices + 1
-        end,
-        select = function()
-            local choice = choices[shown]
-            local weaponData = getWeaponByHash(weaponHash)
-            if not weaponData or choice.hash == equipped() then return end
-
-            if choice.hash == NONE or ownsAttachment(weaponData, attachmentType, choice.hash) then
-                equipAttachment(weaponHash, attachmentType, choice.hash)
-            else
-                purchaseAttachment(weaponHash, attachmentType, choice)
-            end
-        end,
-    }
+---@param cb fun(success: boolean)
+local function purchaseWeapon(weaponHash, cb)
+    lib.callback.trigger(lib.CALLBACK.PURCHASE_WEAPON, cb, weaponHash)
 end
 
----@param weapon { hash: string, label: string }
-local function openAttachments(weapon)
-    local groups = getWeaponAttachments(weapon.hash)
-    local types = {}
-    for attachmentType in pairs(groups) do
-        types[#types + 1] = attachmentType
-    end
-    table.sort(types)
-
-    local rows = {}
-    for i = 1, #types do
-        local attachmentType = types[i]
-        local choices = { { label = lib.locale('weapon_attachments.none'), hash = NONE, price = 0 } }
-        for _, attachment in ipairs(groups[attachmentType]) do
-            choices[#choices + 1] = { label = attachment.label, hash = attachment.hash, price = attachment.price }
-        end
-        rows[i] = attachmentRow(weapon.hash, attachmentType, choices)
-    end
-    rows[#rows + 1] = { label = lib.locale('weapon_shop.back'), select = ui.menuBack }
-
-    ui.openMenu({ title = lib.locale('weapon_attachments.title', weapon.label), rows = rows })
-end
-
-local shopOpen = false
-
---- One row per weapon: Enter buys it, or once owned opens its attachments.
-local function openShop()
-    local rows = {}
-    for i = 1, #Config.WeaponShop.weapons do
-        local weapon = Config.WeaponShop.weapons[i]
-        local hasAttachments = next(getWeaponAttachments(weapon.hash)) ~= nil
-        rows[i] = {
-            label = weapon.label,
-            value = function()
-                return playerWeapons[weapon.hash] and lib.locale('weapon_shop.owned') or priceText(weapon.price)
-            end,
-            select = function()
-                if not playerWeapons[weapon.hash] then
-                    purchaseWeapon(weapon)
-                elseif hasAttachments then
-                    openAttachments(weapon)
-                end
-            end,
-        }
-    end
-    rows[#rows + 1] = { label = lib.locale('weapon_shop.close'), select = ui.closeMenu }
-
-    shopOpen = true
-    ui.openMenu({
-        title = lib.locale('weapon_shop.title'),
-        rows = rows,
-        onClose = function() shopOpen = false end,
-    })
-end
-
---- Modes turn the shop on with `options.weaponShop`, like on the server.
----@return boolean
-local function inShopMode()
-    return lib.gamemode.option('weaponShop') == true
-end
-
---- F6 opens the weapon shop, pressing it again closes it.
-local function toggleMenu()
-    if ui.isMenuOpen() then
-        ui.closeMenu()
-    elseif inShopMode() then
-        openShop()
-    else
-        ui.feed(lib.locale('weapon_shop.unavailable'))
-    end
-end
-
-lib.onCache('game', function()
-    if shopOpen and not inShopMode() then
-        ui.closeMenu()
-    end
-end)
-
-lib.addKeybind({
-    name = 'weaponshop',
-    description = lib.locale('keybinds.weaponshop'),
-    defaultKey = 'F6',
-    onPressed = toggleMenu,
-})
+--- The shop for any UI (the menu addon, a NUI): what is for sale, what the player owns, and
+--- buying and equipping. Purchases are checked and paid on the server.
+lib.weaponshop = {
+    --- Attachment value of an empty slot.
+    NONE = NONE,
+    ---@return { hash: string, label: string, price: integer }[]
+    weapons = function() return Config.WeaponShop.weapons end,
+    attachmentsOf = getWeaponAttachments,
+    --- The player's data of an owned weapon, false when not owned.
+    owned = getWeaponByHash,
+    ownsAttachment = ownsAttachment,
+    --- Whether the player's mode opens the shop (`options.weaponShop`).
+    ---@return boolean
+    isAvailable = function() return lib.gamemode.option('weaponShop') == true end,
+    purchaseWeapon = purchaseWeapon,
+    purchaseAttachment = purchaseAttachment,
+    equipAttachment = equipAttachment,
+}
 
 lib.onClient(lib.CLIENT_EVENT.WEAPON_ADDED, function(payload)
     local hash <const> = payload.weaponHash

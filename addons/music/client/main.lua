@@ -105,17 +105,22 @@ AddEventHandler('onResourceStop', function(resource)
     end
 end)
 
-lib.settings.addRow({
+local SONG_LABELS <const> = {}
+for i = 1, #PLAYLIST do
+    SONG_LABELS[i] = PLAYLIST[i].label
+end
+
+lib.settings.define('music', {
     label = lib.locale('settings.music.label'),
-    value = function() return lib.locale(lib.cache.music and 'settings.on' or 'settings.off') end,
-    change = function() lib.cache.set('music', not lib.cache.music) end,
-    select = function() lib.cache.set('music', not lib.cache.music) end,
+    kind = 'toggle',
+    get = function() return lib.cache.music == true end,
+    set = function(on) lib.cache.set('music', on == true) end,
 })
 
-lib.settings.addRow({
+lib.settings.define('musicSong', {
     label = lib.locale('settings.song.label'),
-    value = function() return PLAYLIST[lib.cache.musicSong or 1].label end,
-    change = function(step)
-        lib.cache.set('musicSong', ((lib.cache.musicSong or 1) - 1 + step) % #PLAYLIST + 1)
-    end,
+    kind = 'choice',
+    choices = SONG_LABELS,
+    get = function() return lib.cache.musicSong or 1 end,
+    set = function(index) lib.cache.set('musicSong', index) end,
 })

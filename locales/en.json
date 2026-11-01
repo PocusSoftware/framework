@@ -53,29 +53,14 @@
 
     "keybinds": {
         "radio_animation": "Toggle Radio animation",
-        "open_settings": "Open settings menu",
-        "open_gamemodes": "Open gamemode menu",
         "hud_info": "Show Rank and Money",
-        "clothing": "Open Clothing Menu",
         "progress_cancel": "Cancel current action"
     },
 
     "settings": {
-        "title": "Settings",
-        "on": "On",
-        "off": "Off",
-        "close": "Close",
         "recoil": { "label": "Recoil" },
         "radio_animation": { "label": "Radio Animation" },
         "time": { "label": "Time" }
-    },
-
-    "gamemode_menu": {
-        "title": "Gamemodes",
-        "players": "%d / %d",
-        "current": "Joined",
-        "leave": "Leave Gamemode",
-        "close": "Close"
     },
 
     "identifier": {
