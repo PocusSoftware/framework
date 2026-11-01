@@ -17,7 +17,7 @@ local handlersByMode = {}
 --- its threads and listeners off (see lib.activeLoop) while nobody plays it.
 ---@param ids string|string[] mode ids, e.g. every variant of a group
 ---@param handlers ClientGamemodeHandlers
-function gamemode.register(ids, handlers)
+function gamemode.registerClient(ids, handlers)
     if type(ids) == 'string' then ids = { ids } end
     for i = 1, #ids do
         assert(not handlersByMode[ids[i]], ('client gamemode %s is registered twice'):format(ids[i]))

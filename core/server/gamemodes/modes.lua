@@ -133,7 +133,7 @@ local events = {
 ---@field scoreLimit integer? With `teams`, the first team to this many kills wins the game.
 ---@field events GameModeEvents?
 ---@field scoreboard (fun(gameId: integer, player: integer): ScoreboardEntry?)? What a player's row shows, kills by default.
----@field economy string? Wallet id from `Economies` in server/config.lua. Modes without one have no money.
+---@field economy string? Wallet id from `Economies` in the economy addon's server/config.lua. Modes without one have no money.
 ---@field group string? Stats and leaderboard group, defaults to the mode id. Related modes share one.
 ---@field store string? Data store for `games.getData`, defaults to the mode id. Related modes share one.
 ---@field persistent boolean? One game that starts with the mode and never ends on its own, not even when it empties out. Needs `maxPlayers`, the `open` join policy, no `lobby` and no `rounds`.
