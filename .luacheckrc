@@ -364,6 +364,8 @@ files["**/server/**/*.lua"].std = "max+cfx+cfx_sv+pocus"
 -- shared
 files["**/shared.lua"].std="max+cfx+cfx_sv+cfx_cl_deprecated+cfx_cl+pocus"
 files["**/shared/**/*.lua"].std="max+cfx+cfx_sv+cfx_cl_deprecated+cfx_cl+pocus"
+files["**/addons/*/addon.lua"].std="max+cfx+cfx_sv+cfx_cl_deprecated+cfx_cl+pocus"
+files["**/addons/*/types.lua"].std="max+cfx+pocus"
 -- default
 max_line_length = 1100
 max_cyclomatic_complexity = 200

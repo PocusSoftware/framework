@@ -65,14 +65,15 @@ function lib.getLocaleKey()
     return GetConvar('pocus:locale', 'en')
 end
 
+---@param root string folder holding `<key>.json`
 ---@param key string
 ---@return table
-local function loadLocaleFile(key)
-    local data = LoadResourceFile(resourceName, ('locales/%s.json'):format(key))
+local function loadLocaleFile(root, key)
+    local data = LoadResourceFile(resourceName, ('%s/%s.json'):format(root, key))
 
     if not data then
         if key ~= 'en' then
-            print(("^3[locale] could not load 'locales/%s.json'^7"):format(key))
+            print(("^3[locale] could not load '%s/%s.json'^7"):format(root, key))
         end
 
         return {}
@@ -81,13 +82,27 @@ local function loadLocaleFile(key)
     return json.decode(data) or {}
 end
 
+--- Core strings, then each loaded addon's. Addons key their strings under their own name.
+---@param key string
+---@return table
+local function loadLocales(key)
+    local locales = loadLocaleFile('locales', key)
+    local roots = lib.addon and lib.addon.localeRoots() or {}
+
+    for i = 1, #roots do
+        mergeDict(locales, loadLocaleFile(roots[i], key))
+    end
+
+    return locales
+end
+
 ---@param key? string
 function lib.setLocale(key)
     local lang = key or lib.getLocaleKey()
-    local locales = loadLocaleFile('en')
+    local locales = loadLocales('en')
 
     if lang ~= 'en' then
-        mergeDict(locales, loadLocaleFile(lang))
+        mergeDict(locales, loadLocales(lang))
     end
 
     table.wipe(dict)

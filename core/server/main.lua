@@ -45,3 +45,5 @@ require('core.server.stats')
 require('core.server.telemetry')
 require('core.server.weapons')
 require('core.server.xp')
+
+lib.addon.boot()

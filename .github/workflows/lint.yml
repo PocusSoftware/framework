@@ -50,7 +50,8 @@ jobs:
       - name: Generated enums and types are current
         run: |
           lua5.4 tools/gen_types.lua
-          git diff --exit-code -- lib/shared/netnames.lua types/netevents.lua
+          git diff --exit-code -- lib/shared/netnames.lua types/netevents.lua 'addons/*/types.lua'
+          test -z "$(git ls-files --others --exclude-standard -- 'addons/*/types.lua')"
 
       - name: No new LuaLS diagnostics
         run: lua5.4 tools/luals_check.lua "$RUNNER_TEMP/luals/bin/lua-language-server"
