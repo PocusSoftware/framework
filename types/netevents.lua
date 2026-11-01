@@ -87,6 +87,7 @@
 ---@field label? string
 ---@field mode? string
 ---@field noWeaponDamage? boolean
+---@field options? table
 ---@field round? integer
 ---@field rounds? integer
 ---@field scoreLimit? integer

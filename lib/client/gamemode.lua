@@ -1,0 +1,55 @@
+local type = type
+
+local lib = _G.lib
+
+---@class ClientGamemodeHandlers
+---@field onEnter? fun(game: ClientPayload.GameState) the player joined a game of this mode
+---@field onUpdate? fun(game: ClientPayload.GameState, previous: ClientPayload.GameState) the synced state of that game changed
+---@field onLeave? fun(previous: ClientPayload.GameState) the player left it, also when switching to another mode
+
+local gamemode = {}
+lib.gamemode = gamemode
+
+---@type table<string, ClientGamemodeHandlers>
+local handlersByMode = {}
+
+--- Client side of a mode. The handlers only run for the player's own game, so a mode can keep
+--- its threads and listeners off (see lib.activeLoop) while nobody plays it.
+---@param ids string|string[] mode ids, e.g. every variant of a group
+---@param handlers ClientGamemodeHandlers
+function gamemode.register(ids, handlers)
+    if type(ids) == 'string' then ids = { ids } end
+    for i = 1, #ids do
+        assert(not handlersByMode[ids[i]], ('client gamemode %s is registered twice'):format(ids[i]))
+        handlersByMode[ids[i]] = handlers
+    end
+end
+
+--- A value from the mode's `options` table of the player's current game, nil outside a game.
+---@param key string
+---@return any
+function gamemode.option(key)
+    local options = lib.cache.game?.options
+    return options and options[key]
+end
+
+lib.onCache('game', function(game, previous)
+    local mode = game?.mode
+    local previousMode = previous?.mode
+
+    if previousMode and previousMode ~= mode then
+        local handlers = handlersByMode[previousMode]
+        if handlers and handlers.onLeave then handlers.onLeave(previous) end
+    end
+
+    if not mode then return end
+
+    local handlers = handlersByMode[mode]
+    if not handlers then return end
+
+    if previousMode ~= mode then
+        if handlers.onEnter then handlers.onEnter(game) end
+    elseif handlers.onUpdate then
+        handlers.onUpdate(game, previous)
+    end
+end)
