@@ -1,3 +1,5 @@
+--- The gamemode menu (F5). Only presentation over lib.gamemode.fetch, pick and leaveCurrent.
+
 local ui = lib.ui
 
 --- Builds the menu from the server's current list: every mode with how many play or queue
@@ -18,7 +20,7 @@ local function buildMenu(data)
             select = function()
                 ui.closeMenu()
                 if mode.id ~= data.current then
-                    lib.emitServer(lib.SERVER_EVENT.GAMEMODE_PICKED, { id = mode.id })
+                    lib.gamemode.pick(mode.id)
                 end
             end,
         }
@@ -29,7 +31,7 @@ local function buildMenu(data)
             label = lib.locale('gamemode_menu.leave'),
             select = function()
                 ui.closeMenu()
-                lib.emitServer(lib.SERVER_EVENT.GAMEMODE_LEFT, {})
+                lib.gamemode.leaveCurrent()
             end,
         }
     end
@@ -46,7 +48,7 @@ local function toggleMenu()
     end
 
     CreateThread(function()
-        local data = lib.callback.await(lib.CALLBACK.GET_GAMEMODES)
+        local data = lib.gamemode.fetch()
         if data and not ui.isMenuOpen() then
             ui.openMenu(buildMenu(data))
         end

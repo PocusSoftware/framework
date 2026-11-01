@@ -1,0 +1,10 @@
+{
+    "keybinds": { "open_settings": "Open settings menu" },
+
+    "settings": {
+        "title": "Settings",
+        "on": "On",
+        "off": "Off",
+        "close": "Close"
+    }
+}

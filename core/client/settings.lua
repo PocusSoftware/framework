@@ -1,4 +1,6 @@
-local ui = lib.ui
+--- The core settings (recoil, radio animation, time of day) and what they do. How they are
+--- shown is up to a settings UI, see lib.settings.
+
 local RADIO_CHECK <const> = 200
 
 ---@class RecoilState
@@ -106,72 +108,45 @@ local function timeIndex()
     return 1
 end
 
----@param on boolean
----@return string
-local function onOff(on)
-    return lib.locale(on and 'settings.on' or 'settings.off')
+local TIME_LABELS <const> = {}
+for i = 1, #TIME_OPTIONS do
+    TIME_LABELS[i] = TIME_OPTIONS[i].label
 end
 
----@type MenuOptions
-local SETTINGS_MENU <const> = {
-    title = lib.locale('settings.title'),
-    rows = {
-        {
-            label = lib.locale('settings.recoil.label'),
-            value = function() return onOff(recoil.enabled) end,
-            change = toggleRecoil,
-            select = toggleRecoil,
-        },
-        {
-            label = lib.locale('settings.radio_animation.label'),
-            value = function() return onOff(radioAnimation.isPlaying) end,
-            change = toggleRadioAnimation,
-            select = toggleRadioAnimation,
-        },
-        {
-            label = lib.locale('settings.time.label'),
-            value = function() return TIME_OPTIONS[timeIndex()].label end,
-            change = function(step)
-                local option = TIME_OPTIONS[(timeIndex() - 1 + step) % #TIME_OPTIONS + 1]
-                setTime(option.hour, option.minute)
-            end,
-        },
-        {
-            label = lib.locale('settings.close'),
-            select = function() ui.closeMenu() end,
-        },
-    },
-}
-
---- The settings menu for addons: their rows go above Close, in the order added.
-lib.settings = {
-    ---@param row MenuRow
-    addRow = function(row)
-        table.insert(SETTINGS_MENU.rows, #SETTINGS_MENU.rows, row)
+lib.settings.define('recoil', {
+    label = lib.locale('settings.recoil.label'),
+    kind = 'toggle',
+    get = function() return recoil.enabled end,
+    set = function(enabled)
+        if enabled ~= recoil.enabled then toggleRecoil() end
     end,
-}
+})
 
---- F3 opens the settings, pressing it again closes them.
-local function toggleMenu()
-    if ui.isMenuOpen() then
-        ui.closeMenu()
-    else
-        ui.openMenu(SETTINGS_MENU)
-    end
-end
+lib.settings.define('radioAnimation', {
+    label = lib.locale('settings.radio_animation.label'),
+    kind = 'toggle',
+    get = function() return radioAnimation.isPlaying end,
+    set = function(playing)
+        if playing ~= radioAnimation.isPlaying then toggleRadioAnimation() end
+    end,
+})
+
+lib.settings.define('time', {
+    label = lib.locale('settings.time.label'),
+    kind = 'choice',
+    choices = TIME_LABELS,
+    get = timeIndex,
+    set = function(index)
+        local option = TIME_OPTIONS[index]
+        if option then setTime(option.hour, option.minute) end
+    end,
+})
 
 lib.addKeybind({
     name = 'radio_animation',
     description = lib.locale('keybinds.radio_animation'),
     defaultKey = 'F',
     onPressed = toggleRadioAnimation,
-})
-
-lib.addKeybind({
-    name = 'open_settings',
-    description = lib.locale('keybinds.open_settings'),
-    defaultKey = 'F3',
-    onPressed = toggleMenu,
 })
 
 ---@return boolean

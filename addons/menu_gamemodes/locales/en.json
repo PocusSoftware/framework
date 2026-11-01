@@ -1,0 +1,11 @@
+{
+    "keybinds": { "open_gamemodes": "Open gamemode menu" },
+
+    "gamemode_menu": {
+        "title": "Gamemodes",
+        "players": "%d / %d",
+        "current": "Joined",
+        "leave": "Leave Gamemode",
+        "close": "Close"
+    }
+}

@@ -1,13 +1,100 @@
--- TEMP: a bare menu for hair, face and clothes while the skin menu has no UI, also used to build
--- gamemode outfits with `outfitdump`. Opens from F7 in the clothing zone (with Save) or with
--- `outfitmenu` in F8, where nothing is saved and respawning restores the saved appearance.
--- Shown by the UI pack's menu, Left/Right changes a row (Shift: 10 at a time).
+--- Editing the player's appearance, separate from how it is shown: the clothing room (own
+--- bucket, camera, frozen ped), the editable slots and saving. A clothing UI drives it through
+--- `lib.clothing`; the menu addon is one, a NUI can be another.
 
-local ui = lib.ui
+local Config = require('core.client.config')
 
-local FAST_STEP <const> = 10
+local isInClothingMenu = false
+local originalPosition = nil
+local clothingCamera = nil
 
----@class OutfitMenuRow
+---@param heightOffset number|nil
+local function createClothingCamera(heightOffset)
+    local playerPed = lib.cache.ped
+    local coords = GetEntityCoords(playerPed)
+
+    heightOffset = heightOffset or 0.5
+
+    local camCoords = GetOffsetFromEntityInWorldCoords(playerPed, 0.0, 2.0,
+        heightOffset)
+
+    clothingCamera = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
+    SetCamCoord(clothingCamera, camCoords.x, camCoords.y, camCoords.z)
+    PointCamAtCoord(clothingCamera, coords.x, coords.y, coords.z + heightOffset)
+    SetCamActive(clothingCamera, true)
+    RenderScriptCams(true, false, 0, true, false)
+end
+
+local function destroyClothingCamera()
+    if clothingCamera then
+        SetCamActive(clothingCamera, false)
+        RenderScriptCams(false, false, 0, true, false)
+        DestroyCam(clothingCamera, false)
+        clothingCamera = nil
+    end
+end
+
+local IK_PART_HEAD <const> = 1
+local IK_HEAD_LOOK_BONE <const> = 12844
+
+local function suppressPedIdleMovement()
+    local playerPed = lib.cache.ped
+
+    CreateThread(function()
+        while isInClothingMenu do
+            SetIkTarget(playerPed, IK_PART_HEAD, playerPed, IK_HEAD_LOOK_BONE, 0.0, 0.0, 0.0, 0, -1, -1)
+            ForcePedMotionState(playerPed, `MotionState_None`, false, 1, true)
+            Wait(0)
+        end
+    end)
+end
+
+local function enterClothingMode()
+    local playerPed = lib.cache.ped
+    originalPosition = GetEntityCoords(playerPed)
+
+    lib.emitServer(lib.SERVER_EVENT.SET_CUSTOM_BUCKET, { bucket = lib.cache.serverId + 10 })
+    SetEntityCoords(playerPed, Config.ClothingMenu.coords.x, Config.ClothingMenu.coords.y, Config.ClothingMenu.coords.z, false, false, false, true)
+    SetEntityHeading(playerPed, Config.ClothingMenu.coords.w)
+
+    SetEntityAlpha(playerPed, 255, false)
+    FreezeEntityPosition(playerPed, true)
+    SetPlayerControl(lib.cache.playerId, false, 0)
+
+    createClothingCamera(0.5)
+    isInClothingMenu = true
+    suppressPedIdleMovement()
+end
+
+local function exitClothingMode()
+    local playerPed = lib.cache.ped
+    destroyClothingCamera()
+    SetEntityAlpha(playerPed, 255, false)
+    FreezeEntityPosition(playerPed, false)
+    SetPlayerControl(lib.cache.playerId, true, 0)
+    SetIkTarget(playerPed, IK_PART_HEAD, 0, -1, 0.0, 0.0, 0.0, 0, -1, -1)
+
+    if originalPosition then
+        SetEntityCoords(playerPed, originalPosition.x, originalPosition.y,
+            originalPosition.z, false, false, false, true)
+    end
+
+    lib.emitServer(lib.SERVER_EVENT.SET_CUSTOM_BUCKET, { bucket = 0 })
+    isInClothingMenu = false
+    originalPosition = nil
+end
+
+local function saveAppearance()
+    -- A gamemode outfit is worn on top of the saved appearance and must never be saved.
+    if lib.cache.outfit then return end
+
+    local playerPed = lib.cache.ped
+    local appearance = Clothing.CaptureAppearance(playerPed)
+
+    lib.emitServer(lib.SERVER_EVENT.SAVE_APPEARANCE, { appearance = appearance })
+end
+
+---@class ClothingSlot
 ---@field label string
 ---@field read fun(): number, number, number current value, min and max
 ---@field write fun(value: number)
@@ -38,7 +125,7 @@ end
 
 ---@param label string
 ---@param componentId integer
----@return OutfitMenuRow, OutfitMenuRow
+---@return ClothingSlot, ClothingSlot
 local function componentRows(label, componentId)
     local function drawableOf(ped)
         return GetPedDrawableVariation(ped, componentId)
@@ -72,7 +159,7 @@ end
 
 ---@param label string
 ---@param propId integer
----@return OutfitMenuRow, OutfitMenuRow
+---@return ClothingSlot, ClothingSlot
 local function propRows(label, propId)
     return {
         label = label,
@@ -106,7 +193,7 @@ end
 
 ---@param label string
 ---@param highlight boolean
----@return OutfitMenuRow
+---@return ClothingSlot
 local function hairColorRow(label, highlight)
     return {
         label = label,
@@ -128,7 +215,7 @@ end
 ---@param label string
 ---@param key string field of `FaceBlend`
 ---@param isMix boolean
----@return OutfitMenuRow
+---@return ClothingSlot
 local function faceRow(label, key, isMix)
     return {
         label = label,
@@ -145,7 +232,7 @@ local function faceRow(label, key, isMix)
     }
 end
 
----@type OutfitMenuRow[]
+---@type ClothingSlot[]
 local SLOT_ROWS <const> = {}
 local function addRows(...)
     for _, row in ipairs({ ... }) do
@@ -166,11 +253,7 @@ addRows(componentRows('Shoes', Clothing.Components.SHOES))
 addRows(propRows('Hat', Clothing.Props.HATS))
 addRows(propRows('Glasses', Clothing.Props.GLASSES))
 
----@class OutfitMenuOptions
----@field onSave fun()? adds a Save row
----@field onClose fun()?
-
----@param row OutfitMenuRow
+---@param row ClothingSlot
 ---@param steps integer
 local function changeRow(row, steps)
     local value, min, max = row.read()
@@ -184,49 +267,23 @@ local function changeRow(row, steps)
     row.write(math.max(min, math.min(max, value + steps * step)))
 end
 
----@param row OutfitMenuRow
----@return MenuRow
-local function menuRow(row)
-    return {
-        label = row.label,
-        value = function()
-            local value, _, max = row.read()
-            return row.format(value, max)
-        end,
-        change = function(steps)
-            changeRow(row, steps)
-        end,
-        fastStep = FAST_STEP,
-    }
-end
-
----@param options OutfitMenuOptions?
-local function open(options)
-    if ui.isMenuOpen() then return end
-    options = options or {}
-
-    local rows = {}
-    for i = 1, #SLOT_ROWS do
-        rows[i] = menuRow(SLOT_ROWS[i])
-    end
-    if options.onSave then
-        rows[#rows + 1] = { label = 'Save', select = options.onSave }
-    end
-    rows[#rows + 1] = { label = 'Dump outfit to F8', select = function() ExecuteCommand('outfitdump') end }
-    rows[#rows + 1] = { label = 'Close', select = function() ui.closeMenu() end }
-
-    ui.openMenu({
-        title = options.onSave and 'Appearance' or 'Outfit (not saved)',
-        rows = rows,
-        onClose = options.onClose,
-    })
-
-    -- Without a UI pack nothing opened, whoever opened it must not wait for a close.
-    if not ui.isMenuOpen() and options.onClose then
-        options.onClose()
-    end
-end
-
-return {
-    open = open,
+lib.clothing = {
+    --- Only in the lobby, outside of every game and while nothing else is being edited.
+    ---@return boolean
+    canEdit = function()
+        return lib.cache.game == nil and not isInClothingMenu
+    end,
+    --- Moves the player into the clothing room with the camera on them.
+    startEditing = enterClothingMode,
+    --- Back to where the player was, unsaved changes stay until the next respawn.
+    stopEditing = exitClothingMode,
+    ---@return boolean
+    isEditing = function() return isInClothingMenu end,
+    --- Saves the current appearance. Never while a gamemode outfit is worn.
+    save = saveAppearance,
+    --- The editable slots (hair, face, clothes), each with its current value and range.
+    ---@type ClothingSlot[]
+    slots = SLOT_ROWS,
+    --- Moves a slot by `steps`, wrapping whole numbers and clamping fractions.
+    change = changeRow,
 }

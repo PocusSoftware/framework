@@ -33,6 +33,24 @@ function gamemode.option(key)
     return options and options[key]
 end
 
+--- Every mode with how many play or queue for it, and the player's current one. Waits for the
+--- server, call it from a thread.
+---@return { modes: GameModeListing[], current: string? }?
+function gamemode.fetch()
+    return lib.callback.await(lib.CALLBACK.GET_GAMEMODES)
+end
+
+--- Joins the queue of a mode, leaving the current one.
+---@param id string
+function gamemode.pick(id)
+    lib.emitServer(lib.SERVER_EVENT.GAMEMODE_PICKED, { id = id })
+end
+
+--- Leaves the current mode or its queue.
+function gamemode.leaveCurrent()
+    lib.emitServer(lib.SERVER_EVENT.GAMEMODE_LEFT, {})
+end
+
 lib.onCache('game', function(game, previous)
     local mode = game?.mode
     local previousMode = previous?.mode
