@@ -22,3 +22,5 @@ require('core.client.tron')
 require('core.client.weapons')
 require('core.client.world')
 require('core.client.zone')
+
+lib.addon.boot()

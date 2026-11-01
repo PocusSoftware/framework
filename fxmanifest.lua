@@ -20,11 +20,22 @@ shared_scripts {
     'lib/shared/require.lua',
     'lib/shared/netevent.lua',
     'lib/shared/netnames.lua',
+    'lib/shared/addon.lua',
     'core/shared/main.lua',
+    -- Each addon.lua only declares its addon; lib.addon.boot() loads them after core.
+    'addons/*/addon.lua',
 }
 
 -- Only client and shared code is sent to clients. Server code never goes in here.
-files { 'core/client/**/*', 'core/shared/**/*', 'ui/**/*', 'locales/*.json' }
+files {
+    'core/client/**/*',
+    'core/shared/**/*',
+    'ui/**/*',
+    'locales/*.json',
+    'addons/*/client/**/*',
+    'addons/*/shared/**/*',
+    'addons/*/locales/*.json',
+}
 data_file 'WEAPONINFO_FILE_PATCH' 'core/client/weapons.meta'
 -- Archetypes of the rocket league arena's own models (grass, sponsor screens).
 data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/pocus_rocketleague.ytyp'

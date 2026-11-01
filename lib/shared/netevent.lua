@@ -79,14 +79,44 @@ end
 
 --- Section entries by wire name, so lookups don't scan the schema on every send.
 ---@type table<string, table<string, table>>
-local byName = {}
+local byName = { server = {}, client = {}, callbacks = {} }
+
+local ENUMS <const> = { server = 'SERVER_EVENT', client = 'CLIENT_EVENT', callbacks = 'CALLBACK' }
+
+--- Registers net events and callbacks in the format of core/shared/netevents.lua and adds
+--- their keys to lib.SERVER_EVENT, lib.CLIENT_EVENT and lib.CALLBACK. Addons call this
+--- through their `netevents = true` flag. A key or wire name that already exists errors,
+--- before anything of the schema is registered.
+---@param schemas { server?: table, client?: table, callbacks?: table }
+function lib.defineNetEvents(schemas)
+    for sectionName, section in pairs(schemas) do
+        local index = assert(byName[sectionName], ('unknown net event section %s'):format(sectionName))
+        local enum = lib[ENUMS[sectionName]]
+        for key, entry in pairs(section) do
+            assertSchema(entry.payload or {}, key)
+            assert(not index[entry.name], ('net event %s is defined twice'):format(entry.name))
+            assert(not enum or not enum[key], ('net event key %s is defined twice'):format(key))
+        end
+    end
+
+    for sectionName, section in pairs(schemas) do
+        local index = byName[sectionName]
+        local enumName = ENUMS[sectionName]
+        local enum = lib[enumName] or {}
+        lib[enumName] = enum
+        for key, entry in pairs(section) do
+            index[entry.name] = entry
+            enum[key] = entry.name
+        end
+    end
+end
+
+-- Core's own enums come from the generated lib/shared/netnames.lua, loaded after this file.
 for sectionName, section in pairs(schemas) do
-    local index = {}
     for key, entry in pairs(section) do
         assertSchema(entry.payload or {}, key)
-        index[entry.name] = entry
+        byName[sectionName][entry.name] = entry
     end
-    byName[sectionName] = index
 end
 
 ---@param section 'server'|'client'|'callbacks'
@@ -94,7 +124,7 @@ end
 ---@return table
 local function entryFor(section, name)
     local entry <const> = byName[section][name]
-    if not entry then error(('no schema for %s in shared/netevents.lua (%s)'):format(name, section), 3) end
+    if not entry then error(('no schema for %s (%s)'):format(name, section), 3) end
     return entry
 end
 
