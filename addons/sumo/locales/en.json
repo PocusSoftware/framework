@@ -1,5 +1,6 @@
 {
     "sumo": {
+        "label": "Sumo",
         "won_title": "Sumo Won!",
         "won": "You won the most rounds!",
         "lost_title": "Sumo Over",
@@ -20,6 +21,7 @@
         "hud_time": "TIME LEFT",
         "hud_sudden_death": "SUDDEN DEATH",
         "hud_round": "ROUND",
-        "hud_wins": "%d WINS"
+        "hud_wins": "%d WINS",
+        "round_of": "Round %d of %d"
     }
 }

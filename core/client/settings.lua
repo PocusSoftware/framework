@@ -20,14 +20,14 @@ local radioAnimation = {
 }
 
 local TIME_OPTIONS <const> = {
-    { label = 'Dawn (6:00)', hour = 6, minute = 0 },
-    { label = 'Morning (9:00)', hour = 9, minute = 0 },
-    { label = 'Noon (12:00)', hour = 12, minute = 0 },
-    { label = 'Afternoon (15:00)', hour = 15, minute = 0 },
-    { label = 'Sunset (18:00)', hour = 18, minute = 0 },
-    { label = 'Evening (21:00)', hour = 21, minute = 0 },
-    { label = 'Night (0:00)', hour = 0, minute = 0 },
-    { label = 'Late Night (3:00)', hour = 3, minute = 0 },
+    { label = lib.locale('settings.time_options.dawn'), hour = 6, minute = 0 },
+    { label = lib.locale('settings.time_options.morning'), hour = 9, minute = 0 },
+    { label = lib.locale('settings.time_options.noon'), hour = 12, minute = 0 },
+    { label = lib.locale('settings.time_options.afternoon'), hour = 15, minute = 0 },
+    { label = lib.locale('settings.time_options.sunset'), hour = 18, minute = 0 },
+    { label = lib.locale('settings.time_options.evening'), hour = 21, minute = 0 },
+    { label = lib.locale('settings.time_options.night'), hour = 0, minute = 0 },
+    { label = lib.locale('settings.time_options.late_night'), hour = 3, minute = 0 },
 }
 
 local currentTime = { hour = 12, minute = 0 }

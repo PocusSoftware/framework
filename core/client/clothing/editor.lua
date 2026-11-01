@@ -143,7 +143,7 @@ local function componentRows(label, componentId)
         end,
         format = ofMax,
     }, {
-        label = label .. ' colour',
+        label = lib.locale('clothing.colour_of', label),
         read = function()
             local ped = lib.cache.ped
             local drawable = drawableOf(ped)
@@ -174,7 +174,7 @@ local function propRows(label, propId)
         end,
         format = ofMax,
     }, {
-        label = label .. ' colour',
+        label = lib.locale('clothing.colour_of', label),
         read = function()
             local ped = lib.cache.ped
             local drawable = GetPedPropIndex(ped, propId)
@@ -240,18 +240,18 @@ local function addRows(...)
     end
 end
 
-addRows(componentRows('Hair', Clothing.Components.HAIR))
+addRows(componentRows(lib.locale('clothing.slots.hair'), Clothing.Components.HAIR))
 SLOT_ROWS[#SLOT_ROWS] = nil -- hair has no texture worth picking, its colour rows follow
-addRows(hairColorRow('Hair colour', false), hairColorRow('Hair highlights', true))
-addRows(faceRow('Mother', 'shapeFirst', false), faceRow('Father', 'shapeSecond', false), faceRow('Resemblance', 'shapeMix', true))
-addRows(faceRow('Mother skin', 'skinFirst', false), faceRow('Father skin', 'skinSecond', false), faceRow('Skin mix', 'skinMix', true))
-addRows(componentRows('Top', Clothing.Components.TOPS))
-addRows(componentRows('Undershirt', Clothing.Components.UNDERSHIRT))
-addRows(componentRows('Arms', Clothing.Components.TORSO))
-addRows(componentRows('Legs', Clothing.Components.LEGS))
-addRows(componentRows('Shoes', Clothing.Components.SHOES))
-addRows(propRows('Hat', Clothing.Props.HATS))
-addRows(propRows('Glasses', Clothing.Props.GLASSES))
+addRows(hairColorRow(lib.locale('clothing.slots.hair_colour'), false), hairColorRow(lib.locale('clothing.slots.hair_highlights'), true))
+addRows(faceRow(lib.locale('clothing.slots.mother'), 'shapeFirst', false), faceRow(lib.locale('clothing.slots.father'), 'shapeSecond', false), faceRow(lib.locale('clothing.slots.resemblance'), 'shapeMix', true))
+addRows(faceRow(lib.locale('clothing.slots.mother_skin'), 'skinFirst', false), faceRow(lib.locale('clothing.slots.father_skin'), 'skinSecond', false), faceRow(lib.locale('clothing.slots.skin_mix'), 'skinMix', true))
+addRows(componentRows(lib.locale('clothing.slots.top'), Clothing.Components.TOPS))
+addRows(componentRows(lib.locale('clothing.slots.undershirt'), Clothing.Components.UNDERSHIRT))
+addRows(componentRows(lib.locale('clothing.slots.arms'), Clothing.Components.TORSO))
+addRows(componentRows(lib.locale('clothing.slots.legs'), Clothing.Components.LEGS))
+addRows(componentRows(lib.locale('clothing.slots.shoes'), Clothing.Components.SHOES))
+addRows(propRows(lib.locale('clothing.slots.hat'), Clothing.Props.HATS))
+addRows(propRows(lib.locale('clothing.slots.glasses'), Clothing.Props.GLASSES))
 
 ---@param row ClothingSlot
 ---@param steps integer

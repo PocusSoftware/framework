@@ -320,7 +320,7 @@ end)
 
 modes.register({
     id = 'prophunt',
-    label = 'Prop Hunt',
+    label = lib.locale('prophunt.label'),
     requiredPlayers = 2,
     maxPlayers = 12,
     joinPolicy = 'lobby',
@@ -333,8 +333,8 @@ modes.register({
     options = { overheadIds = false, music = 'KILL_LIST_START_MUSIC' },
     rounds = { count = ROUNDS, duration = HIDE_TIME + SEEK_TIME },
     teams = {
-        { id = 'hunters', label = PROPHUNT.teams.hunters.label, hudColour = PROPHUNT.teams.hunters.hudColour, spawnPoints = { PROPHUNT.hunterSpawn } },
-        { id = 'props', label = PROPHUNT.teams.props.label, hudColour = PROPHUNT.teams.props.hudColour, spawnPoints = { PROPHUNT.propSpawn } },
+        { id = 'hunters', label = lib.locale('prophunt.teams.hunters'), hudColour = PROPHUNT.teams.hunters.hudColour, spawnPoints = { PROPHUNT.hunterSpawn } },
+        { id = 'props', label = lib.locale('prophunt.teams.props'), hudColour = PROPHUNT.teams.props.hudColour, spawnPoints = { PROPHUNT.propSpawn } },
     },
     loadout = function(_, player)
         return sideOf(player) == 'hunters' and PROPHUNT.hunterLoadout or nil

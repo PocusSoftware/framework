@@ -113,7 +113,7 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
 
     if roundStarted then
         ui.sound('roundStart')
-        ui.midsized(lib.locale('ui.round', round), lib.locale('ui.round_of', round, rounds), hud.HUD_COLOURS.freemode, SHARD_DURATION)
+        ui.midsized(lib.locale('ui.round', round), lib.locale('sumo.round_of', round, rounds), hud.HUD_COLOURS.freemode, SHARD_DURATION)
     elseif suddenDeathStarted then
         ui.sound('flash')
         ui.shard(lib.locale('sumo.sudden_death_title'), lib.locale('sumo.sudden_death'), SHARD_DURATION)

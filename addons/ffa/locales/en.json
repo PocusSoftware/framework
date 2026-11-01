@@ -1,0 +1,10 @@
+{
+    "ffa": {
+        "labels": {
+            "ffa": "FFA",
+            "fpsffa": "First Person FFA",
+            "bodyshot": "Bodyshot",
+            "headshot": "Headshot Only"
+        }
+    }
+}

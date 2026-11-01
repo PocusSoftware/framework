@@ -1,0 +1,21 @@
+{
+    "keybinds": { "hud_info": "Show Rank and Money" },
+
+    "gamemodes": { "team_assigned": "You are on %s." },
+
+    "ui": {
+        "wasted": "WASTED",
+        "killed_by": "Killed by %s",
+        "you_killed": "You killed %s",
+        "draw": "DRAW",
+        "players": "%d PLAYERS",
+        "starting_in": "STARTING IN %s",
+        "hud_starting": "STARTING IN",
+        "hud_queue": "IN QUEUE",
+        "queue_joined": "Waiting for more players",
+        "hud_queue_players": "PLAYERS",
+        "hud_time": "TIME LEFT",
+        "hud_round": "ROUND",
+        "round_of": "Round %d of %d"
+    }
+}

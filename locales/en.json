@@ -53,14 +53,23 @@
 
     "keybinds": {
         "radio_animation": "Toggle Radio animation",
-        "hud_info": "Show Rank and Money",
         "progress_cancel": "Cancel current action"
     },
 
     "settings": {
         "recoil": { "label": "Recoil" },
         "radio_animation": { "label": "Radio Animation" },
-        "time": { "label": "Time" }
+        "time": { "label": "Time" },
+        "time_options": {
+            "dawn": "Dawn (6:00)",
+            "morning": "Morning (9:00)",
+            "noon": "Noon (12:00)",
+            "afternoon": "Afternoon (15:00)",
+            "sunset": "Sunset (18:00)",
+            "evening": "Evening (21:00)",
+            "night": "Night (0:00)",
+            "late_night": "Late Night (3:00)"
+        }
     },
 
     "identifier": {
@@ -73,10 +82,31 @@
         "success": "Appearance saved successfully!"
     },
 
+    "clothing": {
+        "colour_of": "%s colour",
+        "slots": {
+            "hair": "Hair",
+            "hair_colour": "Hair colour",
+            "hair_highlights": "Hair highlights",
+            "mother": "Mother",
+            "father": "Father",
+            "resemblance": "Resemblance",
+            "mother_skin": "Mother skin",
+            "father_skin": "Father skin",
+            "skin_mix": "Skin mix",
+            "top": "Top",
+            "undershirt": "Undershirt",
+            "arms": "Arms",
+            "legs": "Legs",
+            "shoes": "Shoes",
+            "hat": "Hat",
+            "glasses": "Glasses"
+        }
+    },
+
     "gamemodes": {
         "lobby_countdown": "The game starts in %s seconds.",
         "team_title": "Team",
-        "team_assigned": "You are on %s.",
         "team_won_title": "Victory",
         "team_won": "Your team won %d - %d!",
         "team_lost_title": "Defeat",
@@ -84,28 +114,12 @@
         "role_title": "Role",
         "role_assigned": "Your role: %s",
         "role_revealed": "%s is %s.",
-        "team_score": "Team A %d - %d Team B",
         "team_invalid": "No team %s here, or the player is not in a team game.",
         "not_in_game": "That player is not in a game.",
         "full": "This game is full."
     },
 
-    "ui": {
-        "wasted": "WASTED",
-        "killed_by": "Killed by %s",
-        "you_killed": "You killed %s",
-        "round": "ROUND %d",
-        "round_of": "Round %d of %d",
-        "draw": "DRAW",
-        "players": "%d PLAYERS",
-        "starting_in": "STARTING IN %s",
-        "hud_starting": "STARTING IN",
-        "hud_queue": "IN QUEUE",
-        "queue_joined": "Waiting for more players",
-        "hud_queue_players": "PLAYERS",
-        "hud_time": "TIME LEFT",
-        "hud_round": "ROUND"
-    },
+    "ui": { "round": "ROUND %d" },
 
     "scoreboard": {
         "lobby": "Lobby",

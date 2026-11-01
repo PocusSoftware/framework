@@ -321,7 +321,7 @@ end)
 
 modes.register({
     id = 'sumo',
-    label = 'Sumo',
+    label = lib.locale('sumo.label'),
     requiredPlayers = 2,
     maxPlayers = #COLORS,
     joinPolicy = 'lobby',

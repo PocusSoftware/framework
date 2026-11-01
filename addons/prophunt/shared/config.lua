@@ -70,8 +70,8 @@ return {
         hitSound = { name = 'CHECKPOINT_PERFECT', set = 'HUD_MINI_GAME_SOUNDSET' }, -- the hunter hears it
         tauntRange = 60.0, -- metres the taunt carries
         teams = {
-            hunters = { label = 'Hunters', hudColour = 6 },
-            props = { label = 'Props', hudColour = 9 },
+            hunters = { hudColour = 6 }, -- labels in locales/en.json, prophunt.teams
+            props = { hudColour = 9 },
         },
     },
 }

@@ -14,7 +14,7 @@ lib.ui.defineSounds({
 
 local FIELD <const> = config.RocketLeague
 local TEAMS <const> = FIELD.teams
-local TEAM_TITLES <const> = { a = TEAMS.a.label:upper(), b = TEAMS.b.label:upper() }
+local TEAM_TITLES <const> = { a = lib.locale('rocketleague.teams.a'):upper(), b = lib.locale('rocketleague.teams.b'):upper() }
 local BOOST <const> = FIELD.boost
 local UPRIGHT <const> = FIELD.upright
 local SLIDE <const> = FIELD.superslide
@@ -292,7 +292,7 @@ end
 ---@param team string
 ---@return string
 local function getTeamLabel(team)
-    return TEAMS[team]?.label or team
+    return TEAMS[team] and lib.locale('rocketleague.teams.' .. team) or team
 end
 
 ---@return integer? ball entity, nil while it is not in play or not in scope yet

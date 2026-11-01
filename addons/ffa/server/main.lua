@@ -35,7 +35,7 @@ local function registerFFA(id, label, options)
     })
 end
 
-registerFFA('ffa', 'FFA')
-registerFFA('fpsffa', 'First Person FFA', { firstPersonOnly = true })
-registerFFA('bodyshot', 'Bodyshot', { noCrits = true })
-registerFFA('headshot', 'Headshot Only', { headshotOnly = true })
+registerFFA('ffa', lib.locale('ffa.labels.ffa'))
+registerFFA('fpsffa', lib.locale('ffa.labels.fpsffa'), { firstPersonOnly = true })
+registerFFA('bodyshot', lib.locale('ffa.labels.bodyshot'), { noCrits = true })
+registerFFA('headshot', lib.locale('ffa.labels.headshot'), { headshotOnly = true })

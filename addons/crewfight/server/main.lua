@@ -12,21 +12,21 @@ local pendingChallenges = {}
 
 lib.gamemode.register({
     id = 'crewfight',
-    label = ('Crew Fight (%dv%d)'):format(FIGHT_SIZE, FIGHT_SIZE),
+    label = lib.locale('crewfight.label', FIGHT_SIZE, FIGHT_SIZE),
     requiredPlayers = FIGHT_SIZE * 2,
     joinPolicy = 'closed',
     loadout = { 'weapon_appistol' },
     rewards = serverConfig.Rewards.crewfight,
     teams = {
-        { id = 'a', label = 'Crew A', spawnPoints = config.Arena.teamA, hudColour = 9 }, -- HUD_COLOUR_BLUE
-        { id = 'b', label = 'Crew B', spawnPoints = config.Arena.teamB, hudColour = 15 }, -- HUD_COLOUR_ORANGE
+        { id = 'a', label = lib.locale('crewfight.team_a'), spawnPoints = config.Arena.teamA, hudColour = 9 }, -- HUD_COLOUR_BLUE
+        { id = 'b', label = lib.locale('crewfight.team_b'), spawnPoints = config.Arena.teamB, hudColour = 15 }, -- HUD_COLOUR_ORANGE
     },
     scoreLimit = serverConfig.Fight.scoreLimit,
     events = {
         teamScored = function(gameId)
             local a, b = games.getTeamScore(gameId, 'a'), games.getTeamScore(gameId, 'b')
             for _, player in ipairs(games.getPlayers(gameId) or {}) do
-                lib.notify(player, { title = lib.locale('crewfight.title'), description = lib.locale('gamemodes.team_score', a, b), type = 'info' })
+                lib.notify(player, { title = lib.locale('crewfight.title'), description = lib.locale('crewfight.team_score', a, b), type = 'info' })
             end
         end,
 
