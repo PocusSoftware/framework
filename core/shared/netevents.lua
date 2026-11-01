@@ -147,10 +147,6 @@ return {
             name = 'pocus_framework:client:prophuntHit',
             payload = { target = 'integer', hunter = 'integer' },
         },
-        CREW_UPDATED = {
-            name = 'pocus_framework:client:crewUpdated',
-            payload = { crew = 'table?' },
-        },
         PLAYER_IDENTIFIED = {
             name = 'pocus_framework:client:playerIdentified',
             payload = { serverId = 'number', permanentId = 'integer' },
@@ -174,11 +170,6 @@ return {
             name = 'pocus_framework:server:GetPlayers',
             args = {},
             returns = 'table<string, integer?>',
-        },
-        GET_MY_CREW = {
-            name = 'pocus_framework:server:GetMyCrew',
-            args = {},
-            returns = '{ name: string, public: boolean, members: integer[] }?',
         },
         GET_SCOREBOARD = {
             name = 'pocus_framework:server:getScoreboard',

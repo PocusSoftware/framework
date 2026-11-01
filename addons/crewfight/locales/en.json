@@ -1,0 +1,15 @@
+{
+    "commands": {
+        "crewchallenge": {
+            "help": "Challenge another crew to a 5v5 Crew Fight",
+            "name_help": "Target crew name"
+        },
+        "crewacceptchallenge": { "help": "Accept a pending Crew Fight challenge" }
+    },
+
+    "crewfight": {
+        "title": "Crew Fight",
+        "match_ended_title": "Match Ended",
+        "match_ended": "A player left the Crew Fight match."
+    }
+}
