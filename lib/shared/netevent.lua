@@ -87,9 +87,9 @@ local ENUMS <const> = { server = 'SERVER_EVENT', client = 'CLIENT_EVENT', callba
 --- their keys to lib.SERVER_EVENT, lib.CLIENT_EVENT and lib.CALLBACK. Addons call this
 --- through their `netevents = true` flag. A key or wire name that already exists errors,
 --- before anything of the schema is registered.
----@param schemas { server?: table, client?: table, callbacks?: table }
-function lib.defineNetEvents(schemas)
-    for sectionName, section in pairs(schemas) do
+---@param defs { server?: table, client?: table, callbacks?: table }
+function lib.defineNetEvents(defs)
+    for sectionName, section in pairs(defs) do
         local index = assert(byName[sectionName], ('unknown net event section %s'):format(sectionName))
         local enum = lib[ENUMS[sectionName]]
         for key, entry in pairs(section) do
@@ -99,7 +99,7 @@ function lib.defineNetEvents(schemas)
         end
     end
 
-    for sectionName, section in pairs(schemas) do
+    for sectionName, section in pairs(defs) do
         local index = byName[sectionName]
         local enumName = ENUMS[sectionName]
         local enum = lib[enumName] or {}
