@@ -26,6 +26,8 @@ local function registerFFA(id, label, options)
             safezone = { coords = config.Safezone.coords, radius = config.Safezone.scale },
             weaponShop = true,
             quickActions = true,
+            radio = true,
+            music = 'MP_DM_START_ALL',
         },
         noCrits = options.noCrits,
         headshotOnly = options.headshotOnly,

@@ -1,0 +1,19 @@
+{
+    "keybinds": {
+        "health": "Use Medkit",
+        "armour": "Use Armour"
+    },
+
+    "quickactions": {
+        "cooldown_title": "Cooldown",
+        "cooldown": "%s is on cooldown. Try again in %s seconds.",
+        "in_progress_title": "Action in Progress",
+        "in_progress": "You are already performing an action.",
+        "unavailable_title": "Not Available",
+        "unavailable": "Medkits and armour can't be used in this mode.",
+        "completed_title": "Action Completed",
+        "completed": "%s action has been completed successfully.",
+        "using_medkit": "Using Medkit",
+        "putting_on_armour": "Putting on Armour"
+    }
+}

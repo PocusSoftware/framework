@@ -56,16 +56,8 @@
         "open_settings": "Open settings menu",
         "open_gamemodes": "Open gamemode menu",
         "hud_info": "Show Rank and Money",
-        "health": "Use Medkit",
-        "armour": "Use Armour",
         "clothing": "Open Clothing Menu",
-        "progress_cancel": "Cancel current action",
-        "music": "Toggle job music"
-    },
-
-    "music": {
-        "enabled": "Job music on.",
-        "disabled": "Job music off."
+        "progress_cancel": "Cancel current action"
     },
 
     "settings": {
@@ -73,8 +65,6 @@
         "on": "On",
         "off": "Off",
         "close": "Close",
-        "music": { "label": "Job Music" },
-        "song": { "label": "Song" },
         "recoil": { "label": "Recoil" },
         "radio_animation": { "label": "Radio Animation" },
         "time": { "label": "Time" }
@@ -96,19 +86,6 @@
     "skinmenu": {
         "success_title": "Success",
         "success": "Appearance saved successfully!"
-    },
-
-    "quickactions": {
-        "cooldown_title": "Cooldown",
-        "cooldown": "%s is on cooldown. Try again in %s seconds.",
-        "in_progress_title": "Action in Progress",
-        "in_progress": "You are already performing an action.",
-        "ffa_only_title": "Not Available",
-        "ffa_only": "Medkits and armour can only be used in FFA games.",
-        "completed_title": "Action Completed",
-        "completed": "%s action has been completed successfully.",
-        "using_medkit": "Using Medkit",
-        "putting_on_armour": "Putting on Armour"
     },
 
     "gamemodes": {

@@ -1,0 +1,13 @@
+{
+    "keybinds": { "music": "Toggle job music" },
+
+    "music": {
+        "enabled": "Job music on.",
+        "disabled": "Job music off."
+    },
+
+    "settings": {
+        "music": { "label": "Job Music" },
+        "song": { "label": "Song" }
+    }
+}

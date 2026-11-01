@@ -106,8 +106,9 @@ local events = {
 ---@field safezone GameModeSafezone? A spawn safezone, added to every game: players in it are ghosted and can not fight.
 ---@field weaponShop boolean? The weapon shop addon is open, paid from the mode's `economy`.
 ---@field quickActions boolean? The quick actions addon (medkit, armour hotkeys) works.
+---@field radio boolean? The radio animation of the settings menu can be played.
 ---@field overheadIds boolean? Overhead player ids are shown, true unless set to false.
----@field music string? Song of the music addon, by its id there.
+---@field music string? Music event the music addon starts the game with, one of its playlist.
 ---@field [string] any
 
 ---@class GameModeData

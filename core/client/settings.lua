@@ -1,7 +1,4 @@
 local ui = lib.ui
-local ClientConfig = require('core.client.config')
-
-local PLAYLIST <const> = ClientConfig.Music.playlist
 local RADIO_CHECK <const> = 200
 
 ---@class RecoilState
@@ -67,14 +64,14 @@ local function playRadioAnimation()
     startRadioLoop()
 end
 
---- The radio chatter only belongs to FFA games.
+--- The radio chatter only belongs to modes with `options.radio`.
 ---@return boolean
-local function inFFA()
-    return lib.cache.game?.group == 'ffa'
+local function inRadioMode()
+    return lib.gamemode.option('radio') == true
 end
 
 local function toggleRadioAnimation()
-    if not inFFA() then
+    if not inRadioMode() then
         stopRadioAnimation()
         return
     end
@@ -87,7 +84,7 @@ local function toggleRadioAnimation()
 end
 
 lib.onCache('game', function()
-    if radioAnimation.isPlaying and not inFFA() then
+    if radioAnimation.isPlaying and not inRadioMode() then
         stopRadioAnimation()
     end
 end)
@@ -132,19 +129,6 @@ local SETTINGS_MENU <const> = {
             select = toggleRadioAnimation,
         },
         {
-            label = lib.locale('settings.music.label'),
-            value = function() return onOff(lib.cache.music == true) end,
-            change = function() lib.cache.set('music', not lib.cache.music) end,
-            select = function() lib.cache.set('music', not lib.cache.music) end,
-        },
-        {
-            label = lib.locale('settings.song.label'),
-            value = function() return PLAYLIST[lib.cache.musicSong or 1].label end,
-            change = function(step)
-                lib.cache.set('musicSong', ((lib.cache.musicSong or 1) - 1 + step) % #PLAYLIST + 1)
-            end,
-        },
-        {
             label = lib.locale('settings.time.label'),
             value = function() return TIME_OPTIONS[timeIndex()].label end,
             change = function(step)
@@ -157,6 +141,14 @@ local SETTINGS_MENU <const> = {
             select = function() ui.closeMenu() end,
         },
     },
+}
+
+--- The settings menu for addons: their rows go above Close, in the order added.
+lib.settings = {
+    ---@param row MenuRow
+    addRow = function(row)
+        table.insert(SETTINGS_MENU.rows, #SETTINGS_MENU.rows, row)
+    end,
 }
 
 --- F3 opens the settings, pressing it again closes them.

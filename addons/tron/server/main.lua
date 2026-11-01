@@ -469,6 +469,7 @@ modes.register({
     hud = false, -- draws its own timer bars
     group = 'tron',
     rewards = serverConfig.Rewards.tron,
+    options = { music = 'BKR_DEADLINE_START_MUSIC' },
     spawnPoints = startPositions(),
     scoreboard = function(gameId, player)
         local rider = tronGames[gameId]?.riders[player]

@@ -1,23 +1,23 @@
-local serverConfig = require('core.server.config')
-local games = require('core.server.gamemodes.games')
+local config = require('addons.quickactions.shared.config')
 
-local QUICK_ACTIONS <const> = serverConfig.QuickActions
+local QUICK_ACTIONS <const> = config.QuickActions
 local COOLDOWN_MS <const> = QUICK_ACTIONS.cooldown * 1000
 
 ---@type table<integer, table<string, integer>>
 local lastUse = {}
 
+--- Modes turn the actions on with `options.quickActions`.
 ---@param src integer
 ---@return boolean
-local function inAllowedGroup(src)
-    local gameId = games.getFromPlayer(src)
-    local group = gameId and games.getMode(gameId)?.group
-    return group ~= nil and QUICK_ACTIONS.groups[group] == true
+local function inAllowedMode(src)
+    local gameId = lib.game.getFromPlayer(src)
+    local mode = gameId and lib.game.getMode(gameId)
+    return mode ~= nil and mode.options.quickActions == true
 end
 
 lib.callback.register(lib.CALLBACK.USE_QUICK_ACTION, function(source, action)
     if action ~= 'health' and action ~= 'armour' then return false end
-    if not inAllowedGroup(source) then return false end
+    if not inAllowedMode(source) then return false end
 
     local ped = GetPlayerPed(source)
     if ped == 0 or GetEntityHealth(ped) <= 0 then return false end

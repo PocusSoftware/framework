@@ -331,6 +331,7 @@ modes.register({
     hud = false, -- draws its own timer bars
     group = 'sumo',
     rewards = serverConfig.Rewards.sumo,
+    options = { music = 'PENNED_IN_START_MUSIC' },
     spawnPoints = startPositions(),
     scoreboard = function(gameId, player)
         local data = sumoGames[gameId]?.players[player]

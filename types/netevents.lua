@@ -180,7 +180,6 @@ lib.callback = {}
 ---@overload fun(name: 'pocus_framework:server:getGamemodes', cb: fun(source: integer): { modes: GameModeListing[], current: string? })
 ---@overload fun(name: 'pocus_framework:server:GetPlayers', cb: fun(source: integer): table<string, integer?>)
 ---@overload fun(name: 'pocus_framework:server:getScoreboard', cb: fun(source: integer): { title: string, rows: ScoreboardRow[] })
----@overload fun(name: 'pocus_framework:server:useQuickAction', cb: fun(source: integer, action: string): boolean)
 ---@param name never
 ---@param cb never
 function lib.callback.register(name, cb) end
@@ -189,7 +188,6 @@ function lib.callback.register(name, cb) end
 ---@overload fun(name: 'pocus_framework:server:getGamemodes'): { modes: GameModeListing[], current: string? }
 ---@overload fun(name: 'pocus_framework:server:GetPlayers'): table<string, integer?>
 ---@overload fun(name: 'pocus_framework:server:getScoreboard'): { title: string, rows: ScoreboardRow[] }
----@overload fun(name: 'pocus_framework:server:useQuickAction', action: string): boolean
 ---@param name never
 function lib.callback.await(name, ...) end
 
@@ -197,6 +195,5 @@ function lib.callback.await(name, ...) end
 ---@overload fun(name: 'pocus_framework:server:getGamemodes', cb: fun(result: { modes: GameModeListing[], current: string? }))
 ---@overload fun(name: 'pocus_framework:server:GetPlayers', cb: fun(result: table<string, integer?>))
 ---@overload fun(name: 'pocus_framework:server:getScoreboard', cb: fun(result: { title: string, rows: ScoreboardRow[] }))
----@overload fun(name: 'pocus_framework:server:useQuickAction', cb: fun(result: boolean), action: string)
 ---@param name never
 function lib.callback.trigger(name, ...) end
