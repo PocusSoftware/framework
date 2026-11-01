@@ -1,4 +1,4 @@
-local dbXP = require('core.server.database.xp')
+local dbXP = require('addons.economy.server.database.xp')
 
 lib.addCommand('xp', {
     help = lib.locale('commands.xp.help'),

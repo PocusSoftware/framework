@@ -1,7 +1,6 @@
 ---@type table<string, integer>
 local players = {}
 local dbFunctions = require('core.server.database.functions')
-local dbServer = require('core.server.database.server')
 
 AddEventHandler('playerJoining', function()
     local src = source
@@ -14,7 +13,7 @@ AddEventHandler('playerJoining', function()
 
     if not dbFunctions.GetPermanentIdNoAutoInsert(src) then
         dbFunctions.CreatePermanentId(src)
-        dbServer.CreatePlayerSkills(src)
+        lib.hook.emit('player:created', src)
         permanentId = dbFunctions.GetPermanentId(src)
         if permanentId then
             print('Player ' ..

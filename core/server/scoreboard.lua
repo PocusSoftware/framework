@@ -1,5 +1,4 @@
 local games = require('core.server.gamemodes.games')
-local dbXP = require('core.server.database.xp')
 
 local MAX_ROWS <const> = 16
 local OWN_COLOUR <const> = 116 -- HUD_COLOUR_FREEMODE
@@ -8,7 +7,7 @@ local OTHER_COLOUR <const> = 3 -- HUD_COLOUR_GREY
 ---@class ScoreboardRow
 ---@field serverId integer
 ---@field name string
----@field level integer
+---@field level integer? set by whatever tracks levels (the economy addon), through the `scoreboard:row` hook
 ---@field text string
 ---@field colour integer HUD colour id
 
@@ -18,13 +17,14 @@ local OTHER_COLOUR <const> = 3 -- HUD_COLOUR_GREY
 ---@return ScoreboardRow
 local function row(player, viewer, entry)
     local key = tostring(player)
-    return {
+    local result = {
         serverId = player,
         name = GetPlayerName(key) or key,
-        level = dbXP.GetLevel(dbXP.GetPlayerXP(player) or 0).level,
         text = entry?.text or '',
         colour = entry?.colour or (player == viewer and OWN_COLOUR or OTHER_COLOUR),
     }
+    lib.hook.emit('scoreboard:row', player, result)
+    return result
 end
 
 --- A player's row inside a game: the mode's own entry, else their team colour and kills.

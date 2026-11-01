@@ -1,11 +1,9 @@
 local Config = require('core.client.config')
-local SharedConfig = require('core.shared.config')
 
 local DAMAGE_DISPLAY_MS <const> = Config.Damage.displayDuration
 local TEXT_SCALE <const> = Config.Damage.textScale
 local TEXT_FONT <const> = Config.Damage.textFont
 local HIT_COLORS <const> = Config.Damage.hitColors
-local SHOP_WEAPONS <const> = SharedConfig.WeaponShop.weapons
 
 ---@param damage number
 ---@param hitType 'armor'|'health'
@@ -59,15 +57,12 @@ local function muteWeapon(weapon)
     SetWeaponDamageModifier(weapon, 0.0)
 end
 
---- Shop weapons are never part of a loadout, so they are muted on their own list.
 --- In modes with `noWeaponDamage` (Headshot Only, Prop Hunt) the own weapons deal no damage,
 --- the server deals the hits. A hit it cancelled would otherwise still show on the shooter's screen.
+--- The loadout is muted up front, any other weapon as soon as it is drawn (see below).
 ---@param game ClientPayload.GameState?
 local function applyNoWeaponDamage(game)
     if game?.noWeaponDamage then
-        for _, weapon in ipairs(SHOP_WEAPONS) do
-            muteWeapon(joaat(weapon.hash) & 0xFFFFFFFF)
-        end
         for _, name in ipairs(lib.cache.loadout or {}) do
             muteWeapon(joaat(name) & 0xFFFFFFFF)
         end

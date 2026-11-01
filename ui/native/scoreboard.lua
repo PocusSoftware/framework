@@ -67,7 +67,7 @@ local function fill(title, rightText, rows)
     for i = 1, #rows do
         local row = rows[i]
         local texture = textures[row.serverId] or ''
-        scaleform.call(card, 'SET_DATA_SLOT', i - 1, tostring(row.level), row.name, row.colour, RANK_ICON, '',
+        scaleform.call(card, 'SET_DATA_SLOT', i - 1, row.level and tostring(row.level) or '', row.name, row.colour, RANK_ICON, '',
             row.text, '', row.text ~= '' and JOB_POINTS_TEXT or JOB_POINTS_NONE, texture, texture, 0)
     end
 

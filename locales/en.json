@@ -2,32 +2,7 @@
     "language": "English",
 
     "commands": {
-        "xp": { "help": "View your current XP" },
-        "givexp": {
-            "help": "Give XP to a player",
-            "target_help": "Target player ID",
-            "amount_help": "Amount of XP to give"
-        },
-        "money": {
-            "help": "View your money",
-            "wallet_help": "Wallet to check, defaults to your current one"
-        },
-        "givemoney": {
-            "help": "Give money to a player",
-            "target_help": "Target player ID",
-            "amount_help": "Amount of money to give",
-            "wallet_help": "Wallet to pay into (e.g. ffa)"
-        },
         "id": { "help": "Get your permanent id" },
-        "stats": { "help": "View your stats" },
-        "giveweapon": {
-            "help": "Give yourself a weapon",
-            "target_help": "Target player ID",
-            "weapon_help": "Weapon to give"
-        },
-        "startdoubleevent": { "help": "Start a double money/XP event for 20 minutes" },
-        "stopdoubleevent": { "help": "Stop the current double money/XP event" },
-        "eventsstatus": { "help": "Check the status of current events" },
         "join": {
             "help": "Join a gamemode queue",
             "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, tron, sumo, rocketleague, headshot, bodyshot)"
@@ -109,7 +84,6 @@
         "hud_info": "Show Rank and Money",
         "health": "Use Medkit",
         "armour": "Use Armour",
-        "weaponshop": "Open Weapon Shop",
         "clothing": "Open Clothing Menu",
         "progress_cancel": "Cancel current action",
         "music": "Toggle job music"
@@ -140,35 +114,6 @@
         "close": "Close"
     },
 
-    "money": {
-        "title": "Money",
-        "balance": "You have $%s (%s wallet)",
-        "no_wallet": "This gamemode has no wallet",
-        "error_title": "Error",
-        "invalid_player": "Invalid player ID",
-        "invalid_wallet": "Unknown wallet %s",
-        "given_title": "Money Given",
-        "given": "Gave $%s to player %s (now has $%s)",
-        "received_title": "Money Received",
-        "received": "You received $%s (now have $%s)"
-    },
-
-    "xp": {
-        "title": "XP",
-        "balance": "Level %s (%s XP)",
-        "error_title": "Error",
-        "invalid_player": "Invalid player ID",
-        "given_title": "XP Given",
-        "given": "Gave %s XP to player %s (now has %s)"
-    },
-
-    "stats": {
-        "title": "Stats",
-        "none": "No stats found",
-        "summary": "Kills: %s | Deaths: %s",
-        "group_summary": "%s: Kills: %s | Deaths: %s"
-    },
-
     "identifier": {
         "title": "Identifier",
         "summary": "Your id: %s (server id %s)"
@@ -177,39 +122,6 @@
     "skinmenu": {
         "success_title": "Success",
         "success": "Appearance saved successfully!"
-    },
-
-    "weapon_shop": {
-        "title": "Weapon Shop",
-        "price": "$%s",
-        "free": "Free",
-        "owned": "Owned",
-        "back": "Back",
-        "close": "Close",
-        "ffa_only": "The weapon shop is only open in FFA games.",
-        "already_owned": "You already own this weapon",
-        "not_enough_money": "Not enough money",
-        "purchased": "Purchased %s for $%s",
-        "purchase_failed": "Could not buy the weapon."
-    },
-
-    "weapon_attachments": {
-        "notify_title": "Weapon Attachments",
-        "title": "%s Attachments",
-        "none": "None",
-        "equipped": "Equipped",
-        "value": "%s (%s)",
-        "types": {
-            "flashlight": "Flashlight",
-            "grip": "Grip",
-            "magazine": "Magazine",
-            "scope": "Scope",
-            "suppressor": "Suppressor"
-        },
-        "not_enough_money": "Not enough money",
-        "updated": "Attachment equipped.",
-        "update_failed": "Could not equip the attachment.",
-        "purchase_failed": "Could not buy the attachment."
     },
 
     "quickactions": {
@@ -472,25 +384,5 @@
         "not_enough_online": "Both crews need %d online members to start.",
         "match_starting_title": "Crew Fight",
         "match_starting": "The Crew Fight is starting!"
-    },
-
-    "events": {
-        "status_title": "Events Status",
-        "status": "Double Money/XP Event: %s",
-        "state_inactive": "Inactive",
-        "state_active": "Active",
-        "state_paused": "Paused",
-        "already_active_title": "Event Already Active",
-        "already_active": "Double Money/XP event is already active!",
-        "started_title": "Event Started",
-        "started": "Double Money/XP event started for 20 minutes!",
-        "none_active_title": "No Active Event",
-        "none_active": "There is no active double Money/XP event!",
-        "stopped_title": "Event Stopped",
-        "stopped": "Double Money/XP event has been stopped!",
-        "double_started_title": "Double Event Started!",
-        "double_started": "Double Money & XP for the next 20 minutes!",
-        "double_ended_title": "Double Event Ended",
-        "double_ended": "Double Money & XP event has ended."
     }
 }

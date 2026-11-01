@@ -1,13 +1,11 @@
-local dbWeapons = require('core.server.database.weapons')
-local dbStats = require('core.server.database.stats')
 local dbModeData = require('core.server.database.modedata')
 local dbSkinmenu = require('core.server.database.skinmenu')
 local dbFunctions = require('core.server.database.functions')
 
 AddEventHandler('playerDropped', function()
     local src = source
-    dbWeapons.OnPlayerDropped(src)
-    dbStats.OnPlayerDropped(src)
+    -- Before the caches below are cleared, so addons can still resolve the player's license.
+    lib.hook.emit('player:dropped', src)
     dbModeData.OnPlayerDropped(src)
     dbSkinmenu.OnPlayerDropped(src)
     dbFunctions.OnPlayerDropped(src)

@@ -1,10 +1,16 @@
-local dbMoney = require('core.server.database.money')
-local dbWeapons = require('core.server.database.weapons')
-local Config = require('core.shared.config')
-local serverConfig = require('core.server.config')
-local games = require('core.server.gamemodes.games')
+local dbWeapons = require('addons.weaponshop.server.database')
+local Config = require('addons.weaponshop.shared.config')
 
-local SHOP_WALLET <const> = serverConfig.ShopEconomy
+--- The wallet the shop spends: that of the player's mode, if the mode turns the shop on
+--- (`options.weaponShop`) and has a wallet. The lobby is weapon free.
+---@param src integer
+---@return string?
+local function shopWallet(src)
+    local gameId = lib.game.getFromPlayer(src)
+    local mode = gameId and lib.game.getMode(gameId)
+    if not mode or not mode.options.weaponShop then return nil end
+    return mode.economy
+end
 
 local WeaponData = {}
 for i = 1, #Config.WeaponShop.weapons do
@@ -60,7 +66,7 @@ local function PurchaseWeapon(source, weaponHash)
         return false
     end
 
-    local currentMoney = dbMoney.GetPlayerMoney(src, SHOP_WALLET)
+    local currentMoney = lib.economy.getMoney(src, shopWallet(src) --[[@as string]])
     if not currentMoney then return false end
 
     if currentMoney < weaponInfo.price then
@@ -72,7 +78,7 @@ local function PurchaseWeapon(source, weaponHash)
         return false
     end
 
-    dbMoney.RemovePlayerMoney(src, SHOP_WALLET, weaponInfo.price)
+    lib.economy.removeMoney(src, shopWallet(src) --[[@as string]], weaponInfo.price)
     GiveWeapon(src, weaponHash)
     lib.notify(src, {
         title = lib.locale('weapon_shop.title'),
@@ -145,7 +151,7 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
         end
     end
 
-    local currentMoney = dbMoney.GetPlayerMoney(src, SHOP_WALLET)
+    local currentMoney = lib.economy.getMoney(src, shopWallet(src) --[[@as string]])
     if not currentMoney or currentMoney < price then
         lib.notify(src, {
             title = lib.locale('weapon_attachments.notify_title'),
@@ -155,7 +161,7 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
         return false
     end
 
-    dbMoney.RemovePlayerMoney(src, SHOP_WALLET, price)
+    lib.economy.removeMoney(src, shopWallet(src) --[[@as string]], price)
 
     if not playerWeapons[weaponHash].attachments then
         playerWeapons[weaponHash].attachments = {}
@@ -199,12 +205,10 @@ local function LoadPlayerWeapons(source)
     lib.emitClient(src, lib.CLIENT_EVENT.WEAPONS_RECEIVED, { weapons = playerWeapons })
 end
 
---- Weapons and the shop belong to the modes that spend its wallet (FFA). The lobby is weapon free.
 ---@param src integer
 ---@return boolean
 local function canUseShop(src)
-    local gameId = games.getFromPlayer(src)
-    return gameId ~= nil and games.getMode(gameId)?.economy == SHOP_WALLET
+    return shopWallet(src) ~= nil
 end
 
 lib.callback.register(lib.CALLBACK.PURCHASE_WEAPON, function(source, weaponHash)
@@ -256,4 +260,8 @@ AddEventHandler('onResourceStart', function(resourceName)
             LoadPlayerWeapons(playerId)
         end
     end
+end)
+
+lib.hook.on('player:dropped', function(src)
+    dbWeapons.OnPlayerDropped(src)
 end)

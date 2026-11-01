@@ -1,5 +1,5 @@
-local config = require('core.shared.config')
-local stats = require('core.server.database.stats')
+local config = require('addons.economy.shared.config')
+local stats = require('addons.economy.server.database.stats')
 
 local BASE_XP <const> = config.Progression.baseXp
 local STEP_XP <const> = config.Progression.stepXp

@@ -37,14 +37,6 @@ return {
         },
     },
 
-    -- Wallets a mode can use through `economy`. Balances start at startingMoney.
-    Economies = {
-        ffa = { startingMoney = 2000 },
-    },
-
-    -- Wallet of the weapon shop and attachments, only usable inside the modes that use it.
-    ShopEconomy = 'ffa',
-
     -- Medkit and armour hotkeys, only usable in the groups listed.
     QuickActions = {
         groups = { ffa = true },
@@ -119,16 +111,6 @@ return {
         fightSize = 1, -- TEMP: 1v1 for testing with two players, 5 for real crew fights
         fightScoreLimit = 20, -- team kills to win a fight
         challengeTimeout = 60, -- seconds
-    },
-
-    Events = {
-        multiplier = 2.0,
-        duration = 20, -- minutes
-    },
-
-    Leaderboard = {
-        updateInterval = 30, -- seconds
-        topCount = 10,
     },
 
 }

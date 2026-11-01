@@ -3,8 +3,6 @@ local serverConfig = require('core.server.config')
 local buckets = require('core.server.gamemodes.buckets')
 local spawns = require('core.server.gamemodes.spawns')
 local vehicles = require('core.server.gamemodes.vehicles')
-local rewards = require('core.server.gamemodes.rewards')
-local dbStats = require('core.server.database.stats')
 local dbModeData = require('core.server.database.modedata')
 
 ---@alias GameState 'lobby' | 'running' | 'ended'
@@ -120,19 +118,18 @@ local function removeValue(list, value)
     end
 end
 
---- Pays a reward and remembers it for the end screen.
+--- Announces a reward due and remembers what was paid for the end screen.
 ---@param game Game
 ---@param player integer
 ---@param kind 'kill' | 'win'
 local function pay(game, player, kind)
-    local xp, money = rewards.award(game.mode, player, kind)
     local earned = game.earned[player]
     if earned == nil then
         earned = { xp = 0, money = 0 }
         game.earned[player] = earned
     end
-    earned.xp += xp
-    earned.money += money
+    -- Whatever pays rewards (the economy addon) adds what it paid to `earned`.
+    lib.hook.emit('game:reward', game.id, game.mode, player, kind, earned)
 end
 
 ---@param id integer
@@ -468,7 +465,7 @@ local function scoreTeam(game, teamId, amount)
     })
 end
 
---- Counts the death in the mode's stats group, pays the kill reward, lets the mode react,
+--- Announces the death (stats), pays the kill reward, lets the mode react,
 --- then applies the mode's `onDeath`.
 ---@param game Game
 ---@param victim integer
@@ -480,10 +477,9 @@ local function handleDeath(game, victim, killer, weapon)
     -- Teammate kills, possible with friendly fire or explosions, never count as kills.
     local enemyKill = killer ~= nil and killer ~= victim and (killerTeam == nil or killerTeam ~= game.playerTeam[victim])
 
-    dbStats.AddPlayerDeath(victim, mode.group)
+    lib.hook.emit('game:death', game.id, mode, victim, enemyKill and killer or nil)
     game.deaths[victim] = (game.deaths[victim] or 0) + 1
     if killer ~= nil and enemyKill then
-        dbStats.AddPlayerKill(killer, mode.group)
         game.kills[killer] = (game.kills[killer] or 0) + 1
         pay(game, killer, 'kill')
         lib.emitClient(killer, lib.CLIENT_EVENT.KILL_CONFIRMED, { victim = GetPlayerName(tostring(victim)) or tostring(victim) })

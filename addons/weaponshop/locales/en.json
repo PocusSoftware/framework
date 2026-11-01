@@ -1,0 +1,44 @@
+{
+    "commands": {
+        "giveweapon": {
+            "help": "Give yourself a weapon",
+            "target_help": "Target player ID",
+            "weapon_help": "Weapon to give"
+        }
+    },
+
+    "keybinds": { "weaponshop": "Open Weapon Shop" },
+
+    "weapon_shop": {
+        "title": "Weapon Shop",
+        "price": "$%s",
+        "free": "Free",
+        "owned": "Owned",
+        "back": "Back",
+        "close": "Close",
+        "unavailable": "The weapon shop isn't open in this mode.",
+        "already_owned": "You already own this weapon",
+        "not_enough_money": "Not enough money",
+        "purchased": "Purchased %s for $%s",
+        "purchase_failed": "Could not buy the weapon."
+    },
+
+    "weapon_attachments": {
+        "notify_title": "Weapon Attachments",
+        "title": "%s Attachments",
+        "none": "None",
+        "equipped": "Equipped",
+        "value": "%s (%s)",
+        "types": {
+            "flashlight": "Flashlight",
+            "grip": "Grip",
+            "magazine": "Magazine",
+            "scope": "Scope",
+            "suppressor": "Suppressor"
+        },
+        "not_enough_money": "Not enough money",
+        "updated": "Attachment equipped.",
+        "update_failed": "Could not equip the attachment.",
+        "purchase_failed": "Could not buy the attachment."
+    }
+}

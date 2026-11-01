@@ -1,18 +1,17 @@
-local config = require('core.server.config')
-local dbMoney = require('core.server.database.money')
-local dbXP = require('core.server.database.xp')
-local games = require('core.server.gamemodes.games')
+local config = require('addons.economy.server.config')
+local dbMoney = require('addons.economy.server.database.money')
+local dbXP = require('addons.economy.server.database.xp')
 
-local SHOP_ECONOMY <const> = config.ShopEconomy
+local DEFAULT_WALLET <const> = config.DefaultWallet
 
 --- The wallet of the player's current mode. The lobby has none.
 ---@param source integer
 ---@return string? nil outside of a game or when the mode has no wallet
 local function getActiveWallet(source)
-    local gameId = games.getFromPlayer(source)
+    local gameId = lib.game.getFromPlayer(source)
     if gameId == nil then return nil end
 
-    return games.getMode(gameId)?.economy
+    return lib.game.getMode(gameId)?.economy
 end
 
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
@@ -82,7 +81,7 @@ lib.addCommand('givemoney', {
 }, function(source, args)
     local target = args.target
     local amount = args.amount or 10000
-    local wallet = args.wallet or SHOP_ECONOMY
+    local wallet = args.wallet or DEFAULT_WALLET
 
     if not target or not GetPlayerName(target) then
         if source == 0 then

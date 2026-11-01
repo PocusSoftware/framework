@@ -1,6 +1,6 @@
 --- The level formula, shared so the HUD draws the same levels the server stores.
 
-local Config = require('core.shared.config')
+local Config = require('addons.economy.shared.config')
 
 local BASE_XP <const> = Config.Progression.baseXp
 local STEP_XP <const> = Config.Progression.stepXp
@@ -24,7 +24,11 @@ local function levelOf(xp)
     return level
 end
 
-return {
+--- The level formula on `lib.economy`, for UI packs that draw levels without depending on
+--- this addon: they check `lib.economy` first.
+lib.economy = {
     levelFloor = levelFloor,
     levelOf = levelOf,
 }
+
+return lib.economy

@@ -102,10 +102,6 @@
 ---@class ClientPayload.LoadoutSet
 ---@field loadout table
 
----@class ClientPayload.MoneyUpdated
----@field money number
----@field wallet string
-
 ---@class ClientPayload.PlayerIdentified
 ---@field permanentId integer
 ---@field serverId number
@@ -189,31 +185,6 @@
 ---@class ClientPayload.VehicleReplaced
 ---@field vehicle integer
 
----@class ClientPayload.WalletChanged
----@field money? number
----@field wallet? string
-
----@class ClientPayload.WeaponsReceived
----@field weapons table
-
----@class ClientPayload.WeaponAdded
----@field attachments table
----@field weaponHash string
-
----@class ClientPayload.WeaponAttachmentsUpdated
----@field attachments table
----@field ownedAttachments? table
----@field weaponHash string
-
----@class ClientPayload.WeaponRemoved
----@field weaponHash string
-
----@class ClientPayload.XpUpdated
----@field level integer
----@field levelXp number
----@field nextLevelXp number
----@field xp number
-
 ---@class ClientPayload.ZoneEntered
 
 ---@class ClientPayload.ZoneExited
@@ -262,7 +233,6 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:gameState', handler: fun(payload: ClientPayload.GameState))
 ---@overload fun(name: 'pocus_framework:client:killConfirmed', handler: fun(payload: ClientPayload.KillConfirmed))
 ---@overload fun(name: 'pocus_framework:client:loadoutSet', handler: fun(payload: ClientPayload.LoadoutSet))
----@overload fun(name: 'pocus_framework:client:moneyUpdated', handler: fun(payload: ClientPayload.MoneyUpdated))
 ---@overload fun(name: 'pocus_framework:client:playerIdentified', handler: fun(payload: ClientPayload.PlayerIdentified))
 ---@overload fun(name: 'pocus_framework:client:playerRemoved', handler: fun(payload: ClientPayload.PlayerRemoved))
 ---@overload fun(name: 'pocus_framework:client:prophuntHit', handler: fun(payload: ClientPayload.ProphuntHit))
@@ -278,12 +248,6 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:tronPowerup', handler: fun(payload: ClientPayload.TronPowerup))
 ---@overload fun(name: 'pocus_framework:client:tronState', handler: fun(payload: ClientPayload.TronState))
 ---@overload fun(name: 'pocus_framework:client:vehicleReplaced', handler: fun(payload: ClientPayload.VehicleReplaced))
----@overload fun(name: 'pocus_framework:client:walletChanged', handler: fun(payload: ClientPayload.WalletChanged))
----@overload fun(name: 'pocus_framework:client:receiveWeapons', handler: fun(payload: ClientPayload.WeaponsReceived))
----@overload fun(name: 'pocus_framework:client:weaponAdded', handler: fun(payload: ClientPayload.WeaponAdded))
----@overload fun(name: 'pocus_framework:client:weaponAttachmentsUpdated', handler: fun(payload: ClientPayload.WeaponAttachmentsUpdated))
----@overload fun(name: 'pocus_framework:client:weaponRemoved', handler: fun(payload: ClientPayload.WeaponRemoved))
----@overload fun(name: 'pocus_framework:client:xpUpdated', handler: fun(payload: ClientPayload.XpUpdated))
 ---@overload fun(name: 'pocus_framework:client:zoneEntered', handler: fun(payload: ClientPayload.ZoneEntered))
 ---@overload fun(name: 'pocus_framework:client:zoneExited', handler: fun(payload: ClientPayload.ZoneExited))
 ---@param name never
@@ -302,7 +266,6 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameState', payload: ClientPayload.GameState)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:killConfirmed', payload: ClientPayload.KillConfirmed)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:loadoutSet', payload: ClientPayload.LoadoutSet)
----@overload fun(target: integer|string, name: 'pocus_framework:client:moneyUpdated', payload: ClientPayload.MoneyUpdated)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerIdentified', payload: ClientPayload.PlayerIdentified)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerRemoved', payload: ClientPayload.PlayerRemoved)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:prophuntHit', payload: ClientPayload.ProphuntHit)
@@ -318,12 +281,6 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:tronPowerup', payload: ClientPayload.TronPowerup)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:tronState', payload: ClientPayload.TronState)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:vehicleReplaced', payload: ClientPayload.VehicleReplaced)
----@overload fun(target: integer|string, name: 'pocus_framework:client:walletChanged', payload: ClientPayload.WalletChanged)
----@overload fun(target: integer|string, name: 'pocus_framework:client:receiveWeapons', payload: ClientPayload.WeaponsReceived)
----@overload fun(target: integer|string, name: 'pocus_framework:client:weaponAdded', payload: ClientPayload.WeaponAdded)
----@overload fun(target: integer|string, name: 'pocus_framework:client:weaponAttachmentsUpdated', payload: ClientPayload.WeaponAttachmentsUpdated)
----@overload fun(target: integer|string, name: 'pocus_framework:client:weaponRemoved', payload: ClientPayload.WeaponRemoved)
----@overload fun(target: integer|string, name: 'pocus_framework:client:xpUpdated', payload: ClientPayload.XpUpdated)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:zoneEntered', payload: ClientPayload.ZoneEntered)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:zoneExited', payload: ClientPayload.ZoneExited)
 ---@param target never
@@ -338,11 +295,7 @@ lib.callback = {}
 ---@overload fun(name: 'pocus_framework:server:getGamemodes', cb: fun(source: integer): { modes: GameModeListing[], current: string? })
 ---@overload fun(name: 'pocus_framework:server:GetMyCrew', cb: fun(source: integer): { name: string, public: boolean, members: integer[] }?)
 ---@overload fun(name: 'pocus_framework:server:GetPlayers', cb: fun(source: integer): table<string, integer?>)
----@overload fun(name: 'pocus_framework:server:getPlayerMoney', cb: fun(source: integer, wallet: string): number?)
 ---@overload fun(name: 'pocus_framework:server:getScoreboard', cb: fun(source: integer): { title: string, rows: ScoreboardRow[] })
----@overload fun(name: 'pocus_framework:purchaseAttachment', cb: fun(source: integer, weaponHash: string, attachmentType: string, attachmentHash: string|integer): boolean)
----@overload fun(name: 'pocus_framework:purchaseWeapon', cb: fun(source: integer, weaponHash: string): boolean)
----@overload fun(name: 'pocus_framework:updateWeaponAttachments', cb: fun(source: integer, weaponHash: string, attachments: table): boolean)
 ---@overload fun(name: 'pocus_framework:server:useQuickAction', cb: fun(source: integer, action: string): boolean)
 ---@param name never
 ---@param cb never
@@ -352,11 +305,7 @@ function lib.callback.register(name, cb) end
 ---@overload fun(name: 'pocus_framework:server:getGamemodes'): { modes: GameModeListing[], current: string? }
 ---@overload fun(name: 'pocus_framework:server:GetMyCrew'): { name: string, public: boolean, members: integer[] }?
 ---@overload fun(name: 'pocus_framework:server:GetPlayers'): table<string, integer?>
----@overload fun(name: 'pocus_framework:server:getPlayerMoney', wallet: string): number?
 ---@overload fun(name: 'pocus_framework:server:getScoreboard'): { title: string, rows: ScoreboardRow[] }
----@overload fun(name: 'pocus_framework:purchaseAttachment', weaponHash: string, attachmentType: string, attachmentHash: string|integer): boolean
----@overload fun(name: 'pocus_framework:purchaseWeapon', weaponHash: string): boolean
----@overload fun(name: 'pocus_framework:updateWeaponAttachments', weaponHash: string, attachments: table): boolean
 ---@overload fun(name: 'pocus_framework:server:useQuickAction', action: string): boolean
 ---@param name never
 function lib.callback.await(name, ...) end
@@ -365,11 +314,7 @@ function lib.callback.await(name, ...) end
 ---@overload fun(name: 'pocus_framework:server:getGamemodes', cb: fun(result: { modes: GameModeListing[], current: string? }))
 ---@overload fun(name: 'pocus_framework:server:GetMyCrew', cb: fun(result: { name: string, public: boolean, members: integer[] }?))
 ---@overload fun(name: 'pocus_framework:server:GetPlayers', cb: fun(result: table<string, integer?>))
----@overload fun(name: 'pocus_framework:server:getPlayerMoney', cb: fun(result: number?), wallet: string)
 ---@overload fun(name: 'pocus_framework:server:getScoreboard', cb: fun(result: { title: string, rows: ScoreboardRow[] }))
----@overload fun(name: 'pocus_framework:purchaseAttachment', cb: fun(result: boolean), weaponHash: string, attachmentType: string, attachmentHash: string|integer)
----@overload fun(name: 'pocus_framework:purchaseWeapon', cb: fun(result: boolean), weaponHash: string)
----@overload fun(name: 'pocus_framework:updateWeaponAttachments', cb: fun(result: boolean), weaponHash: string, attachments: table)
 ---@overload fun(name: 'pocus_framework:server:useQuickAction', cb: fun(result: boolean), action: string)
 ---@param name never
 function lib.callback.trigger(name, ...) end
