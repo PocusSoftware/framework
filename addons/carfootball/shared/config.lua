@@ -1,9 +1,9 @@
 return {
-    RocketLeague = {
+    CarFootball = {
         -- The arena over the sea west of the airport, streamed from `stream_enhanced/<ipl>.ymap`.
         -- The field below matches its walls and goals, move both together. Its length runs along
         -- the heading, team a defends the goal behind the centre.
-        ipl = 'pocus_rocketleague',
+        ipl = 'pocus_carfootball',
         center = vec4(-3000.0, -3000.0, 300.0, 0.0),
         -- Sized for 4 v 4, in a real pitch's proportions.
         fieldLength = 130.0, -- metres, goal line to goal line
@@ -89,7 +89,7 @@ return {
             maxSpeed = 40.0, -- m/s, boost stops adding speed above this
         },
         teams = {
-            a = { rgb = { 30, 110, 255 }, hudColour = 9 }, -- labels in locales/en.json, rocketleague.teams
+            a = { rgb = { 30, 110, 255 }, hudColour = 9 }, -- labels in locales/en.json, carfootball.teams
             b = { rgb = { 255, 120, 0 }, hudColour = 15 },
         },
     },

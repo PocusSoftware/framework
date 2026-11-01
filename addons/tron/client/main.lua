@@ -444,7 +444,6 @@ local function drawHud()
     end
 end
 
---- Hides a rider who is out above the arena.
 local function parkSpectator()
     local ped = lib.cache.ped
     if not lib.cache.spawned or not IsEntityVisible(ped) then return end

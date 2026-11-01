@@ -1,11 +1,11 @@
 local modes = lib.gamemode
 local games = lib.game
-local config = require('addons.rocketleague.shared.config')
-local serverConfig = require('addons.rocketleague.server.config')
-local field = require('addons.rocketleague.shared.field')
+local config = require('addons.carfootball.shared.config')
+local serverConfig = require('addons.carfootball.server.config')
+local field = require('addons.carfootball.shared.field')
 
-local FIELD <const> = config.RocketLeague
-local SETTINGS <const> = serverConfig.RocketLeague
+local FIELD <const> = config.CarFootball
+local SETTINGS <const> = serverConfig.CarFootball
 local TEAM_SIZE <const> = SETTINGS.teamSize
 local MAX_TEAM_SIZE <const> = 4
 local MATCH_DURATION <const> = SETTINGS.matchDuration * 1000
@@ -43,7 +43,7 @@ end
 ---@field ball integer? entity, only while it is in play
 ---@field ready table<integer, boolean> players whose car is on the field
 ---@field started boolean the lobby is over
----@field vehicle integer index into `RocketLeague.vehicles`, picked in the lobby
+---@field vehicle integer index into `CarFootball.vehicles`, picked in the lobby
 ---@field pickedAt integer? game timer of the last lobby pick
 
 ---@type table<integer, RocketGame>
@@ -132,7 +132,7 @@ local function spawnBall(gameId, token)
 
     if rocketGames[gameId] ~= rocket or rocket.kickoffToken ~= token or not DoesEntityExist(ball) then
         if not DoesEntityExist(ball) and rocketGames[gameId] == rocket and rocket.kickoffToken == token then
-            print(('rocketleague: failed to create ball %s for game %s'):format(FIELD.ball, gameId))
+            print(('carfootball: failed to create ball %s for game %s'):format(FIELD.ball, gameId))
         end
         discardBall(ball)
         return
@@ -192,12 +192,12 @@ local function finishMatch(gameId, team)
             if ownTeam == 'b' then own, other = scoreB, scoreA end
 
             if team == nil then
-                return { title = lib.locale('rocketleague.draw_title'), description = lib.locale('rocketleague.score', own, other), type = 'info' }
+                return { title = lib.locale('carfootball.draw_title'), description = lib.locale('carfootball.score', own, other), type = 'info' }
             end
             if ownTeam == team then
-                return { title = lib.locale('rocketleague.won_title'), description = lib.locale('rocketleague.score', own, other), type = 'success' }
+                return { title = lib.locale('carfootball.won_title'), description = lib.locale('carfootball.score', own, other), type = 'success' }
             end
-            return { title = lib.locale('rocketleague.lost_title'), description = lib.locale('rocketleague.score', own, other), type = 'error' }
+            return { title = lib.locale('carfootball.lost_title'), description = lib.locale('carfootball.score', own, other), type = 'error' }
         end,
     })
 end
@@ -336,21 +336,22 @@ lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
 end)
 
 modes.register({
-    id = 'rocketleague',
-    label = lib.locale('rocketleague.label'),
+    id = 'carfootball',
+    label = lib.locale('carfootball.label'),
     requiredPlayers = SETTINGS.soloTest and 1 or TEAM_SIZE * 2,
     maxPlayers = MAX_TEAM_SIZE * 2,
     joinPolicy = 'lobby',
     lobby = true,
     countdown = true,
     onDeath = 'none',
+    noDamage = true,
     hud = false,
-    group = 'rocketleague',
-    rewards = serverConfig.Rewards.rocketleague,
+    group = 'carfootball',
+    rewards = serverConfig.Rewards.carfootball,
     options = { music = 'AW_LOBBY_MUSIC_START' },
     teams = {
-        { id = 'a', label = lib.locale('rocketleague.teams.a'), spawnPoints = getKickoffPositions(-1), hudColour = FIELD.teams.a.hudColour },
-        { id = 'b', label = lib.locale('rocketleague.teams.b'), spawnPoints = getKickoffPositions(1), hudColour = FIELD.teams.b.hudColour },
+        { id = 'a', label = lib.locale('carfootball.teams.a'), spawnPoints = getKickoffPositions(-1), hudColour = FIELD.teams.a.hudColour },
+        { id = 'b', label = lib.locale('carfootball.teams.b'), spawnPoints = getKickoffPositions(1), hudColour = FIELD.teams.b.hudColour },
     },
     scoreboard = function()
         return { text = '' }
@@ -400,7 +401,7 @@ modes.register({
             local teamA, teamB = games.getTeamPlayers(gameId, 'a') or {}, games.getTeamPlayers(gameId, 'b') or {}
             if #teamA == 0 or #teamB == 0 then
                 games.endGame(gameId, {
-                    notify = { title = lib.locale('rocketleague.match_ended_title'), description = lib.locale('rocketleague.match_ended'), type = 'error' },
+                    notify = { title = lib.locale('carfootball.match_ended_title'), description = lib.locale('carfootball.match_ended'), type = 'error' },
                 })
                 return
             end
@@ -418,7 +419,7 @@ modes.register({
             local r, g, b = table.unpack(teamConfig.rgb)
             SetVehicleCustomPrimaryColour(vehicle, r, g, b)
             SetVehicleCustomSecondaryColour(vehicle, r, g, b)
-            SetVehicleNumberPlateText(vehicle, lib.locale('rocketleague.teams.' .. team):upper())
+            SetVehicleNumberPlateText(vehicle, lib.locale('carfootball.teams.' .. team):upper())
         end,
 
         playerDied = function(gameId, player)

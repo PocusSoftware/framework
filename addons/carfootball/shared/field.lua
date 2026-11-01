@@ -1,9 +1,9 @@
---- Field geometry for the rocket league mode, shared so the server checks goals on the same
+--- Field geometry for the car football mode, shared so the server checks goals on the same
 --- field the clients bounce the ball on.
 
-local config = require('addons.rocketleague.shared.config')
+local config = require('addons.carfootball.shared.config')
 
-local FIELD <const> = config.RocketLeague
+local FIELD <const> = config.CarFootball
 local HEADING <const> = math.rad(FIELD.center.w)
 ---@type vector2 GTA headings turn counter-clockwise from north, a heading faces (-sin, cos)
 local FORWARD <const> = vec2(-math.sin(HEADING), math.cos(HEADING))

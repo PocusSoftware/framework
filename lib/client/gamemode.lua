@@ -46,7 +46,6 @@ function gamemode.pick(id)
     lib.emitServer(lib.SERVER_EVENT.GAMEMODE_PICKED, { id = id })
 end
 
---- Leaves the current mode or its queue.
 function gamemode.leaveCurrent()
     lib.emitServer(lib.SERVER_EVENT.GAMEMODE_LEFT, {})
 end

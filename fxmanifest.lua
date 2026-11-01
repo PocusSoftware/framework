@@ -38,9 +38,9 @@ files {
 }
 data_file 'WEAPONINFO_FILE_PATCH' 'core/client/weapons.meta'
 -- Streamed assets live in stream_enhanced/<addon>/, FiveM only streams from the resource root.
--- Archetypes of the rocket league arena's own models (grass, sponsor screens).
+-- Archetypes of the car football arena's own models (grass, sponsor screens).
 -- TEMP: an explicit path until a data_file glob is checked in game.
-data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/rocketleague/pocus_rocketleague.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/carfootball/pocus_carfootball.ytyp'
 
 server_scripts { 'lib/server/**/*.lua', 'core/server/main.lua' }
 client_scripts { 'lib/client/**/*.lua', 'core/client/main.lua' }

@@ -1,12 +1,12 @@
 return {
     -- Paid through the economy addon. Money only with an `economy` wallet.
     Rewards = {
-        rocketleague = {
+        carfootball = {
             win = { xp = { min = 150, max = 200 } },
         },
     },
 
-    RocketLeague = {
+    CarFootball = {
         teamSize = 1, -- TEMP: 1v1 for testing with two players, up to 4 per team
         soloTest = true, -- TEMP: a match starts with a single player, for testing alone
         matchDuration = 300, -- seconds of play, the clock stops between a goal and the kickoff

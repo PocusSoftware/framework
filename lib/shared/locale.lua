@@ -50,7 +50,6 @@ function lib.getLocaleKey()
     return GetConvar('pocus:locale', 'en')
 end
 
---- The language in use, set by lib.setLocale.
 local currentLang = 'en'
 --- Keys whose string came from `currentLang`. English never overwrites them, so a translation
 --- wins over the English of any addon, whatever order they load in.
