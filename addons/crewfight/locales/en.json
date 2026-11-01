@@ -8,8 +8,12 @@
     },
 
     "crewfight": {
+        "label": "Crew Fight (%dv%d)",
+        "team_a": "Crew A",
+        "team_b": "Crew B",
         "title": "Crew Fight",
         "match_ended_title": "Match Ended",
-        "match_ended": "A player left the Crew Fight match."
+        "match_ended": "A player left the Crew Fight match.",
+        "team_score": "Crew A %d - %d Crew B"
     }
 }

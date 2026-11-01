@@ -337,7 +337,7 @@ end)
 
 modes.register({
     id = 'rocketleague',
-    label = 'Car Football',
+    label = lib.locale('rocketleague.label'),
     requiredPlayers = SETTINGS.soloTest and 1 or TEAM_SIZE * 2,
     maxPlayers = MAX_TEAM_SIZE * 2,
     joinPolicy = 'lobby',
@@ -349,8 +349,8 @@ modes.register({
     rewards = serverConfig.Rewards.rocketleague,
     options = { music = 'AW_LOBBY_MUSIC_START' },
     teams = {
-        { id = 'a', label = FIELD.teams.a.label, spawnPoints = getKickoffPositions(-1), hudColour = FIELD.teams.a.hudColour },
-        { id = 'b', label = FIELD.teams.b.label, spawnPoints = getKickoffPositions(1), hudColour = FIELD.teams.b.hudColour },
+        { id = 'a', label = lib.locale('rocketleague.teams.a'), spawnPoints = getKickoffPositions(-1), hudColour = FIELD.teams.a.hudColour },
+        { id = 'b', label = lib.locale('rocketleague.teams.b'), spawnPoints = getKickoffPositions(1), hudColour = FIELD.teams.b.hudColour },
     },
     scoreboard = function()
         return { text = '' }
@@ -418,7 +418,7 @@ modes.register({
             local r, g, b = table.unpack(teamConfig.rgb)
             SetVehicleCustomPrimaryColour(vehicle, r, g, b)
             SetVehicleCustomSecondaryColour(vehicle, r, g, b)
-            SetVehicleNumberPlateText(vehicle, teamConfig.label:upper())
+            SetVehicleNumberPlateText(vehicle, lib.locale('rocketleague.teams.' .. team):upper())
         end,
 
         playerDied = function(gameId, player)

@@ -17,7 +17,7 @@ local playerLevels = {}
 
 modes.register({
     id = 'gungame',
-    label = 'Gun Game',
+    label = lib.locale('gungame.label'),
     requiredPlayers = 1,
     maxPlayers = 16,
     spawnPoints = config.GunGame.coords,

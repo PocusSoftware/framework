@@ -1,7 +1,11 @@
 {
     "doubles": {
+        "label": "Doubles (%d vs. %d)",
+        "team_a": "Team A",
+        "team_b": "Team B",
         "title": "Doubles",
         "match_ended_title": "Match Ended",
-        "match_ended": "A player left the match."
+        "match_ended": "A player left the match.",
+        "team_score": "Team A %d - %d Team B"
     }
 }

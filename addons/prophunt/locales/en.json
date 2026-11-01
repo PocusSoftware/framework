@@ -1,5 +1,10 @@
 {
     "prophunt": {
+        "label": "Prop Hunt",
+        "teams": {
+            "hunters": "Hunters",
+            "props": "Props"
+        },
         "won_title": "Prop Hunt Won!",
         "won": "You won %d rounds, the most of anyone.",
         "lost_title": "Prop Hunt Over",

@@ -1,5 +1,10 @@
 {
     "rocketleague": {
+        "label": "Car Football",
+        "teams": {
+            "a": "Blue",
+            "b": "Orange"
+        },
         "won_title": "Match Won!",
         "lost_title": "Match Lost",
         "draw_title": "Draw",

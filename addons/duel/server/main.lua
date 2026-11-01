@@ -8,7 +8,7 @@ local duelWins = {}
 
 modes.register({
     id = 'duel',
-    label = 'Duel (1 vs. 1)',
+    label = lib.locale('duel.label'),
     requiredPlayers = 2,
     joinPolicy = 'closed',
     spawnPoints = config.Arena,

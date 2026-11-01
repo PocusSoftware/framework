@@ -36,13 +36,13 @@ local function open(options)
         rows[i] = menuRow(slot)
     end
     if options.onSave then
-        rows[#rows + 1] = { label = 'Save', select = options.onSave }
+        rows[#rows + 1] = { label = lib.locale('clothing_menu.save'), select = options.onSave }
     end
-    rows[#rows + 1] = { label = 'Dump outfit to F8', select = function() ExecuteCommand('outfitdump') end }
-    rows[#rows + 1] = { label = 'Close', select = function() ui.closeMenu() end }
+    rows[#rows + 1] = { label = lib.locale('clothing_menu.dump'), select = function() ExecuteCommand('outfitdump') end }
+    rows[#rows + 1] = { label = lib.locale('clothing_menu.close'), select = function() ui.closeMenu() end }
 
     ui.openMenu({
-        title = options.onSave and 'Appearance' or 'Outfit (not saved)',
+        title = lib.locale(options.onSave and 'clothing_menu.title' or 'clothing_menu.title_unsaved'),
         rows = rows,
         onClose = options.onClose,
     })

@@ -1,5 +1,6 @@
 {
     "tron": {
+        "label": "Tron",
         "won_title": "Tron Won!",
         "won": "You are the last rider standing!",
         "lost_title": "Tron Over",

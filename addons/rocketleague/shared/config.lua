@@ -89,8 +89,8 @@ return {
             maxSpeed = 40.0, -- m/s, boost stops adding speed above this
         },
         teams = {
-            a = { label = 'Blue', rgb = { 30, 110, 255 }, hudColour = 9 },
-            b = { label = 'Orange', rgb = { 255, 120, 0 }, hudColour = 15 },
+            a = { rgb = { 30, 110, 255 }, hudColour = 9 }, -- labels in locales/en.json, rocketleague.teams
+            b = { rgb = { 255, 120, 0 }, hudColour = 15 },
         },
     },
 }

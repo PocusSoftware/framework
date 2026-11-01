@@ -1,5 +1,6 @@
 {
     "gungame": {
+        "label": "Gun Game",
         "weapon_upgraded_title": "Weapon Upgraded",
         "weapon_upgraded": "You upgraded to the %s!",
         "won_title": "Gun Game Won!",
