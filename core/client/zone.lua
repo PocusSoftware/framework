@@ -1,7 +1,3 @@
---- Outside of a game the whole lobby is safe: nobody can fight and weapons are taken away.
---- Modes with `options.safezone` have one around their spawn, where players are ghosted and
---- can not fight.
-
 local ClientConfig = require('core.client.config')
 
 local CHECKPOINT <const> = ClientConfig.Safezone
@@ -13,14 +9,12 @@ local checkpoint
 
 ---@param state boolean
 local function enablePvP(state)
-    -- Teammates are friendlies (client/teams.lua), unless the mode has friendly fire.
     local game = lib.cache.game
     local protectTeam = game ~= nil and game.teams ~= nil and not game.friendlyFire
     SetCanAttackFriendly(PlayerPedId(), state and not protectTeam, false)
     NetworkSetFriendlyFireOption(state)
 end
 
---- The safezone's column, drawn while the player's mode has one.
 ---@param safezone GameModeSafezone?
 local function showCheckpoint(safezone)
     if checkpoint then
@@ -51,7 +45,6 @@ lib.onCache('game', function(game)
         return
     end
 
-    -- Every state sync brings a new table, the checkpoint is only redone when the zone moved.
     local safezone = game.options?.safezone
     if safezone?.coords ~= shownSafezone?.coords or safezone?.radius ~= shownSafezone?.radius then
         shownSafezone = safezone
@@ -62,14 +55,12 @@ lib.onCache('game', function(game)
     end
 end)
 
--- A weapon that shows up in the lobby, e.g. owned weapons handed out on join, goes again.
 lib.onCache('weapon', function(weapon)
     if lib.cache.game == nil and weapon and weapon ~= `WEAPON_UNARMED` then
         RemoveAllPedWeapons(PlayerPedId(), false)
     end
 end)
 
--- Every spawn makes a new ped, it takes the lobby or safezone rules over.
 lib.onCache('spawned', function(spawned)
     if not spawned then return end
 
@@ -78,7 +69,6 @@ lib.onCache('spawned', function(spawned)
         return
     end
 
-    -- The new ped can appear inside the safezone without an enter event for it.
     local safezone = lib.gamemode.option('safezone')
     if safezone then
         inZone = #(GetEntityCoords(PlayerPedId()) - safezone.coords.xyz) <= safezone.radius
