@@ -125,7 +125,6 @@ local function setInvincible(ped, invincible)
     end
 end
 
---- Every new bike starts invincible for a moment, the server lets it through trails meanwhile.
 local function startInvincibility()
     local ped = lib.cache.ped
     local graceEndsAt = GetGameTimer() + RESPAWN_GRACE
@@ -138,7 +137,6 @@ local function startInvincibility()
     end)
 end
 
---- The Deadline suit in the rider's colour.
 ---@param color integer
 ---@return GameOutfit
 local function outfitFor(color)
@@ -270,7 +268,6 @@ end)
 
 
 
---- Where a rider's trail comes out, the back of their bike. Matches the server's `trailEnd`.
 ---@param ped integer
 ---@return vector3
 local function trailEnd(ped)
@@ -279,7 +276,6 @@ local function trailEnd(ped)
     return GetEntityCoords(ped) - GetEntityForwardVector(entity) * TRAIL_OFFSET
 end
 
---- Adds the back of the rider's bike to their trail once it moved far enough from the last point.
 ---@param serverId integer
 local function recordPosition(serverId)
     local player = GetPlayerFromServerId(serverId)
@@ -336,8 +332,6 @@ local function drawWall(a, b, r, g, bl, fade)
     DrawLine(ax, ay, az, bx, by, bz, r, g, bl, math.floor(120 * fade))
 end
 
---- A trail from its end to its newest point, the oldest `FADE_POINTS` fading out. The end
---- stays faintly visible, it is still deadly.
 ---@param trail vector3[]
 ---@param rgb integer[]
 ---@param fade number the whole trail's visibility on top
@@ -396,7 +390,6 @@ local function drawZone()
     DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, diameter, diameter, diameter, 255, 40, 40, 60, false, false, 2, false, nil, nil, false)
 end
 
---- Keeps the bike from ever stopping and fires a stored hop.
 local function controlBike()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
 
@@ -421,7 +414,6 @@ end
 ---@type InstructionalButton[]?
 local hopButtons
 
---- GTA Online style timer bars: time or sudden death at the bottom, the riders' lives above.
 local function drawHud()
     if not running then return end
 

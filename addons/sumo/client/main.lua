@@ -56,7 +56,6 @@ local function reset()
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
 
---- The seatbelt, a new ped or car or a respawn clears the flag, so it is set again then.
 local function lockSeatbelt()
     if players then
         SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, false)
@@ -165,7 +164,6 @@ local function drawZone()
     DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, diameter, diameter, diameter, 255, 40, 40, 60, false, false, 2, false, nil, nil, false)
 end
 
---- Keeps the player in an unbreakable car with no handbrake, as in GTA Online.
 local function controlCar()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
     DisableControlAction(0, INPUT_VEH_HANDBRAKE, true)
@@ -176,8 +174,6 @@ local function controlCar()
     end
 end
 
---- GTA Online style timer bars: time or sudden death at the bottom, the round above, then
---- every player's round wins.
 local function drawHud()
     if round == 0 then return end
 
@@ -197,7 +193,6 @@ local function drawHud()
     end
 end
 
---- Hides a player who is out above the arena until the next round.
 local function parkSpectator()
     local ped = lib.cache.ped
     if not lib.cache.spawned or not IsEntityVisible(ped) then return end
@@ -212,8 +207,6 @@ end
 ---@type integer[]
 local arenaBlocks = {}
 
---- Lays the arena floor out of blocks of `arena.model`, flat and frozen. Only on this client,
---- so routing buckets do not matter, and built once at start so it is there before any car.
 local function buildArena()
     local model = joaat(ARENA.model) & 0xFFFFFFFF
     if not IsModelInCdimage(model) then

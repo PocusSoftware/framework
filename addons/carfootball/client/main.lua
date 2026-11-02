@@ -182,7 +182,6 @@ local function stopEffects(effects)
     end
 end
 
---- The game's own boost sound on the car while it boosts.
 ---@param vehicle integer 0 stops it on whatever car it played on
 ---@param active boolean
 local function setBoostSound(vehicle, active)
@@ -200,8 +199,6 @@ local function setBoostSound(vehicle, active)
     end
 end
 
---- Nitrous flames out of the exhausts while the car boosts, or the car's own `boostSteam`.
---- Attached at each exhaust's offset, the effect does not show attached to the bones.
 ---@param vehicle integer
 ---@param active boolean
 local function setBoostFlames(vehicle, active)
@@ -241,7 +238,6 @@ local function setBoostFlames(vehicle, active)
     end)
 end
 
---- Four steam beams shooting down out of the wheels after a jump.
 ---@param vehicle integer
 ---@param active boolean
 local function setJumpBeams(vehicle, active)
@@ -289,7 +285,6 @@ local function resetMatch()
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
 
---- The seatbelt, a new ped or car or a respawn clears the flag, so it is set again then.
 local function lockSeatbelt()
     if inGame then
         SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, false)
@@ -316,7 +311,6 @@ local function getBall()
     return ball ~= 0 and ball or nil
 end
 
---- Whether this player is closer to the ball than every other player by `CONTROL_MARGIN`.
 ---@param ball integer
 ---@return boolean
 local function isClosestToBall(ball)
@@ -332,7 +326,6 @@ local function isClosestToBall(ball)
     return true
 end
 
---- Keeps an entity inside the invisible side and end walls, at any height. The goal mouths stay open.
 ---@param entity integer
 ---@param margin number metres the entity's middle stays inside the walls
 ---@param bounce number share of the speed into a wall it bounces back with, 0 stops it
@@ -359,8 +352,6 @@ local function bounceOffWalls(entity, margin, bounce)
     end
 end
 
---- The closest player simulates the ball so their hits feel right. Taking it over also wakes up
---- its physics, a ball the server created starts without. The side fences have no collision.
 local function updateBallOwnership()
     local ball = getBall()
     if ball == nil then
@@ -394,8 +385,6 @@ local function updateBallOwnership()
     bounceOffWalls(ball, ballRadius, 1.0)
 end
 
---- Maxes out the mods in `CarFootball.tuning` plus turbo and xenons, applies the car's handling
---- overrides and keeps it from taking any damage.
 ---@param vehicle integer
 local function applyVehicleTuning(vehicle)
     SetVehicleFixed(vehicle)
@@ -426,7 +415,6 @@ local function setAngularVelocity(vehicle, spin)
     SetEntityAngularVelocity(vehicle, spin.x, spin.y, spin.z)
 end
 
---- Whether the car lies on its roof or side close to the ground.
 ---@param vehicle integer
 ---@return boolean
 local function isCapsized(vehicle)
@@ -434,7 +422,6 @@ local function isCapsized(vehicle)
     return up.z < UPRIGHT.threshold and GetEntityHeightAboveGround(vehicle) < UPRIGHT.groundHeight
 end
 
---- Like car football, a car with any wheel down is on the ground: no air control, it can jump.
 ---@param vehicle integer
 local function updateGroundContact(vehicle)
     local touching = false
@@ -454,8 +441,6 @@ local function updateGroundContact(vehicle)
     airborne = GetGameTimer() - offGroundSince >= AIR_DELAY
 end
 
---- Jump off the ground, then a second jump in the air. With a direction held the second one is
---- a dodge that flips the car that way (see `updateFlip`). A capsized car's jump rights it.
 ---@param vehicle integer
 ---@param velocity vector3
 ---@return vector3
@@ -501,7 +486,6 @@ local function handleJump(vehicle, velocity)
     return velocity + flat * FIELD.dodgeVelocity + vec3(0.0, 0.0, FIELD.jumpVelocity / 2)
 end
 
---- Rolls a capsized car back onto its wheels after its jump, slowing as it gets upright.
 ---@param vehicle integer
 ---@param frameTime number
 local function updateRighting(vehicle, frameTime)
@@ -518,9 +502,6 @@ local function updateRighting(vehicle, frameTime)
     setAngularVelocity(vehicle, forward * ((right.z >= 0 and 1 or -1) * rate))
 end
 
---- Turns the car around the dodge's axis until it really turned `flipTarget`, measured on the car
---- so the game's damping can't leave it short. Touching the ground ends it, a ball hit does not.
---- Pitching against the dodge cancels its pitch part and keeps any roll.
 ---@param vehicle integer
 ---@param frameTime number
 local function updateFlip(vehicle, frameTime)
@@ -577,9 +558,6 @@ local function updateFlip(vehicle, frameTime)
     setAngularVelocity(vehicle, axis * math.min(FLIP_RATE, math.max(left * FLIP_EASE, 1.0)))
 end
 
---- Car football's air control with every wheel off the ground: W/S pitch, A/D yaw, or roll
---- with shift held. A held pitch or yaw axis is not damped, roll always is. A hit hands the spin
---- back to the game's physics.
 ---@param vehicle integer
 ---@param frameTime number
 local function applyAirControl(vehicle, frameTime)
@@ -625,8 +603,6 @@ local function applyAirControl(vehicle, frameTime)
     setAngularVelocity(vehicle, spin)
 end
 
---- Cancels sideways sliding on the ground. With shift held it superslides: less grip and a
---- sharper turn-in.
 ---@param vehicle integer
 ---@param velocity vector3
 ---@param frameTime number
@@ -655,8 +631,6 @@ local function applyGrip(vehicle, velocity, frameTime)
     return velocity
 end
 
---- Boost drains the meter and pushes the car forward. A car with its own rocket (Rocket Voltic)
---- fires it instead, its charge kept full so the meter decides.
 ---@param vehicle integer
 ---@param velocity vector3
 ---@param frameTime number
@@ -693,8 +667,6 @@ local function applyBoost(vehicle, velocity, frameTime)
     end
 end
 
---- Blocks leaving the car and the inputs the mode takes over, tunes the own car and runs jumps,
---- flips, air control, grip and boost. Until the spawn freeze ends only the blocks run.
 local function updateVehicleControls()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
     DisableControlAction(0, INPUT_VEH_ATTACK, true)
@@ -789,7 +761,6 @@ local function getScoreText(score)
     return text
 end
 
---- GTA Online style timer bars: time or overtime at the bottom, boost, then both scores.
 local function drawMatchHud()
     if overtime then
         ui.timerBar(1, getHudTitle('carfootball.hud_overtime'), '', WARNING_RGB)
@@ -818,7 +789,6 @@ local function drawMatchHud()
     ui.instructional(driveButtons)
 end
 
---- In the lobby, left and right pick the car everyone plays with.
 local function drawVehicleSelection()
     if lib.cache.game?.state ~= 'lobby' then return end
 
@@ -889,8 +859,6 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_OVERTIME_STARTED, function()
     ui.midsized(lib.locale('carfootball.overtime_title'), lib.locale('carfootball.overtime'), hud.HUD_COLOURS.red, SHARD_DURATION)
 end)
 
---- The arena is a scripted ymap out over the sea. A restart removes the old copy and requests it
---- again only once the session is up, a ymap swapped under the running game crashed the client.
 CreateThread(function()
     while not NetworkIsSessionStarted() do
         Wait(100)

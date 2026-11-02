@@ -18,9 +18,6 @@ local function muteWeapon(weapon)
     SetWeaponDamageModifier(weapon, 0.0)
 end
 
---- In modes with `noWeaponDamage` (Headshot Only, Prop Hunt) the own weapons deal no damage,
---- the server deals the hits. A hit it cancelled would otherwise still show on the shooter's screen.
---- The loadout is muted up front, any other weapon as soon as it is drawn (see below).
 ---@param game ClientPayload.GameState?
 local function applyNoWeaponDamage(game)
     if game?.noWeaponDamage then
@@ -39,8 +36,6 @@ end
 
 lib.onCache('game', applyNoWeaponDamage)
 
---- A mode's `damageMultiplier` scales the own weapon and melee hits, the shooter's client
---- decides the damage.
 lib.onCache('game', function(game)
     local multiplier = game?.damageMultiplier or 1.0
     SetPlayerWeaponDamageModifier(lib.cache.playerId, multiplier)

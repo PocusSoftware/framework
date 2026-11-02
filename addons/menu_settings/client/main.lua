@@ -1,6 +1,3 @@
---- The settings menu (F3): every setting in lib.settings as a row, Left/Right or Enter changes
---- it. Only presentation, the settings themselves work without this addon.
-
 local ui = lib.ui
 
 ---@param setting SettingListing
@@ -30,7 +27,6 @@ local function buildMenu()
     return { title = lib.locale('settings.title'), rows = rows }
 end
 
---- F3 opens the settings, pressing it again closes them.
 local function toggleMenu()
     if ui.isMenuOpen() then
         ui.closeMenu()

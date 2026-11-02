@@ -6,7 +6,6 @@ local serverConfig = require('addons.ffa.server.config')
 ---@field noCrits boolean?
 ---@field headshotOnly boolean?
 
---- All FFA variants share the ffa wallet, stats group, rewards and the spawn safezone.
 ---@param id string
 ---@param label string
 ---@param options FFAOptions?

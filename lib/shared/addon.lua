@@ -36,7 +36,6 @@ local definedOrder = {}
 local loadOrder = {}
 local booted = false
 
---- Always visible, unlike print, which the debug convar gates.
 ---@param message string
 local function log(message)
     Citizen.Trace(('[addon] %s\n'):format(message))
@@ -53,8 +52,6 @@ local function assertList(list, field, name)
     end
 end
 
---- Called by each `addons/<name>/addon.lua`. Only stores the definition; nothing loads
---- until boot, so the order of the addon.lua files doesn't matter.
 ---@param definition AddonDefinition
 function addon.define(definition)
     local name = definition.name
@@ -115,7 +112,6 @@ end
 
 local visit
 
---- Depth first, so every dependency is settled before its dependents.
 ---@param name string
 ---@param disabled table<string, true>
 ---@param visiting table<string, true>
@@ -163,8 +159,6 @@ visit = function(name, disabled, visiting)
     loadOrder[#loadOrder + 1] = name
 end
 
---- Loads every defined addon in dependency order. Each side's core entry calls this once,
---- after core is ready. A broken or unmet addon is logged and skipped, never fatal.
 function addon.boot()
     assert(not booted, 'addons already booted')
     booted = true
@@ -210,7 +204,6 @@ function addon.isLoaded(name)
     return entry ~= nil and entry.state == 'loaded'
 end
 
---- Name, state and reason of every defined addon, in definition order.
 ---@return { name: string, state: AddonState, reason?: string }[]
 function addon.list()
     local list = {}
@@ -221,7 +214,6 @@ function addon.list()
     return list
 end
 
---- Locale folders of loaded addons in load order, read by lib.setLocale.
 ---@return string[]
 function addon.localeRoots()
     local roots = {}

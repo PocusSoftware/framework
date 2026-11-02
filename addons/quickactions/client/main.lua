@@ -36,7 +36,6 @@ local function removeHeldProp(prop)
     end
 end
 
---- Modes turn the actions on with `options.quickActions`, like on the server.
 ---@return boolean
 local function inAllowedMode()
     return lib.gamemode.option('quickActions') == true

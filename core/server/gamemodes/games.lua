@@ -58,7 +58,6 @@ local games = {}
 ---@type table<integer, Game>
 local playerToGame = {}
 
---- Player ids are integers in the gamemode layer, whatever the caller passes.
 ---@param player unknown
 ---@return integer
 local function toPlayer(player)
@@ -118,7 +117,6 @@ local function removeValue(list, value)
     end
 end
 
---- Announces a reward due and remembers what was paid for the end screen.
 ---@param game Game
 ---@param player integer
 ---@param kind 'kill' | 'win'
@@ -201,7 +199,6 @@ local function spawnPlayerVehicle(game, player, coords)
     return vehicle and NetworkGetNetworkIdFromEntity(vehicle) or nil
 end
 
---- The weapons a player spawns with: the mode's list or its per player answer.
 ---@param game Game
 ---@param player integer
 ---@return string[]?
@@ -261,8 +258,6 @@ local function respawn(id, player)
     spawnPlayer(game, toPlayer(player))
 end
 
---- Swaps a player's car for the mode's current `playerVehicle` where the old one stands and
---- seats them in it, without a respawn.
 ---@param id integer
 ---@param player unknown
 local function replaceVehicle(id, player)
@@ -284,14 +279,12 @@ local function replaceVehicle(id, player)
     end
 end
 
---- Replaces a player's weapons right away, e.g. a gun game upgrade.
 ---@param player unknown
 ---@param loadout string[]
 local function setLoadout(player, loadout)
     lib.emitClient(toPlayer(player), lib.CLIENT_EVENT.LOADOUT_SET, { loadout = loadout })
 end
 
---- The game as one player sees it. Roles stay out, they are private.
 ---@param game Game
 ---@param player integer
 ---@return table
@@ -329,7 +322,6 @@ local function statePayload(game, player)
     }
 end
 
---- Sends the game state to every player of the game.
 ---@param game Game
 local function syncState(game)
     for i = 1, #game.players do
@@ -375,7 +367,6 @@ local function createTeams(mode)
     return teams
 end
 
---- A team with the fewest players, picked at random when several are tied.
 ---@param game Game
 ---@return string
 local function smallestTeam(game)
@@ -418,7 +409,6 @@ local function assignTeam(game, player, teamId)
     syncState(game)
 end
 
---- Highest score among the teams other than `teamId`.
 ---@param game Game
 ---@param teamId string
 ---@return integer
@@ -432,7 +422,6 @@ local function bestOtherScore(game, teamId)
     return best
 end
 
---- Adds to a team's score. Reaching the mode's `scoreLimit` ends the game with that team as winners.
 ---@param game Game
 ---@param teamId string
 ---@param amount integer
@@ -465,8 +454,6 @@ local function scoreTeam(game, teamId, amount)
     })
 end
 
---- Announces the death (stats), pays the kill reward, lets the mode react,
---- then applies the mode's `onDeath`.
 ---@param game Game
 ---@param victim integer
 ---@param killer integer?
@@ -528,8 +515,6 @@ local function resolveDeath(id)
     handleDeath(game, pending.victim, pending.killer, pending.weapon)
 end
 
---- Deaths that end the round are collected for a moment, so the killer of the first death
---- wins even when both players die, and only one death per round counts.
 ---@param victim unknown
 ---@param killer unknown
 ---@param weapon number?
@@ -612,8 +597,6 @@ function startRound(id)
     end
 end
 
---- Ends the current round and starts the next one. After the last round the mode gets
---- `matchEnded` to call `endGame` with its result, and the game ends without one otherwise.
 ---@param id integer
 function endRound(id)
     local game = games[id]
@@ -636,7 +619,6 @@ function endRound(id)
     startRound(id)
 end
 
---- Removes the game and everything it spawned. Players must have left already.
 ---@param game Game
 ---@param result GameResult?
 local function destroy(game, result)
@@ -755,9 +737,6 @@ local function sendResult(game, player, result, winners)
     })
 end
 
---- Ends the game: pays the winners, notifies every player and shows them the end screen, then
---- removes them and destroys it. Games that end without winners or a draw (someone left) skip
---- the end screen. Safe to call again while it is ending, e.g. from `playerLeft`.
 ---@param id integer
 ---@param result GameResult?
 function endGame(id, result)
@@ -810,7 +789,6 @@ function endGame(id, result)
     SetTimeout(RESULT_DURATION, finish)
 end
 
---- Placements from scores, the highest first. Players with the same score share a place.
 ---@param scores table<integer, number>
 ---@return table<integer, integer>
 local function positionsFrom(scores)
@@ -864,8 +842,6 @@ local function begin(id)
     end
 end
 
---- Creates a game with its first players. With `lobby` set on the mode, it waits for the
---- lobby countdown before it starts, otherwise it starts right away.
 ---@param gamemode GameMode
 ---@param players unknown[]
 ---@param options CreateOptions?
@@ -942,7 +918,6 @@ local function canJoin(game)
     return mode.joinPolicy == 'lobby' and game.state == 'lobby'
 end
 
---- Joins a running game, following the mode's `joinPolicy`.
 ---@param id integer
 ---@param player unknown
 ---@return boolean
@@ -966,7 +941,6 @@ local function getTeam(player)
     return game and game.playerTeam[player]
 end
 
---- Moves a player to another team of their game.
 ---@param player unknown
 ---@param teamId string
 ---@return boolean
@@ -1007,8 +981,6 @@ local function addTeamScore(id, teamId, amount)
     end
 end
 
---- Gives a player a hidden role. Only the player is told, plus the players in `revealTo`
---- (e.g. traitors seeing each other).
 ---@param player unknown
 ---@param role string? nil clears it
 ---@param revealTo integer[]?
@@ -1061,8 +1033,6 @@ local function getPlayersWithRole(id, role)
     return list
 end
 
---- Sets a value of the mode's own state, synced to every player as `data` in the game state.
---- Use it for what the client needs to show, e.g. a gun game level or a bomb timer.
 ---@param id integer
 ---@param key string
 ---@param value any
@@ -1082,8 +1052,6 @@ end
 ---@field onEnter fun(player: integer?, entity: integer)? `player` is the entity's owner, nil for an unowned entity
 ---@field onExit fun(player: integer?, entity: integer)?
 
---- A zone that only the game's own players and entities trigger, removed when the game ends.
---- `data` takes the fields of the matching `lib.colshapes` constructor.
 ---@param id integer
 ---@param shape ZoneShape
 ---@param data ColshapeSphereProperties | ColshapeCylinderProperties | ColshapeRectangleProperties
@@ -1116,7 +1084,6 @@ local function addZone(id, shape, data, options)
     return zone
 end
 
---- Runs `handler` every `interval` ms from now until the game ends, e.g. a fall or goal check.
 ---@param id integer
 ---@param interval integer ms
 ---@param handler fun()
@@ -1134,7 +1101,6 @@ local function addTick(id, interval, handler)
     end)
 end
 
---- Kills and deaths of a player in their current game.
 ---@param player unknown
 ---@return integer? kills, integer? deaths
 local function getStats(player)
@@ -1146,8 +1112,6 @@ local function getStats(player)
     return game.kills[player] or 0, game.deaths[player] or 0
 end
 
---- The persistent record of a player in the data store of the game's mode, also still in
---- `playerLeft`. Call `saveData` after changing it.
 ---@param id integer
 ---@param player unknown
 ---@return table?
@@ -1160,7 +1124,6 @@ local function getData(id, player)
     return dbModeData.get(game.mode.store, license)
 end
 
---- Saves the record from `getData`, writes are batched like stats.
 ---@param id integer
 ---@param player unknown
 local function saveData(id, player)
@@ -1171,8 +1134,6 @@ local function saveData(id, player)
     end
 end
 
---- Credits `killer` with the victim's next death when the game sees no killer itself,
---- e.g. a crash into another player's trail.
 ---@param victim unknown
 ---@param killer unknown
 local function creditDeath(victim, killer)

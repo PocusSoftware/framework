@@ -86,8 +86,6 @@ local function deleteBall(rocket)
     end
 end
 
---- Deletes a ball that is no longer wanted. One that does not exist yet is deleted once it does,
---- or it would stay behind as a second ball.
 ---@param ball integer
 local function discardBall(ball)
     if DoesEntityExist(ball) then
@@ -107,7 +105,6 @@ local function discardBall(ball)
     end)
 end
 
---- Stops the clock until the next ball drops.
 ---@param rocket RocketGame
 local function pauseClock(rocket)
     if rocket.endsAt then
@@ -116,8 +113,6 @@ local function pauseClock(rocket)
     end
 end
 
---- Drops a new ball on the centre spot and starts the clock again. The server asks a client to
---- create it, so it exists a moment later.
 ---@param gameId integer
 ---@param token integer
 local function spawnBall(gameId, token)
@@ -150,7 +145,6 @@ local function spawnBall(gameId, token)
     broadcastState(gameId)
 end
 
---- Puts every car back on its kickoff row and drops the ball after the countdown.
 ---@param gameId integer
 local function startKickoff(gameId)
     local rocket = rocketGames[gameId]
@@ -202,7 +196,6 @@ local function finishMatch(gameId, team)
     })
 end
 
---- `team` scored a goal. In overtime it wins, otherwise the next kickoff follows.
 ---@param gameId integer
 ---@param team string
 local function scoreGoal(gameId, team)
@@ -232,7 +225,6 @@ local function scoreGoal(gameId, team)
     end)
 end
 
---- Time is up: the team ahead wins, a tie goes to overtime where the next goal wins.
 ---@param gameId integer
 local function handleTimeUp(gameId)
     local rocket = rocketGames[gameId]
@@ -303,7 +295,6 @@ local function updateGame(gameId, rocket)
     end
 end
 
---- Anyone in the lobby picks the car everybody plays with, every lobby car is swapped in place.
 lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
     local gameId = games.getFromPlayer(src)
     if not gameId then return end
@@ -326,7 +317,6 @@ lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
     end
 end)
 
---- A player's spawn finished: their car is on the field, falling off counts from now.
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     local gameId = games.getFromPlayer(src)
     local rocket = gameId and rocketGames[gameId]

@@ -1,4 +1,3 @@
---- Floating damage numbers where the player's hits landed.
 
 local ClientConfig = require('addons.ui_native.client.config')
 

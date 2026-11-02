@@ -73,8 +73,6 @@ if lib.isServer then
         end
     end
 
-    --- Arguments are checked against shared/netevents.lua (lib/shared/netevent.lua);
-    --- a callback without a schema fails here, at registration.
     ---@param name string
     ---@param cb fun(source: unknown, ...: any): ...
     function callback.register(name, cb)

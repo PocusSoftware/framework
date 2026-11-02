@@ -2,7 +2,6 @@ local games = require('core.server.gamemodes.games')
 
 local NOOP <const> = function() end
 
---- Players inside a mode's `options.safezone` are ghosted and can not fight (client/zone.lua).
 ---@type GameZoneOptions
 local SAFEZONE_EVENTS <const> = {
     onEnter = function(player, entity)
@@ -19,18 +18,14 @@ local SAFEZONE_EVENTS <const> = {
 
 ---@class GameModeEvents
 local events = {
-    --- Before the first players join, set up per-game state here.
     ---@type fun(gameId: integer)
     gameCreated = NOOP,
-    --- After the lobby countdown, or right after creation without a lobby.
     ---@type fun(gameId: integer)
     gameStarted = NOOP,
-    --- After every player left. `result` is nil when the game emptied out.
     ---@type fun(gameId: integer, result: GameResult?)
     gameEnded = NOOP,
     ---@type fun(gameId: integer, player: integer)
     playerJoined = NOOP,
-    --- Runs before `onDeath` is applied.
     ---@type fun(gameId: integer, player: integer, killer: integer?, weapon: number?)
     playerDied = NOOP,
     ---@type fun(gameId: integer, player: integer)
@@ -39,7 +34,6 @@ local events = {
     roundStarted = NOOP,
     ---@type fun(gameId: integer, round: integer)
     roundEnded = NOOP,
-    --- After the last round. Call `endGame` with the result, or the game ends without one.
     ---@type fun(gameId: integer)
     matchEnded = NOOP,
     ---@type fun(gameId: integer, vehicle: integer, owner: integer?)
@@ -101,7 +95,6 @@ local events = {
 ---@field coords vector3|vector4
 ---@field radius number
 
---- Open table: core reads the fields below, addons read their own keys.
 ---@class GameModeOptions
 ---@field safezone GameModeSafezone? A spawn safezone, added to every game: players in it are ghosted and can not fight.
 ---@field weaponShop boolean? The weapon shop addon is open, paid from the mode's `economy`.
@@ -185,7 +178,6 @@ function gamemodeApi:dequeue(player)
     end
 end
 
---- Takes the first `requiredPlayers` players out of the queue once there are enough.
 ---@return integer[]?
 function gamemodeApi:takePlayers()
     local queue = self.queue
@@ -213,7 +205,6 @@ local playerToQueue = {}
 ---@type table<string, string[]>
 local resourceToGamemodes = {}
 
---- Tells everyone waiting in the queue of `gamemode` how many players are in it.
 ---@param gamemode GameMode
 local function syncQueue(gamemode)
     local queue = gamemode.queue
@@ -351,7 +342,6 @@ local function getMode(id)
     return gamemodes[id]
 end
 
---- Stats groups of every registered mode, without duplicates.
 ---@return string[]
 local function getGroups()
     local groups, seen = {}, {}
@@ -371,7 +361,6 @@ end
 ---@field players integer playing or queued
 ---@field maxPlayers integer
 
---- Every registered mode by label, and the one the player plays or queues for.
 ---@param player unknown
 ---@return GameModeListing[] listings
 ---@return string? current

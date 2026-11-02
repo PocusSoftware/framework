@@ -48,7 +48,6 @@ function GetPlayerByIdentifier(license)
     return players[license] or false
 end
 
---- Command `playerId` params take the permanent id shown by /id.
 ---@param id integer
 ---@return integer?
 ---@diagnostic disable-next-line: duplicate-set-field

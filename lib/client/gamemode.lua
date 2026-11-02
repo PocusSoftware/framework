@@ -13,8 +13,6 @@ lib.gamemode = gamemode
 ---@type table<string, ClientGamemodeHandlers>
 local handlersByMode = {}
 
---- Client side of a mode. The handlers only run for the player's own game, so a mode can keep
---- its threads and listeners off (see lib.activeLoop) while nobody plays it.
 ---@param ids string|string[] mode ids, e.g. every variant of a group
 ---@param handlers ClientGamemodeHandlers
 function gamemode.registerClient(ids, handlers)
@@ -25,7 +23,6 @@ function gamemode.registerClient(ids, handlers)
     end
 end
 
---- A value from the mode's `options` table of the player's current game, nil outside a game.
 ---@param key string
 ---@return any
 function gamemode.option(key)
@@ -33,14 +30,11 @@ function gamemode.option(key)
     return options and options[key]
 end
 
---- Every mode with how many play or queue for it, and the player's current one. Waits for the
---- server, call it from a thread.
 ---@return { modes: GameModeListing[], current: string? }?
 function gamemode.fetch()
     return lib.callback.await(lib.CALLBACK.GET_GAMEMODES)
 end
 
---- Joins the queue of a mode, leaving the current one.
 ---@param id string
 function gamemode.pick(id)
     lib.emitServer(lib.SERVER_EVENT.GAMEMODE_PICKED, { id = id })

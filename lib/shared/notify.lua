@@ -16,7 +16,6 @@ if lib.isServer then
         TriggerClientEvent(NOTIFY_EVENT, source, options)
     end
 else
-    --- Shown by the UI pack, `lib.ui` is set up later but before anything can notify.
     ---@param options NotifyOptions
     function lib.notify(options)
         lib.ui.notify(options)

@@ -1,5 +1,3 @@
---- Money, rank bar, player card and overhead ids while Z is held, and the rank bar filling up
---- whenever XP changes.
 
 local ClientConfig = require('addons.ui_native.client.config')
 local scoreboard = require('addons.ui_native.client.scoreboard')
@@ -47,15 +45,12 @@ local function awaitRankBar()
     return HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT)
 end
 
---- The `progression` cache only fills with the economy addon loaded, which also sets lib.economy.
 ---@param level integer
 ---@return integer
 local function levelFloor(level)
     return lib.economy.levelFloor(level)
 end
 
---- Queues one rank bar for `level`, filling from `fromXp` to `toXp` (total XP).
---- Bars queued back to back play one after another.
 ---@param level integer
 ---@param fromXp number
 ---@param toXp number
@@ -75,7 +70,6 @@ local function drawRankBar(level, fromXp, toXp, colour)
     EndScaleformMovieMethod()
 end
 
---- Animates the bar from `previous` to `current`, one bar per level crossed.
 ---@param previous ClientPayload.XpUpdated
 ---@param current ClientPayload.XpUpdated
 local function showRankChange(previous, current)
@@ -123,7 +117,6 @@ end)
 
 local infoHeld = false
 
---- Money, rank bar, player card and overhead ids while Z is held, like in GTA Online.
 local function showInfo()
     lib.cache.set('hudInfo', true)
     if activeWallet then

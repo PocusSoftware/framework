@@ -1,5 +1,3 @@
---- The default UI pack: GTA's own scaleforms, timer bars, sounds and particle effects, the way
---- GTA Online shows every game moment. Only registers when `pocus:ui` is `native` (the default).
 
 if not lib.ui.isSelected('native') then return end
 
@@ -13,7 +11,6 @@ local damageNumber = require('addons.ui_native.client.damage')
 ---@type integer bumped on every start or stop, an older progress thread ends with it
 local progressToken = 0
 
---- The progress of `lib.progressBar` as a filling timer bar until it is done or cancelled.
 ---@param active boolean
 ---@param label string?
 ---@param duration integer?

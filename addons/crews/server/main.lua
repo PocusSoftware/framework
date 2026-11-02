@@ -409,9 +409,7 @@ AddEventHandler('onResourceStart', function(resourceName)
     loadCrews()
 end)
 
---- Crews for other addons, e.g. crew fights.
 lib.crews = {
-    --- The crew of an online player.
     ---@param source integer
     ---@return Crew?
     ofPlayer = function(source)

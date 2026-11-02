@@ -1,5 +1,3 @@
---- The core settings (recoil, radio animation, time of day) and what they do. How they are
---- shown is up to a settings UI, see lib.settings.
 
 local RADIO_CHECK <const> = 200
 
@@ -66,7 +64,6 @@ local function playRadioAnimation()
     startRadioLoop()
 end
 
---- The radio chatter only belongs to modes with `options.radio`.
 ---@return boolean
 local function inRadioMode()
     return lib.gamemode.option('radio') == true
@@ -96,7 +93,6 @@ local function toggleRecoil()
     lib.emitServer(lib.SERVER_EVENT.RECOIL_TOGGLED, { enabled = recoil.enabled })
 end
 
---- Index of the current time in `TIME_OPTIONS`, 1 when it is none of them.
 ---@return integer
 local function timeIndex()
     for i = 1, #TIME_OPTIONS do

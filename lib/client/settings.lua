@@ -2,10 +2,6 @@ local type = type
 
 local lib = _G.lib
 
---- Player settings, separate from how they are shown. Features define what can be set (core:
---- recoil, radio, time; addons their own, e.g. music), a settings UI lists and changes them
---- through here. The menu addon is one such UI, a NUI can be another.
-
 ---@class SettingDefinition
 ---@field label string shown by settings UIs
 ---@field kind 'toggle'|'choice' a toggle's value is a boolean, a choice's the index into `choices`
@@ -24,7 +20,6 @@ local ordered = {}
 ---@type table<string, SettingListing>
 local byKey = {}
 
---- Adds a setting. Settings UIs list them in the order they were defined.
 ---@param key string
 ---@param definition SettingDefinition
 function settings.define(key, definition)
@@ -37,7 +32,6 @@ function settings.define(key, definition)
     byKey[key] = listing
 end
 
---- Every setting, in definition order.
 ---@return SettingListing[]
 function settings.list()
     return ordered
@@ -57,7 +51,6 @@ function settings.set(key, value)
     if listing then listing.set(value) end
 end
 
---- Flips a toggle, or moves a choice by `step` (wrapping around), the way Left/Right does.
 ---@param key string
 ---@param step? integer defaults to 1
 function settings.step(key, step)

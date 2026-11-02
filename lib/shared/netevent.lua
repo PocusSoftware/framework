@@ -17,7 +17,6 @@ local CHECKS <const> = {
     table = function(value) return type(value) == 'table' end,
 }
 
---- Splits a type like 'string|number?' into its kinds and whether it is optional.
 ---@param spec string
 ---@return string[] kinds, boolean isOptional
 local function parseSpec(spec)
@@ -29,7 +28,6 @@ local function parseSpec(spec)
     return kinds, isOptional
 end
 
---- Errors when a schema uses a type CHECKS doesn't know, so typos fail at load.
 ---@param schema string|table
 ---@param path string
 local function assertSchema(schema, path)
@@ -43,8 +41,6 @@ local function assertSchema(schema, path)
     end
 end
 
---- Checks a value against a schema: a type string like 'string|number?', or a table of
---- fields describing an object (nested tables allowed, unknown fields rejected).
 ---@param value unknown
 ---@param schema string|table
 ---@param path? string name of the value in the error message, default 'value'
@@ -77,16 +73,11 @@ function lib.validate(value, schema, path)
     return true
 end
 
---- Section entries by wire name, so lookups don't scan the schema on every send.
 ---@type table<string, table<string, table>>
 local byName = { server = {}, client = {}, callbacks = {} }
 
 local ENUMS <const> = { server = 'SERVER_EVENT', client = 'CLIENT_EVENT', callbacks = 'CALLBACK' }
 
---- Registers net events and callbacks in the format of core/shared/netevents.lua and adds
---- their keys to lib.SERVER_EVENT, lib.CLIENT_EVENT and lib.CALLBACK. Addons call this
---- through their `netevents = true` flag. A key or wire name that already exists errors,
---- before anything of the schema is registered.
 ---@param defs { server?: table, client?: table, callbacks?: table }
 function lib.defineNetEvents(defs)
     for sectionName, section in pairs(defs) do
@@ -128,8 +119,6 @@ local function entryFor(section, name)
     return entry
 end
 
---- Returns the argument check for a server callback. Arguments are packed into an object
---- by their schema names, so errors read like `args.weaponHash must be string`.
 ---@param name string
 ---@return fun(...): boolean, string?
 function lib.callbackValidator(name)
@@ -170,8 +159,6 @@ if lib.isServer then
         end)
     end
 
-    --- The server is trusted, so a bad payload is a bug: fail loudly here instead of
-    --- letting the client drop it quietly.
     ---@diagnostic disable-next-line: duplicate-set-field
     function lib.emitClient(target, name, payload)
         local entry <const> = entryFor('client', name)

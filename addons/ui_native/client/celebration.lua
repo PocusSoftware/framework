@@ -1,5 +1,3 @@
---- The end of match screen GTA Online plays after a job: winner or loser, the placement, the
---- RP earned filling the rank bar and the cash earned, over the blurred game.
 
 local scaleform = require('addons.ui_native.client.scaleform')
 local hud = lib.hud

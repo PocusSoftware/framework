@@ -1,6 +1,3 @@
---- The player's synced level, XP and wallet, in the cache for everything that shows or uses
---- them (`progression` and `wallet`), so a UI pack never needs this addon's events.
-
 lib.onClient(lib.CLIENT_EVENT.XP_UPDATED, function(payload)
     lib.cache.set('progression', payload)
 end)

@@ -1,6 +1,3 @@
---- Editing the player's appearance, separate from how it is shown: the clothing room (own
---- bucket, camera, frozen ped), the editable slots and saving. A clothing UI drives it through
---- `lib.clothing`; the menu addon is one, a NUI can be another.
 
 local Config = require('core.client.config')
 
@@ -268,22 +265,16 @@ local function changeRow(row, steps)
 end
 
 lib.clothing = {
-    --- Only in the lobby, outside of every game and while nothing else is being edited.
     ---@return boolean
     canEdit = function()
         return lib.cache.game == nil and not isInClothingMenu
     end,
-    --- Moves the player into the clothing room with the camera on them.
     startEditing = enterClothingMode,
-    --- Back to where the player was, unsaved changes stay until the next respawn.
     stopEditing = exitClothingMode,
     ---@return boolean
     isEditing = function() return isInClothingMenu end,
-    --- Saves the current appearance. Never while a gamemode outfit is worn.
     save = saveAppearance,
-    --- The editable slots (hair, face, clothes), each with its current value and range.
     ---@type ClothingSlot[]
     slots = SLOT_ROWS,
-    --- Moves a slot by `steps`, wrapping whole numbers and clamping fractions.
     change = changeRow,
 }

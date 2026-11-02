@@ -1,5 +1,3 @@
---- What every mode shares: the timer bars of the synced game state, the lobby card while a job
---- is starting, the round and team banners and the WASTED screen.
 
 local shared = lib.hud
 local hud = require('addons.ui_native.client.hud')
@@ -21,7 +19,6 @@ local TEXTS <const> = {
 ---@type number? game timer when the lobby countdown ends, nil outside of a lobby
 local lobbyEndsAt
 
---- Keeps the card up with the players who joined so far and counts down to the start.
 local function runLobby()
     local nextRefresh = 0
     while lobbyEndsAt do
@@ -56,8 +53,6 @@ local queue
 ---@type number game timer when the player joined the queue
 local queuedAt = 0
 
---- Counts the time spent waiting and how many players are in, bottom right like the lobby.
---- The texts only change once a second or when the count does, so they are built then.
 local function runQueue()
     local playersTitle, waitTitle = lib.locale('ui.hud_queue_players'), lib.locale('ui.hud_queue')
     local players, waited, nextUpdate = '', '', 0
@@ -103,7 +98,6 @@ local teamBars = {}
 ---@type string?
 local roundText
 
---- Every team's timer bar text, the own team first.
 ---@param state ClientPayload.GameState
 ---@return TeamBar[]
 local function buildTeamBars(state)
@@ -153,7 +147,6 @@ lib.onCache('game', function(payload, previous)
     end
 end)
 
---- Round and time left at the bottom, then every team's score with the own team first.
 local function drawGameHud()
     local index = 1
     if roundEndsAt then

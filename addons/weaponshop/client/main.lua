@@ -117,18 +117,13 @@ local function purchaseWeapon(weaponHash, cb)
     lib.callback.trigger(lib.CALLBACK.PURCHASE_WEAPON, cb, weaponHash)
 end
 
---- The shop for any UI (the menu addon, a NUI): what is for sale, what the player owns, and
---- buying and equipping. Purchases are checked and paid on the server.
 lib.weaponshop = {
-    --- Attachment value of an empty slot.
     NONE = NONE,
     ---@return { hash: string, label: string, price: integer }[]
     weapons = function() return Config.WeaponShop.weapons end,
     attachmentsOf = getWeaponAttachments,
-    --- The player's data of an owned weapon, false when not owned.
     owned = getWeaponByHash,
     ownsAttachment = ownsAttachment,
-    --- Whether the player's mode opens the shop (`options.weaponShop`).
     ---@return boolean
     isAvailable = function() return lib.gamemode.option('weaponShop') == true end,
     purchaseWeapon = purchaseWeapon,

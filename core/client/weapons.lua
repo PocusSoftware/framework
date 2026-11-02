@@ -1,4 +1,3 @@
---- Weapon behaviour every mode shares: infinite ammo, no stealth kills.
 
 lib.onCache('weapon', function(weaponHash)
     if not weaponHash or weaponHash == `WEAPON_UNARMED` or weaponHash == 0 then return end

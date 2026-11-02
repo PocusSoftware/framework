@@ -1,9 +1,3 @@
---- Generates the net event and callback enums and editor types from core/shared/netevents.lua
---- and from each addons/<name>/shared/netevents.lua.
---- Usage, from the resource root: lua tools/gen_types.lua
---- Writes lib/shared/netnames.lua (runtime enums) and types/netevents.lua (editor only) for core,
---- and addons/<name>/types.lua (editor only) per addon. Addon enums are filled at runtime by
---- lib.defineNetEvents, so deleting an addon folder takes everything of it along.
 local SCHEMA_PATH <const> = 'core/shared/netevents.lua'
 local NAMES_PATH <const> = 'lib/shared/netnames.lua'
 local TYPES_PATH <const> = 'types/netevents.lua'
@@ -15,18 +9,15 @@ local function sortedKeys(t)
     return keys
 end
 
---- RECOIL_TOGGLED -> RecoilToggled
 local function pascal(key)
     return (key:lower():gsub('_(%l)', string.upper):gsub('^%l', string.upper))
 end
 
---- 'string|number?' -> 'string|number', true
 local function luaType(spec)
     local isOptional = spec:sub(-1) == '?'
     return isOptional and spec:sub(1, -2) or spec, isOptional
 end
 
---- A schema as an inline LuaLS type: nested field tables become `{ a: T, b?: U }`.
 local function inlineType(schema)
     if type(schema) == 'string' then return (luaType(schema)) end
 
@@ -39,7 +30,6 @@ local function inlineType(schema)
     return '{ ' .. table.concat(fields, ', ') .. ' }'
 end
 
---- Callback args as LuaLS parameters, e.g. 'weaponHash: string, note?: string'.
 local function params(args)
     local out = {}
     for i = 1, #args do
@@ -49,7 +39,6 @@ local function params(args)
     return table.concat(out, ', ')
 end
 
---- Prepends `first` to a parameter list that may be empty.
 local function withFirst(first, rest)
     return rest == '' and first or first .. ', ' .. rest
 end
@@ -65,7 +54,6 @@ local ENUMS <const> = {
     { section = 'callbacks', global = 'CALLBACK', class = 'CallbackNames' },
 }
 
---- Enum classes. Each field is typed as its literal name so LuaLS can pick the overload.
 ---@param schemas table
 ---@param add fun(line: string)
 ---@param withValues boolean also write the runtime `lib.<ENUM> = {...}` tables
@@ -90,7 +78,6 @@ local function addEnums(schemas, add, withValues)
     end
 end
 
---- Payload classes for one event section, named like `ServerPayload.RecoilToggled`.
 local function addPayloadClasses(add, section, prefix)
     for _, key in ipairs(sortedKeys(section)) do
         add(('---@class %s.%s'):format(prefix, pascal(key)))
@@ -104,8 +91,6 @@ local function addPayloadClasses(add, section, prefix)
     end
 end
 
---- One function whose overloads map each event name to its payload. LuaLS merges the
---- declarations of every generated file, so each addon only adds its own overloads.
 local function addOverloads(add, section, prefix, signature, declaration)
     for _, key in ipairs(sortedKeys(section)) do
         add(('---@overload fun(%s)'):format(signature(section[key].name, ('%s.%s'):format(prefix, pascal(key)))))
@@ -117,7 +102,6 @@ local function addOverloads(add, section, prefix, signature, declaration)
     add('')
 end
 
---- Editor types for one schema: enum fields, payload classes and the typed overloads.
 ---@param schemas table
 ---@param source string schema path, named in the header
 ---@param isCore boolean core also declares the lib.callback class

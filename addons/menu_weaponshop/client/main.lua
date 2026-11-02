@@ -1,5 +1,3 @@
---- The weapon shop menu (F6) over lib.weaponshop: weapons to buy, and the attachments of owned
---- ones. Only presentation, buying and equipping live in the weaponshop addon.
 
 local ui = lib.ui
 local shop = lib.weaponshop
@@ -12,8 +10,6 @@ local function priceText(price)
     return price > 0 and lib.locale('weapon_shop.price', price) or lib.locale('weapon_shop.free')
 end
 
---- One row per slot: Left/Right looks through its attachments, Enter equips the one shown or
---- buys it when it is not owned yet. Values are read live, a purchase shows once it lands.
 ---@param weaponHash string
 ---@param attachmentType string
 ---@param choices AttachmentChoice[] the empty slot first
@@ -95,7 +91,6 @@ end
 
 local shopOpen = false
 
---- One row per weapon: Enter buys it, or once owned opens its attachments.
 local function openShop()
     local rows = {}
     local weapons = shop.weapons()
@@ -129,7 +124,6 @@ local function openShop()
     })
 end
 
---- F6 opens the weapon shop, pressing it again closes it.
 local function toggleMenu()
     if ui.isMenuOpen() then
         ui.closeMenu()

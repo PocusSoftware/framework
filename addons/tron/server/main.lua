@@ -21,8 +21,6 @@ local POINT_DISTANCE <const> = TRON.trailPointDistance
 local TRAIL_OFFSET <const> = TRON.trailOffset
 local TRAIL_HEIGHT <const> = TRON.trailHeight
 
---- Start positions in a row across the platform, facing the arena heading. They fill from the
---- centre outwards (0, +1, -1, +2, ...), so small games start in the middle.
 ---@return vector4[]
 local function startPositions()
     local center = TRON.center
@@ -108,7 +106,6 @@ local function broadcastState(gameId)
     end
 end
 
---- The lowest colour no rider of the game has yet.
 ---@param tron TronGame
 ---@return integer
 local function freeColor(tron)
@@ -152,8 +149,6 @@ local function distanceToSegment(p, a, b)
     return #((a.xy + ab * t) - p.xy)
 end
 
---- Whether moving from `from` to `to` touches the wall between `a` and `b`. Hopping over it
---- puts the bike above the wall's top.
 ---@param from vector3
 ---@param to vector3
 ---@param a vector3
@@ -169,7 +164,6 @@ local function hitsWall(from, to, a, b)
     return segmentsCross(from, to, a, b) or distanceToSegment(to, a, b) < CRASH_RADIUS
 end
 
---- The player whose trail the move from `from` to `to` hits, if any.
 ---@param tron TronGame
 ---@param player integer
 ---@param from vector3
@@ -224,7 +218,6 @@ local function collectPickup(tron, player, position)
     return false
 end
 
---- Where a rider's trail comes out, the back of their bike. Matches the client's `trailEnd`.
 ---@param ped integer
 ---@param position vector3
 ---@return vector3
@@ -234,8 +227,6 @@ local function trailEnd(ped, position)
     return position - vec3(-math.sin(heading), math.cos(heading), 0.0) * TRAIL_OFFSET
 end
 
---- Moves a rider on: crashes them when their path since the last point hits a trail or leaves
---- the sudden death dome, otherwise extends their own trail. Returns whether pickups changed.
 ---@param gameId integer
 ---@param tron TronGame
 ---@param player integer
@@ -360,7 +351,6 @@ local function finish(gameId, winner)
     })
 end
 
---- Ends the match once at most one rider has lives left.
 ---@param gameId integer
 local function checkFinished(gameId)
     local tron = tronGames[gameId]
@@ -374,7 +364,6 @@ local function checkFinished(gameId)
     end
 end
 
---- Takes a life, then respawns the rider on a new bike or leaves them watching when none are left.
 ---@param gameId integer
 ---@param player integer
 function loseLife(gameId, player)
@@ -401,7 +390,6 @@ function loseLife(gameId, player)
     checkFinished(gameId)
 end
 
---- Time is up: the most lives wins, a tie goes to sudden death where every death is the last.
 ---@param gameId integer
 local function timeUp(gameId)
     local tron = tronGames[gameId]
@@ -439,7 +427,6 @@ local function timeUp(gameId)
     broadcastState(gameId)
 end
 
---- A rider's spawn finished: their bike is on the start row, so their trail starts here.
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     local gameId = games.getFromPlayer(src)
     local tron = gameId and tronGames[gameId]

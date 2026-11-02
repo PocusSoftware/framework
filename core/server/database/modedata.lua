@@ -7,8 +7,6 @@ local SetTimeout = SetTimeout
 local json_encode = json.encode
 local json_decode = json.decode
 
---- Persistent data per mode store and license, e.g. characters, inventory or properties.
---- Every store keeps one record per player at `data:<store>:<license>`.
 
 ---@type table<string, table> key -> record
 local cache = {}
@@ -41,8 +39,6 @@ local function writeUnsaved()
     functions.scheduleFlush()
 end
 
---- The record of a player in a store, an empty table for a new player. Changes are kept
---- only after `save`.
 ---@param store string
 ---@param license string
 ---@return table
@@ -65,7 +61,6 @@ local function get(store, license)
     return data
 end
 
---- Writes the record on the next tick, together with every other change made until then.
 ---@param store string
 ---@param license string
 local function save(store, license)
@@ -101,7 +96,6 @@ local function unload(license)
     FlushResourceKvp()
 end
 
---- Unloads on the next tick, so modes can still save in their `playerLeft`.
 ---@param source integer
 local function OnPlayerDropped(source)
     local license = GetLicense(tostring(source))

@@ -1,4 +1,3 @@
---- The 3-2-1 round start countdown, GTA's COUNTDOWN scaleform.
 
 local ClientConfig = require('addons.ui_native.client.config')
 local sounds = require('addons.ui_native.client.sounds')
