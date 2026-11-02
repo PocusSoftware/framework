@@ -16,10 +16,12 @@ end)
 
 local INPUT_VEH_MOUSE_CONTROL_OVERRIDE <const> = 106
 
--- No mouse steering in any car, GTA's own setting for it has no native.
-local startNoMouseSteering = lib.activeLoop(function() return lib.cache.vehicle end, function()
+-- No mouse steering in modes with `options.noMouseSteering`, GTA's own setting for it has no native.
+local startNoMouseSteering = lib.activeLoop(function()
+    return lib.cache.vehicle and lib.gamemode.option('noMouseSteering') == true
+end, function()
     DisableControlAction(0, INPUT_VEH_MOUSE_CONTROL_OVERRIDE, true)
 end)
 lib.onCache('vehicle', startNoMouseSteering)
--- Already in a car on a resource restart, the cache sees no change then.
+lib.onCache('game', startNoMouseSteering)
 startNoMouseSteering()

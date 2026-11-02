@@ -107,6 +107,7 @@ local events = {
 ---@field weaponShop boolean? The weapon shop addon is open, paid from the mode's `economy`.
 ---@field quickActions boolean? The quick actions addon (medkit, armour hotkeys) works.
 ---@field radio boolean? The radio animation of the settings menu can be played.
+---@field noMouseSteering boolean? Mouse steering is disabled in vehicles, it is allowed otherwise.
 ---@field overheadIds boolean? Overhead player ids are shown, true unless set to false.
 ---@field music string? Music event the music addon starts the game with, one of its playlist.
 ---@field [string] any
