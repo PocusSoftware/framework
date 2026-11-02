@@ -289,6 +289,17 @@ local function resetMatch()
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
 
+--- The seatbelt, a new ped or car or a respawn clears the flag, so it is set again then.
+local function lockSeatbelt()
+    if inGame then
+        SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, false)
+    end
+end
+
+lib.onCache('ped', lockSeatbelt)
+lib.onCache('vehicle', lockSeatbelt)
+lib.onCache('spawned', lockSeatbelt)
+
 ---@param team string
 ---@return string
 local function getTeamLabel(team)
@@ -694,8 +705,6 @@ local function updateVehicleControls()
     DisableControlAction(0, INPUT_SPRINT, true)
 
     local ped = lib.cache.ped
-    SetPedConfigFlag(ped, FLAG_FLY_THROUGH_WINDSCREEN, false)
-
     local vehicle = GetVehiclePedIsIn(ped, false)
     if vehicle == 0 or IsEntityDead(ped) then
         stopVehicleEffects()
@@ -857,6 +866,7 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_STATE, function(payload)
     vehicleIndex = payload.vehicle or vehicleIndex
     endsAt = ballNetId and payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
     stoppedTime = not ballNetId and payload.timeLeft or nil
+    lockSeatbelt()
     startLoop()
 end)
 

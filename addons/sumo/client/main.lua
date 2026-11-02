@@ -56,6 +56,17 @@ local function reset()
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
 
+--- The seatbelt, a new ped or car or a respawn clears the flag, so it is set again then.
+local function lockSeatbelt()
+    if players then
+        SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, false)
+    end
+end
+
+lib.onCache('ped', lockSeatbelt)
+lib.onCache('vehicle', lockSeatbelt)
+lib.onCache('spawned', lockSeatbelt)
+
 ---@param serverId integer
 ---@return string
 local function playerName(serverId)
@@ -109,6 +120,7 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
     endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
     roundText = ('%d/%d'):format(round, rounds)
     bars = buildBars()
+    lockSeatbelt()
     startLoop()
 
     if roundStarted then
@@ -158,10 +170,7 @@ local function controlCar()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
     DisableControlAction(0, INPUT_VEH_HANDBRAKE, true)
 
-    local ped = lib.cache.ped
-    SetPedConfigFlag(ped, FLAG_FLY_THROUGH_WINDSCREEN, false)
-
-    local vehicle = GetVehiclePedIsIn(ped, false)
+    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
     if vehicle ~= 0 then
         SetEntityInvincible(vehicle, true)
     end

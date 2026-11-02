@@ -4,15 +4,16 @@ local serverConfig = require('core.server.config')
 
 local HEADSHOT_DAMAGE <const> = serverConfig.HeadshotOnly.damage
 
+local CAN_LOSE_PROPS_ON_DAMAGE <const> = 228
+
 ---@enum PedFlag
 local PED_FLAG <const> = {
     DONT_ACTIVATE_RAGDOLL_FROM_ANY_PED_IMPACT = 89,
     DONT_ACTIVATE_RAGDOLL_FROM_ELECTROCUTION = 110,
     DISABLE_BLOOD_POOL_CREATION = 153,
-    CAN_LOSE_PROPS_ON_DAMAGE = 228,
     DISABLE_HELMET_ARMOR = 438,
     IGNORE_BEING_ON_FIRE = 430,
-    PED_FLAG_BLOCK_ELECTRIC_WEAPON_DAMAGE = 461,
+    BLOCK_ELECTRIC_WEAPON_DAMAGE = 461,
 }
 
 local ENTITY_TYPE_VEHICLE <const> = 2
@@ -118,5 +119,5 @@ lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     for _, flag in pairs(PED_FLAG) do
         SetPedConfigFlag(ped, flag, true)
     end
-    SetPedConfigFlag(ped, PED_FLAG.CAN_LOSE_PROPS_ON_DAMAGE, false)
+    SetPedConfigFlag(ped, CAN_LOSE_PROPS_ON_DAMAGE, false)
 end)
