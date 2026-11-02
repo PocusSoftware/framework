@@ -1,6 +1,3 @@
---- The synced game state every mode reads from the cache, and the first person lock for modes
---- that want it. What the UI shows of it lives in the UI pack.
-
 local FIRST_PERSON_VIEW_MODE <const> = 4
 
 lib.onClient(lib.CLIENT_EVENT.GAME_STATE, function(payload)
