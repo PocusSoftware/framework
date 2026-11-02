@@ -19,8 +19,6 @@ local function awaitFreemodePed(timeoutMs)
     return false
 end
 
---- A gamemode outfit set through `lib.cache.set('outfit', ...)`, worn over the saved appearance.
---- Entries without a `collection` use the global drawable id, as clothing sites list them.
 ---@param outfit GameOutfit
 local function applyOutfit(outfit)
     local playerPed = PlayerPedId()
@@ -43,8 +41,6 @@ end
 -- Bumped on every dress, an older one still waiting for the server gives up to the newer one.
 local applyId = 0
 
---- The saved appearance with the gamemode outfit over it. Uses `PlayerPedId`, the cached ped
---- lags behind a model swap.
 ---@param waitForFreemode boolean|nil
 local function dress(waitForFreemode)
     applyId += 1

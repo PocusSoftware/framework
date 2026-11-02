@@ -1,8 +1,6 @@
---- Loading and calling GTA's scaleform movies.
 
 local LOAD_TIMEOUT <const> = 2000
 
---- Requests a movie and waits until it loaded. Must run inside a thread.
 ---@param name string
 ---@return integer? handle, nil when it did not load in time
 local function request(name)
@@ -31,7 +29,6 @@ local function pushParam(value)
     end
 end
 
---- Calls a method on a movie. Integers, floats, booleans and strings are pushed as such.
 ---@param handle integer
 ---@param method string
 ---@param ... any
@@ -43,7 +40,6 @@ local function call(handle, method, ...)
     EndScaleformMovieMethod()
 end
 
---- Calls a method and waits for its integer return value. Must run inside a thread.
 ---@param handle integer
 ---@param method string
 ---@param ... any

@@ -1,5 +1,3 @@
---- GTA's own particle effects for game moments, by name: the Arena War bomb ball explosion for
---- goals, confetti for wins, the clown poof for things appearing, nitrous for boosting.
 
 local LOAD_TIMEOUT <const> = 2000
 
@@ -18,7 +16,6 @@ local EFFECTS <const> = {
     steam = { asset = 'core', name = 'ent_sht_steam', scale = 1.5 },
 }
 
---- Loads a particle asset. Must run inside a thread.
 ---@param asset string
 ---@return boolean
 local function loadAsset(asset)
@@ -32,8 +29,6 @@ local function loadAsset(asset)
     return HasNamedPtfxAssetLoaded(asset)
 end
 
---- Plays a one shot effect at `coords`, only on this client. Every client plays it from the
---- same event, so nothing has to be networked.
 ---@param key string a key of `EFFECTS`
 ---@param coords vector3
 ---@param rgb integer[]? tint, for effects that take one
@@ -52,8 +47,6 @@ local function burst(key, coords, rgb)
     end)
 end
 
---- Starts a looped effect on an entity that every player sees, e.g. nitrous behind the own
---- car. Must run inside a thread.
 ---@param key string a key of `EFFECTS`
 ---@param entity integer
 ---@param offset vector3

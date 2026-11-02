@@ -51,7 +51,6 @@ local function topEntries(entries, count, field)
     return top
 end
 
---- Rebuilds the leaderboards of the given groups in one pass over the stats records.
 ---@param groups string[] group ids, `GLOBAL_GROUP` for the totals over every group
 local function Rebuild(groups)
     if #groups == 0 then return end

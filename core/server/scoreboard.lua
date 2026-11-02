@@ -27,7 +27,6 @@ local function row(player, viewer, entry)
     return result
 end
 
---- A player's row inside a game: the mode's own entry, else their team colour and kills.
 ---@param gameId integer
 ---@param mode GameMode
 ---@param player integer
@@ -52,8 +51,6 @@ local function gameEntry(gameId, mode, player)
     return entry
 end
 
---- The players of the caller's game with what the mode wants to show, or everyone online
---- outside of a game.
 lib.callback.register(lib.CALLBACK.GET_SCOREBOARD, function(source)
     local viewer = math.tointeger(tonumber(source)) --[[@as integer]]
     local gameId = games.getFromPlayer(viewer)

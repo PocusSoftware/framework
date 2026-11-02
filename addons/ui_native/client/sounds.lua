@@ -1,5 +1,3 @@
---- GTA's own frontend sounds for the generic UI moments, by name. Modes bring their own
---- through lib.ui.defineSounds.
 
 ---@type table<string, { name: string, set: string }>
 local SOUNDS <const> = {
@@ -38,8 +36,6 @@ end
 ---@type table<string, integer> timer -> last whole second a warning played for
 local lastWarned = {}
 
---- Beeps like a GTA Online job timer: a warning at 10 seconds left, a tick every second of
---- the last 5. Call it every frame with the time left of the timer named `timer`.
 ---@param timer string
 ---@param msLeft number
 local function timerWarning(timer, msLeft)

@@ -11,8 +11,6 @@ local function roll(range, multiplier)
     return math.floor(math.random(range.min, range.max) * multiplier)
 end
 
---- Pays the mode's `kill` or `win` reward. Money goes into the mode's wallet, so modes
---- without an `economy` only pay XP. The double event multiplies both.
 ---@param mode GameMode
 ---@param player integer
 ---@param kind 'kill'|'win'

@@ -1,7 +1,3 @@
---- The clothing menus over lib.clothing: F7 in the lobby edits and saves the appearance,
---- `outfitmenu` in F8 edits without saving (for building gamemode outfits with `outfitdump`).
---- Shown by the UI pack's menu, Left/Right changes a row (Shift: 10 at a time).
-
 local ui = lib.ui
 
 local FAST_STEP <const> = 10
@@ -47,7 +43,6 @@ local function open(options)
         onClose = options.onClose,
     })
 
-    -- Without a UI pack nothing opened, whoever opened it must not wait for a close.
     if not ui.isMenuOpen() and options.onClose then
         options.onClose()
     end

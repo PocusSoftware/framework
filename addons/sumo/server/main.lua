@@ -15,8 +15,6 @@ local ZONE_DURATION <const> = (SUDDEN_DEATH.shrinkTime + SETTINGS.overtime) * 10
 local TICK_INTERVAL <const> = SETTINGS.tickInterval
 local FALL_HEIGHT <const> = SUMO.center.z - SUMO.fallDepth
 
---- Start positions in a ring around the centre, facing it. They fill so that each new car
---- takes the biggest gap left, two players start opposite each other.
 ---@return vector4[]
 local function startPositions()
     local count = #COLORS
@@ -102,7 +100,6 @@ local function broadcastState(gameId)
     })
 end
 
---- The lowest colour no player of the game has yet.
 ---@param sumo SumoGame
 ---@return integer
 local function freeColor(sumo)
@@ -131,7 +128,6 @@ local function alivePlayers(sumo)
     return list
 end
 
---- Ends the match: the most round wins takes it, a tie makes them all winners.
 ---@param gameId integer
 local function finish(gameId)
     local sumo = sumoGames[gameId]
@@ -172,7 +168,6 @@ end
 
 local startRound
 
---- Counts the round for `winner` (nil is a draw), then ends the match or starts the next round.
 ---@param gameId integer
 ---@param winner integer?
 local function endRound(gameId, winner)
@@ -205,7 +200,6 @@ local function endRound(gameId, winner)
     end)
 end
 
---- Ends the round once at most one car is left on the platform.
 ---@param gameId integer
 local function checkRoundOver(gameId)
     local sumo = sumoGames[gameId]
@@ -233,7 +227,6 @@ local function eliminate(gameId, player)
     checkRoundOver(gameId)
 end
 
---- Time is up with more than one car left: the dome starts shrinking.
 ---@param gameId integer
 ---@param token integer
 local function timeUp(gameId, token)
@@ -276,7 +269,6 @@ function startRound(gameId)
     end
 end
 
---- Whether the player fell off the platform or left the sudden death dome.
 ---@param sumo SumoGame
 ---@param player integer
 ---@return boolean
@@ -309,7 +301,6 @@ local function tick(gameId, sumo)
     end
 end
 
---- A player's spawn finished: their car is on the platform, falling off counts from now.
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     local gameId = games.getFromPlayer(src)
     local sumo = gameId and sumoGames[gameId]

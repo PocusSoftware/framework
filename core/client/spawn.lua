@@ -132,8 +132,6 @@ local function awaitSeat(playerPed, netId)
     SetPedIntoVehicle(playerPed, NetToVeh(netId), -1)
 end
 
---- The car came in before the ground around it streamed in and may have sunk into it or
---- below, put it back on the spawn point once the collision is there.
 ---@param car integer
 ---@param coords vector3 | vector4
 local function awaitCarOnGround(car, coords)
@@ -155,7 +153,6 @@ local isSpawning = false
 ---@type ClientPayload.Spawn? the newest spawn that came in during another, run right after it
 local pendingSpawn
 
---- The model to spawn as: the mode's, if the game has it, otherwise the freemode ped.
 ---@param name string?
 ---@return integer
 local function resolveModel(name)

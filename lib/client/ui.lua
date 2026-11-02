@@ -1,13 +1,3 @@
---- The UI the framework draws through. Game modes and menus only ever call `lib.ui.*`, a UI pack
---- fills in how each hook looks by registering itself. Without a pack every hook falls back to
---- doing nothing (or printing), so the framework runs headless.
----
---- UI packs are addons (`addons/ui_native` ships with the framework). The `pocus:ui` convar names
---- the one that registers, `native` by default; clients only see it when it is set with `setr`.
---- A pack checks `lib.ui.isSelected(name)` before registering. `none` selects no addon, for a
---- UI that registers itself from its own resource through `exports.pocus_framework:registerUi`.
---- Hooks called every frame (timer bars, instructional buttons) are slow across resources, an
---- in-resource pack is preferred.
 
 local GetConvar = GetConvar
 local Wait = Wait
@@ -93,8 +83,6 @@ for hook, fallback in pairs(FALLBACK) do
     ui[hook] = fallback
 end
 
---- Puts the provider's hooks in place of the current ones. Hooks it leaves out stay as they
---- are, so a pack can replace only some of another's.
 ---@param provider UiProvider
 function ui.register(provider)
     for hook, handler in pairs(provider) do
@@ -110,12 +98,9 @@ end
 ---@field name string GTA frontend sound name
 ---@field set string? its soundset
 
---- GTA frontend sounds addons bring along for their `ui.sound` keys, e.g. a mode's own
---- goal horn. The native pack plays them, other packs may map the keys however they like.
 ---@type table<string, UiSoundSpec>
 ui.soundSpecs = {}
 
---- Adds or replaces sounds by key. Several addons may define the same key.
 ---@param specs table<string, UiSoundSpec>
 function ui.defineSounds(specs)
     for key, spec in pairs(specs) do
@@ -128,7 +113,6 @@ exports('registerUi', ui.register)
 
 local selectedPack <const> = GetConvar('pocus:ui', DEFAULT_PACK)
 
---- Whether the `pocus:ui` convar picks the pack named `name`.
 ---@param name string
 ---@return boolean
 function ui.isSelected(name)

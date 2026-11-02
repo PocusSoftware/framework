@@ -1,9 +1,5 @@
---- The gamemode menu (F5). Only presentation over lib.gamemode.fetch, pick and leaveCurrent.
-
 local ui = lib.ui
 
---- Builds the menu from the server's current list: every mode with how many play or queue
---- for it, Enter joins one. Leave only shows while in a mode.
 ---@param data { modes: GameModeListing[], current: string? }
 ---@return MenuOptions
 local function buildMenu(data)
@@ -40,7 +36,6 @@ local function buildMenu(data)
     return { title = lib.locale('gamemode_menu.title'), rows = rows }
 end
 
---- F5 opens the gamemodes, pressing it again closes them.
 local function toggleMenu()
     if ui.isMenuOpen() then
         ui.closeMenu()

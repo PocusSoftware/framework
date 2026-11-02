@@ -6,7 +6,6 @@ local COOLDOWN_MS <const> = QUICK_ACTIONS.cooldown * 1000
 ---@type table<integer, table<string, integer>>
 local lastUse = {}
 
---- Modes turn the actions on with `options.quickActions`.
 ---@param src integer
 ---@return boolean
 local function inAllowedMode(src)

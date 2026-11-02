@@ -4,7 +4,6 @@ local dbXP = require('addons.economy.server.database.xp')
 
 local DEFAULT_WALLET <const> = config.DefaultWallet
 
---- The wallet of the player's current mode. The lobby has none.
 ---@param source integer
 ---@return string? nil outside of a game or when the mode has no wallet
 local function getActiveWallet(source)

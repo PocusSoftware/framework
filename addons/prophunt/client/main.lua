@@ -106,7 +106,6 @@ local nextOutsideCheck = 0
 local propButtons
 ---@type InstructionalButton[]?
 local placedButtons
---- The own ped stands frozen as a placed prop.
 local placed = false
 ---@type number? world heading the next placing faces, taken from a copied object
 local placedHeading
@@ -139,7 +138,6 @@ local function removeObject(serverId)
     end
 end
 
---- Lets the own ped go when it stood as a placed prop.
 local function unfreezeOwn()
     if not placed then return end
     placed = false
@@ -162,7 +160,6 @@ local function reset()
     end
 end
 
---- Hangs the disguise under the ped, or stands it on the ground where the ped is.
 ---@param object ProphuntObject
 local function layout(object)
     local entity, ped = object.entity, object.ped
@@ -182,7 +179,6 @@ local function layout(object)
     FreezeEntityPosition(entity, true)
 end
 
---- Builds, changes or moves this client's copy of one prop's disguise.
 ---@param serverId integer
 ---@param state ProphuntDisguiseState
 local function syncObject(serverId, state)
@@ -231,7 +227,6 @@ local function syncObject(serverId, state)
     end
 end
 
---- Every hidden prop's disguise on this client, the found and gone ones removed.
 local function syncObjects()
     for serverId in pairs(objects) do
         if disguises[serverId] == nil or found[serverId] then
@@ -263,8 +258,6 @@ local function castCameraRay(distance, flags)
     return hit == true or hit == 1, coords, entity
 end
 
---- The copyable world object in front of the camera: close, its model in the list, not a
---- disguise.
 ---@return { index: integer, variation: integer, heading: number }?
 local function findLookedAt()
     local hit, coords, entity = castCameraRay(PROPHUNT.pickDistance + 6.0, SHAPE_TEST_OBJECTS)
@@ -289,8 +282,6 @@ local function pick(index, variation)
     lib.emitServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, { index = index, variation = variation })
 end
 
---- Stands the own prop still as a placed object, turned to `heading`, or lets it walk on.
---- The state is set here at once, the server sends it on to everyone else.
 ---@param place boolean
 ---@param heading number
 local function setPlaced(place, heading)
@@ -313,7 +304,6 @@ local function setPlaced(place, heading)
     syncObject(lib.cache.serverId, own)
 end
 
---- While placed: the mouse wheel turns the disguise, G walks on.
 ---@param own ProphuntDisguiseState
 local function controlPlaced(own)
     if IsControlJustPressed(0, INPUT_DETONATE) then
@@ -336,7 +326,6 @@ local function controlPlaced(own)
     ui.instructional(placedButtons)
 end
 
---- A hidden prop: no ped to see, no attacks. Picks, copies, places and taunts.
 local function controlProp()
     local ped = lib.cache.ped
     if IsEntityVisible(ped) then
@@ -425,7 +414,6 @@ local function controlProp()
     ui.instructional(propButtons)
 end
 
---- The hidden prop a shot hit, by their disguise or their ped.
 ---@param entity integer
 ---@return integer? serverId
 local function propHit(entity)
@@ -442,8 +430,6 @@ local function propHit(entity)
     return nil
 end
 
---- Points out props that left the area with an arrow above them. Who is outside is only
---- checked twice a second, the arrows are drawn every frame.
 local function markOutsideProps()
     local now = GetGameTimer()
     if now >= nextOutsideCheck then
@@ -466,9 +452,6 @@ local function markOutsideProps()
     end
 end
 
---- Hunters wait blind and frozen while the props hide. Then their weapons deal no damage of
---- their own: a shot along the crosshair that hits a disguise is reported, any other costs
---- them health.
 local function controlHunter()
     local ped = lib.cache.ped
     -- Every spawn unfreezes the ped, so it is frozen again each frame.
@@ -498,7 +481,6 @@ local function controlHunter()
     end
 end
 
---- Found props watch the rest of the round unseen.
 local function controlGhost()
     local ped = lib.cache.ped
     if IsEntityVisible(ped) then
@@ -519,7 +501,6 @@ local function drawCentredText(text, y, scale)
     EndTextCommandDisplayText(0.5, y)
 end
 
---- Says on the black screen why it is black and how long it stays.
 ---@param now integer
 local function drawBlindHint(now)
     drawCentredText(TEXTS.blindTitle, 0.4, 0.9)
@@ -529,7 +510,6 @@ local function drawBlindHint(now)
     end
 end
 
---- The round, props left, then every player's wins, so a frame only draws them.
 ---@return ProphuntBar[]
 local function buildBars()
     local total, left = 0, 0
@@ -550,7 +530,6 @@ local function buildBars()
     return list
 end
 
---- Time to hide or to seek at the bottom, the prebuilt bars above it.
 ---@param now integer
 local function drawHud(now)
     if round == 0 then return end
@@ -641,7 +620,6 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     end
 end)
 
---- Plays a taunt sound from the prop's disguise, so it moves along with it.
 ---@param sound { name: string, set: string?, bank: string?, duration: integer? }
 ---@param entity integer
 local function playTaunt(sound, entity)
@@ -679,7 +657,6 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_TAUNTED, function(payload)
     end
 end)
 
---- A hit on a prop is seen and heard: sparks on the disguise, a hit sound for the hunter.
 lib.onClient(lib.CLIENT_EVENT.PROPHUNT_HIT, function(payload)
     local object = objects[payload.target]
     local ped = GetPlayerPed(GetPlayerFromServerId(payload.target))

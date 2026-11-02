@@ -39,7 +39,6 @@ local function removeColshape(self)
     DeleteColshape(self.id)
 end
 
---- Moves the shape to another routing bucket. Entities in other buckets never trigger it.
 ---@param self CColshape
 ---@param bucket integer
 local function setBucket(self, bucket)
@@ -81,7 +80,6 @@ function lib.colshapes.newSphere(data)
     return register(data --[[@as CColshape]], CreateColshapeSphere(coords.x, coords.y, coords.z, data.radius))
 end
 
---- A vertical cylinder standing on `coords`.
 ---@param data ColshapeCylinderProperties
 ---@return CColshape
 function lib.colshapes.newCylinder(data)
@@ -89,7 +87,6 @@ function lib.colshapes.newCylinder(data)
     return register(data --[[@as CColshape]], CreateColshapeCylinder(coords.x, coords.y, coords.z, data.radius, data.height))
 end
 
---- A rotated rectangle around `coords`, with no height limit.
 ---@param data ColshapeRectangleProperties
 ---@return CColshape
 function lib.colshapes.newRectangle(data)

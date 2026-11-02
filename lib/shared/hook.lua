@@ -4,10 +4,6 @@ local tostring = tostring
 
 local lib = _G.lib
 
---- In-process hooks between core and addons. Core announces what happened (a death, a reward
---- due, a scoreboard row) and whichever addons are loaded react, so core never has to know
---- which addons exist. Handlers run in registration order; one that errors is logged and
---- skipped so an addon can't break the core flow that emitted the hook.
 local hook = {}
 lib.hook = hook
 

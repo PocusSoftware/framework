@@ -14,7 +14,6 @@ local cache = {}
 local unsaved = {}
 local writeScheduled = false
 
---- Leaderboard group used for the totals over every group.
 local GLOBAL_GROUP <const> = 'global'
 
 ---@type table<string, true> groups whose kills or deaths changed since the last takeChanged
@@ -64,8 +63,6 @@ local function newRecord(playerName)
     }
 end
 
---- Moves the old global `money` field into the ffa wallet. Kills and deaths from before
---- groups existed stay in the global totals only.
 ---@param license string
 ---@param data table
 local function migrateRecord(license, data)
@@ -151,7 +148,6 @@ local function takeChanged()
     return result
 end
 
---- Adds one to `field` in the global totals and, when given, in the group.
 ---@param source string|integer
 ---@param group string?
 ---@param field 'kills'|'deaths'
@@ -190,7 +186,6 @@ local function AddPlayerKill(source, group)
     increment(source, group, 'kills')
 end
 
---- Global totals, or the totals of one group.
 ---@param source string|integer
 ---@param group string?
 ---@return PlayerStats

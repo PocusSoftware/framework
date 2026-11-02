@@ -49,7 +49,6 @@ end
 -- Set by the crews addon. Without it nobody has a crew tag.
 lib.onCache('crew', applyCrewUpdate)
 
---- Ids and crew tags only show while Z is held, the talking icon always.
 ---@param entry { tag: integer, crewmate: boolean }
 ---@param shown boolean
 local function setTagShown(entry, shown)
@@ -72,7 +71,6 @@ local function crewInfoFor(permId)
     return false, '', false
 end
 
---- Modes where ids would give players away turn them off with `options.overheadIds = false`.
 ---@return boolean
 local function tagsHidden()
     return lib.gamemode.option('overheadIds') == false

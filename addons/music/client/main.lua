@@ -1,6 +1,3 @@
---- GTA Online adversary and Arena War music under every running game, starting once the
---- player is out of the countdown. `music` turns it off and on, the choice is kept. The song
---- is `lib.cache.musicSong`, an index into `Music.playlist` that F3 switches.
 
 local ui = lib.ui
 local ClientConfig = require('addons.music.client.config')
@@ -22,7 +19,6 @@ local function stop()
     TriggerMusicEvent(MUSIC.stopEvent)
 end
 
---- Plays the song in `lib.cache.musicSong`, replacing the one that plays.
 local function play()
     local song = lib.cache.musicSong
     if playing == song then return end
@@ -56,7 +52,6 @@ local function update()
     play()
 end
 
---- The playlist index of a music event, nil when it is not in the playlist.
 ---@param event string?
 ---@return integer?
 local function songOf(event)

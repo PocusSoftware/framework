@@ -24,7 +24,6 @@ local PLACE_COOLDOWN <const> = 30
 
 ---@alias ProphuntSide 'hunters' | 'props'
 
---- Every client builds the disguise itself from this, a local object on the prop's ped.
 ---@class ProphuntDisguise
 ---@field model integer index into `Prophunt.models`
 ---@field variation integer texture variation, 0 is the model's own
@@ -116,7 +115,6 @@ local function hiddenProps(gameId)
     return list
 end
 
---- Ends the round a moment after the last prop was found, so everyone sees it happen.
 ---@param gameId integer
 local function checkAllFound(gameId)
     local prophunt = prophuntGames[gameId]
@@ -135,7 +133,6 @@ local function checkAllFound(gameId)
     end)
 end
 
---- The most round wins takes the match, a tie is a draw.
 ---@param gameId integer
 local function finish(gameId)
     local prophunt = prophuntGames[gameId]
@@ -181,7 +178,6 @@ local function hiddenPropGame(src)
     return gameId, prophunt
 end
 
---- A prop changes into another model of the list or another variation, while not found yet.
 lib.onServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, function(src, payload)
     local gameId, prophunt = hiddenPropGame(src)
     local index, variation = payload.index, payload.variation
@@ -200,7 +196,6 @@ lib.onServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, function(src, payload)
     broadcastState(gameId --[[@as integer]])
 end)
 
---- A prop stands still as a placed object, turns it, or walks on.
 lib.onServer(lib.SERVER_EVENT.PROPHUNT_PLACED, function(src, payload)
     local gameId, prophunt = hiddenPropGame(src)
     local disguise = prophunt and prophunt.disguises[src]
@@ -221,7 +216,6 @@ lib.onServer(lib.SERVER_EVENT.PROPHUNT_PLACED, function(src, payload)
     broadcastState(gameId --[[@as integer]])
 end)
 
---- Plays a taunt sound at the prop for everyone in the game.
 ---@param gameId integer
 ---@param prophunt ProphuntGame
 ---@param player integer
@@ -244,8 +238,6 @@ lib.onServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, function(src, payload)
     taunt(gameId --[[@as integer]], prophunt, src, payload.sound)
 end)
 
---- Every hidden prop that stayed quiet for the interval taunts on its own, so hiding
---- without a sound is no safe strategy. Runs until the round it was started for is over.
 ---@param gameId integer
 ---@param prophunt ProphuntGame
 ---@param round integer
@@ -265,8 +257,6 @@ local function autoTaunt(gameId, prophunt, round)
     end)
 end
 
---- A hunter's client saw their shot hit a disguise. Disguises are local objects the game
---- reports no damage for, so the server checks what it can and deals the hit.
 lib.onServer(lib.SERVER_EVENT.PROPHUNT_SHOT, function(src, payload)
     local gameId = games.getFromPlayer(src)
     if not gameId then return end
@@ -298,7 +288,6 @@ lib.onServer(lib.SERVER_EVENT.PROPHUNT_SHOT, function(src, payload)
     emitAll(gameId, lib.CLIENT_EVENT.PROPHUNT_HIT, { target = target, hunter = src })
 end)
 
---- Props get their first disguise once they stand at their spawn.
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     local gameId, prophunt = hiddenPropGame(src)
     if not prophunt or prophunt.disguises[src] then
@@ -309,8 +298,6 @@ lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     broadcastState(gameId --[[@as integer]])
 end)
 
---- Weapons deal no damage of their own in Prop Hunt (`noWeaponDamage`), every hit on a prop
---- comes through `PROPHUNT_SHOT`. Cancelling is safe, no screen showed the hit.
 AddEventHandler('weaponDamageEvent', function(attacker)
     local gameId = games.getFromPlayer(attacker)
     if gameId and prophuntGames[gameId] then

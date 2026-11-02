@@ -1,7 +1,4 @@
---- GTA's HUD colour ids and the time format of its timers, shared so game modes can pick team
---- colours and texts without depending on a UI pack.
 
---- HUD colour ids, as the scaleforms and `SET_COLOUR` take them.
 local HUD_COLOURS <const> = {
     white = 1,
     grey = 3,
@@ -15,7 +12,6 @@ local HUD_COLOURS <const> = {
     freemode = 116,
 }
 
---- Close RGB values of those HUD colours, for text drawn in them.
 ---@type table<integer, integer[]>
 local HUD_RGB <const> = {
     [1] = { 240, 240, 240 },
@@ -35,7 +31,6 @@ local MAX_CACHED_SECONDS <const> = 3600
 ---@type table<integer, string> seconds -> "mm:ss", timer bars redraw the same text every frame
 local timeTexts = {}
 
---- "mm:ss" of the whole seconds left in `ms`, rounded up like GTA Online's timers.
 ---@param ms number
 ---@return string
 local function formatTime(ms)

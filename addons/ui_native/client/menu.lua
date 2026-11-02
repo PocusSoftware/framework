@@ -1,6 +1,3 @@
---- A native menu in the outfit menu's style: a title bar, then rows with their value on the
---- right. Up/Down picks a row, Left/Right changes it, Enter selects it. Opening a menu while
---- one is open shows it as a submenu, Backspace goes back to the one before or closes.
 
 local sounds = require('addons.ui_native.client.sounds')
 
@@ -64,7 +61,6 @@ local function draw(options, selected)
     end
 end
 
---- Leaves the shown menu for the one it was opened from, closes when there is none.
 local function back()
     local page = table.remove(pages)
     if page and page.options.onClose then
@@ -74,7 +70,6 @@ end
 
 local repeatAt = 0
 
---- Left/Right as a step. Rows with a `fastStep` repeat while held and take Shift for big steps.
 ---@param row MenuRow
 ---@return integer
 local function horizontalStep(row)
@@ -129,7 +124,6 @@ local function handleInput(page)
     end
 end
 
---- Shows `options`, as a submenu of the shown menu when one is open.
 ---@param options MenuOptions
 local function open(options)
     pages[#pages + 1] = { options = options, selected = 1 }
@@ -151,7 +145,6 @@ local function open(options)
     end)
 end
 
---- Closes the menu with all the menus it was opened from.
 local function close()
     while #pages > 0 do
         back()

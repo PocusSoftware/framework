@@ -61,8 +61,6 @@ local function setGroup(ped, group)
     end
 end
 
---- Puts every player of the game, the own ped included, into their team's group. Remote peds
---- are set too, every client sees the others through its own groups.
 ---@param game ClientPayload.GameState
 local function applyTeamGroups(game)
     for teamId, team in pairs(game.teams --[[@as table]]) do

@@ -7,7 +7,6 @@ local GLOBAL_GROUP <const> = dbLeaderboard.GLOBAL_GROUP
 ---@type table<string, true>
 local published = {}
 
---- Publishes `leaderboards:<group>` for every group that changed or was never published.
 local function updateLeaderboards()
     local changed = dbLeaderboard.TakeChanged()
 

@@ -1,5 +1,3 @@
---- The GTA Online player card at the top left: rank, name, mugshot and what the mode counts,
---- in team or player colours.
 
 local scaleform = require('addons.ui_native.client.scaleform')
 
@@ -25,7 +23,6 @@ local function releaseHeadshots()
     end
 end
 
---- Mugshots of the players in scope, waited for together. Must run inside a thread.
 ---@param rows ScoreboardRow[]
 ---@return table<integer, string> server id -> texture dictionary
 local function loadHeadshots(rows)
@@ -74,8 +71,6 @@ local function fill(title, rightText, rows)
     scaleform.call(card, 'DISPLAY_VIEW')
 end
 
---- Fetches the rows for the caller's game, or everyone online, and fills the card.
---- Must run inside a thread.
 ---@param rightText string? defaults to the player count
 local function refresh(rightText)
     if refreshing then return end

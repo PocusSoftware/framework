@@ -1,8 +1,6 @@
 local dbWeapons = require('addons.weaponshop.server.database')
 local Config = require('addons.weaponshop.shared.config')
 
---- The wallet the shop spends: that of the player's mode, if the mode turns the shop on
---- (`options.weaponShop`) and has a wallet. The lobby is weapon free.
 ---@param src integer
 ---@return string?
 local function shopWallet(src)

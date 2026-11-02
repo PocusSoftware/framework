@@ -1,8 +1,3 @@
---- Runs lua-language-server over the resource and fails on any diagnostic not in
---- tools/luals_baseline.lua. Line numbers are ignored so unrelated edits don't churn it.
---- Usage, from the resource root:
----   lua tools/luals_check.lua <lua-language-server> [--update]
---- Needs fivem-lls-addon next to the resource (see .luarc.json). Plain Lua 5.4, no cfxLua syntax.
 local BASELINE_PATH <const> = 'tools/luals_baseline.lua'
 
 local luals <const> = assert(arg[1], 'usage: lua tools/luals_check.lua <lua-language-server> [--update]')

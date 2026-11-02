@@ -58,8 +58,6 @@ if lib.isServer then
         return true, args
     end
 
-    --- Maps the id typed for a `playerId` param to a server id. Defaults to server ids,
-    --- resources can replace it with their own id system.
     ---@param id integer
     ---@return integer?
     ---@diagnostic disable-next-line: duplicate-set-field

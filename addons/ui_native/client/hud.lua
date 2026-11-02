@@ -1,6 +1,3 @@
---- GTA's own HUD pieces, drawn the way GTA Online draws them: timer bars at the bottom right,
---- progress bars in the same style, the big centred "shard" messages, the midsized round messages, instructional buttons, help
---- text and feed tickers.
 
 local scaleform = require('addons.ui_native.client.scaleform')
 local sounds = require('addons.ui_native.client.sounds')
@@ -68,7 +65,6 @@ local function timerBarY(index, frame)
     return y
 end
 
---- Draws one timer bar for this frame. Index 1 is the lowest bar.
 ---@param index integer
 ---@param title string
 ---@param value string
@@ -86,8 +82,6 @@ local function timerBar(index, title, value, rgb)
     drawRightText(value, TIMERBAR_X + TIMERBAR_WIDTH / 2 - 0.005, y - 0.0175, 0.425, rgb)
 end
 
---- Draws a timer bar with a filling bar for this frame, above the timer bars drawn this or the
---- last frame, like GTA Online's capture and hacking progress.
 ---@param title string
 ---@param fraction number 0 to 1
 ---@param rgb integer[]? colour of the fill
@@ -107,8 +101,6 @@ end
 
 local shardToken = 0
 
---- Plays a message movie for `duration` ms, a newer message replaces it. `setup` fills the
---- movie, `animateOut` lets it slide out before it is released.
 ---@param movieName string
 ---@param duration integer
 ---@param setup fun(movie: integer)
@@ -144,7 +136,6 @@ local function playMessage(movieName, duration, setup, animateOut)
     end)
 end
 
---- Shows the big centred message GTA Online uses for round results, for `duration` ms.
 ---@param title string
 ---@param message string
 ---@param duration integer
@@ -154,7 +145,6 @@ local function shard(title, message, duration)
     end)
 end
 
---- The red "WASTED" message, `message` says who did it.
 ---@param title string
 ---@param message string
 ---@param duration integer
@@ -164,7 +154,6 @@ local function wasted(title, message, duration)
     end)
 end
 
---- The coloured band across the screen GTA Online uses for rounds and goals.
 ---@param title string
 ---@param message string
 ---@param colour integer HUD colour id of the band
@@ -189,9 +178,6 @@ local buttonsKey = ''
 ---@type InstructionalButton[]? the list drawn last, the same list again skips building its key
 local lastButtons
 
---- Draws instructional buttons at the bottom right for this frame. The movie is only filled
---- again when the buttons change. Pass the same list every frame, a new one is compared by
---- its contents.
 ---@param buttons InstructionalButton[]
 local function instructional(buttons)
     if buttonsMovie == nil then
@@ -238,7 +224,6 @@ local function instructional(buttons)
     buttonsFrame = GetFrameCount()
 end
 
---- Shows help text at the top left for this frame. `~INPUT_...~` tokens show the bound key.
 ---@param text string
 local function helpText(text)
     BeginTextCommandDisplayHelp('STRING')
@@ -246,7 +231,6 @@ local function helpText(text)
     EndTextCommandDisplayHelp(0, false, false, -1)
 end
 
---- Posts a ticker above the minimap.
 ---@param text string
 local function feed(text)
     BeginTextCommandThefeedPost('STRING')

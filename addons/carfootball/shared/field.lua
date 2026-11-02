@@ -1,6 +1,3 @@
---- Field geometry for the car football mode, shared so the server checks goals on the same
---- field the clients bounce the ball on.
-
 local config = require('addons.carfootball.shared.config')
 
 local FIELD <const> = config.CarFootball
@@ -11,8 +8,6 @@ local RIGHT <const> = vec2(math.cos(HEADING), math.sin(HEADING))
 local HALF_LENGTH <const> = FIELD.fieldLength / 2
 local HALF_GOAL <const> = FIELD.goalWidth / 2
 
---- A world position in field coordinates: metres along the length (team b's goal is positive),
---- metres to the right and metres above the field.
 ---@param position vector3
 ---@return number along, number side, number height
 local function toField(position)
@@ -20,7 +15,6 @@ local function toField(position)
     return dot(offset, FORWARD), dot(offset, RIGHT), position.z - FIELD.center.z
 end
 
---- A field position as world coordinates.
 ---@param along number
 ---@param side number
 ---@param height number
@@ -30,7 +24,6 @@ local function toWorld(along, side, height)
     return vec3(point.x, point.y, FIELD.center.z + height)
 end
 
---- The team whose goal the position is in, nil outside both goals.
 ---@param position vector3
 ---@return 'a' | 'b' | nil
 local function goalAt(position)

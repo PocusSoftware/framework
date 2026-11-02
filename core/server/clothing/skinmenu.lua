@@ -16,7 +16,6 @@ lib.callback.register(lib.CALLBACK.GET_APPEARANCE,
 lib.onServer(lib.SERVER_EVENT.SET_CUSTOM_BUCKET, function(src, payload)
     local bucket <const> = payload.bucket
     if games.getFromPlayer(src) then return end
-    -- The lobby (0) or the player's own one for the clothing camera.
     if bucket ~= 0 and bucket ~= (src + 10) then return end
     SetPlayerRoutingBucket(src, bucket)
     if bucket ~= 0 then

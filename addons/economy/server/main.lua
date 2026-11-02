@@ -1,6 +1,3 @@
---- Listens to core's hooks: pays rewards, counts kills and deaths per stats group, and keeps
---- the player record from first join to drop.
-
 local rewards = require('addons.economy.server.rewards')
 local dbStats = require('addons.economy.server.database.stats')
 local dbXP = require('addons.economy.server.database.xp')
@@ -34,7 +31,6 @@ end)
 
 local dbMoney = require('addons.economy.server.database.money')
 
---- Server side of `lib.economy`, for addons that spend or pay (e.g. the weapon shop).
 lib.economy.isWallet = dbMoney.IsEconomy
 lib.economy.getMoney = dbMoney.GetPlayerMoney
 lib.economy.addMoney = dbMoney.AddPlayerMoney
