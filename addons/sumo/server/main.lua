@@ -260,7 +260,7 @@ function startRound(gameId)
     sumo.roundToken += 1
     sumo.running = true
     sumo.zoneStartedAt = nil
-    sumo.endsAt = GetGameTimer() + ROUND_DURATION
+    sumo.endsAt = ROUND_DURATION > 0 and GetGameTimer() + ROUND_DURATION or nil
 
     for player, data in pairs(sumo.players) do
         data.alive, data.ready = true, false
@@ -268,10 +268,12 @@ function startRound(gameId)
     end
     broadcastState(gameId)
 
-    local token = sumo.roundToken
-    SetTimeout(ROUND_DURATION, function()
-        timeUp(gameId, token)
-    end)
+    if ROUND_DURATION > 0 then
+        local token = sumo.roundToken
+        SetTimeout(ROUND_DURATION, function()
+            timeUp(gameId, token)
+        end)
+    end
 end
 
 --- Whether the player fell off the platform or left the sudden death dome.

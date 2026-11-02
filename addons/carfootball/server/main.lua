@@ -38,7 +38,7 @@ end
 ---@field running boolean the clock runs or overtime is on, false in the lobby and once finished
 ---@field overtime boolean
 ---@field endsAt integer? game timer when time runs out, nil while the clock is stopped
----@field remaining integer ms left on the stopped clock
+---@field remaining integer? ms left on the stopped clock, nil for an endless match
 ---@field kickoffToken integer
 ---@field ball integer? entity, only while it is in play
 ---@field ready table<integer, boolean> players whose car is on the field
@@ -144,7 +144,7 @@ local function spawnBall(gameId, token)
     SetEntityRoutingBucket(ball, games.getBucket(gameId) --[[@as integer]])
     rocket.ball = ball
 
-    if not rocket.overtime then
+    if not rocket.overtime and rocket.remaining then
         rocket.endsAt = GetGameTimer() + rocket.remaining
     end
     broadcastState(gameId)
@@ -362,7 +362,7 @@ modes.register({
     end,
     events = {
         gameCreated = function(gameId)
-            local rocket = { running = false, overtime = false, remaining = MATCH_DURATION, kickoffToken = 0, ready = {}, started = false, vehicle = 1 }
+            local rocket = { running = false, overtime = false, remaining = MATCH_DURATION > 0 and MATCH_DURATION or nil, kickoffToken = 0, ready = {}, started = false, vehicle = 1 }
             rocketGames[gameId] = rocket
 
             games.addTick(gameId, TICK_INTERVAL, function()

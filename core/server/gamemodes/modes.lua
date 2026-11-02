@@ -60,7 +60,7 @@ local events = {
 
 ---@class RoundConfig
 ---@field count integer
----@field duration integer ms
+---@field duration integer ms, 0 for endless rounds that only the mode ends with `endRound`
 
 ---@class PlayerVehicleConfig
 ---@field model string | integer

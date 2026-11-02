@@ -9,6 +9,6 @@ return {
 
     Duel = {
         rounds = 3,
-        roundDuration = 120, -- seconds
+        roundDuration = 120, -- seconds, 0 for endless
     },
 }
