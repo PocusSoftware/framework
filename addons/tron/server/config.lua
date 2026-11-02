@@ -9,7 +9,7 @@ return {
 
     Tron = {
         lives = 3,
-        matchDuration = 300, -- seconds, then the most lives wins or sudden death starts
+        matchDuration = 300, -- seconds, then the most lives wins or sudden death starts, 0 for endless
         respawnDelay = 2, -- seconds after a crash until the new bike
         tickInterval = 100, -- ms between trail checks
         crashRadius = 0.8, -- metres a bike may come to a trail

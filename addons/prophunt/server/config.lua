@@ -10,7 +10,7 @@ return {
     Prophunt = {
         rounds = 4, -- even, so everyone hunts and hides as often
         hideTime = 30, -- seconds the hunters wait blind while the props hide
-        seekTime = 180, -- seconds the hunters have to find every prop
+        seekTime = 180, -- seconds the hunters have to find every prop, 0 for endless
         roundEndDelay = 4, -- seconds between the last prop found and the next round
         respawnDelay = 2, -- seconds until a hunter who shot themselves, or a found prop, is back
         hitDamage = 10, -- health a hit on a disguise takes, a prop has about 50

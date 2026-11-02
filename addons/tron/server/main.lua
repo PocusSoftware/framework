@@ -490,7 +490,7 @@ modes.register({
         gameStarted = function(gameId)
             local tron = tronGames[gameId]
             tron.running = true
-            tron.endsAt = GetGameTimer() + MATCH_DURATION
+            tron.endsAt = MATCH_DURATION > 0 and GetGameTimer() + MATCH_DURATION or nil
             tron.nextPickupAt = GetGameTimer() + POWERUPS.interval * 1000
 
             -- Everyone is spawned onto the start row now, trails begin once they are there.
@@ -500,11 +500,13 @@ modes.register({
             end
             broadcastState(gameId)
 
-            SetTimeout(MATCH_DURATION, function()
-                if tronGames[gameId] == tron then
-                    timeUp(gameId)
-                end
-            end)
+            if MATCH_DURATION > 0 then
+                SetTimeout(MATCH_DURATION, function()
+                    if tronGames[gameId] == tron then
+                        timeUp(gameId)
+                    end
+                end)
+            end
         end,
 
         gameEnded = function(gameId)

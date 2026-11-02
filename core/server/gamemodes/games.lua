@@ -588,7 +588,8 @@ function startRound(id)
     game.pendingDeath = nil
     local token = game.roundToken
 
-    game.roundEndsAt = GetGameTimer() + game.mode.rounds.duration
+    local duration = game.mode.rounds.duration
+    game.roundEndsAt = duration > 0 and GetGameTimer() + duration or nil
     syncState(game)
     spawnModeVehicles(game)
 
@@ -600,13 +601,15 @@ function startRound(id)
 
     game.mode.events.roundStarted(id, game.round)
 
-    SetTimeout(game.mode.rounds.duration, function()
-        local currentGame = games[id]
-        if currentGame == nil or currentGame.roundToken ~= token then
-            return
-        end
-        endRound(id)
-    end)
+    if duration > 0 then
+        SetTimeout(duration, function()
+            local currentGame = games[id]
+            if currentGame == nil or currentGame.roundToken ~= token then
+                return
+            end
+            endRound(id)
+        end)
+    end
 end
 
 --- Ends the current round and starts the next one. After the last round the mode gets

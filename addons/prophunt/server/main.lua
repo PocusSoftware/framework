@@ -331,7 +331,7 @@ modes.register({
     group = 'prophunt',
     rewards = serverConfig.Rewards.prophunt,
     options = { overheadIds = false, music = 'KILL_LIST_START_MUSIC' },
-    rounds = { count = ROUNDS, duration = HIDE_TIME + SEEK_TIME },
+    rounds = { count = ROUNDS, duration = SEEK_TIME > 0 and HIDE_TIME + SEEK_TIME or 0 },
     teams = {
         { id = 'hunters', label = lib.locale('prophunt.teams.hunters'), hudColour = PROPHUNT.teams.hunters.hudColour, spawnPoints = { PROPHUNT.hunterSpawn } },
         { id = 'props', label = lib.locale('prophunt.teams.props'), hudColour = PROPHUNT.teams.props.hudColour, spawnPoints = { PROPHUNT.propSpawn } },
@@ -413,7 +413,7 @@ modes.register({
             prophunt.hiding = true
             prophunt.allFound = false
             prophunt.hideEndsAt = now + HIDE_TIME
-            prophunt.endsAt = now + HIDE_TIME + SEEK_TIME
+            prophunt.endsAt = SEEK_TIME > 0 and now + HIDE_TIME + SEEK_TIME or nil
             broadcastState(gameId)
 
             SetTimeout(HIDE_TIME, function()
