@@ -84,7 +84,10 @@
 
     "clothing": {
         "colour_of": "%s colour",
+        "male": "Male",
+        "female": "Female",
         "slots": {
+            "gender": "Gender",
             "hair": "Hair",
             "hair_colour": "Hair colour",
             "hair_highlights": "Hair highlights",
