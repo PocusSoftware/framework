@@ -333,14 +333,11 @@ stds.menuv = {
 stds.pocus = {
     globals = {
         lib = { other_fields = true },
-        -- core/shared/clothing.lua
         Clothing = { other_fields = true },
-        -- core/server/functions.lua, core/server/identifier.lua
         "GetLicense", "ClearLicenseCache", "GetPlayerByIdentifier",
     },
     read_globals = {
         "ClearTimeout",
-        -- Enhanced voice natives
         "AddPlayerToVoiceChannel",
         "CreateVoiceChannel",
         "RemovePlayerFromVoiceChannel",
