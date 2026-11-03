@@ -84,7 +84,6 @@ if lib.isServer then
             local ok, reason = validateArgs(...)
             if not ok then
                 print(('^3[callback] rejected %s from %s: %s^7'):format(name, source, reason))
-                -- Still answer, or the caller waits for the full timeout.
                 TriggerClientEvent(RESPONSE_EVENT, source, nonce, false, 'invalid arguments')
                 return
             end
@@ -114,7 +113,6 @@ if lib.isServer then
         }
 
         if not DoesPlayerExist(playerId) then
-            -- prevent throwing an error in the caller thread
             Citizen.CreateThreadNow(function()
                 runPending(nonce, false, ("player with id '%s' does not exist"):format(playerId))
             end)

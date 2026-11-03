@@ -195,7 +195,6 @@ local function crash(gameId, player, owner)
     end
     lib.emitClient(player, lib.CLIENT_EVENT.TRON_CRASHED, {})
 
-    -- The crash itself happens on the rider's client, count it anyway if it never does.
     SetTimeout(CRASH_TIMEOUT, function()
         local tron = tronGames[gameId]
         if tron and tron.riders[player] == rider and rider.crashed then
@@ -245,7 +244,6 @@ local function advanceRider(gameId, tron, player, rider)
         return picked
     end
 
-    -- A rider in spawn protection leaves no trail, it starts once the grace is over.
     if GetGameTimer() < rider.graceUntil then return picked end
 
     local trail = rider.trail
@@ -253,7 +251,6 @@ local function advanceRider(gameId, tron, player, rider)
     local back = trailEnd(ped, position)
     if previous and #(back - previous) < POINT_DISTANCE then return picked end
 
-    -- From the last trail point up to the rider, the whole bike's way since then.
     local owner = previous and findHitTrail(tron, player, previous, position)
     if owner then
         crash(gameId, player, owner)
@@ -329,7 +326,6 @@ local function finish(gameId, winner)
     local tron = tronGames[gameId]
     tron.running = false
 
-    -- The winner first, everyone else shares the places by the lives they had left.
     local scores = {}
     for player, rider in pairs(tron.riders) do
         scores[player] = player == winner and math.huge or rider.lives
@@ -416,7 +412,6 @@ local function timeUp(gameId)
             rider.lives = 1
             lib.notify(player, { title = lib.locale('tron.sudden_death_title'), description = lib.locale('tron.sudden_death'), type = 'warning' })
         elseif rider.lives > 0 then
-            -- Behind the leaders, out of the match. Their crash costs nothing more.
             rider.lives = 0
             rider.trail = {}
             lib.emitClient(player, lib.CLIENT_EVENT.TRON_CRASHED, {})
@@ -453,7 +448,7 @@ modes.register({
     joinPolicy = 'lobby',
     lobby = true,
     onDeath = 'none',
-    hud = false, -- draws its own timer bars
+    hud = false,
     group = 'tron',
     rewards = serverConfig.Rewards.tron,
     options = { music = 'BKR_DEADLINE_START_MUSIC' },
@@ -480,7 +475,6 @@ modes.register({
             tron.endsAt = MATCH_DURATION > 0 and GetGameTimer() + MATCH_DURATION or nil
             tron.nextPickupAt = GetGameTimer() + POWERUPS.interval * 1000
 
-            -- Everyone is spawned onto the start row now, trails begin once they are there.
             for _, rider in pairs(tron.riders) do
                 rider.ready = false
                 rider.trail = {}
@@ -545,7 +539,6 @@ modes.register({
                 return
             end
 
-            -- Lobby deaths cost nothing, the rider just gets back on a bike.
             if not tron.running then
                 games.respawn(gameId, player)
                 return

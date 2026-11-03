@@ -134,7 +134,6 @@ local function open(options)
         while #pages > 0 do
             DisableAllControlActions(0)
             handleInput(pages[#pages])
-            -- The row picked may have opened a submenu or closed the menu.
             local page = pages[#pages]
             if page then
                 draw(page.options, page.selected)

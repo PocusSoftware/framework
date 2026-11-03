@@ -48,7 +48,6 @@ local function stopRadioAnimation()
     StopAnimTask(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 1.0)
 end
 
--- Plays the chatter again whenever something cancelled it, only while it is on.
 local startRadioLoop = lib.activeLoop(function() return radioAnimation.isPlaying end, function()
     if not IsEntityPlayingAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 3) then
         TaskPlayAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)

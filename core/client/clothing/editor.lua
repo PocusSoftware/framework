@@ -35,10 +35,9 @@ local IK_PART_HEAD <const> = 1
 local IK_HEAD_LOOK_BONE <const> = 12844
 
 local function suppressPedIdleMovement()
-    local playerPed = lib.cache.ped
-
     CreateThread(function()
         while isInClothingMenu do
+            local playerPed = lib.cache.ped
             SetIkTarget(playerPed, IK_PART_HEAD, playerPed, IK_HEAD_LOOK_BONE, 0.0, 0.0, 0.0, 0, -1, -1)
             ForcePedMotionState(playerPed, `MotionState_None`, false, 1, true)
             Wait(0)
@@ -82,13 +81,53 @@ local function exitClothingMode()
 end
 
 local function saveAppearance()
-    -- A gamemode outfit is worn on top of the saved appearance and must never be saved.
     if lib.cache.outfit then return end
 
     local playerPed = lib.cache.ped
     local appearance = Clothing.CaptureAppearance(playerPed)
 
+    Clothing.CacheSavedAppearance(appearance)
     lib.emitServer(lib.SERVER_EVENT.SAVE_APPEARANCE, { appearance = appearance })
+end
+
+local LOAD_TIMEOUT <const> = Config.Spawn.loadTimeout
+local isSwappingModel = false
+
+---@param modelName string
+local function swapModel(modelName)
+    if isSwappingModel then return end
+    local model <const> = joaat(modelName)
+    if GetEntityModel(PlayerPedId()) == model then return end
+    isSwappingModel = true
+
+    CreateThread(function()
+        RequestModel(model)
+        local timeout = GetGameTimer() + LOAD_TIMEOUT
+        while not HasModelLoaded(model) and GetGameTimer() < timeout do
+            Wait(50)
+        end
+
+        if HasModelLoaded(model) then
+            SetPlayerModel(lib.cache.playerId, model)
+            SetModelAsNoLongerNeeded(model)
+
+            while (lib.cache.ped ~= PlayerPedId() or GetEntityModel(PlayerPedId()) ~= model) and GetGameTimer() < timeout do
+                Wait(50)
+            end
+
+            local ped = PlayerPedId()
+            local at = Config.ClothingMenu.coords
+            SetPedDefaultComponentVariation(ped)
+            Clothing.SetFaceBlend(ped, Clothing.SanitizeFaceBlend(nil))
+            SetEntityCoords(ped, at.x, at.y, at.z, false, false, false, true)
+            SetEntityHeading(ped, at.w)
+            SetEntityAlpha(ped, 255, false)
+            FreezeEntityPosition(ped, true)
+            SetPlayerControl(lib.cache.playerId, false, 0)
+        end
+
+        isSwappingModel = false
+    end)
 end
 
 ---@class ClothingSlot
@@ -160,7 +199,6 @@ end
 local function propRows(label, propId)
     return {
         label = label,
-        -- Props can be taken off, which is drawable -1.
         read = function()
             local ped = lib.cache.ped
             return GetPedPropIndex(ped, propId), -1, math.floor(Clothing.GetPropDrawableCount(propId, ped)) - 1
@@ -237,8 +275,20 @@ local function addRows(...)
     end
 end
 
+addRows({
+    label = lib.locale('clothing.slots.gender'),
+    read = function()
+        return GetEntityModel(lib.cache.ped) == `mp_f_freemode_01` and 1 or 0, 0, 1
+    end,
+    write = function(value)
+        swapModel(Clothing.Models[math.floor(value) + 1])
+    end,
+    format = function(value)
+        return lib.locale(value == 1 and 'clothing.female' or 'clothing.male')
+    end,
+})
 addRows(componentRows(lib.locale('clothing.slots.hair'), Clothing.Components.HAIR))
-SLOT_ROWS[#SLOT_ROWS] = nil -- hair has no texture worth picking, its colour rows follow
+SLOT_ROWS[#SLOT_ROWS] = nil
 addRows(hairColorRow(lib.locale('clothing.slots.hair_colour'), false), hairColorRow(lib.locale('clothing.slots.hair_highlights'), true))
 addRows(faceRow(lib.locale('clothing.slots.mother'), 'shapeFirst', false), faceRow(lib.locale('clothing.slots.father'), 'shapeSecond', false), faceRow(lib.locale('clothing.slots.resemblance'), 'shapeMix', true))
 addRows(faceRow(lib.locale('clothing.slots.mother_skin'), 'skinFirst', false), faceRow(lib.locale('clothing.slots.father_skin'), 'skinSecond', false), faceRow(lib.locale('clothing.slots.skin_mix'), 'skinMix', true))
@@ -260,7 +310,6 @@ local function changeRow(row, steps)
         return
     end
 
-    -- Fractional rows clamp instead of wrapping.
     row.write(math.max(min, math.min(max, value + steps * step)))
 end
 

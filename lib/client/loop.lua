@@ -10,8 +10,6 @@ local lib = _G.lib
 function lib.activeLoop(active, tick, onStop)
     local running = false
 
-    -- Closed on a normal end and when a tick errors, as the telemetry xpcall unwinds the thread.
-    -- An error never leaves the loop marked as running for good.
     local stopper = setmetatable({}, {
         __close = function()
             running = false
@@ -29,8 +27,6 @@ function lib.activeLoop(active, tick, onStop)
     return function()
         if running or not active() then return end
         running = true
-        -- Looked up now, not localized: this file loads before telemetry wraps CreateThread, and
-        -- without that xpcall an erroring thread is never unwound, so `stopper` would not close.
         CreateThread(loop)
     end
 end

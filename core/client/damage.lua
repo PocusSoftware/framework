@@ -2,8 +2,6 @@ lib.onClient(lib.CLIENT_EVENT.DAMAGE_DEALT, function(payload)
     lib.ui.damageNumber(payload.damage, payload.hitType --[[@as 'armor'|'health']], payload.hitCoords)
 end)
 
--- Hits the server deals for the game, e.g. a headshot in Headshot Only or a shot disguise in
--- Prop Hunt.
 lib.onClient(lib.CLIENT_EVENT.DAMAGE_TAKEN, function(payload)
     ApplyDamageToPed(lib.cache.ped, payload.damage, false)
 end)
@@ -42,7 +40,6 @@ lib.onCache('game', function(game)
     SetPlayerMeleeWeaponDamageModifier(lib.cache.playerId, multiplier)
 end)
 
--- A mode's loadout is muted as it is given, before the first shot.
 lib.onCache('loadout', function()
     applyNoWeaponDamage(lib.cache.game)
 end)

@@ -22,7 +22,6 @@ local function startPositions()
     local positions = {}
 
     for i = 1, count do
-        -- Bit-reversed order of the ring slots: 0, 4, 2, 6, 1, 5, 3, 7 for eight cars.
         local slot, bits, n = 0, i - 1, count // 2
         while n > 0 do
             if bits & 1 == 1 then slot += n end
@@ -238,7 +237,6 @@ local function timeUp(gameId, token)
     sumo.zoneStartedAt = GetGameTimer()
     broadcastState(gameId)
 
-    -- Nobody could be pushed out of the smallest dome, the round is a draw.
     SetTimeout(ZONE_DURATION, function()
         if sumoGames[gameId] == sumo and sumo.roundToken == token then
             endRound(gameId, nil)
@@ -293,7 +291,6 @@ local function tick(gameId, sumo)
             if sumo.running then
                 eliminate(gameId, player)
             elseif sumo.round == 0 then
-                -- Falling off in the lobby costs nothing, the player gets a new car.
                 data.ready = false
                 games.respawn(gameId, player)
             end
@@ -321,7 +318,7 @@ modes.register({
     lobby = true,
     countdown = true,
     onDeath = 'none',
-    hud = false, -- draws its own timer bars
+    hud = false,
     group = 'sumo',
     rewards = serverConfig.Rewards.sumo,
     options = { music = 'PENNED_IN_START_MUSIC' },

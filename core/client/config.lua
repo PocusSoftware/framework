@@ -14,7 +14,6 @@ return {
         loadTimeout = 5000,
         fadeDuration = 400,
         countdownStep = 1000,
-        model = `mp_m_freemode_01`,
     },
 
 }

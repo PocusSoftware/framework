@@ -48,7 +48,6 @@ lib.addCommand('leave', {
     games.leave(source)
 end)
 
--- TEMP: lets two testers share a team or try roles until a mode does it itself.
 lib.addCommand('setteam', {
     help = lib.locale('commands.setteam.help'),
     restricted = true,
@@ -62,7 +61,6 @@ lib.addCommand('setteam', {
     end
 end)
 
--- TEMP: see setteam.
 lib.addCommand('setrole', {
     help = lib.locale('commands.setrole.help'),
     restricted = true,
@@ -79,7 +77,6 @@ end)
 local TEST_ZONE_RADIUS <const> = 5.0
 local TEST_ZONE_LIFETIME <const> = 60000
 
--- TEMP: spawns a player with spawn options until a mode uses them (Prophunt, TTT).
 lib.addCommand('spawntest', {
     help = lib.locale('commands.spawntest.help'),
     restricted = true,
@@ -104,8 +101,6 @@ lib.addCommand('spawntest', {
     })
 end)
 
--- TEMP: a zone in the caller's routing bucket, to check that players in other buckets do not
--- trigger it. Removed after a minute.
 lib.addCommand('zonetest', {
     help = lib.locale('commands.zonetest.help'),
     restricted = true,

@@ -9,10 +9,10 @@ local TAUNTS <const> = PROPHUNT.taunts
 local AUDIO_BANK_TIMEOUT <const> = 1000
 local SYNC_INTERVAL <const> = 100
 local SHARD_DURATION <const> = 4000
-local PED_FEET <const> = 1.0 -- metres from a standing ped's origin down to its feet
+local PED_FEET <const> = 1.0
 local SHOT_DISTANCE <const> = 150.0
 local SHAPE_TEST_OBJECTS <const> = 16
-local SHAPE_TEST_SHOT <const> = 1 | 2 | 8 | 16 -- world, vehicles, peds, objects
+local SHAPE_TEST_SHOT <const> = 1 | 2 | 8 | 16
 local MARKER_ARROW <const> = 2
 local INPUT_ATTACK <const> = 24
 local INPUT_CONTEXT <const> = 38
@@ -43,7 +43,6 @@ local WEAPON_WHEEL_INPUTS <const> = {
 local ROTATE_STEP <const> = 15.0
 local OUTSIDE_RGB <const> = { 255, 60, 60 }
 local OUTSIDE_CHECK <const> = 500
--- The locales load before this file, the HUD texts are looked up once instead of every frame.
 local TEXTS <const> = {
     hide = lib.locale('prophunt.hud_hide'),
     time = lib.locale('prophunt.hud_time'),
@@ -204,7 +203,7 @@ local function syncObject(serverId, state)
         end
         if not HasModelLoaded(model) then
             RequestModel(model)
-            return -- built on a later sync, once it loaded
+            return
         end
 
         local position = GetEntityCoords(ped)
@@ -298,7 +297,6 @@ local function setPlaced(place, heading)
         SetEntityCollision(ped, false, false)
     else
         unfreezeOwn()
-        -- Walking on, the carried disguise keeps facing the way it stood.
         SetEntityHeading(ped, heading)
     end
     syncObject(lib.cache.serverId, own)
@@ -336,11 +334,10 @@ local function controlProp()
     DisableControlAction(0, INPUT_MELEE_ATTACK_LIGHT, true)
     DisableControlAction(0, INPUT_MELEE_ATTACK_HEAVY, true)
     DisableControlAction(0, INPUT_MELEE_ATTACK_ALTERNATE, true)
-    -- The wheel would open on the mouse wheel, which turns the placed disguise.
     for i = 1, #WEAPON_WHEEL_INPUTS do
         DisableControlAction(0, WEAPON_WHEEL_INPUTS[i], true)
     end
-    HideHudComponentThisFrame(19) -- weapon wheel
+    HideHudComponentThisFrame(19)
 
     local own = disguises[lib.cache.serverId]
     if own == nil then return end
@@ -349,7 +346,6 @@ local function controlProp()
         ui.helpText(lib.locale('prophunt.outside'))
     end
 
-    -- R picks the next taunt, the buttons show it.
     DisableControlAction(0, INPUT_RELOAD, true)
     if IsDisabledControlJustPressed(0, INPUT_RELOAD) then
         ui.sound('navLeftRight')
@@ -371,7 +367,6 @@ local function controlProp()
         lookedAt = findLookedAt()
     end
 
-    -- E copies the object ahead, with nothing to copy it taunts.
     if lookedAt then
         ui.helpText(lib.locale('prophunt.copy_hint'))
     end
@@ -454,7 +449,6 @@ end
 
 local function controlHunter()
     local ped = lib.cache.ped
-    -- Every spawn unfreezes the ped, so it is frozen again each frame.
     if hiding and lib.cache.spawned then
         FreezeEntityPosition(ped, true)
         frozen = true
@@ -547,7 +541,6 @@ local function drawHud(now)
     end
 end
 
--- A new ped carries the disguise again, a placed one walks on.
 lib.onCache('spawned', function(spawned)
     if not spawned then
         placed = false
@@ -560,7 +553,6 @@ lib.onCache('spawned', function(spawned)
     end
 end)
 
--- The loop further down, it only runs while the mode does.
 local startLoop
 
 lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
@@ -583,7 +575,6 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
     local released = hiding and not payload.hiding and not roundStarted
     local justFound = not found[me] and newFound[me]
 
-    -- The own placing is set at once, a state sent before it arrived must not undo it.
     local own, ownNew = disguises[me], newDisguises[me]
     if own and ownNew and own.model == ownNew.model and own.variation == ownNew.variation then
         ownNew.placed, ownNew.heading = own.placed, own.heading
@@ -695,7 +686,6 @@ startLoop = lib.activeLoop(function() return sides end, function()
     end
 
     local side = mySide()
-    -- The hunters wait blind, the timer bars still show above the black.
     if side == 'hunters' and hiding then
         DrawRect(0.5, 0.5, 1.0, 1.0, 0, 0, 0, 255)
         drawBlindHint(now)

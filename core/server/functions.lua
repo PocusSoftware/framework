@@ -26,7 +26,6 @@ function ClearLicenseCache(source)
     licenseCache[tostring(source)] = nil
 end
 
--- add_ace group.admin command.setgroup allow
 lib.addCommand('setgroup', {
     restricted = true,
     params = {

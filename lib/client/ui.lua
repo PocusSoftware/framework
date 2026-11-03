@@ -72,7 +72,6 @@ local FALLBACK <const> = {
         ))
     end,
     progress = noop,
-    -- Without a pack the countdown still takes its time, players stay frozen as long.
     countdown = function(from, stepMs) Wait(from * stepMs) end,
     damageNumber = noop,
 }

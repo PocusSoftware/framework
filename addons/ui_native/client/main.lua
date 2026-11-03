@@ -50,7 +50,6 @@ lib.ui.register({
     damageNumber = damageNumber,
 })
 
--- The parts that show game events by themselves.
 require('addons.ui_native.client.game')
 require('addons.ui_native.client.celebration')
 require('addons.ui_native.client.info')

@@ -9,8 +9,8 @@ local TIMERBAR_BOTTOM <const> = 0.965
 local TIMERBAR_WIDTH <const> = 0.165
 local TIMERBAR_HEIGHT <const> = 0.035
 local TIMERBAR_GAP <const> = 0.038
-local TIMERBAR_BUTTONS_OFFSET <const> = 0.045 -- timer bars move up while instructional buttons show
-local PROGRESS_X <const> = 0.96 -- the bar sits where a timer bar's value is
+local TIMERBAR_BUTTONS_OFFSET <const> = 0.045
+local PROGRESS_X <const> = 0.96
 local PROGRESS_WIDTH <const> = 0.069
 local PROGRESS_HEIGHT <const> = 0.011
 local PROGRESS_RGB <const> = { 240, 240, 240 }
@@ -23,7 +23,7 @@ local BUTTON_PAD <const> = 2
 local buttonsFrame = -2
 local timerBarsLoaded = false
 local barsFrame = -2
-local barsTop = 0 -- highest timer bar index drawn in `barsFrame`
+local barsTop = 0
 
 ---@return boolean
 local function loadTimerBars()
@@ -41,7 +41,6 @@ end
 ---@param scale number
 ---@param rgb integer[]?
 local function drawRightText(text, x, y, scale, rgb)
-    -- Every draw resets the text settings to font 0 in white, only what differs is set.
     SetTextScale(scale, scale)
     if rgb then
         SetTextColour(rgb[1], rgb[2], rgb[3], 255)
@@ -113,7 +112,6 @@ local function playMessage(movieName, duration, setup, animateOut)
         local movie = scaleform.request(movieName)
         if movie == nil or shardToken ~= token then return end
 
-        -- Messages sent along with a spawn wait until the screen fades back in.
         while (IsScreenFadedOut() or IsScreenFadingOut()) and shardToken == token do
             Wait(0)
         end
@@ -205,7 +203,6 @@ local function instructional(buttons)
     if key ~= buttonsKey then
         buttonsKey = key
         scaleform.call(movie, 'CLEAR_ALL')
-        -- Slot 0 is drawn rightmost, list the buttons left to right.
         for i = #buttons, 1, -1 do
             local button = buttons[i]
             BeginScaleformMovieMethod(movie, 'SET_DATA_SLOT')

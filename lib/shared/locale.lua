@@ -118,7 +118,6 @@ function lib.setLocale(key)
         addRoot(roots[i])
     end
 
-    -- Before boot only core is in, the addons' files are still to come.
     if lib.addon and lib.addon.isBooted() then warnIfUntranslated() end
     TriggerEvent('lib:localeChanged', currentLang)
 end

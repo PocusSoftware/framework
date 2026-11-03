@@ -21,7 +21,6 @@ modes.register({
     requiredPlayers = 1,
     maxPlayers = 16,
     spawnPoints = config.GunGame.coords,
-    -- Every player spawns with the weapon of their level.
     loadout = function(gameId, player)
         local level = playerLevels[gameId]?[player] or 1
         return { WEAPONS[level].hash }

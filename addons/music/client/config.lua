@@ -1,10 +1,6 @@
 return {
-    -- GTA Online adversary and Arena War music under every running game. A game starts with the
-    -- song its mode picks with `options.music` (a playlist event), otherwise a random one, F3
-    -- switches through the whole playlist. Players turn it off with `music`. Any music event can be tried in game
-    -- with `musictest <event>`, the names are in DurtyFree's musicEventNames.json.
     Music = {
-        enabled = true, -- default for players who never toggled it
+        enabled = true,
         playlist = {
             { event = 'AW_LOBBY_MUSIC_START', label = 'Arena War' },
             { event = 'BKR_DEADLINE_START_MUSIC', label = 'Deadline' },
@@ -20,8 +16,7 @@ return {
             { event = 'LOWRIDER_START_MUSIC', label = 'Lowriders' },
             { event = 'SALVAGE_START_MUSIC', label = 'Salvage' },
         },
-        -- Stats group -> index into `playlist`.
         stopEvent = 'GLOBAL_KILL_MUSIC',
-        switchDelay = 300, -- ms between stopping a song and starting the next
+        switchDelay = 300,
     },
 }

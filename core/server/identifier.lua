@@ -72,7 +72,6 @@ AddEventHandler('onResourceStart', function(resourceName)
     for _, player in pairs(GetPlayers()) do
         local license = GetPlayerIdentifierByType(player, 'license')
         if license then
-            -- GetPlayers returns ids as strings; playerJoining stores integers, keep one type.
             players[license] = tonumber(player) --[[@as integer]]
         end
     end

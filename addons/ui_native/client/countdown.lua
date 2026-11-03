@@ -14,7 +14,6 @@ local function countdown(from, stepMs)
     end
 
     if not HasScaleformMovieLoaded(scaleform) then
-        -- Players stay frozen as long as the countdown would have taken.
         Wait(from * stepMs)
         return
     end

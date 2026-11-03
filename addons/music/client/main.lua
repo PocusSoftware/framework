@@ -26,7 +26,6 @@ local function play()
     local wasPlaying = playing ~= nil
     stop()
     playing = song
-    -- The next song starts reliably only once the old one is gone.
     SetTimeout(wasPlaying and MUSIC.switchDelay or 0, function()
         if playing == song then
             TriggerMusicEvent(PLAYLIST[song].event)
@@ -43,7 +42,6 @@ local function update()
 
     if not lib.cache.spawned then return end
 
-    -- Like in a job, the score replaces the car radio.
     local vehicle = GetVehiclePedIsIn(PlayerPedId(), false)
     if vehicle ~= 0 then
         SetVehicleRadioEnabled(vehicle, false)
@@ -60,8 +58,6 @@ local function songOf(event)
     end
 end
 
--- Every game starts with the song its mode picks with `options.music`, the player can switch
--- from there.
 lib.onCache('game', function(game, previous)
     if game and previous == nil then
         lib.cache.set('musicSong', songOf(game.options?.music) or math.random(#PLAYLIST))
@@ -71,7 +67,6 @@ end)
 lib.onCache('spawned', update)
 lib.onCache('musicSong', update)
 
--- Turned off and on by the key mapping below and by the settings menu.
 lib.onCache('music', function(on)
     enabled = on == true
     SetResourceKvp(KVP_KEY, tostring(enabled))
@@ -86,7 +81,6 @@ end, false)
 
 RegisterKeyMapping('music', lib.locale('keybinds.music'), 'keyboard', '')
 
--- TEMP: plays any music event to pick songs, `musictest` alone stops it.
 RegisterCommand('musictest', function(_, args)
     TriggerMusicEvent(MUSIC.stopEvent)
     if args[1] then

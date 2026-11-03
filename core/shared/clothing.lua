@@ -61,10 +61,21 @@ Clothing = {}
 ---@field props table<integer, ClothingPropInput | GameOutfitGlobal>? prop id -> variation
 
 ---@class PlayerAppearance
+---@field model string? `mp_m_freemode_01` or `mp_f_freemode_01`
 ---@field face FaceAppearance
 ---@field hair HairAppearance
 ---@field body BodyAppearance
 ---@field props PropAppearance
+
+Clothing.Models = { 'mp_m_freemode_01', 'mp_f_freemode_01' }
+
+---@param raw unknown
+---@return string?
+local function validModel(raw)
+    for i = 1, #Clothing.Models do
+        if raw == Clothing.Models[i] then return raw end
+    end
+end
 
 Clothing.Components = {
     FACE = 0,
@@ -122,7 +133,6 @@ local function defaultFaceBlend()
     return { shapeFirst = 0, shapeSecond = 0, skinFirst = 0, skinSecond = 0, shapeMix = 0.0, skinMix = 0.0 }
 end
 
--- The game can not read head blend data back, so the last applied one is kept here.
 ---@type FaceBlend
 local currentFaceBlend = defaultFaceBlend()
 
@@ -348,6 +358,7 @@ function Clothing.CaptureAppearance(ped)
     local targetPed = resolvePed(ped)
     ---@type PlayerAppearance
     local appearance = {
+        model = GetEntityModel(targetPed) == `mp_f_freemode_01` and 'mp_f_freemode_01' or 'mp_m_freemode_01',
         face = {
             blend = Clothing.SanitizeFaceBlend(currentFaceBlend),
             features = {},
@@ -509,6 +520,7 @@ function Clothing.SanitizeAppearance(raw)
 
     ---@type PlayerAppearance
     local appearance = {
+        model = validModel(raw.model) or 'mp_m_freemode_01',
         hair = {
             style = Clothing.SanitizeComponent(hair?.style),
             color = math.max(0, normalizeInteger(hair?.color, 0)),

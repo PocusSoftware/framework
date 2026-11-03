@@ -1,6 +1,6 @@
 local Config = require('addons.weaponshop.shared.config')
 
-local NONE <const> = -1 -- attachment value for an empty slot
+local NONE <const> = -1
 
 local playerWeapons = {}
 
@@ -97,7 +97,6 @@ local function equipAttachment(weaponHash, attachmentType, hash, cb)
     local weaponData = getWeaponByHash(weaponHash)
     if not weaponData then return cb(false) end
 
-    -- The local state follows WEAPON_ATTACHMENTS_UPDATED, so only the request gets the change.
     local attachments <const> = table.clone(weaponData.attachments or {})
     attachments[attachmentType] = hash
     lib.callback.trigger(lib.CALLBACK.UPDATE_WEAPON_ATTACHMENTS, cb, weaponHash, attachments)
