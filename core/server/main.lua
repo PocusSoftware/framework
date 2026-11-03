@@ -1,5 +1,3 @@
--- Entry script for the server side. The manifest runs only this file; every other core file is
--- a module loaded through require, so each one runs exactly once.
 
 require('core.server.clothing.skinmenu')
 require('core.server.api')

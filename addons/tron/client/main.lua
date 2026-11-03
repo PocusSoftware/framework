@@ -2,7 +2,6 @@ local Config = require('addons.tron.shared.config')
 local hud = lib.hud
 local ui = lib.ui
 
--- The mode's own GTA frontend sounds for `ui.sound`, played by the native UI pack.
 lib.ui.defineSounds({
     crash = { name = 'Crash', set = 'DLC_Biker_DL_Sounds' },
     boost = { name = 'Use_Boost', set = 'DLC_Biker_DL_Sounds' },
@@ -20,11 +19,11 @@ local POINT_DISTANCE <const> = TRON.trailPointDistance
 local TRAIL_OFFSET <const> = TRON.trailOffset
 local FADE_POINTS <const> = TRON.trailFadePoints
 local VANISH_TIME <const> = TRON.trailVanishTime * 1000
-local TAIL_MIN <const> = 0.25 -- visibility of a trail's very end
+local TAIL_MIN <const> = 0.25
 local MIN_SPEED <const> = TRON.minSpeed
 local RESPAWN_GRACE <const> = TRON.respawnGrace * 1000
-local WALL_ALPHA <const> = 60 -- see-through like the Deadline walls, the solid top edge carries the colour
-local EDGE_THICKNESS <const> = 0.04 -- metres between the top edge lines
+local WALL_ALPHA <const> = 60
+local EDGE_THICKNESS <const> = 0.04
 local SAMPLE_INTERVAL <const> = 50
 local SPECTATE_HEIGHT <const> = 25.0
 local INPUT_VEH_EXIT <const> = 75
@@ -35,7 +34,6 @@ local SHARD_DURATION <const> = 4000
 local KNOCK_OFF_DEFAULT <const> = 0
 local KNOCK_OFF_NEVER <const> = 1
 local SUDDEN_DEATH_RGB <const> = { 255, 60, 60 }
--- The locales load before this file, the HUD texts are looked up once instead of every frame.
 local TEXTS <const> = {
     suddenDeath = lib.locale('tron.hud_sudden_death'),
     time = lib.locale('tron.hud_time'),
@@ -154,7 +152,6 @@ local function outfitFor(color)
     return outfit
 end
 
--- The loops further down, they only run while tron does.
 local startRecording, startDrawing
 
 lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
@@ -171,8 +168,6 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
         newReady[id] = payload.ready[serverId] == true
     end
 
-    -- A rider who crashed (no longer ready) or is out starts a fresh wall, the old one fades
-    -- away. The lives sudden death sets end no wall.
     for serverId, trail in pairs(trails) do
         if not newReady[serverId] or newLives[serverId] == nil or not payload.running then
             trails[serverId] = nil
@@ -183,7 +178,6 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
         end
     end
 
-    -- Matches the server, a rider who just got on their bike leaves no trail during the grace.
     for serverId in pairs(newReady) do
         if newReady[serverId] and not ready[serverId] then
             graceUntil[serverId] = GetGameTimer() + RESPAWN_GRACE
@@ -195,7 +189,6 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
     local justOut = running and lives[me] ~= nil and newLives[me] == nil
     local suddenDeathStarted = zoneStart == nil and payload.zoneElapsed ~= nil
 
-    -- The Deadline crash for every rider who just lost a life.
     if running and payload.running then
         for serverId, previous in pairs(lives) do
             if (newLives[serverId] or 0) < previous then
@@ -220,7 +213,6 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
         ui.shard(lib.locale('tron.out_title'), lib.locale('tron.out'), SHARD_DURATION)
     end
 
-    -- Only on a new colour, every new outfit table is applied again.
     local color = newRiders[me]
     if color and color ~= outfitColor then
         outfitColor = color
@@ -294,7 +286,6 @@ local function recordPosition(serverId)
     end
 end
 
--- Records where every rider has been while the match runs.
 startRecording = lib.activeLoop(function() return riders and running end, function()
     local now = GetGameTimer()
     for serverId in pairs(riders --[[@as table<integer, integer>]]) do
@@ -314,19 +305,16 @@ local DrawPoly, DrawLine = DrawPoly, DrawLine
 ---@param bl integer
 ---@param fade number 1 fully shown, 0 gone
 local function drawWall(a, b, r, g, bl, fade)
-    -- Runs for every segment every frame, so plain numbers instead of new vectors.
     local wallAlpha = math.floor(WALL_ALPHA * fade)
     local edgeAlpha = math.floor(255 * fade)
     local ax, ay, az = a.x, a.y, a.z
     local bx, by, bz = b.x, b.y, b.z
     local atz, btz = az + TRAIL_HEIGHT, bz + TRAIL_HEIGHT
 
-    -- Both windings, so the wall shows from either side.
     DrawPoly(ax, ay, az, bx, by, bz, bx, by, btz, r, g, bl, wallAlpha)
     DrawPoly(bx, by, btz, ax, ay, atz, ax, ay, az, r, g, bl, wallAlpha)
     DrawPoly(bx, by, btz, bx, by, bz, ax, ay, az, r, g, bl, wallAlpha)
     DrawPoly(ax, ay, az, ax, ay, atz, bx, by, btz, r, g, bl, wallAlpha)
-    -- A bright top edge drawn twice for some thickness, and a faint line where the wall meets the ground.
     DrawLine(ax, ay, atz, bx, by, btz, r, g, bl, edgeAlpha)
     DrawLine(ax, ay, atz - EDGE_THICKNESS, bx, by, btz - EDGE_THICKNESS, r, g, bl, edgeAlpha)
     DrawLine(ax, ay, az, bx, by, bz, r, g, bl, math.floor(120 * fade))
@@ -350,7 +338,6 @@ local function drawTrails(colors)
             local rgb = color.rgb
             drawTrail(trail, rgb, 1.0)
 
-            -- The newest bit up to the bike, so the wall stays on its back between points.
             local player = GetPlayerFromServerId(serverId)
             if #trail > 0 and ready[serverId] and player ~= -1 then
                 drawWall(trail[#trail], trailEnd(GetPlayerPed(player)), rgb[1], rgb[2], rgb[3], TAIL_MIN + (1.0 - TAIL_MIN) * math.min(#trail / FADE_POINTS, 1.0))
@@ -374,7 +361,6 @@ local function drawPickups()
     for _, pickup in pairs(pickups) do
         local r, g, b = table.unpack(PICKUP_COLORS[pickup.kind] or { 255, 255, 255 })
         local c = pickup.coords
-        -- No texture dictionary means the plain marker, an empty string crashes the native.
         ---@diagnostic disable-next-line: param-type-mismatch
         DrawMarker(MARKER_PICKUP, c.x, c.y, c.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 1.5, 1.5, r, g, b, 200, true, true, 2, true, nil, nil, false)
     end
@@ -447,7 +433,6 @@ local function parkSpectator()
     FreezeEntityPosition(ped, true)
 end
 
--- Draws the arena, controls the bike and parks riders who are out.
 startDrawing = lib.activeLoop(function() return riders end, function()
     drawTrails(riders --[[@as table<integer, integer>]])
     drawPickups()

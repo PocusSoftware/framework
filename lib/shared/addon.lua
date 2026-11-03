@@ -165,9 +165,6 @@ function addon.boot()
 
     local disabled = disabledSet()
 
-    -- Translation addons go first for the strings other addons read while loading (command
-    -- help, keybind and setting labels), and load last so their strings win over the
-    -- translations the others ship themselves.
     for i = 1, #definedOrder do
         local name = definedOrder[i]
         if addons[name].definition.type == 'locale' and not disabled[name] then

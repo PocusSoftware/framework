@@ -40,7 +40,6 @@ local function fillWall(movies, payload)
     local current = lib.cache.progression
     local progression = lib.economy
     if current and progression and payload.xp > 0 then
-        -- The rewards are already in, the bar fills from where the player was before the match.
         local startXp = math.max(current.xp - payload.xp, 0)
         local level = progression.levelOf(startXp)
         callAll(movies, 'ADD_REP_POINTS_AND_RANK_BAR_TO_WALL', payload.xp, math.floor(startXp),
@@ -86,8 +85,6 @@ local function show(payload)
         effects.burst('firework', GetEntityCoords(lib.cache.ped) + vec3(0.0, 0.0, FIREWORK_HEIGHT))
     end
 
-    -- The server takes the player out of the game after a fixed time, the screen stops with the
-    -- fade of that spawn at the latest.
     local endsAt = GetGameTimer() + duration + END_PADDING
     while GetGameTimer() < endsAt and not IsScreenFadingOut() and not IsScreenFadedOut() do
         DisableAllControlActions(0)

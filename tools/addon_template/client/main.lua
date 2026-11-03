@@ -1,4 +1,3 @@
--- Runs only for players in a game of this mode: start threads in onEnter, let them end in onLeave.
 
 lib.onClient(lib.CLIENT_EVENT.EXAMPLE_STATE, function(payload)
     if payload.running then

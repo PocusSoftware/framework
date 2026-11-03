@@ -191,7 +191,6 @@ lib.onServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, function(src, payload)
     end
     prophunt.picked[src] = now
 
-    -- A new look is carried again, placing it is a new choice.
     prophunt.disguises[src] = { model = index, variation = variation, placed = false, heading = 0.0 }
     broadcastState(gameId --[[@as integer]])
 end)
@@ -200,7 +199,6 @@ lib.onServer(lib.SERVER_EVENT.PROPHUNT_PLACED, function(src, payload)
     local gameId, prophunt = hiddenPropGame(src)
     local disguise = prophunt and prophunt.disguises[src]
     local heading = payload.heading
-    -- NaN and huge values would reach every client.
     if not prophunt or not disguise or heading ~= heading or math.abs(heading) > 3600.0 then
         return
     end
@@ -313,7 +311,7 @@ modes.register({
     joinPolicy = 'lobby',
     lobby = true,
     onDeath = 'none',
-    hud = false, -- draws its own timer bars, team scores mean nothing once the sides swap
+    hud = false,
     noWeaponDamage = true,
     group = 'prophunt',
     rewards = serverConfig.Rewards.prophunt,
@@ -330,7 +328,6 @@ modes.register({
         if sideOf(player) ~= 'props' then
             return nil
         end
-        -- Found props watch the rest of the round as ghosts.
         if prophuntGames[gameId]?.found[player] then
             return { invincible = true }
         end
@@ -414,7 +411,6 @@ modes.register({
             end)
         end,
 
-        -- Counts the round, then swaps the sides before the next round spawns everyone.
         roundEnded = function(gameId)
             local prophunt = prophuntGames[gameId]
             local winners = prophunt.allFound and 'hunters' or 'props'
@@ -455,7 +451,6 @@ modes.register({
 
             local round = prophunt.round
             SetTimeout(RESPAWN_DELAY, function()
-                -- Also once all are found, so nobody is sent to the safezone before the next round.
                 if prophuntGames[gameId] == prophunt and prophunt.round == round then
                     games.respawn(gameId, player)
                 end

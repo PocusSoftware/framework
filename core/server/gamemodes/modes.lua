@@ -281,7 +281,6 @@ local function register(data)
     if data.persistent then
         assert(data.maxPlayers and not data.rounds and not data.lobby and (data.joinPolicy or 'open') == 'open',
             ('persistent mode %s needs maxPlayers, the open join policy, no lobby and no rounds'):format(id))
-        -- After the mode file has run, its `gameCreated` may use locals declared below `register`.
         SetTimeout(0, function()
             if gamemodes[id] ~= nil then
                 games.create(gamemodes[id], {})
@@ -309,7 +308,6 @@ local function join(id, player)
         end
     end
 
-    -- Persistent modes have their one game only, no queue for a second one.
     if gamemode.persistent then
         lib.notify(player, { title = gamemode.label, description = lib.locale('gamemodes.full'), type = 'error' })
         return

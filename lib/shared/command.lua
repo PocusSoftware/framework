@@ -82,7 +82,6 @@ if lib.isServer then
 
         local restricted, params in properties
 
-        -- Errors thrown inside command handlers are swallowed by the runtime, so print them ourselves.
         local function run(source, args, raw)
             local ok, err = xpcall(cb, debug.traceback, source, args, raw)
             if not ok then

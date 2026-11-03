@@ -1,5 +1,3 @@
--- Server only, never sent to clients. Use lib.gamemode, lib.game, lib.db and lib.hook instead of
--- requiring core modules.
 
 lib.gamemode.register({
     id = 'example',

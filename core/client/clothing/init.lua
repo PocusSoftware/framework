@@ -4,6 +4,21 @@ local function isFreemodeModel(model)
     return model == `mp_m_freemode_01` or model == `mp_f_freemode_01`
 end
 
+local savedAppearance
+
+---@return table|false
+function Clothing.FetchSavedAppearance()
+    if savedAppearance == nil then
+        savedAppearance = lib.callback.await(lib.CALLBACK.GET_APPEARANCE)
+    end
+    return savedAppearance
+end
+
+---@param appearance PlayerAppearance
+function Clothing.CacheSavedAppearance(appearance)
+    savedAppearance = appearance
+end
+
 ---@param timeoutMs number|nil
 ---@return boolean
 local function awaitFreemodePed(timeoutMs)
@@ -38,7 +53,6 @@ local function applyOutfit(outfit)
     end
 end
 
--- Bumped on every dress, an older one still waiting for the server gives up to the newer one.
 local applyId = 0
 
 ---@param waitForFreemode boolean|nil
@@ -50,7 +64,7 @@ local function dress(waitForFreemode)
         awaitFreemodePed(5000)
     end
 
-    local rawAppearance = lib.callback.await(lib.CALLBACK.GET_APPEARANCE)
+    local rawAppearance = Clothing.FetchSavedAppearance()
     local playerPed = PlayerPedId()
     if id ~= applyId or not isFreemodeModel(GetEntityModel(playerPed)) then return end
 
@@ -63,13 +77,11 @@ local function dress(waitForFreemode)
 end
 
 lib.onCache('spawned', function(spawned)
-    -- A mode can spawn the player as another ped, which has no freemode clothes.
     if not spawned or not isFreemodeModel(GetEntityModel(PlayerPedId())) then return end
     dress(true)
 end)
 
 lib.onCache('outfit', function(outfit)
-    -- While spawning, the spawn dresses the new ped.
     if not lib.cache.spawned or not isFreemodeModel(GetEntityModel(PlayerPedId())) then return end
     if outfit then
         applyOutfit(outfit)
@@ -78,7 +90,6 @@ lib.onCache('outfit', function(outfit)
     end
 end)
 
--- Prints the current clothes as a `GameOutfit` table, to copy into a gamemode's config.
 RegisterCommand('outfitdump', function()
     local playerPed = lib.cache.ped
     local lines = { '{', '    components = {' }

@@ -1,8 +1,8 @@
 local games = require('core.server.gamemodes.games')
 
 local MAX_ROWS <const> = 16
-local OWN_COLOUR <const> = 116 -- HUD_COLOUR_FREEMODE
-local OTHER_COLOUR <const> = 3 -- HUD_COLOUR_GREY
+local OWN_COLOUR <const> = 116
+local OTHER_COLOUR <const> = 3
 
 ---@class ScoreboardRow
 ---@field serverId integer

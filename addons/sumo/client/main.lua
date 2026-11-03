@@ -2,7 +2,6 @@ local Config = require('addons.sumo.shared.config')
 local hud = lib.hud
 local ui = lib.ui
 
--- The mode's own GTA frontend sounds for `ui.sound`, played by the native UI pack.
 lib.ui.defineSounds({
     vehicleOut = { name = 'Vehicle_Destroyed', set = 'DLC_LOW2_Sumo_Soundset' },
 })
@@ -19,7 +18,6 @@ local MARKER_SPHERE <const> = 28
 local SHARD_DURATION <const> = 4000
 local FLAG_FLY_THROUGH_WINDSCREEN <const> = 32
 local SUDDEN_DEATH_RGB <const> = { 255, 60, 60 }
--- The locales load before this file, the HUD texts are looked up once instead of every frame.
 local TEXTS <const> = {
     suddenDeath = lib.locale('sumo.hud_sudden_death'),
     time = lib.locale('sumo.hud_time'),
@@ -81,7 +79,6 @@ local function buildBars()
     return list
 end
 
--- The loop further down, it only runs while the mode does.
 local startLoop
 
 lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
@@ -103,7 +100,6 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
     local suddenDeathStarted = zoneStart == nil and payload.zoneElapsed ~= nil
     local roundStarted = payload.running and (payload.round or 0) > round
 
-    -- The Sumo knock out sound for every car that just left the platform.
     if running and payload.running and not roundStarted then
         for id in pairs(alive) do
             if alive[id] and not newAlive[id] then
@@ -137,7 +133,6 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_ROUND_ENDED, function(payload)
     ui.sound('roundEnd')
     local winner = payload.winner
 
-    -- Confetti over the last car on the platform, in its colour.
     local winnerPlayer = winner and GetPlayerFromServerId(winner) or -1
     if winnerPlayer ~= -1 then
         local color = players and players[winner]
@@ -159,7 +154,6 @@ local function drawZone()
     local progress = math.min((GetGameTimer() - zoneStart) / (SUDDEN_DEATH.shrinkTime * 1000), 1.0)
     local diameter = (SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress) * 2
     local center = SUMO.center
-    -- No texture dictionary means the plain marker, an empty string crashes the native.
     ---@diagnostic disable-next-line: param-type-mismatch
     DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, diameter, diameter, diameter, 255, 40, 40, 60, false, false, 2, false, nil, nil, false)
 end
@@ -229,7 +223,6 @@ local function buildArena()
         for y = -steps, steps do
             local offset = vec2(x * size.x, y * size.y)
             if #offset <= ARENA.radius and #arenaBlocks < MAX_ARENA_BLOCKS then
-                -- Placed by the model's middle, its top flush with the floor.
                 local position = center.xy + offset - vec2(min.x + max.x, min.y + max.y) / 2
                 local block = CreateObjectNoOffset(model, position.x, position.y, top - max.z, false, false, false)
                 FreezeEntityPosition(block, true)
@@ -253,7 +246,6 @@ AddEventHandler('onResourceStop', function(resource)
     end
 end)
 
--- Draws the arena, controls the car and parks players who are out.
 startLoop = lib.activeLoop(function() return players end, function()
     drawZone()
     drawHud()

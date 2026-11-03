@@ -46,7 +46,6 @@ local function applyCrewUpdate(crew)
     end
 end
 
--- Set by the crews addon. Without it nobody has a crew tag.
 lib.onCache('crew', applyCrewUpdate)
 
 ---@param entry { tag: integer, crewmate: boolean }
@@ -110,7 +109,6 @@ local function registerTags()
     end
 end
 
--- Tags go the moment a mode without them starts, and come back when it ends.
 lib.onCache('game', function()
     if tagsHidden() then
         for player in pairs(tags) do
@@ -144,7 +142,6 @@ end)
 
 CreateThread(function()
     while true do
-        -- The own tag never shows the icon, so it is skipped before any native.
         local me = lib.cache.playerId
         for player, entry in pairs(tags) do
             if player ~= me then

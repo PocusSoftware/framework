@@ -7,8 +7,6 @@ local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
 local FADE_DURATION <const> = ClientConfig.Spawn.fadeDuration
 local COUNTDOWN_STEP <const> = ClientConfig.Spawn.countdownStep
 local SPAWN_COORDS <const> = Config.Lobby.coords
---TEMP: make this static to be either male or female model, no config. hmmm maybe a skinmenu rework.
-local SPAWN_MODEL <const> = ClientConfig.Spawn.model
 local DEFAULT_HEALTH <const> = 200
 
 ---@param ped integer
@@ -153,17 +151,31 @@ local isSpawning = false
 ---@type ClientPayload.Spawn? the newest spawn that came in during another, run right after it
 local pendingSpawn
 
+---@type integer
+local FEMALE_MODEL = `mp_f_freemode_01`
+---@type integer
+local MALE_MODEL = `mp_m_freemode_01`
+
+---@return integer
+local function savedModel()
+    local saved = Clothing.FetchSavedAppearance()
+    if saved and saved.model == 'mp_f_freemode_01' then
+        return FEMALE_MODEL
+    end
+    return MALE_MODEL
+end
+
 ---@param name string?
 ---@return integer
 local function resolveModel(name)
     if name == nil then
-        return SPAWN_MODEL --[[@as integer]]
+        return savedModel()
     end
 
     local model = math.floor(joaat(name))
     if not IsModelInCdimage(model) then
         print(('spawn: model %s does not exist, using the default'):format(name))
-        return SPAWN_MODEL --[[@as integer]]
+        return savedModel()
     end
     return model
 end
@@ -182,7 +194,6 @@ function spawn(opts)
 
     isSpawning = true
     deathTime = nil
-    -- Every spawn resets the clothes, listeners must see it even when the player was alive.
     lib.cache.set('spawned', false)
 
     awaitFadeOut()
@@ -202,7 +213,6 @@ function spawn(opts)
     SetEntityHealth(playerPed, health)
     SetPedArmour(playerPed, opts.armour or 0)
 
-    -- The car stays put until the countdown is over, like the player.
     local car = 0
     if vehicle then
         awaitSeat(playerPed, vehicle)
@@ -231,7 +241,6 @@ function spawn(opts)
         FreezeEntityPosition(car, false)
     end
 
-    -- After unfreezing, which always clears these.
     if opts.invincible then
         SetPlayerInvincible(lib.cache.playerId, true)
     end

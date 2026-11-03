@@ -16,7 +16,6 @@ end)
 
 local INPUT_VEH_MOUSE_CONTROL_OVERRIDE <const> = 106
 
--- No mouse steering in modes with `options.noMouseSteering`, GTA's own setting for it has no native.
 local startNoMouseSteering = lib.activeLoop(function()
     return lib.cache.vehicle and lib.gamemode.option('noMouseSteering') == true
 end, function()

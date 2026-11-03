@@ -2,7 +2,7 @@ local COOLDOWN <const> = 1000 ---@type integer ms
 local STACK_WAIT <const> = 50 ---@type integer ms the runtime prints the stack after the error
 local ERROR_MARK <const> = 'SCRIPT ERROR'
 local CLIENT_TAG <const> = '[client error]'
-local SCRIPT_CHANNEL <const> = '^script:([^:]+)$' -- script:<resource>:warning is skipped
+local SCRIPT_CHANNEL <const> = '^script:([^:]+)$'
 
 ---@class TelemetryError
 ---@field side 'client'|'server'

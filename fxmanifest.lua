@@ -23,11 +23,9 @@ shared_scripts {
     'lib/shared/hook.lua',
     'lib/shared/addon.lua',
     'core/shared/main.lua',
-    -- Each addon.lua only declares its addon; lib.addon.boot() loads them after core.
     'addons/*/addon.lua',
 }
 
--- Only client and shared code is sent to clients. Server code never goes in here.
 files {
     'core/client/**/*',
     'core/shared/**/*',
@@ -37,9 +35,6 @@ files {
     'addons/*/locales/*.json',
 }
 data_file 'WEAPONINFO_FILE_PATCH' 'core/client/weapons.meta'
--- Streamed assets live in stream_enhanced/<addon>/, FiveM only streams from the resource root.
--- Archetypes of the car football arena's own models (grass, sponsor screens).
--- TEMP: an explicit path until a data_file glob is checked in game.
 data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/carfootball/pocus_carfootball.ytyp'
 
 server_scripts { 'lib/server/**/*.lua', 'core/server/main.lua' }

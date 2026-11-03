@@ -13,6 +13,5 @@ return {
         maxTagDistance = 20.0,
     },
 
-    -- ms to wait for a scaleform or HUD component to load before giving up.
     loadTimeout = 5000,
 }

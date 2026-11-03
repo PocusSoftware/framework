@@ -18,8 +18,8 @@ lib.gamemode.register({
     loadout = { 'weapon_appistol' },
     rewards = serverConfig.Rewards.crewfight,
     teams = {
-        { id = 'a', label = lib.locale('crewfight.team_a'), spawnPoints = config.Arena.teamA, hudColour = 9 }, -- HUD_COLOUR_BLUE
-        { id = 'b', label = lib.locale('crewfight.team_b'), spawnPoints = config.Arena.teamB, hudColour = 15 }, -- HUD_COLOUR_ORANGE
+        { id = 'a', label = lib.locale('crewfight.team_a'), spawnPoints = config.Arena.teamA, hudColour = 9 },
+        { id = 'b', label = lib.locale('crewfight.team_b'), spawnPoints = config.Arena.teamB, hudColour = 15 },
     },
     scoreLimit = serverConfig.Fight.scoreLimit,
     events = {
@@ -134,7 +134,6 @@ lib.addCommand('crewacceptchallenge', {
     end
 
     local mode <const> = lib.gamemode.getMode('crewfight') --[[@as GameMode]]
-    -- Each crew is one team of the fight.
     local players, teams = {}, {}
     for i = 1, FIGHT_SIZE do
         players[#players + 1] = sourcesA[i]

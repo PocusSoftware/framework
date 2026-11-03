@@ -102,7 +102,6 @@ function lib.defineNetEvents(defs)
     end
 end
 
--- Core's own enums come from the generated lib/shared/netnames.lua, loaded after this file.
 for sectionName, section in pairs(schemas) do
     for key, entry in pairs(section) do
         assertSchema(entry.payload or {}, key)
@@ -136,8 +135,6 @@ function lib.callbackValidator(name)
     end
 end
 
--- The four functions below are typed through the overloads in types/netevents.lua,
--- so they carry no annotations here.
 if lib.isServer then
     local TriggerClientEvent = TriggerClientEvent
 

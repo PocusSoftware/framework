@@ -38,7 +38,7 @@ local dbModeData = require('core.server.database.modedata')
 ---@field data table<string, any> mode state synced to every player, see `setState`
 ---@field zones CColshape[] removed with the game
 ---@field spawnedOnStart table<integer, boolean>? players `gameStarted` spawned itself, only while it runs
-local gameApi = {} -- luacheck: ignore 211 (only anchors the Game class annotation)
+local gameApi = {}
 
 ---@class GameResult
 ---@field winners integer[]? Paid the mode's `win` reward. With winners or `draw`, every player gets the end screen.
@@ -126,7 +126,6 @@ local function pay(game, player, kind)
         earned = { xp = 0, money = 0 }
         game.earned[player] = earned
     end
-    -- Whatever pays rewards (the economy addon) adds what it paid to `earned`.
     lib.hook.emit('game:reward', game.id, game.mode, player, kind, earned)
 end
 
@@ -384,7 +383,6 @@ local function smallestTeam(game)
             tied[#tied + 1] = id
         end
     end
-    -- Random so the first player to join is not always on the same team.
     return tied[math.random(#tied)]
 end
 
@@ -461,7 +459,6 @@ end
 local function handleDeath(game, victim, killer, weapon)
     local mode = game.mode
     local killerTeam = killer and game.playerTeam[killer]
-    -- Teammate kills, possible with friendly fire or explosions, never count as kills.
     local enemyKill = killer ~= nil and killer ~= victim and (killerTeam == nil or killerTeam ~= game.playerTeam[victim])
 
     lib.hook.emit('game:death', game.id, mode, victim, enemyKill and killer or nil)
@@ -474,8 +471,6 @@ local function handleDeath(game, victim, killer, weapon)
 
     mode.events.playerDied(game.id, victim, killer, weapon)
 
-    -- The mode may have ended the game or removed the victim. An ended game keeps everyone
-    -- where they are for the end screen, nobody respawns.
     if games[game.id] ~= game or game.state == 'ended' or playerToGame[victim] ~= game then
         return
     end
@@ -676,7 +671,6 @@ local function addPlayer(game, player, teamId)
         })
     end
 
-    -- Round modes spawn everyone when the round starts.
     local state = game.state
     if state == 'running' and game.round == nil or state == 'lobby' and game.mode.lobby then
         spawnPlayer(game, player)
@@ -785,7 +779,6 @@ function endGame(id, result)
         return
     end
 
-    -- Everyone stays where they are while the end screen plays, like at the end of a job.
     SetTimeout(RESULT_DURATION, finish)
 end
 
@@ -821,8 +814,6 @@ local function begin(id)
             lib.emitClient(game.players[i], lib.CLIENT_EVENT.GAME_LOBBY, {})
         end
     end
-    -- A mode can spawn its players itself on start, e.g. a kickoff. A second spawn right after
-    -- would replace their car while the client still runs the first one.
     game.spawnedOnStart = {}
     game.mode.events.gameStarted(id)
     local spawnedOnStart = game.spawnedOnStart --[[@as table<integer, boolean>]]
@@ -1063,7 +1054,6 @@ local function addZone(id, shape, data, options)
         return nil
     end
 
-    -- The shape keeps the table, a config table shared by several games must stay untouched.
     data = table.clone(data)
 
     local function wrap(handler)

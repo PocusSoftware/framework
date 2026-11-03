@@ -1,4 +1,3 @@
--- Roles are private, so they come in their own events instead of the game state.
 
 local hud = require('core.shared.hud')
 local ui = lib.ui
@@ -19,14 +18,11 @@ lib.onClient(lib.CLIENT_EVENT.GAME_ROLE_REVEALED, function(payload)
     ui.feed(lib.locale('gamemodes.role_revealed', name, payload.role))
 end)
 
--- Without friendly fire teammates share a relationship group of friendlies, enemy teams hate
--- each other, and the own ped can not attack friendlies (client/zone.lua). The shooter's game
--- then never applies a hit on a teammate, which the server could only cancel too late.
 
 local RELATIONSHIP_COMPANION <const> = 0
 local RELATIONSHIP_HATE <const> = 5
 local TEAM_CHECK <const> = 500
-local PLAYER_GROUP <const> = GetHashKey('PLAYER') -- signed, as the natives return group hashes
+local PLAYER_GROUP <const> = GetHashKey('PLAYER')
 
 ---@type table<string, integer> team id -> relationship group hash
 local teamGroups = {}
@@ -80,8 +76,6 @@ local function resetGroups()
     end
 end
 
--- A new ped, own or remote, starts in the default group again, so the groups are kept up while
--- a game protects its teams and dropped once it stops.
 local startProtecting = lib.activeLoop(function() return protectsTeam(lib.cache.game) end, function()
     applyTeamGroups(lib.cache.game --[[@as ClientPayload.GameState]])
     return TEAM_CHECK

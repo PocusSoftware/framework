@@ -9,7 +9,6 @@ local ROUND_DURATION <const> = 3000
 local WASTED_DURATION <const> = 3000
 local WASTED_EFFECT <const> = 'DeathFailMPIn'
 local TEAM_DURATION <const> = 3000
--- The locales load before this file, the timer bar titles are looked up once instead of every frame.
 local TEXTS <const> = {
     starting = lib.locale('ui.hud_starting'),
     time = lib.locale('ui.hud_time'),
@@ -125,7 +124,6 @@ local function buildTeamBars(state)
     return bars
 end
 
--- The timer bar loop further down, it only runs while there is something to draw.
 local startHud
 
 lib.onCache('game', function(payload, previous)
@@ -167,7 +165,6 @@ local function drawGameHud()
     end
 end
 
--- Timer bars for modes without their own, FFA has nothing to draw.
 startHud = lib.activeLoop(function()
     return game and game.hud and game.state == 'running' and (roundEndsAt or game.rounds or game.teams)
 end, drawGameHud)
@@ -195,7 +192,6 @@ end
 
 local wastedShown = false
 
--- WASTED when the player dies on foot. Vehicle modes show their own messages for a crash.
 AddEventHandler('gameEventTriggered', function(event, data)
     if event ~= 'CEventNetworkEntityDamage' then return end
 
