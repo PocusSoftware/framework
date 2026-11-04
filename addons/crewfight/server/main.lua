@@ -1,16 +1,16 @@
-local config = require('addons.crewfight.shared.config')
-local serverConfig = require('addons.crewfight.server.config')
+local config = require('addons.crewfight.config.shared')
+local serverConfig = require('addons.crewfight.config.server')
 
 local GetGameTimer = GetGameTimer
 
-local games = lib.game
+local games = core.game
 local FIGHT_SIZE <const> = serverConfig.Fight.size
 local CHALLENGE_TIMEOUT <const> = serverConfig.Fight.challengeTimeout * 1000
 
 ---@type table<integer, { fromCrewId: integer, expires: integer }> target crew id -> challenge
 local pendingChallenges = {}
 
-lib.gamemode.register({
+core.gamemode.register({
     id = 'crewfight',
     label = lib.locale('crewfight.label', FIGHT_SIZE, FIGHT_SIZE),
     requiredPlayers = FIGHT_SIZE * 2,
@@ -44,8 +44,8 @@ lib.addCommand('crewchallenge', {
         { name = 'name', type = 'string', help = lib.locale('commands.crewchallenge.name_help') },
     },
 }, function(source, args)
-    local pid = lib.db.getPermanentId(source)
-    local crew = lib.crews.ofPlayer(source)
+    local pid = core.db.getPermanentId(source)
+    local crew = core.crews.ofPlayer(source)
     if not crew then
         lib.notify(source, { title = lib.locale('crew.not_in_crew_title'), description = lib.locale('crew.not_in_crew'), type = 'error' })
         return
@@ -61,7 +61,7 @@ lib.addCommand('crewchallenge', {
         return
     end
 
-    local target = lib.crews.findByName(args.name)
+    local target = core.crews.findByName(args.name)
     if not target then
         lib.notify(source, { title = lib.locale('crew.crew_not_found_title'), description = lib.locale('crew.crew_not_found'), type = 'error' })
         return
@@ -81,7 +81,7 @@ lib.addCommand('crewchallenge', {
 
     lib.notify(source, { title = lib.locale('crew.challenge_sent_title'), description = lib.locale('crew.challenge_sent', target.name), type = 'success' })
 
-    local targetOwnerSource = lib.db.getSourceFromPermanentId(target.owner)
+    local targetOwnerSource = core.db.getSourceFromPermanentId(target.owner)
     if targetOwnerSource then
         lib.notify(targetOwnerSource, { title = lib.locale('crew.challenge_received_title'), description = lib.locale('crew.challenge_received', crew.name), type = 'info' })
     end
@@ -90,8 +90,8 @@ end)
 lib.addCommand('crewacceptchallenge', {
     help = lib.locale('commands.crewacceptchallenge.help'),
 }, function(source)
-    local pid = lib.db.getPermanentId(source)
-    local crew = lib.crews.ofPlayer(source)
+    local pid = core.db.getPermanentId(source)
+    local crew = core.crews.ofPlayer(source)
     if not crew then
         lib.notify(source, { title = lib.locale('crew.not_in_crew_title'), description = lib.locale('crew.not_in_crew'), type = 'error' })
         return
@@ -115,25 +115,25 @@ lib.addCommand('crewacceptchallenge', {
         return
     end
 
-    local challenger = lib.crews.get(challenge.fromCrewId)
+    local challenger = core.crews.get(challenge.fromCrewId)
     if not challenger or #challenger.members < FIGHT_SIZE or #crew.members < FIGHT_SIZE then
         lib.notify(source, { title = lib.locale('crew.not_enough_members_title'), description = lib.locale('crew.not_enough_members', FIGHT_SIZE), type = 'error' })
         return
     end
 
-    local sourcesA = lib.crews.onlineSources(challenger, FIGHT_SIZE)
-    local sourcesB = lib.crews.onlineSources(crew, FIGHT_SIZE)
+    local sourcesA = core.crews.onlineSources(challenger, FIGHT_SIZE)
+    local sourcesB = core.crews.onlineSources(crew, FIGHT_SIZE)
     if #sourcesA < FIGHT_SIZE or #sourcesB < FIGHT_SIZE then
         lib.notify(source, { title = lib.locale('crew.not_enough_online_title'), description = lib.locale('crew.not_enough_online', FIGHT_SIZE), type = 'error' })
         return
     end
 
     for i = 1, FIGHT_SIZE do
-        lib.gamemode.leave(sourcesA[i])
-        lib.gamemode.leave(sourcesB[i])
+        core.gamemode.leave(sourcesA[i])
+        core.gamemode.leave(sourcesB[i])
     end
 
-    local mode <const> = lib.gamemode.getMode('crewfight') --[[@as GameMode]]
+    local mode <const> = core.gamemode.getMode('crewfight') --[[@as GameMode]]
     local players, teams = {}, {}
     for i = 1, FIGHT_SIZE do
         players[#players + 1] = sourcesA[i]

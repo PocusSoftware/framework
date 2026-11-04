@@ -1,6 +1,6 @@
-local Config = require('core.shared.config')
+local Config = require('core.config.shared')
 local ui = lib.ui
-local ClientConfig = require('core.client.config')
+local ClientConfig = require('core.config.client')
 
 local DEATH_RESPAWN_DELAY <const> = ClientConfig.Spawn.deathRespawnDelay
 local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout
@@ -304,5 +304,5 @@ end)
 
 lib.onClient(lib.CLIENT_EVENT.LOADOUT_SET, function(payload)
     giveLoadout(lib.cache.ped, payload.loadout)
-    ui.sound('upgrade')
+    lib.sounds.play('upgrade')
 end)

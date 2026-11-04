@@ -1,5 +1,5 @@
 
-lib.gamemode.register({
+core.gamemode.register({
     id = 'example',
     label = lib.locale('example.label'),
     requiredPlayers = 2,
@@ -7,7 +7,7 @@ lib.gamemode.register({
     options = { music = 'MP_LTS' },
     events = {
         gameStarted = function(gameId)
-            for _, player in ipairs(lib.game.getPlayers(gameId) or {}) do
+            for _, player in ipairs(core.game.getPlayers(gameId) or {}) do
                 lib.emitClient(player, lib.CLIENT_EVENT.EXAMPLE_STATE, { running = true })
             end
         end,

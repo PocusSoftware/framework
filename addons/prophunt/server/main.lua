@@ -1,7 +1,7 @@
-local modes = lib.gamemode
-local games = lib.game
-local config = require('addons.prophunt.shared.config')
-local serverConfig = require('addons.prophunt.server.config')
+local modes = core.gamemode
+local games = core.game
+local config = require('addons.prophunt.config.shared')
+local serverConfig = require('addons.prophunt.config.server')
 
 local PROPHUNT <const> = config.Prophunt
 local SETTINGS <const> = serverConfig.Prophunt

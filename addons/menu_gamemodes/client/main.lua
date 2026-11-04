@@ -16,7 +16,7 @@ local function buildMenu(data)
             select = function()
                 ui.closeMenu()
                 if mode.id ~= data.current then
-                    lib.gamemode.pick(mode.id)
+                    core.gamemode.pick(mode.id)
                 end
             end,
         }
@@ -27,7 +27,7 @@ local function buildMenu(data)
             label = lib.locale('gamemode_menu.leave'),
             select = function()
                 ui.closeMenu()
-                lib.gamemode.leaveCurrent()
+                core.gamemode.leaveCurrent()
             end,
         }
     end
@@ -43,7 +43,7 @@ local function toggleMenu()
     end
 
     CreateThread(function()
-        local data = lib.gamemode.fetch()
+        local data = core.gamemode.fetch()
         if data and not ui.isMenuOpen() then
             ui.openMenu(buildMenu(data))
         end

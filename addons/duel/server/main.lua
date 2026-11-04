@@ -1,7 +1,7 @@
-local modes = lib.gamemode
-local games = lib.game
-local config = require('addons.duel.shared.config')
-local serverConfig = require('addons.duel.server.config')
+local modes = core.gamemode
+local games = core.game
+local config = require('addons.duel.config.shared')
+local serverConfig = require('addons.duel.config.server')
 
 ---@type table<integer, table<integer, integer>>
 local duelWins = {}

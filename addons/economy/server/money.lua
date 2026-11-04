@@ -1,4 +1,4 @@
-local config = require('addons.economy.server.config')
+local config = require('addons.economy.config.server')
 local dbMoney = require('addons.economy.server.database.money')
 local dbXP = require('addons.economy.server.database.xp')
 
@@ -7,10 +7,10 @@ local DEFAULT_WALLET <const> = config.DefaultWallet
 ---@param source integer
 ---@return string? nil outside of a game or when the mode has no wallet
 local function getActiveWallet(source)
-    local gameId = lib.game.getFromPlayer(source)
+    local gameId = core.game.getFromPlayer(source)
     if gameId == nil then return nil end
 
-    return lib.game.getMode(gameId)?.economy
+    return core.game.getMode(gameId)?.economy
 end
 
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)

@@ -1,7 +1,7 @@
-local modes = lib.gamemode
-local games = lib.game
-local config = require('addons.carfootball.shared.config')
-local serverConfig = require('addons.carfootball.server.config')
+local modes = core.gamemode
+local games = core.game
+local config = require('addons.carfootball.config.shared')
+local serverConfig = require('addons.carfootball.config.server')
 local field = require('addons.carfootball.shared.field')
 
 local FIELD <const> = config.CarFootball

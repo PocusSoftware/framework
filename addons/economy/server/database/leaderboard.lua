@@ -1,5 +1,5 @@
 local stats = require('addons.economy.server.database.stats')
-local config = require('addons.economy.server.config')
+local config = require('addons.economy.config.server')
 
 local table_sort = table.sort
 local math_min = math.min

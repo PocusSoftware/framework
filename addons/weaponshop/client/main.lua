@@ -1,4 +1,4 @@
-local Config = require('addons.weaponshop.shared.config')
+local Config = require('addons.weaponshop.config.shared')
 
 local NONE <const> = -1
 
@@ -116,7 +116,7 @@ local function purchaseWeapon(weaponHash, cb)
     lib.callback.trigger(lib.CALLBACK.PURCHASE_WEAPON, cb, weaponHash)
 end
 
-lib.weaponshop = {
+core.weaponshop = {
     NONE = NONE,
     ---@return { hash: string, label: string, price: integer }[]
     weapons = function() return Config.WeaponShop.weapons end,
@@ -124,7 +124,7 @@ lib.weaponshop = {
     owned = getWeaponByHash,
     ownsAttachment = ownsAttachment,
     ---@return boolean
-    isAvailable = function() return lib.gamemode.option('weaponShop') == true end,
+    isAvailable = function() return core.gamemode.option('weaponShop') == true end,
     purchaseWeapon = purchaseWeapon,
     purchaseAttachment = purchaseAttachment,
     equipAttachment = equipAttachment,

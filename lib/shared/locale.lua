@@ -113,12 +113,14 @@ function lib.setLocale(key)
     foundLang = false
 
     addRoot('locales')
-    local roots = lib.addon and lib.addon.localeRoots() or {}
+    -- core loads after lib, so the first call runs before the addon loader exists
+    local addon = core?.addon
+    local roots = addon and addon.localeRoots() or {}
     for i = 1, #roots do
         addRoot(roots[i])
     end
 
-    if lib.addon and lib.addon.isBooted() then warnIfUntranslated() end
+    if addon and addon.isBooted() then warnIfUntranslated() end
     TriggerEvent('lib:localeChanged', currentLang)
 end
 

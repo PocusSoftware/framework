@@ -1,4 +1,4 @@
-local ClientConfig = require('core.client.config')
+local ClientConfig = require('core.config.client')
 
 local CHECKPOINT <const> = ClientConfig.Safezone
 local GHOST_ALPHA <const> = 100
@@ -69,7 +69,7 @@ lib.onCache('spawned', function(spawned)
         return
     end
 
-    local safezone = lib.gamemode.option('safezone')
+    local safezone = core.gamemode.option('safezone')
     if safezone then
         inZone = #(GetEntityCoords(PlayerPedId()) - safezone.coords.xyz) <= safezone.radius
     end

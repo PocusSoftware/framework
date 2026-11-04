@@ -25,9 +25,9 @@ local SOUNDS <const> = {
     back = { name = 'BACK', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
 }
 
----@param key string a key of `SOUNDS`, or of a sound an addon defined with lib.ui.defineSounds
+---@param key string a key of `SOUNDS`, or of a sound registered with lib.sounds.register
 local function play(key)
-    local sound = SOUNDS[key] or lib.ui.soundSpecs[key]
+    local sound = SOUNDS[key] or lib.sounds.get(key)
     if sound then
         PlaySoundFrontend(-1, sound.name, sound.set, true)
     end

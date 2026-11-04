@@ -1,6 +1,6 @@
 
 local ui = lib.ui
-local shop = lib.weaponshop
+local shop = core.weaponshop
 
 local NONE <const> = shop.NONE
 

@@ -12,7 +12,7 @@ local function menuRow(slot)
             return slot.format(value, max)
         end,
         change = function(steps)
-            lib.clothing.change(slot, steps)
+            core.clothing.change(slot, steps)
         end,
         fastStep = FAST_STEP,
     }
@@ -28,7 +28,7 @@ local function open(options)
     options = options or {}
 
     local rows = {}
-    for i, slot in ipairs(lib.clothing.slots) do
+    for i, slot in ipairs(core.clothing.slots) do
         rows[i] = menuRow(slot)
     end
     if options.onSave then
@@ -49,9 +49,9 @@ local function open(options)
 end
 
 RegisterCommand('clothing', function()
-    if not lib.clothing.canEdit() or lib.isInputBlocked() or ui.isMenuOpen() then return end
-    lib.clothing.startEditing()
-    open({ onSave = lib.clothing.save, onClose = lib.clothing.stopEditing })
+    if not core.clothing.canEdit() or lib.isInputBlocked() or ui.isMenuOpen() then return end
+    core.clothing.startEditing()
+    open({ onSave = core.clothing.save, onClose = core.clothing.stopEditing })
 end, false)
 
 RegisterCommand('outfitmenu', function()

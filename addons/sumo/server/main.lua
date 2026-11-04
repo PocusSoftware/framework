@@ -1,7 +1,7 @@
-local modes = lib.gamemode
-local games = lib.game
-local config = require('addons.sumo.shared.config')
-local serverConfig = require('addons.sumo.server.config')
+local modes = core.gamemode
+local games = core.game
+local config = require('addons.sumo.config.shared')
+local serverConfig = require('addons.sumo.config.server')
 
 local SUMO <const> = config.Sumo
 local SETTINGS <const> = serverConfig.Sumo

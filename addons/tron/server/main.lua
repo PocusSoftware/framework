@@ -1,7 +1,7 @@
-local modes = lib.gamemode
-local games = lib.game
-local config = require('addons.tron.shared.config')
-local serverConfig = require('addons.tron.server.config')
+local modes = core.gamemode
+local games = core.game
+local config = require('addons.tron.config.shared')
+local serverConfig = require('addons.tron.config.server')
 
 local TRON <const> = config.Tron
 local SETTINGS <const> = serverConfig.Tron

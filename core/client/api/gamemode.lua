@@ -8,7 +8,7 @@ local lib = _G.lib
 ---@field onLeave? fun(previous: ClientPayload.GameState) the player left it, also when switching to another mode
 
 local gamemode = {}
-lib.gamemode = gamemode
+core.gamemode = gamemode
 
 ---@type table<string, ClientGamemodeHandlers>
 local handlersByMode = {}

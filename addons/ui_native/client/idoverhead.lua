@@ -1,4 +1,4 @@
-local Config = require('addons.ui_native.client.config')
+local Config = require('addons.ui_native.config.client')
 
 local MP_TAG_GAMER_NAME <const> = 0
 local MP_TAG_CREW_TAG <const> = 1
@@ -72,7 +72,7 @@ end
 
 ---@return boolean
 local function tagsHidden()
-    return lib.gamemode.option('overheadIds') == false
+    return core.gamemode.option('overheadIds') == false
 end
 
 local function registerTags()

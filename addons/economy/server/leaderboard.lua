@@ -1,5 +1,5 @@
 local dbLeaderboard = require('addons.economy.server.database.leaderboard')
-local config = require('addons.economy.server.config')
+local config = require('addons.economy.config.server')
 
 local UPDATE_INTERVAL <const> = config.Leaderboard.updateInterval * 1000
 local GLOBAL_GROUP <const> = dbLeaderboard.GLOBAL_GROUP
@@ -10,7 +10,7 @@ local published = {}
 local function updateLeaderboards()
     local changed = dbLeaderboard.TakeChanged()
 
-    local groups = lib.gamemode.getGroups()
+    local groups = core.gamemode.getGroups()
     groups[#groups + 1] = GLOBAL_GROUP
 
     local stale = {}

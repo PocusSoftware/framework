@@ -3,11 +3,11 @@ local games = require('core.server.gamemodes.games')
 local modes = require('core.server.gamemodes.modes')
 local functions = require('core.server.database.functions')
 
-lib.game = games
+core.game = games
 
-lib.gamemode = modes
+core.gamemode = modes
 
-lib.db = {
+core.db = {
     scheduleFlush = functions.scheduleFlush,
     iterateKvp = functions.iterateKvp,
     getPermanentId = functions.GetPermanentId,

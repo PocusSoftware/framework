@@ -76,6 +76,32 @@ local FALLBACK <const> = {
     damageNumber = noop,
 }
 
+---@class SoundSpec
+---@field name string GTA frontend sound name
+---@field set string? its soundset
+
+---@type table<string, SoundSpec>
+local soundSpecs = {}
+
+---@class LibSounds
+---@field play fun(key: string) plays a named sound through the loaded UI pack
+local sounds = { play = FALLBACK.sound }
+lib.sounds = sounds
+
+---Registers named sounds for `lib.sounds.play`, a later key replaces an earlier one.
+---@param specs table<string, SoundSpec>
+function sounds.register(specs)
+    for key, spec in pairs(specs) do
+        soundSpecs[key] = spec
+    end
+end
+
+---@param key string
+---@return SoundSpec?
+function sounds.get(key)
+    return soundSpecs[key]
+end
+
 ---@class LibUi : UiProvider
 local ui = {}
 for hook, fallback in pairs(FALLBACK) do
@@ -89,25 +115,14 @@ function ui.register(provider)
             print(('[ui] unknown hook "%s" ignored'):format(hook))
         else
             ui[hook] = handler
+            -- play is the handler itself, so a sound costs no extra call
+            if hook == 'sound' then sounds.play = handler --[[@as fun(key: string)]] end
         end
     end
 end
 
----@class UiSoundSpec
----@field name string GTA frontend sound name
----@field set string? its soundset
-
----@type table<string, UiSoundSpec>
-ui.soundSpecs = {}
-
----@param specs table<string, UiSoundSpec>
-function ui.defineSounds(specs)
-    for key, spec in pairs(specs) do
-        ui.soundSpecs[key] = spec
-    end
-end
-
 lib.ui = ui
+
 exports('registerUi', ui.register)
 
 local selectedPack <const> = GetConvar('pocus:ui', DEFAULT_PACK)

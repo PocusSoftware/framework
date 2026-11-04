@@ -1,4 +1,4 @@
-lib.addon.define({
+core.addon.define({
     name = 'tron',
     type = 'gamemode',
     dependencies = { 'economy' },

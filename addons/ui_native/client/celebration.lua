@@ -1,6 +1,6 @@
 
 local scaleform = require('addons.ui_native.client.scaleform')
-local hud = lib.hud
+local hud = core.hud
 local sounds = require('addons.ui_native.client.sounds')
 local effects = require('addons.ui_native.client.effects')
 
@@ -38,7 +38,7 @@ local function fillWall(movies, payload)
     end
 
     local current = lib.cache.progression
-    local progression = lib.economy
+    local progression = core.economy
     if current and progression and payload.xp > 0 then
         local startXp = math.max(current.xp - payload.xp, 0)
         local level = progression.levelOf(startXp)

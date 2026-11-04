@@ -1,4 +1,4 @@
-lib.addon.define({
+core.addon.define({
     name = 'crews',
     type = 'feature',
     netevents = true,

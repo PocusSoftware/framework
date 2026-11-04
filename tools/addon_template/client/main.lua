@@ -5,7 +5,7 @@ lib.onClient(lib.CLIENT_EVENT.EXAMPLE_STATE, function(payload)
     end
 end)
 
-lib.gamemode.registerClient('example', {
+core.gamemode.registerClient('example', {
     onEnter = function(game)
         lib.ui.feed(game.label or '')
     end,

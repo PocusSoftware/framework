@@ -1,5 +1,5 @@
-local Config = require('addons.prophunt.shared.config')
-local hud = lib.hud
+local Config = require('addons.prophunt.config.shared')
+local hud = core.hud
 local ui = lib.ui
 
 local PROPHUNT <const> = Config.Prophunt
@@ -303,7 +303,7 @@ end
 ---@param own ProphuntDisguiseState
 local function controlPlaced(own)
     if IsControlJustPressed(0, INPUT_DETONATE) then
-        ui.sound('select')
+        lib.sounds.play('select')
         setPlaced(false, own.heading)
         return
     end
@@ -345,7 +345,7 @@ local function controlProp()
 
     DisableControlAction(0, INPUT_RELOAD, true)
     if IsDisabledControlJustPressed(0, INPUT_RELOAD) then
-        ui.sound('navLeftRight')
+        lib.sounds.play('navLeftRight')
         tauntSound = tauntSound % #TAUNTS + 1
         propButtons, placedButtons = nil, nil
     end
@@ -369,7 +369,7 @@ local function controlProp()
     end
     if IsControlJustPressed(0, INPUT_CONTEXT) then
         if lookedAt then
-            ui.sound('select')
+            lib.sounds.play('select')
             placedHeading = lookedAt.heading
             pick(lookedAt.index, lookedAt.variation)
         else
@@ -378,20 +378,20 @@ local function controlProp()
     end
 
     if IsControlJustPressed(0, INPUT_DETONATE) then
-        ui.sound('select')
+        lib.sounds.play('select')
         setPlaced(true, placedHeading or GetGameplayCamRot(2).z)
     end
 
     local modelStep = IsControlJustPressed(0, INPUT_CELLPHONE_RIGHT) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_LEFT) and -1 or 0
     if modelStep ~= 0 then
-        ui.sound('navLeftRight')
+        lib.sounds.play('navLeftRight')
         placedHeading = nil
         pick((own.model - 1 + modelStep) % #MODELS + 1, 0)
     end
 
     local variationStep = IsControlJustPressed(0, INPUT_CELLPHONE_UP) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_DOWN) and -1 or 0
     if variationStep ~= 0 then
-        ui.sound('navUpDown')
+        lib.sounds.play('navUpDown')
         pick(own.model, (own.variation + variationStep) % VARIATIONS)
     end
 
@@ -590,12 +590,12 @@ lib.onClient(lib.CLIENT_EVENT.PROPHUNT_STATE, function(payload)
 
     local colours = hud.HUD_COLOURS
     if roundStarted then
-        ui.sound('roundStart')
+        lib.sounds.play('roundStart')
         placedHeading = nil
         local hunting = sides[me] == 'hunters'
         ui.midsized(lib.locale('ui.round', round), lib.locale(hunting and 'prophunt.round_hunt' or 'prophunt.round_hide'), hunting and colours.red or colours.blue, SHARD_DURATION)
     elseif released then
-        ui.sound('go')
+        lib.sounds.play('go')
         ui.midsized(lib.locale('prophunt.released_title'), lib.locale(sides[me] == 'hunters' and 'prophunt.released_hunt' or 'prophunt.released_hide'), colours.red, SHARD_DURATION)
     elseif justFound then
         local othersHidden = false

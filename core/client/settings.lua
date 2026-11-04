@@ -65,7 +65,7 @@ end
 
 ---@return boolean
 local function inRadioMode()
-    return lib.gamemode.option('radio') == true
+    return core.gamemode.option('radio') == true
 end
 
 local function toggleRadioAnimation()
@@ -108,7 +108,7 @@ for i = 1, #TIME_OPTIONS do
     TIME_LABELS[i] = TIME_OPTIONS[i].label
 end
 
-lib.settings.define('recoil', {
+core.settings.define('recoil', {
     label = lib.locale('settings.recoil.label'),
     kind = 'toggle',
     get = function() return recoil.enabled end,
@@ -117,7 +117,7 @@ lib.settings.define('recoil', {
     end,
 })
 
-lib.settings.define('radioAnimation', {
+core.settings.define('radioAnimation', {
     label = lib.locale('settings.radio_animation.label'),
     kind = 'toggle',
     get = function() return radioAnimation.isPlaying end,
@@ -126,7 +126,7 @@ lib.settings.define('radioAnimation', {
     end,
 })
 
-lib.settings.define('time', {
+core.settings.define('time', {
     label = lib.locale('settings.time.label'),
     kind = 'choice',
     choices = TIME_LABELS,

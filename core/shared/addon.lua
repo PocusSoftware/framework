@@ -13,7 +13,7 @@ local isServer in lib
 ---@field type? 'gamemode'|'ui'|'map'|'feature'|'locale' a `locale` addon (translations only) loads after all others, so its strings win
 ---@field dependencies? string[] addons that must load first; a missing one skips this addon
 ---@field optionalDependencies? string[] addons loaded first when present; never skips this addon
----@field netevents? boolean load `shared/netevents.lua` and register its events before the entries
+---@field netevents? boolean load `netevents.lua` (next to addon.lua) and register its events before the entries
 ---@field shared? string[] module paths relative to the addon folder, loaded on both sides
 ---@field client? string[]
 ---@field server? string[]
@@ -26,7 +26,7 @@ local isServer in lib
 ---@field reason? string why it was skipped or failed
 
 local addon = {}
-lib.addon = addon
+core.addon = addon
 
 ---@type table<string, Addon>
 local addons = {}
@@ -103,7 +103,7 @@ local function loadAddon(entry)
     lib.addLocaleRoot(('addons/%s/locales'):format(name))
 
     if definition.netevents then
-        lib.defineNetEvents(lib.require(('addons.%s.shared.netevents'):format(name)))
+        lib.defineNetEvents(lib.require(('addons.%s.netevents'):format(name)))
     end
 
     requireAll(name, definition.shared)

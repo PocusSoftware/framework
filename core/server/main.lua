@@ -1,7 +1,7 @@
 
 require('core.server.clothing.skinmenu')
 require('core.server.api')
-require('core.server.config')
+require('core.config.server')
 require('core.server.database.functions')
 require('core.server.database.modedata')
 require('core.server.database.skinmenu')
@@ -20,4 +20,4 @@ require('core.server.scoreboard')
 require('core.server.settings')
 require('core.server.telemetry')
 
-lib.addon.boot()
+core.addon.boot()
