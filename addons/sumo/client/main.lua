@@ -188,14 +188,13 @@ local function drawHud()
 end
 
 local function parkSpectator()
-    local ped = lib.cache.ped
-    if not lib.cache.spawned or not IsEntityVisible(ped) then return end
+    if not lib.cache.spawned or not IsEntityVisible(lib.cache.ped) then return end
 
     local center = SUMO.center
-    SetEntityVisible(ped, false, false)
-    SetEntityCollision(ped, false, false)
-    SetEntityCoordsNoOffset(ped, center.x, center.y, center.z + SPECTATE_HEIGHT, false, false, false)
-    FreezeEntityPosition(ped, true)
+    SetEntityVisible(lib.cache.ped, false, false)
+    SetEntityCollision(lib.cache.ped, false, false)
+    SetEntityCoordsNoOffset(lib.cache.ped, center.x, center.y, center.z + SPECTATE_HEIGHT, false, false, false)
+    FreezeEntityPosition(lib.cache.ped, true)
 end
 
 ---@type integer[]

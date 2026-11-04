@@ -195,8 +195,7 @@ local wastedShown = false
 AddEventHandler('gameEventTriggered', function(event, data)
     if event ~= 'CEventNetworkEntityDamage' then return end
 
-    local ped = lib.cache.ped
-    if wastedShown or data[1] ~= ped or not IsEntityDead(ped) or IsPedInAnyVehicle(ped, false) then
+    if wastedShown or data[1] ~= lib.cache.ped or not IsEntityDead(lib.cache.ped) or IsPedInAnyVehicle(lib.cache.ped, false) then
         return
     end
 

@@ -315,10 +315,9 @@ end
 local function isClosestToBall(ball)
     local ballCoords = GetEntityCoords(ball)
     local own = #(GetEntityCoords(lib.cache.ped) - ballCoords)
-    local me = lib.cache.playerId
 
     for _, player in ipairs(GetActivePlayers()) do
-        if player ~= me and #(GetEntityCoords(GetPlayerPed(player)) - ballCoords) < own + CONTROL_MARGIN then
+        if player ~= lib.cache.playerId and #(GetEntityCoords(GetPlayerPed(player)) - ballCoords) < own + CONTROL_MARGIN then
             return false
         end
     end
@@ -675,9 +674,8 @@ local function updateVehicleControls()
     DisableControlAction(0, INPUT_VEH_ROCKET_BOOST, true)
     DisableControlAction(0, INPUT_SPRINT, true)
 
-    local ped = lib.cache.ped
-    local vehicle = GetVehiclePedIsIn(ped, false)
-    if vehicle == 0 or IsEntityDead(ped) then
+    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
+    if vehicle == 0 or IsEntityDead(lib.cache.ped) then
         stopVehicleEffects()
         flipping, righting, airSpin = false, false, nil
         return

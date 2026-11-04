@@ -142,9 +142,8 @@ end)
 
 CreateThread(function()
     while true do
-        local me = lib.cache.playerId
         for player, entry in pairs(tags) do
-            if player ~= me then
+            if player ~= lib.cache.playerId then
                 local talking = NetworkIsPlayerActive(player) and NetworkIsPlayerTalking(player)
                 if entry.talking ~= talking then
                     entry.talking = talking

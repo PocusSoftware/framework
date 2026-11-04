@@ -141,9 +141,8 @@ local function unfreezeOwn()
     if not placed then return end
     placed = false
 
-    local ped = lib.cache.ped
-    FreezeEntityPosition(ped, false)
-    SetEntityCollision(ped, true, true)
+    FreezeEntityPosition(lib.cache.ped, false)
+    SetEntityCollision(lib.cache.ped, true, true)
 end
 
 local function reset()
@@ -287,17 +286,16 @@ local function setPlaced(place, heading)
     local own = disguises[lib.cache.serverId]
     if own == nil then return end
 
-    local ped = lib.cache.ped
     own.placed, own.heading = place, heading
     lib.emitServer(lib.SERVER_EVENT.PROPHUNT_PLACED, { placed = place, heading = heading })
 
     if place then
         placed = true
-        FreezeEntityPosition(ped, true)
-        SetEntityCollision(ped, false, false)
+        FreezeEntityPosition(lib.cache.ped, true)
+        SetEntityCollision(lib.cache.ped, false, false)
     else
         unfreezeOwn()
-        SetEntityHeading(ped, heading)
+        SetEntityHeading(lib.cache.ped, heading)
     end
     syncObject(lib.cache.serverId, own)
 end
@@ -325,9 +323,8 @@ local function controlPlaced(own)
 end
 
 local function controlProp()
-    local ped = lib.cache.ped
-    if IsEntityVisible(ped) then
-        SetEntityVisible(ped, false, false)
+    if IsEntityVisible(lib.cache.ped) then
+        SetEntityVisible(lib.cache.ped, false, false)
     end
 
     DisableControlAction(0, INPUT_ATTACK, true)
@@ -342,7 +339,7 @@ local function controlProp()
     local own = disguises[lib.cache.serverId]
     if own == nil then return end
 
-    if isOutside(GetEntityCoords(ped)) then
+    if isOutside(GetEntityCoords(lib.cache.ped)) then
         ui.helpText(lib.locale('prophunt.outside'))
     end
 
@@ -448,12 +445,11 @@ local function markOutsideProps()
 end
 
 local function controlHunter()
-    local ped = lib.cache.ped
     if hiding and lib.cache.spawned then
-        FreezeEntityPosition(ped, true)
+        FreezeEntityPosition(lib.cache.ped, true)
         frozen = true
     elseif frozen then
-        FreezeEntityPosition(ped, false)
+        FreezeEntityPosition(lib.cache.ped, false)
         frozen = false
     end
 
@@ -464,21 +460,20 @@ local function controlHunter()
 
     markOutsideProps()
 
-    if round > 0 and IsPedShooting(ped) then
+    if round > 0 and IsPedShooting(lib.cache.ped) then
         local _, _, entity = castCameraRay(SHOT_DISTANCE, SHAPE_TEST_SHOT)
         local target = propHit(entity)
         if target then
             lib.emitServer(lib.SERVER_EVENT.PROPHUNT_SHOT, { target = target })
         else
-            ApplyDamageToPed(ped, PROPHUNT.missDamage, false)
+            ApplyDamageToPed(lib.cache.ped, PROPHUNT.missDamage, false)
         end
     end
 end
 
 local function controlGhost()
-    local ped = lib.cache.ped
-    if IsEntityVisible(ped) then
-        SetEntityVisible(ped, false, false)
+    if IsEntityVisible(lib.cache.ped) then
+        SetEntityVisible(lib.cache.ped, false, false)
     end
     DisablePlayerFiring(lib.cache.playerId, true)
 end
