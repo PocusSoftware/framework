@@ -124,14 +124,13 @@ local function setInvincible(ped, invincible)
 end
 
 local function startInvincibility()
-    local ped = lib.cache.ped
     local graceEndsAt = GetGameTimer() + RESPAWN_GRACE
     CreateThread(function()
         while GetGameTimer() < graceEndsAt and isRiding() do
-            setInvincible(ped, true)
+            setInvincible(lib.cache.ped, true)
             Wait(100)
         end
-        setInvincible(ped, false)
+        setInvincible(lib.cache.ped, false)
     end)
 end
 
@@ -225,12 +224,11 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.TRON_CRASHED, function()
-    local ped = lib.cache.ped
-    local vehicle = GetVehiclePedIsIn(ped, false)
+    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
     if vehicle ~= 0 then
         NetworkExplodeVehicle(vehicle, true, false, false)
     end
-    SetEntityHealth(ped, 0)
+    SetEntityHealth(lib.cache.ped, 0)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
@@ -379,11 +377,10 @@ end
 local function controlBike()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
 
-    local ped = lib.cache.ped
-    local vehicle = GetVehiclePedIsIn(ped, false)
-    if vehicle == 0 or not running or not ready[lib.cache.serverId] or IsEntityDead(ped) then return end
+    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
+    if vehicle == 0 or not running or not ready[lib.cache.serverId] or IsEntityDead(lib.cache.ped) then return end
 
-    SetPedCanBeKnockedOffVehicle(ped, KNOCK_OFF_NEVER)
+    SetPedCanBeKnockedOffVehicle(lib.cache.ped, KNOCK_OFF_NEVER)
 
     if GetEntitySpeed(vehicle) < MIN_SPEED then
         SetVehicleForwardSpeed(vehicle, MIN_SPEED)
@@ -423,14 +420,13 @@ local function drawHud()
 end
 
 local function parkSpectator()
-    local ped = lib.cache.ped
-    if not lib.cache.spawned or not IsEntityVisible(ped) then return end
+    if not lib.cache.spawned or not IsEntityVisible(lib.cache.ped) then return end
 
     local center = TRON.center
-    SetEntityVisible(ped, false, false)
-    SetEntityCollision(ped, false, false)
-    SetEntityCoordsNoOffset(ped, center.x, center.y, center.z + SPECTATE_HEIGHT, false, false, false)
-    FreezeEntityPosition(ped, true)
+    SetEntityVisible(lib.cache.ped, false, false)
+    SetEntityCollision(lib.cache.ped, false, false)
+    SetEntityCoordsNoOffset(lib.cache.ped, center.x, center.y, center.z + SPECTATE_HEIGHT, false, false, false)
+    FreezeEntityPosition(lib.cache.ped, true)
 end
 
 startDrawing = lib.activeLoop(function() return riders end, function()
