@@ -21,7 +21,6 @@ shared_scripts {
     'lib/shared/netevent.lua',
     'lib/shared/netnames.lua',
     'lib/shared/hook.lua',
-    'lib/shared/addon.lua',
     'core/shared/main.lua',
     'addons/*/addon.lua',
 }
@@ -29,9 +28,14 @@ shared_scripts {
 files {
     'core/client/**/*',
     'core/shared/**/*',
+    'core/config/client.lua',
+    'core/config/shared.lua',
     'locales/*.json',
     'addons/*/client/**/*',
     'addons/*/shared/**/*',
+    'addons/*/netevents.lua',
+    'addons/*/config/client.lua',
+    'addons/*/config/shared.lua',
     'addons/*/locales/*.json',
 }
 data_file 'WEAPONINFO_FILE_PATCH' 'core/client/weapons.meta'

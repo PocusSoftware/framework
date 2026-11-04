@@ -20,8 +20,8 @@ lib.addCommand('stats', {
         type = 'success',
     })
 
-    local gameId = lib.game.getFromPlayer(source)
-    local group = gameId and lib.game.getMode(gameId)?.group
+    local gameId = core.game.getFromPlayer(source)
+    local group = gameId and core.game.getMode(gameId)?.group
     if not group then return end
 
     local groupStats = dbStats.GetPlayerStats(source, group)

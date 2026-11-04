@@ -1,5 +1,5 @@
 
-local Config = require('core.client.config')
+local Config = require('core.config.client')
 
 local isInClothingMenu = false
 local originalPosition = nil
@@ -313,7 +313,7 @@ local function changeRow(row, steps)
     row.write(math.max(min, math.min(max, value + steps * step)))
 end
 
-lib.clothing = {
+core.clothing = {
     ---@return boolean
     canEdit = function()
         return lib.cache.game == nil and not isInClothingMenu

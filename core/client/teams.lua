@@ -8,7 +8,7 @@ lib.onClient(lib.CLIENT_EVENT.GAME_ROLE_ASSIGNED, function(payload)
     lib.cache.set('gameRole', payload.role)
 
     if payload.role then
-        ui.sound('role')
+        lib.sounds.play('role')
         ui.midsized(lib.locale('gamemodes.role_title'), lib.locale('gamemodes.role_assigned', payload.role), hud.HUD_COLOURS.red, ROLE_DURATION)
     end
 end)

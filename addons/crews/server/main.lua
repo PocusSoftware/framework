@@ -1,5 +1,5 @@
-local config = require('addons.crews.server.config')
-local db = lib.db
+local config = require('addons.crews.config.server')
+local db = core.db
 
 local SetResourceKvpNoSync = SetResourceKvpNoSync
 local DeleteResourceKvpNoSync = DeleteResourceKvpNoSync
@@ -409,7 +409,7 @@ AddEventHandler('onResourceStart', function(resourceName)
     loadCrews()
 end)
 
-lib.crews = {
+core.crews = {
     ---@param source integer
     ---@return Crew?
     ofPlayer = function(source)

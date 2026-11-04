@@ -1,5 +1,5 @@
-local config = require('addons.ffa.shared.config')
-local serverConfig = require('addons.ffa.server.config')
+local config = require('addons.ffa.config.shared')
+local serverConfig = require('addons.ffa.config.server')
 
 ---@class FFAOptions
 ---@field firstPersonOnly boolean?
@@ -12,7 +12,7 @@ local serverConfig = require('addons.ffa.server.config')
 local function registerFFA(id, label, options)
     options = options or {}
 
-    lib.gamemode.register({
+    core.gamemode.register({
         id = id,
         label = label,
         requiredPlayers = 1,

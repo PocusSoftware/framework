@@ -1,8 +1,8 @@
-local Config = require('addons.sumo.shared.config')
-local hud = lib.hud
+local Config = require('addons.sumo.config.shared')
+local hud = core.hud
 local ui = lib.ui
 
-lib.ui.defineSounds({
+lib.sounds.register({
     vehicleOut = { name = 'Vehicle_Destroyed', set = 'DLC_LOW2_Sumo_Soundset' },
 })
 
@@ -103,7 +103,7 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
     if running and payload.running and not roundStarted then
         for id in pairs(alive) do
             if alive[id] and not newAlive[id] then
-                ui.sound('vehicleOut')
+                lib.sounds.play('vehicleOut')
                 break
             end
         end
@@ -119,10 +119,10 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
     startLoop()
 
     if roundStarted then
-        ui.sound('roundStart')
+        lib.sounds.play('roundStart')
         ui.midsized(lib.locale('ui.round', round), lib.locale('sumo.round_of', round, rounds), hud.HUD_COLOURS.freemode, SHARD_DURATION)
     elseif suddenDeathStarted then
-        ui.sound('flash')
+        lib.sounds.play('flash')
         ui.shard(lib.locale('sumo.sudden_death_title'), lib.locale('sumo.sudden_death'), SHARD_DURATION)
     elseif justOut then
         ui.shard(lib.locale('sumo.out_title'), lib.locale('sumo.out'), SHARD_DURATION)
@@ -130,7 +130,7 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_STATE, function(payload)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.SUMO_ROUND_ENDED, function(payload)
-    ui.sound('roundEnd')
+    lib.sounds.play('roundEnd')
     local winner = payload.winner
 
     local winnerPlayer = winner and GetPlayerFromServerId(winner) or -1

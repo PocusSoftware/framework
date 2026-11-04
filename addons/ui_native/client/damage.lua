@@ -1,5 +1,5 @@
 
-local ClientConfig = require('addons.ui_native.client.config')
+local ClientConfig = require('addons.ui_native.config.client')
 
 local DAMAGE_DISPLAY_MS <const> = ClientConfig.Damage.displayDuration
 local TEXT_SCALE <const> = ClientConfig.Damage.textScale

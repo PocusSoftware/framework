@@ -1,4 +1,4 @@
-lib.addon.define({
+core.addon.define({
     name = 'crewfight',
     type = 'gamemode',
     dependencies = { 'crews', 'economy' },

@@ -191,7 +191,7 @@ for name in listing:lines() do
 end
 
 for _, folder in ipairs(folders) do
-    local schemaPath = folder .. '/shared/netevents.lua'
+    local schemaPath = folder .. '/netevents.lua'
     local probe = io.open(schemaPath)
     if probe then
         probe:close()

@@ -1,7 +1,7 @@
-local modes = lib.gamemode
-local games = lib.game
-local config = require('addons.doubles.shared.config')
-local serverConfig = require('addons.doubles.server.config')
+local modes = core.gamemode
+local games = core.game
+local config = require('addons.doubles.config.shared')
+local serverConfig = require('addons.doubles.config.server')
 
 local TEAM_SIZE <const> = serverConfig.Doubles.teamSize
 

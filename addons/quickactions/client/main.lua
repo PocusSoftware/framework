@@ -1,4 +1,4 @@
-local Config = require('addons.quickactions.shared.config')
+local Config = require('addons.quickactions.config.shared')
 
 local COOLDOWN_MS <const> = Config.QuickActions.cooldown * 1000
 local PROGRESS_MS <const> = Config.QuickActions.progressDuration * 1000
@@ -38,7 +38,7 @@ end
 
 ---@return boolean
 local function inAllowedMode()
-    return lib.gamemode.option('quickActions') == true
+    return core.gamemode.option('quickActions') == true
 end
 
 ---@param opts { key: 'health'|'armour', progress: table, prop: { model: integer, pos: vector3, rot: vector3 }? }

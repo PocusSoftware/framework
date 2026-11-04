@@ -1,9 +1,9 @@
-local config = require('addons.carfootball.shared.config')
+local config = require('addons.carfootball.config.shared')
 local field = require('addons.carfootball.shared.field')
-local hud = lib.hud
+local hud = core.hud
 local ui = lib.ui
 
-lib.ui.defineSounds({
+lib.sounds.register({
     hop = { name = 'Use_Bunnyhop', set = 'DLC_Biker_DL_Sounds' },
     goal = { name = 'Score_Goal', set = 'DLC_AW_BB_Sounds' },
     ballPop = { name = 'Bomb_Ball_Explode', set = 'DLC_AW_BB_Sounds' },
@@ -447,14 +447,14 @@ local function handleJump(vehicle, velocity)
 
     if isCapsized(vehicle) and math.abs(velocity.z) < RIGHTING_MAX_FALL then
         flipping, airSpin, righting, rightingElapsed = false, nil, true, 0.0
-        ui.sound('hop')
+        lib.sounds.play('hop')
         return vec3(velocity.x, velocity.y, math.max(velocity.z, 0.0) + UPRIGHT.lift)
     end
 
     if grounded and now - jumpedAt > JUMP_DEBOUNCE then
         jumpedAt, canDoubleJump = now, true
         beamsUntil = now + BEAM_TIME
-        ui.sound('hop')
+        lib.sounds.play('hop')
         return vec3(velocity.x, velocity.y, velocity.z + FIELD.jumpVelocity)
     end
 
@@ -463,7 +463,7 @@ local function handleJump(vehicle, velocity)
     end
     canDoubleJump = false
     beamsUntil = now + BEAM_TIME
-    ui.sound('hop')
+    lib.sounds.play('hop')
 
     local side = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)
     local ahead = GetDisabledControlNormal(0, INPUT_VEH_ACCELERATE) - GetDisabledControlNormal(0, INPUT_VEH_BRAKE)
@@ -656,7 +656,7 @@ local function applyBoost(vehicle, velocity, frameTime)
     boost = math.max(boost - BOOST.drain * frameTime, 0)
     if boost == 0 then
         boostCooldownUntil = GetGameTimer() + BOOST.cooldown * 1000
-        ui.sound('back')
+        lib.sounds.play('back')
     end
     local forward = GetEntityForwardVector(vehicle)
     if not rocket and dot(velocity, forward) < BOOST.maxSpeed then
@@ -791,7 +791,7 @@ local function drawVehicleSelection()
 
     local step = IsControlJustPressed(0, INPUT_CELLPHONE_RIGHT) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_LEFT) and -1 or 0
     if step ~= 0 then
-        ui.sound('navLeftRight')
+        lib.sounds.play('navLeftRight')
         lib.emitServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, { index = (vehicleIndex - 1 + step) % #VEHICLES + 1 })
     end
 
@@ -822,7 +822,7 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_STATE, function(payload)
     end
 
     if payload.ball and ballNetId == nil then
-        ui.sound('kickoff')
+        lib.sounds.play('kickoff')
         ui.effect('appear', field.toWorld(0.0, 0.0, BALL_DROP_HEIGHT))
     end
 
@@ -842,8 +842,8 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_GOAL_SCORED, function(payload)
     local coords = payload.coords or field.toWorld(sign * (HALF_LENGTH + FIELD.goalDepth / 2), 0.0, FIELD.goalHeight / 2)
     local key = team == lib.cache.gameTeam and 'carfootball.goal_own' or 'carfootball.goal_other'
 
-    ui.sound('goal')
-    ui.sound('ballPop')
+    lib.sounds.play('goal')
+    lib.sounds.play('ballPop')
     ShakeGameplayCam('SMALL_EXPLOSION_SHAKE', 0.4)
     ui.effect('goal', coords)
     ui.effect('confetti', coords, TEAMS[team]?.rgb)
@@ -851,7 +851,7 @@ lib.onClient(lib.CLIENT_EVENT.ROCKET_GOAL_SCORED, function(payload)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.ROCKET_OVERTIME_STARTED, function()
-    ui.sound('periodOver')
+    lib.sounds.play('periodOver')
     ui.midsized(lib.locale('carfootball.overtime_title'), lib.locale('carfootball.overtime'), hud.HUD_COLOURS.red, SHARD_DURATION)
 end)
 

@@ -1,5 +1,5 @@
-local config = require('core.shared.config')
-local serverConfig = require('core.server.config')
+local config = require('core.config.shared')
+local serverConfig = require('core.config.server')
 local buckets = require('core.server.gamemodes.buckets')
 local spawns = require('core.server.gamemodes.spawns')
 local vehicles = require('core.server.gamemodes.vehicles')

@@ -1,11 +1,11 @@
 local dbWeapons = require('addons.weaponshop.server.database')
-local Config = require('addons.weaponshop.shared.config')
+local Config = require('addons.weaponshop.config.shared')
 
 ---@param src integer
 ---@return string?
 local function shopWallet(src)
-    local gameId = lib.game.getFromPlayer(src)
-    local mode = gameId and lib.game.getMode(gameId)
+    local gameId = core.game.getFromPlayer(src)
+    local mode = gameId and core.game.getMode(gameId)
     if not mode or not mode.options.weaponShop then return nil end
     return mode.economy
 end
@@ -64,7 +64,7 @@ local function PurchaseWeapon(source, weaponHash)
         return false
     end
 
-    local currentMoney = lib.economy.getMoney(src, shopWallet(src) --[[@as string]])
+    local currentMoney = core.economy.getMoney(src, shopWallet(src) --[[@as string]])
     if not currentMoney then return false end
 
     if currentMoney < weaponInfo.price then
@@ -76,7 +76,7 @@ local function PurchaseWeapon(source, weaponHash)
         return false
     end
 
-    lib.economy.removeMoney(src, shopWallet(src) --[[@as string]], weaponInfo.price)
+    core.economy.removeMoney(src, shopWallet(src) --[[@as string]], weaponInfo.price)
     GiveWeapon(src, weaponHash)
     lib.notify(src, {
         title = lib.locale('weapon_shop.title'),
@@ -149,7 +149,7 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
         end
     end
 
-    local currentMoney = lib.economy.getMoney(src, shopWallet(src) --[[@as string]])
+    local currentMoney = core.economy.getMoney(src, shopWallet(src) --[[@as string]])
     if not currentMoney or currentMoney < price then
         lib.notify(src, {
             title = lib.locale('weapon_attachments.notify_title'),
@@ -159,7 +159,7 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
         return false
     end
 
-    lib.economy.removeMoney(src, shopWallet(src) --[[@as string]], price)
+    core.economy.removeMoney(src, shopWallet(src) --[[@as string]], price)
 
     if not playerWeapons[weaponHash].attachments then
         playerWeapons[weaponHash].attachments = {}

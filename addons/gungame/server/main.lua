@@ -1,7 +1,7 @@
-local modes = lib.gamemode
-local games = lib.game
-local config = require('addons.gungame.shared.config')
-local serverConfig = require('addons.gungame.server.config')
+local modes = core.gamemode
+local games = core.game
+local config = require('addons.gungame.config.shared')
+local serverConfig = require('addons.gungame.config.server')
 
 local WEAPONS <const> = config.GunGame.weapons
 local MAX_LEVEL <const> = #WEAPONS

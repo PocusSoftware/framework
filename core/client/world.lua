@@ -17,7 +17,7 @@ end)
 local INPUT_VEH_MOUSE_CONTROL_OVERRIDE <const> = 106
 
 local startNoMouseSteering = lib.activeLoop(function()
-    return lib.cache.vehicle and lib.gamemode.option('noMouseSteering') == true
+    return lib.cache.vehicle and core.gamemode.option('noMouseSteering') == true
 end, function()
     DisableControlAction(0, INPUT_VEH_MOUSE_CONTROL_OVERRIDE, true)
 end)

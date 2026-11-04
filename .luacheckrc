@@ -333,6 +333,7 @@ stds.menuv = {
 stds.pocus = {
     globals = {
         lib = { other_fields = true },
+        core = { other_fields = true },
         Clothing = { other_fields = true },
         "GetLicense", "ClearLicenseCache", "GetPlayerByIdentifier",
     },

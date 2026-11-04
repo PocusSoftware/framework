@@ -1,6 +1,6 @@
 
 local ui = lib.ui
-local ClientConfig = require('addons.music.client.config')
+local ClientConfig = require('addons.music.config.client')
 
 local MUSIC <const> = ClientConfig.Music
 local PLAYLIST <const> = MUSIC.playlist
@@ -99,14 +99,14 @@ for i = 1, #PLAYLIST do
     SONG_LABELS[i] = PLAYLIST[i].label
 end
 
-lib.settings.define('music', {
+core.settings.define('music', {
     label = lib.locale('settings.music.label'),
     kind = 'toggle',
     get = function() return lib.cache.music == true end,
     set = function(on) lib.cache.set('music', on == true) end,
 })
 
-lib.settings.define('musicSong', {
+core.settings.define('musicSong', {
     label = lib.locale('settings.song.label'),
     kind = 'choice',
     choices = SONG_LABELS,

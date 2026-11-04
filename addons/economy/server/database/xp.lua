@@ -1,4 +1,4 @@
-local config = require('addons.economy.shared.config')
+local config = require('addons.economy.config.shared')
 local stats = require('addons.economy.server.database.stats')
 
 local BASE_XP <const> = config.Progression.baseXp

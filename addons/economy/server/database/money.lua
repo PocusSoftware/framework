@@ -1,4 +1,4 @@
-local config = require('addons.economy.server.config')
+local config = require('addons.economy.config.server')
 local stats = require('addons.economy.server.database.stats')
 
 local ECONOMIES <const> = config.Economies

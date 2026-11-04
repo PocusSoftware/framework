@@ -1,4 +1,4 @@
-local Config = require('addons.economy.shared.config')
+local Config = require('addons.economy.config.shared')
 
 local BASE_XP <const> = Config.Progression.baseXp
 local STEP_XP <const> = Config.Progression.stepXp
@@ -20,9 +20,9 @@ local function levelOf(xp)
     return level
 end
 
-lib.economy = {
+core.economy = {
     levelFloor = levelFloor,
     levelOf = levelOf,
 }
 
-return lib.economy
+return core.economy

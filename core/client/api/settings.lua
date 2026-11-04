@@ -1,7 +1,5 @@
 local type = type
 
-local lib = _G.lib
-
 ---@class SettingDefinition
 ---@field label string shown by settings UIs
 ---@field kind 'toggle'|'choice' a toggle's value is a boolean, a choice's the index into `choices`
@@ -13,7 +11,7 @@ local lib = _G.lib
 ---@field key string
 
 local settings = {}
-lib.settings = settings
+core.settings = settings
 
 ---@type SettingListing[]
 local ordered = {}

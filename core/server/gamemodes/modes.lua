@@ -127,7 +127,7 @@ local events = {
 ---@field scoreLimit integer? With `teams`, the first team to this many kills wins the game.
 ---@field events GameModeEvents?
 ---@field scoreboard (fun(gameId: integer, player: integer): ScoreboardEntry?)? What a player's row shows, kills by default.
----@field economy string? Wallet id from `Economies` in the economy addon's server/config.lua. Modes without one have no money.
+---@field economy string? Wallet id from `Economies` in the economy addon's config/server.lua. Modes without one have no money.
 ---@field group string? Stats and leaderboard group, defaults to the mode id. Related modes share one.
 ---@field store string? Data store for `games.getData`, defaults to the mode id. Related modes share one.
 ---@field persistent boolean? One game that starts with the mode and never ends on its own, not even when it empties out. Needs `maxPlayers`, the `open` join policy, no `lobby` and no `rounds`.
@@ -137,7 +137,7 @@ local events = {
 ---@field noWeaponDamage boolean? Weapons deal no damage of their own, the mode deals every hit.
 ---@field noDamage boolean? Players take no damage at all, from weapons, falls or anything else.
 ---@field damageMultiplier number? Scales the damage of every weapon and melee hit, 1.0 by default.
----@field options GameModeOptions? Settings that addons read, synced to the mode's players (client: `lib.gamemode.option`).
+---@field options GameModeOptions? Settings that addons read, synced to the mode's players (client: `core.gamemode.option`).
 
 ---@class GameMode : GameModeData
 ---@field hud boolean

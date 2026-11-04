@@ -1,4 +1,4 @@
-local config = require('addons.carfootball.shared.config')
+local config = require('addons.carfootball.config.shared')
 
 local FIELD <const> = config.CarFootball
 local HEADING <const> = math.rad(FIELD.center.w)

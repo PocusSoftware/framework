@@ -1,5 +1,5 @@
 
-local ClientConfig = require('addons.ui_native.client.config')
+local ClientConfig = require('addons.ui_native.config.client')
 local sounds = require('addons.ui_native.client.sounds')
 
 local LOAD_TIMEOUT <const> = ClientConfig.loadTimeout

@@ -1,8 +1,8 @@
-local Config = require('addons.tron.shared.config')
-local hud = lib.hud
+local Config = require('addons.tron.config.shared')
+local hud = core.hud
 local ui = lib.ui
 
-lib.ui.defineSounds({
+lib.sounds.register({
     crash = { name = 'Crash', set = 'DLC_Biker_DL_Sounds' },
     boost = { name = 'Use_Boost', set = 'DLC_Biker_DL_Sounds' },
     hop = { name = 'Use_Bunnyhop', set = 'DLC_Biker_DL_Sounds' },
@@ -191,7 +191,7 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
     if running and payload.running then
         for serverId, previous in pairs(lives) do
             if (newLives[serverId] or 0) < previous then
-                ui.sound('crash')
+                lib.sounds.play('crash')
                 break
             end
         end
@@ -206,7 +206,7 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
     startDrawing()
 
     if suddenDeathStarted then
-        ui.sound('flash')
+        lib.sounds.play('flash')
         ui.shard(lib.locale('tron.sudden_death_title'), lib.locale('tron.sudden_death'), SHARD_DURATION)
     elseif justOut then
         ui.shard(lib.locale('tron.out_title'), lib.locale('tron.out'), SHARD_DURATION)
@@ -237,11 +237,11 @@ lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
     ui.effect('appear', GetEntityCoords(lib.cache.ped))
 
     if kind == 'hop' then
-        ui.sound('pickup')
+        lib.sounds.play('pickup')
         hasHop = true
         return
     end
-    ui.sound(kind)
+    lib.sounds.play(kind)
 
     local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
     if vehicle == 0 then return end
@@ -388,7 +388,7 @@ local function controlBike()
 
     if hasHop and IsControlJustPressed(0, INPUT_VEH_HORN) then
         hasHop = false
-        ui.sound('hop')
+        lib.sounds.play('hop')
         local velocity = GetEntityVelocity(vehicle)
         SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z + POWERUPS.hopVelocity)
     end

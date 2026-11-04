@@ -1,5 +1,5 @@
 
-local shared = lib.hud
+local shared = core.hud
 local hud = require('addons.ui_native.client.hud')
 local scoreboard = require('addons.ui_native.client.scoreboard')
 local sounds = require('addons.ui_native.client.sounds')

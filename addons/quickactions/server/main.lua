@@ -1,4 +1,4 @@
-local config = require('addons.quickactions.shared.config')
+local config = require('addons.quickactions.config.shared')
 
 local QUICK_ACTIONS <const> = config.QuickActions
 local COOLDOWN_MS <const> = QUICK_ACTIONS.cooldown * 1000
@@ -9,8 +9,8 @@ local lastUse = {}
 ---@param src integer
 ---@return boolean
 local function inAllowedMode(src)
-    local gameId = lib.game.getFromPlayer(src)
-    local mode = gameId and lib.game.getMode(gameId)
+    local gameId = core.game.getFromPlayer(src)
+    local mode = gameId and core.game.getMode(gameId)
     return mode ~= nil and mode.options.quickActions == true
 end
 

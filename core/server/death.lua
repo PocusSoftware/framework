@@ -1,6 +1,6 @@
 local games = require('core.server.gamemodes.games')
 local damageRules = require('core.server.gamemodes.damage')
-local serverConfig = require('core.server.config')
+local serverConfig = require('core.config.server')
 
 local HEADSHOT_DAMAGE <const> = serverConfig.HeadshotOnly.damage
 

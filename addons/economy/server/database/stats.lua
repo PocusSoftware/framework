@@ -1,4 +1,4 @@
-local functions = lib.db
+local functions = core.db
 
 local GetResourceKvpString = GetResourceKvpString
 local SetResourceKvpNoSync = SetResourceKvpNoSync

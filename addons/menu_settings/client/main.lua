@@ -13,13 +13,13 @@ end
 ---@return MenuOptions
 local function buildMenu()
     local rows = {}
-    for _, setting in ipairs(lib.settings.list()) do
+    for _, setting in ipairs(core.settings.list()) do
         local key = setting.key
         rows[#rows + 1] = {
             label = setting.label,
             value = function() return valueOf(setting) end,
-            change = function(step) lib.settings.step(key, step) end,
-            select = setting.kind == 'toggle' and function() lib.settings.step(key) end or nil,
+            change = function(step) core.settings.step(key, step) end,
+            select = setting.kind == 'toggle' and function() core.settings.step(key) end or nil,
         }
     end
     rows[#rows + 1] = { label = lib.locale('settings.close'), select = function() ui.closeMenu() end }

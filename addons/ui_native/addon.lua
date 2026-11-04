@@ -1,4 +1,4 @@
-lib.addon.define({
+core.addon.define({
     name = 'ui_native',
     type = 'ui',
     optionalDependencies = { 'economy' },

@@ -1,5 +1,5 @@
 
-local ClientConfig = require('addons.ui_native.client.config')
+local ClientConfig = require('addons.ui_native.config.client')
 local scoreboard = require('addons.ui_native.client.scoreboard')
 local sounds = require('addons.ui_native.client.sounds')
 
@@ -44,7 +44,7 @@ end
 ---@param level integer
 ---@return integer
 local function levelFloor(level)
-    return lib.economy.levelFloor(level)
+    return core.economy.levelFloor(level)
 end
 
 ---@param level integer

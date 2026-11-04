@@ -31,9 +31,9 @@ end)
 
 local dbMoney = require('addons.economy.server.database.money')
 
-lib.economy.isWallet = dbMoney.IsEconomy
-lib.economy.getMoney = dbMoney.GetPlayerMoney
-lib.economy.addMoney = dbMoney.AddPlayerMoney
-lib.economy.removeMoney = dbMoney.RemovePlayerMoney
-lib.economy.getXp = dbXP.GetPlayerXP
-lib.economy.addXp = dbXP.AddPlayerXP
+core.economy.isWallet = dbMoney.IsEconomy
+core.economy.getMoney = dbMoney.GetPlayerMoney
+core.economy.addMoney = dbMoney.AddPlayerMoney
+core.economy.removeMoney = dbMoney.RemovePlayerMoney
+core.economy.getXp = dbXP.GetPlayerXP
+core.economy.addXp = dbXP.AddPlayerXP
