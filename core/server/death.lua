@@ -37,6 +37,7 @@ local function getAttackerSrc(attacker)
 end
 
 AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
+    print('hitComponent', data.hitComponent)
     if not games.hasPlayersInGames() then return end
 
     local victimSrc <const> = getPlayerSrc(NetworkGetEntityFromNetworkId(data.hitGlobalId))
