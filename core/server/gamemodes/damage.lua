@@ -1,4 +1,4 @@
-local HEAD_BONE_ID <const> = 20
+local HEAD_BONE_ID <const> = 0x796E
 
 ---@param hitComponent number?
 ---@return boolean
