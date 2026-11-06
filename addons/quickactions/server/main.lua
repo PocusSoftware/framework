@@ -30,11 +30,6 @@ lib.callback.register(lib.CALLBACK.USE_QUICK_ACTION, function(source, action)
     if uses[action] and now - uses[action] < COOLDOWN_MS then return false end
     uses[action] = now
 
-    if action == 'health' then
-        SetEntityHealth(ped, GetEntityMaxHealth(ped))
-    else
-        SetPedArmour(ped, QUICK_ACTIONS.armour)
-    end
     return true
 end)
 
