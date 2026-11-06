@@ -1,5 +1,8 @@
 local games = require('core.server.gamemodes.games')
 local damageRules = require('core.server.gamemodes.damage')
+local serverConfig = require('core.config.server')
+
+local HEADSHOT_DAMAGE <const> = serverConfig.HeadshotOnly.damage
 
 local CAN_LOSE_PROPS_ON_DAMAGE <const> = 228
 
@@ -40,32 +43,38 @@ AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
     print('hitComponent', data.hitComponent)
     if not games.hasPlayersInGames() then return end
 
-    local victimSrc <const> = getPlayerSrc(NetworkGetEntityFromNetworkId(data.hitGlobalId))
+    local hitGlobalIds = data.hitGlobalIds
+    if not hitGlobalIds or #hitGlobalIds == 0 then return end
+
+    local victimSrc <const> = getPlayerSrc(NetworkGetEntityFromNetworkId(hitGlobalIds[1]))
     if not victimSrc then return end
 
     local gameId <const> = games.getFromPlayer(victimSrc)
-    if not gameId or games.getFromPlayer(attackerSrc) ~= gameId then return end
+    if not gameId then return end
 
     local mode <const> = games.getMode(gameId)
-    if not mode then return end
-
-    if mode.noDamage then
+    if mode?.noDamage then
         CancelEvent()
         return
     end
 
-    if mode.headshotOnly then
-        if not damageRules.isHeadshot(data.hitComponent) then
-            CancelEvent()
-            return
+    if mode?.headshotOnly then
+        CancelEvent()
+        if damageRules.isHeadshot(data.hitComponent) and games.getFromPlayer(attackerSrc) == gameId then
+            games.creditDeath(victimSrc, attackerSrc)
+            lib.emitClient(victimSrc, lib.CLIENT_EVENT.DAMAGE_TAKEN, { damage = HEADSHOT_DAMAGE })
+            lib.emitClient(attackerSrc, lib.CLIENT_EVENT.DAMAGE_DEALT, {
+                damage = HEADSHOT_DAMAGE,
+                hitType = 'health',
+                hitCoords = GetEntityCoords(GetPlayerPed(tostring(victimSrc))),
+            })
         end
-        games.creditDeath(victimSrc, attackerSrc)
         return
     end
 
-    if mode.teams and not mode.friendlyFire then
+    if mode?.teams and not mode.friendlyFire then
         local victimTeam <const> = games.getTeam(victimSrc)
-        if victimTeam and victimTeam == games.getTeam(attackerSrc) then
+        if victimTeam and victimTeam == games.getTeam(attackerSrc) and games.getFromPlayer(attackerSrc) == gameId then
             CancelEvent()
         end
     end

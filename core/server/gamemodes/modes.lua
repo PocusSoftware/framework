@@ -242,7 +242,7 @@ local function register(data)
         scoreLimit = data.scoreLimit,
         noCrits = data.noCrits or false,
         headshotOnly = data.headshotOnly or false,
-        noWeaponDamage = data.noWeaponDamage or data.noDamage or false,
+        noWeaponDamage = data.noWeaponDamage or data.headshotOnly or data.noDamage or false,
         noDamage = data.noDamage or false,
         damageMultiplier = data.damageMultiplier or 1.0,
         economy = data.economy,
