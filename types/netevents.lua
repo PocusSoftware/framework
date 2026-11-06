@@ -83,10 +83,10 @@
 
 ---@class ClientPayload.PlayerIdentified
 ---@field permanentId integer
----@field serverId number
+---@field serverId integer
 
 ---@class ClientPayload.PlayerRemoved
----@field serverId number
+---@field serverId integer
 
 ---@class ClientPayload.Spawn
 ---@field armour? integer
