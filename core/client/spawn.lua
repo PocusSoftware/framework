@@ -152,8 +152,10 @@ local isSpawning = false
 local pendingSpawn
 
 ---@type integer
+---@diagnostic disable-next-line: assign-type-mismatch
 local FEMALE_MODEL = `mp_f_freemode_01`
 ---@type integer
+---@diagnostic disable-next-line: assign-type-mismatch
 local MALE_MODEL = `mp_m_freemode_01`
 
 ---@return integer
@@ -241,13 +243,10 @@ function spawn(opts)
         FreezeEntityPosition(car, false)
     end
 
-    if opts.invincible then
-        SetPlayerInvincible(lib.cache.playerId, true)
-    end
-    if opts.frozen then
-        FreezeEntityPosition(playerPed, true)
-        SetPlayerControl(lib.cache.playerId, false, 0)
-    end
+    SetPlayerInvincible(lib.cache.playerId, opts.invincible)
+
+    FreezeEntityPosition(playerPed, opts.frozen)
+    SetPlayerControl(lib.cache.playerId, not opts.frozen, 0)
 
     isSpawning = false
 
