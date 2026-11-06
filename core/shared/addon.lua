@@ -91,7 +91,7 @@ end
 local function requireAll(name, paths)
     if not paths then return end
     for i = 1, #paths do
-        lib.require(('addons.%s.%s'):format(name, paths[i]:gsub('/', '.')))
+        lib.require(('addons.%s.%s'):format(name, paths[i]))
     end
 end
 
@@ -107,7 +107,7 @@ local function loadAddon(entry)
     end
 
     requireAll(name, definition.shared)
-    requireAll(name, isServer and definition.server or definition.client)
+    requireAll(name, isServer and (definition.server or {}) or definition.client)
 end
 
 local visit
