@@ -11,8 +11,9 @@ local checkpoint
 local function enablePvP(state)
     local game = lib.cache.game
     local protectTeam = game ~= nil and game.teams ~= nil and not game.friendlyFire
-    SetCanAttackFriendly(PlayerPedId(), state and not protectTeam, false)
+    SetCanAttackFriendly(lib.cache.ped, state and not protectTeam, false)
     NetworkSetFriendlyFireOption(state)
+    SetPlayerInvincible(lib.cache.playerId, not state)
 end
 
 ---@param safezone GameModeSafezone?
