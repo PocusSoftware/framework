@@ -1,4 +1,5 @@
 require('core.client.api.gamemode')
+require('core.client.api.players')
 require('core.client.api.settings')
 require('core.client.clothing.init')
 require('core.client.clothing.editor')

@@ -85,11 +85,11 @@ return {
         },
         PLAYER_IDENTIFIED = {
             name = 'pocus_framework:client:playerIdentified',
-            payload = { serverId = 'number', permanentId = 'integer' },
+            payload = { serverId = 'integer', permanentId = 'integer' },
         },
         PLAYER_REMOVED = {
             name = 'pocus_framework:client:playerRemoved',
-            payload = { serverId = 'number' },
+            payload = { serverId = 'integer' },
         },
         ZONE_ENTERED = {
             name = 'pocus_framework:client:zoneEntered',

@@ -7,16 +7,7 @@ local MP_TAG_AUDIO_ICON <const> = 4
 local tags = {}
 local MAX_TAG_DISTANCE <const> = Config.IdOverhead.maxTagDistance
 
----@type table<string, integer>
-local serverPlayers = {}
-
-lib.onClient(lib.CLIENT_EVENT.PLAYER_IDENTIFIED, function(payload)
-    serverPlayers[tostring(payload.serverId)] = payload.permanentId
-end)
-
-lib.onClient(lib.CLIENT_EVENT.PLAYER_REMOVED, function(payload)
-    serverPlayers[tostring(payload.serverId)] = nil
-end)
+local serverPlayers <const> = core.players.all()
 
 ---@type { name: string, public: boolean, members: table<integer, boolean> }?
 local myCrew = nil
@@ -80,8 +71,8 @@ local function registerTags()
 
     local myCoords = GetEntityCoords(lib.cache.ped)
 
-    for netId, permId in pairs(serverPlayers) do
-        local player = GetPlayerFromServerId(tonumber(netId) --[[@as integer]])
+    for serverId, permId in pairs(serverPlayers) do
+        local player = GetPlayerFromServerId(serverId)
 
         if player ~= -1 then
             local ped = GetPlayerPed(player)
@@ -121,13 +112,6 @@ end)
 
 CreateThread(function()
     SetMpGamerTagsVisibleDistance(MAX_TAG_DISTANCE)
-
-    local initialPlayers = lib.callback.await(lib.CALLBACK.GET_PLAYERS) or {}
-    for netId, permId in pairs(initialPlayers) do
-        if serverPlayers[tostring(netId)] == nil then
-            serverPlayers[tostring(netId)] = permId
-        end
-    end
 
     while true do
         registerTags()
