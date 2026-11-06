@@ -80,6 +80,11 @@ local function performAction(opts)
 
     if completed and lib.callback.await(lib.CALLBACK.USE_QUICK_ACTION, key) then
         lastUse[key] = currentTime
+        if key == 'health' then
+            SetEntityHealth(lib.cache.ped, GetEntityMaxHealth(lib.cache.ped))
+        else
+            SetPedArmour(lib.cache.ped, Config.QuickActions.armour)
+        end
         lib.notify({ title = lib.locale('quickactions.completed_title'), description = lib.locale('quickactions.completed', key), type = 'success' })
     end
 
