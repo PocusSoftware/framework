@@ -8,25 +8,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          path: 'framework'
+          path: framework
 
       - name: Checkout fivem-lls-addon
         uses: actions/checkout@v7
         with:
-          repository: 'overextended/fivem-lls-addon'
-          path: 'fivem-lls-addon'
+          repository: overextended/fivem-lls-addon
+          path: fivem-lls-addon
 
       - name: Checkout cfxlua-luals-plugin
         uses: actions/checkout@v7
         with:
-          repository: 'PocusSoftware/cfxlua-luals-plugin'
-          path: 'cfxlua-luals-plugin'
+          repository: PocusSoftware/cfxlua-luals-plugin
+          path: cfxlua-luals-plugin
           token: ${{ secrets.PAT }}
 
       - name: Lint
         uses: PocusSoftware/lint-luals@v1
         env:
-          CFX_LUALS_ADDON: 'fivem-lls-addon'
-          CFX_LUALS_PLUGIN: 'cfxlua-luals-plugin'
+          CFX_LUALS_ADDON: ${{ github.workspace }}/fivem-lls-addon
+          CFX_LUALS_PLUGIN: ${{ github.workspace }}/cfxlua-luals-plugin
         with:
-          check: 'framework'
+          check: framework
