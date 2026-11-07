@@ -29,4 +29,4 @@ jobs:
           CFX_LUALS_ADDON: 'fivem-lls-addon'
           CFX_LUALS_PLUGIN: 'cfxlua-luals-plugin'
         with:
-          path: 'framework'
+          check: 'framework'
