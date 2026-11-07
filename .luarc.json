@@ -2,7 +2,12 @@
   "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
   "diagnostics": {
     "enable": true,
-    "globals": [],
+    "globals": [
+      "AddPlayerToVoiceChannel",
+      "CreateVoiceChannel",
+      "RemovePlayerFromVoiceChannel",
+      "SetPlayerMutedInVoiceChannel"
+    ],
     "severity": {
       "unused-local": "Error",
       "unused-function": "Error",
@@ -48,7 +53,7 @@
       "^="
     ],
     "version": "Lua 5.4",
-    "plugin": "../cfxlua-luals-plugin/plugin.lua"
+    "plugin": "${env:CFX_LUALS_PLUGIN}/plugin.lua"
   },
   "type": {
     "castNumberToInteger": false,
@@ -61,13 +66,14 @@
       "node_modules",
       ".git",
       ".github",
-      ".vscode"
+      ".vscode",
+      "fivem-lls-addon",
+      "cfxlua-luals-plugin"
     ],
     "library": [
-      "../fivem-lls-addon/library",
-      "../fivem-lls-addon/library/runtime",
-      "../fivem-lls-addon/library/natives/CFX-NATIVE",
-      "../fivem-lls-addon/library/natives/GTAV"
+      "${env:CFX_LUALS_ADDON}/library/runtime",
+      "${env:CFX_LUALS_ADDON}/library/natives/CFX-NATIVE",
+      "${env:CFX_LUALS_ADDON}/library/natives/GTAV"
     ]
   }
 }

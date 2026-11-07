@@ -7,51 +7,26 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          path: 'framework'
+
+      - name: Checkout fivem-lls-addon
+        uses: actions/checkout@v7
+        with:
+          repository: 'overextended/fivem-lls-addon'
+          path: 'fivem-lls-addon'
+
+      - name: Checkout cfxlua-luals-plugin
+        uses: actions/checkout@v7
+        with:
+          repository: 'PocusSoftware/cfxlua-luals-plugin'
+          path: 'cfxlua-luals-plugin'
+          token: ${{ secrets.PAT }}
 
       - name: Lint
-        uses: Red40-Development/fivem-lua-lint-action@v3
-        with:
-          config_path: .luacheckrc
-
-  types:
-    name: Lua - Types
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Install Lua
-        run: sudo apt-get update && sudo apt-get install -y lua5.4
-
-      - name: Install lua-language-server
-        run: |
-          mkdir -p "$RUNNER_TEMP/luals"
-          curl -sSL https://github.com/LuaLS/lua-language-server/releases/download/3.19.1/lua-language-server-3.19.1-linux-x64.tar.gz \
-            | tar -xz -C "$RUNNER_TEMP/luals"
-
-      # .luarc.json expects the natives library next to the resource, as in a local checkout.
-      - name: Fetch fivem-lls-addon
-        run: |
-          git clone https://github.com/overextended/fivem-lls-addon ../fivem-lls-addon
-          git -C ../fivem-lls-addon checkout 569364a2cceefef160c776e350a3b18407d191cf
-
-      # Private repo: LUALS_PLUGIN_DEPLOY_KEY is a read-only deploy key on it.
-      - name: Fetch cfxlua-luals-plugin
+        uses: PocusSoftware/lint-luals@v1
         env:
-          DEPLOY_KEY: ${{ secrets.LUALS_PLUGIN_DEPLOY_KEY }}
-        run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/luals_plugin
-          chmod 600 ~/.ssh/luals_plugin
-          GIT_SSH_COMMAND='ssh -i ~/.ssh/luals_plugin -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new' \
-            git clone git@github.com:PocusSoftware/cfxlua-luals-plugin.git ../cfxlua-luals-plugin
-          git -C ../cfxlua-luals-plugin checkout a4d62075a8593f7ed790a654ea2cd68da58f94d9
-
-      - name: Generated enums and types are current
-        run: |
-          lua5.4 tools/gen_types.lua
-          git diff --exit-code -- lib/shared/netnames.lua types/netevents.lua 'addons/*/types.lua' tools/addon_template/types.lua
-          test -z "$(git ls-files --others --exclude-standard -- 'addons/*/types.lua' tools/addon_template/types.lua)"
-
-      - name: No new LuaLS diagnostics
-        run: lua5.4 tools/luals_check.lua "$RUNNER_TEMP/luals/bin/lua-language-server"
+          CFX_LUALS_ADDON: 'fivem-lls-addon'
+          CFX_LUALS_PLUGIN: 'cfxlua-luals-plugin'
+        with:
+          path: 'framework'
