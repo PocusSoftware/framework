@@ -1,5 +1,7 @@
 local Config = require('addons.tron.config.shared')
-local hud = core.hud
+local state = require('addons.tron.client.state')
+local trails = require('addons.tron.client.trails')
+local matchHud = require('addons.tron.client.hud')
 local ui = lib.ui
 
 lib.sounds.register({
@@ -13,18 +15,8 @@ local TRON <const> = Config.Tron
 local COLORS <const> = TRON.colors
 local POWERUPS <const> = TRON.powerups
 local SUDDEN_DEATH <const> = TRON.suddenDeath
-local TRAIL_HEIGHT <const> = TRON.trailHeight
-local TRAIL_POINTS <const> = TRON.trailPoints
-local POINT_DISTANCE <const> = TRON.trailPointDistance
-local TRAIL_OFFSET <const> = TRON.trailOffset
-local FADE_POINTS <const> = TRON.trailFadePoints
-local VANISH_TIME <const> = TRON.trailVanishTime * 1000
-local TAIL_MIN <const> = 0.25
 local MIN_SPEED <const> = TRON.minSpeed
 local RESPAWN_GRACE <const> = TRON.respawnGrace * 1000
-local WALL_ALPHA <const> = 60
-local EDGE_THICKNESS <const> = 0.04
-local SAMPLE_INTERVAL <const> = 50
 local SPECTATE_HEIGHT <const> = 25.0
 local INPUT_VEH_EXIT <const> = 75
 local INPUT_VEH_HORN <const> = 86
@@ -33,77 +25,27 @@ local MARKER_PICKUP <const> = 32
 local SHARD_DURATION <const> = 4000
 local KNOCK_OFF_DEFAULT <const> = 0
 local KNOCK_OFF_NEVER <const> = 1
-local SUDDEN_DEATH_RGB <const> = { 255, 60, 60 }
-local TEXTS <const> = {
-    suddenDeath = lib.locale('tron.hud_sudden_death'),
-    time = lib.locale('tron.hud_time'),
-}
 local PICKUP_COLORS <const> = {
     boost = { 255, 200, 0 },
     zoned = { 0, 200, 255 },
     hop = { 120, 255, 80 },
 }
 
----@type table<integer, integer>? server id -> colour index of riders with lives left, nil outside of tron
-local riders
-local running = false
----@type table<integer, integer> server id -> lives, a change means the rider crashed
-local lives = {}
----@type table<integer, boolean> server id -> on their bike, only these leave a trail
-local ready = {}
----@type table<integer, integer> server id -> game timer their spawn protection ends, no trail until then
-local graceUntil = {}
----@type table<string, { kind: string, coords: vector3 }>
-local pickups = {}
----@type number? game timer when the sudden death dome started shrinking
-local zoneStart
----@type number? game timer when time runs out
-local endsAt
----@type table<integer, vector3[]>
-local trails = {}
----@class VanishingTrail
----@field points vector3[]
----@field rgb integer[]
----@field startedAt integer
-
----@type VanishingTrail[] trails of crashed riders, drawn fading away and harmless
-local vanishing = {}
-local hasHop = false
 ---@type integer? colour of the outfit the player wears
 local outfitColor
 
----@class TronBar
----@field title string
----@field value string
----@field rgb integer[]
-
----@type TronBar[] every rider's lives, built when the state changes instead of every frame
-local bars = {}
-
----@return TronBar[]
-local function buildBars()
-    local list = {}
-    for serverId, color in pairs(riders --[[@as table<integer, integer>]]) do
-        local name = GetPlayerName(GetPlayerFromServerId(serverId))
-        list[#list + 1] = { title = name, value = lib.locale('tron.hud_lives', lives[serverId] or 0), rgb = COLORS[color].rgb }
-    end
-    return list
-end
-
 local function isRiding()
+    local riders = state.riders
     return riders ~= nil and riders[lib.cache.serverId] ~= nil
-end
-
-local function isSpectating()
-    return riders ~= nil and running and riders[lib.cache.serverId] == nil
 end
 
 local function reset()
     SetPedCanBeKnockedOffVehicle(lib.cache.ped, KNOCK_OFF_DEFAULT)
-    riders, running, lives, ready, pickups, zoneStart, endsAt, trails, hasHop, outfitColor = nil, false, {}, {}, {}, nil, nil, {}, false, nil
-    graceUntil = {}
-    vanishing = {}
-    bars = {}
+    state.riders, state.running, state.lives, state.ready, state.pickups = nil, false, {}, {}, {}
+    state.zoneStart, state.endsAt, state.hasHop, state.graceUntil = nil, nil, false, {}
+    outfitColor = nil
+    trails.reset()
+    matchHud.reset()
     lib.cache.set('outfit', nil)
 end
 
@@ -151,7 +93,7 @@ local function outfitFor(color)
     return outfit
 end
 
-local startRecording, startDrawing
+local startDrawing
 
 lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
     if payload.riders == nil then
@@ -167,16 +109,9 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
         newReady[id] = payload.ready[serverId] == true
     end
 
-    for serverId, trail in pairs(trails) do
-        if not newReady[serverId] or newLives[serverId] == nil or not payload.running then
-            trails[serverId] = nil
-            local color = riders and riders[serverId] and COLORS[riders[serverId]]
-            if color and #trail > 1 and payload.running then
-                vanishing[#vanishing + 1] = { points = trail, rgb = color.rgb, startedAt = GetGameTimer() }
-            end
-        end
-    end
+    trails.update(newReady, newLives, payload.running)
 
+    local ready, lives, graceUntil = state.ready, state.lives, state.graceUntil
     for serverId in pairs(newReady) do
         if newReady[serverId] and not ready[serverId] then
             graceUntil[serverId] = GetGameTimer() + RESPAWN_GRACE
@@ -184,9 +119,10 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
     end
 
     local me = lib.cache.serverId
+    local running = state.running
     local justSpawned = newReady[me] and not ready[me]
     local justOut = running and lives[me] ~= nil and newLives[me] == nil
-    local suddenDeathStarted = zoneStart == nil and payload.zoneElapsed ~= nil
+    local suddenDeathStarted = state.zoneStart == nil and payload.zoneElapsed ~= nil
 
     if running and payload.running then
         for serverId, previous in pairs(lives) do
@@ -197,12 +133,12 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
         end
     end
 
-    riders, lives, ready, running = newRiders, newLives, newReady, payload.running
-    pickups = payload.pickups or {}
-    zoneStart = payload.zoneElapsed and GetGameTimer() - payload.zoneElapsed or nil
-    endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
-    bars = buildBars()
-    startRecording()
+    state.riders, state.lives, state.ready, state.running = newRiders, newLives, newReady, payload.running
+    state.pickups = payload.pickups or {}
+    state.zoneStart = payload.zoneElapsed and GetGameTimer() - payload.zoneElapsed or nil
+    state.endsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
+    matchHud.rebuild()
+    trails.startRecording()
     startDrawing()
 
     if suddenDeathStarted then
@@ -238,7 +174,7 @@ lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
 
     if kind == 'hop' then
         lib.sounds.play('pickup')
-        hasHop = true
+        state.hasHop = true
         return
     end
     lib.sounds.play(kind)
@@ -256,107 +192,8 @@ lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
     end
 end)
 
-
-
----@param ped integer
----@return vector3
-local function trailEnd(ped)
-    local vehicle = GetVehiclePedIsIn(ped, false)
-    local entity = vehicle ~= 0 and vehicle or ped
-    return GetEntityCoords(ped) - GetEntityForwardVector(entity) * TRAIL_OFFSET
-end
-
----@param serverId integer
-local function recordPosition(serverId)
-    local player = GetPlayerFromServerId(serverId)
-    if player == -1 then return end
-
-    local trail = trails[serverId] or {}
-    trails[serverId] = trail
-
-    local position = trailEnd(GetPlayerPed(player))
-    local last = trail[#trail]
-    if last and #(position - last) < POINT_DISTANCE then return end
-
-    trail[#trail + 1] = position
-    if #trail > TRAIL_POINTS then
-        table.remove(trail, 1)
-    end
-end
-
-startRecording = lib.activeLoop(function() return riders and running end, function()
-    local now = GetGameTimer()
-    for serverId in pairs(riders --[[@as table<integer, integer>]]) do
-        if ready[serverId] and now >= (graceUntil[serverId] or 0) then
-            recordPosition(serverId)
-        end
-    end
-    return SAMPLE_INTERVAL
-end)
-
-local DrawPoly, DrawLine = DrawPoly, DrawLine
-
----@param a vector3
----@param b vector3
----@param r integer
----@param g integer
----@param bl integer
----@param fade number 1 fully shown, 0 gone
-local function drawWall(a, b, r, g, bl, fade)
-    local wallAlpha = math.floor(WALL_ALPHA * fade)
-    local edgeAlpha = math.floor(255 * fade)
-    local ax, ay, az = a.x, a.y, a.z
-    local bx, by, bz = b.x, b.y, b.z
-    local atz, btz = az + TRAIL_HEIGHT, bz + TRAIL_HEIGHT
-
-    DrawPoly(ax, ay, az, bx, by, bz, bx, by, btz, r, g, bl, wallAlpha)
-    DrawPoly(bx, by, btz, ax, ay, atz, ax, ay, az, r, g, bl, wallAlpha)
-    DrawPoly(bx, by, btz, bx, by, bz, ax, ay, az, r, g, bl, wallAlpha)
-    DrawPoly(ax, ay, az, ax, ay, atz, bx, by, btz, r, g, bl, wallAlpha)
-    DrawLine(ax, ay, atz, bx, by, btz, r, g, bl, edgeAlpha)
-    DrawLine(ax, ay, atz - EDGE_THICKNESS, bx, by, btz - EDGE_THICKNESS, r, g, bl, edgeAlpha)
-    DrawLine(ax, ay, az, bx, by, bz, r, g, bl, math.floor(120 * fade))
-end
-
----@param trail vector3[]
----@param rgb integer[]
----@param fade number the whole trail's visibility on top
-local function drawTrail(trail, rgb, fade)
-    local r, g, b = rgb[1], rgb[2], rgb[3]
-    for i = 2, #trail do
-        drawWall(trail[i - 1], trail[i], r, g, b, (TAIL_MIN + (1.0 - TAIL_MIN) * math.min((i - 1) / FADE_POINTS, 1.0)) * fade)
-    end
-end
-
----@param colors table<integer, integer> server id -> colour index
-local function drawTrails(colors)
-    for serverId, trail in pairs(trails) do
-        local color = colors[serverId] and COLORS[colors[serverId]]
-        if color then
-            local rgb = color.rgb
-            drawTrail(trail, rgb, 1.0)
-
-            local player = GetPlayerFromServerId(serverId)
-            if #trail > 0 and ready[serverId] and player ~= -1 then
-                drawWall(trail[#trail], trailEnd(GetPlayerPed(player)), rgb[1], rgb[2], rgb[3], TAIL_MIN + (1.0 - TAIL_MIN) * math.min(#trail / FADE_POINTS, 1.0))
-            end
-        end
-    end
-
-    local now = GetGameTimer()
-    for i = #vanishing, 1, -1 do
-        local trail = vanishing[i]
-        local left = 1.0 - (now - trail.startedAt) / VANISH_TIME
-        if left <= 0.0 then
-            table.remove(vanishing, i)
-        else
-            drawTrail(trail.points, trail.rgb, left)
-        end
-    end
-end
-
 local function drawPickups()
-    for _, pickup in pairs(pickups) do
+    for _, pickup in pairs(state.pickups) do
         local r, g, b = table.unpack(PICKUP_COLORS[pickup.kind] or { 255, 255, 255 })
         local c = pickup.coords
         ---@diagnostic disable-next-line: param-type-mismatch
@@ -365,6 +202,7 @@ local function drawPickups()
 end
 
 local function drawZone()
+    local zoneStart = state.zoneStart
     if zoneStart == nil then return end
 
     local progress = math.min((GetGameTimer() - zoneStart) / (SUDDEN_DEATH.shrinkTime * 1000), 1.0)
@@ -378,7 +216,7 @@ local function controlBike()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
 
     local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
-    if vehicle == 0 or not running or not ready[lib.cache.serverId] or IsEntityDead(lib.cache.ped) then return end
+    if vehicle == 0 or not state.running or not state.ready[lib.cache.serverId] or IsEntityDead(lib.cache.ped) then return end
 
     SetPedCanBeKnockedOffVehicle(lib.cache.ped, KNOCK_OFF_NEVER)
 
@@ -386,36 +224,11 @@ local function controlBike()
         SetVehicleForwardSpeed(vehicle, MIN_SPEED)
     end
 
-    if hasHop and IsControlJustPressed(0, INPUT_VEH_HORN) then
-        hasHop = false
+    if state.hasHop and IsControlJustPressed(0, INPUT_VEH_HORN) then
+        state.hasHop = false
         lib.sounds.play('hop')
         local velocity = GetEntityVelocity(vehicle)
         SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z + POWERUPS.hopVelocity)
-    end
-end
-
----@type InstructionalButton[]?
-local hopButtons
-
-local function drawHud()
-    if not running then return end
-
-    if zoneStart then
-        ui.timerBar(1, TEXTS.suddenDeath, '', SUDDEN_DEATH_RGB)
-    elseif endsAt then
-        local left = endsAt - GetGameTimer()
-        ui.timerBar(1, TEXTS.time, hud.formatTime(left))
-        ui.timerWarning('tron', left)
-    end
-
-    for i = 1, #bars do
-        local bar = bars[i]
-        ui.timerBar(i + 1, bar.title, bar.value, bar.rgb)
-    end
-
-    if hasHop and isRiding() then
-        hopButtons = hopButtons or { { control = INPUT_VEH_HORN, label = lib.locale('tron.button_hop') } }
-        ui.instructional(hopButtons)
     end
 end
 
@@ -429,15 +242,18 @@ local function parkSpectator()
     FreezeEntityPosition(lib.cache.ped, true)
 end
 
-startDrawing = lib.activeLoop(function() return riders end, function()
-    drawTrails(riders --[[@as table<integer, integer>]])
+startDrawing = lib.activeLoop(function() return state.riders end, function()
+    local riders = state.riders --[[@as table<integer, integer>]]
+    local riding = riders[lib.cache.serverId] ~= nil
+
+    trails.draw(riders)
     drawPickups()
     drawZone()
-    drawHud()
+    matchHud.draw(riding)
 
-    if isRiding() then
+    if riding then
         controlBike()
-    elseif isSpectating() then
+    elseif state.running then
         parkSpectator()
     end
 end)
