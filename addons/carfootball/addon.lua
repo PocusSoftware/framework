@@ -1,7 +1,8 @@
 core.addon.define({
     name = 'carfootball',
+    version = '1.0.0',
     type = 'gamemode',
-    dependencies = { 'economy' },
+    optionalDependencies = { economy = '>=1.0.0' },
     netevents = true,
     shared = { 'shared/field' },
     client = { 'client/main' },

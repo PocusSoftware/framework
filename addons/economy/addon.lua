@@ -1,5 +1,6 @@
 core.addon.define({
     name = 'economy',
+    version = '1.0.0',
     type = 'feature',
     netevents = true,
     shared = { 'shared/progression' },

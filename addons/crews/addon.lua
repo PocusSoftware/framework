@@ -1,5 +1,6 @@
 core.addon.define({
     name = 'crews',
+    version = '1.0.0',
     type = 'feature',
     netevents = true,
     client = { 'client/main' },
