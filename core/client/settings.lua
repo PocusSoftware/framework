@@ -162,7 +162,7 @@ CreateThread(function()
 end)
 
 AddEventHandler('onClientResourceStart', function(resourceName)
-    if GetCurrentResourceName() ~= resourceName then return end
+    if resourceName ~= lib.cache.resource then return end
 
     recoil.enabled = true
     stopRadioAnimation()

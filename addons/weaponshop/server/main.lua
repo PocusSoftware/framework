@@ -249,7 +249,7 @@ lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
 end)
 
 AddEventHandler('onResourceStart', function(resourceName)
-    if GetCurrentResourceName() ~= resourceName then return end
+    if resourceName ~= lib.cache.resource then return end
 
     local players = GetPlayers()
     for i = 1, #players do
