@@ -67,7 +67,7 @@ lib.addCommand('id', {
 end)
 
 AddEventHandler('onResourceStart', function(resourceName)
-    if resourceName ~= GetCurrentResourceName() then return end
+    if resourceName ~= lib.cache.resource then return end
 
     for _, player in pairs(GetPlayers()) do
         local license = GetPlayerIdentifierByType(player, 'license')

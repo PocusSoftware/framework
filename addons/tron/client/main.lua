@@ -51,18 +51,14 @@ local function reset()
     lib.cache.set('outfit', nil)
 end
 
----@param ped integer
 ---@param invincible boolean
-local function setInvincible(ped, invincible)
-    local vehicle = GetVehiclePedIsIn(ped, false)
-    for _, entity in ipairs({ ped, vehicle }) do
-        if entity ~= 0 then
-            SetEntityInvincible(entity, invincible)
-            if invincible then
-                SetEntityAlpha(entity, 150, false)
-            else
-                ResetEntityAlpha(entity)
-            end
+local function setInvincible(invincible)
+    for _, entity in ipairs({ lib.cache.ped, lib.cache.vehicle }) do
+        SetEntityInvincible(entity, invincible)
+        if invincible then
+            SetEntityAlpha(entity, 150, false)
+        else
+            ResetEntityAlpha(entity)
         end
     end
 end
@@ -71,10 +67,10 @@ local function startInvincibility()
     local graceEndsAt = GetGameTimer() + RESPAWN_GRACE
     CreateThread(function()
         while GetGameTimer() < graceEndsAt and isRiding() do
-            setInvincible(lib.cache.ped, true)
+            setInvincible(true)
             Wait(100)
         end
-        setInvincible(lib.cache.ped, false)
+        setInvincible(false)
     end)
 end
 
@@ -162,8 +158,8 @@ lib.onClient(lib.CLIENT_EVENT.TRON_STATE, function(payload)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.TRON_CRASHED, function()
-    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
-    if vehicle ~= 0 then
+    local vehicle = lib.cache.vehicle
+    if vehicle then
         NetworkExplodeVehicle(vehicle, true, false, false)
     end
     SetEntityHealth(lib.cache.ped, 0)
@@ -181,8 +177,8 @@ lib.onClient(lib.CLIENT_EVENT.TRON_POWERUP, function(payload)
     end
     lib.sounds.play(kind)
 
-    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
-    if vehicle == 0 then return end
+    local vehicle = lib.cache.vehicle
+    if not vehicle then return end
 
     if kind == 'boost' then
         SetVehicleForwardSpeed(vehicle, GetEntitySpeed(vehicle) + POWERUPS.boostSpeed)
@@ -217,8 +213,8 @@ end
 local function controlBike()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
 
-    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
-    if vehicle == 0 or not state.running or not state.ready[lib.cache.serverId] or IsEntityDead(lib.cache.ped) then return end
+    local vehicle = lib.cache.vehicle
+    if not vehicle or not state.running or not state.ready[lib.cache.serverId] or IsEntityDead(lib.cache.ped) then return end
 
     SetPedCanBeKnockedOffVehicle(lib.cache.ped, KNOCK_OFF_NEVER)
 

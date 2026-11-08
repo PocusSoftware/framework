@@ -97,7 +97,7 @@ local isSwappingModel = false
 local function swapModel(modelName)
     if isSwappingModel then return end
     local model <const> = joaat(modelName)
-    if GetEntityModel(PlayerPedId()) == model then return end
+    if GetEntityModel(lib.cache.ped) == model then return end
     isSwappingModel = true
 
     CreateThread(function()
@@ -111,11 +111,14 @@ local function swapModel(modelName)
             SetPlayerModel(lib.cache.playerId, model)
             SetModelAsNoLongerNeeded(model)
 
-            while (lib.cache.ped ~= PlayerPedId() or GetEntityModel(PlayerPedId()) ~= model) and GetGameTimer() < timeout do
-                Wait(50)
-            end
-
+            -- the cache polls every 100ms, read the new ped directly and push it in
             local ped = PlayerPedId()
+            while GetEntityModel(ped) ~= model and GetGameTimer() < timeout do
+                Wait(50)
+                ped = PlayerPedId()
+            end
+            lib.cache.set('ped', ped)
+
             local at = Config.ClothingMenu.coords
             SetPedDefaultComponentVariation(ped)
             Clothing.SetFaceBlend(ped, Clothing.SanitizeFaceBlend(nil))

@@ -63,9 +63,8 @@ end
 
 ---@param weaponHash string
 local function handleAttachmentUpdate(weaponHash)
-    local currentWeapon = GetSelectedPedWeapon(lib.cache.ped)
     local weaponHashNum = math.floor(joaat(weaponHash))
-    if currentWeapon == weaponHashNum then
+    if lib.cache.weapon == weaponHashNum then
         ---@type WeaponData|false
         local weaponData = getWeaponByHash(weaponHash)
         if weaponData?.attachments then

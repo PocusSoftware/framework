@@ -162,8 +162,8 @@ local function controlCar()
     DisableControlAction(0, INPUT_VEH_EXIT, true)
     DisableControlAction(0, INPUT_VEH_HANDBRAKE, true)
 
-    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
-    if vehicle ~= 0 then
+    local vehicle = lib.cache.vehicle
+    if vehicle then
         SetEntityInvincible(vehicle, true)
     end
 end
