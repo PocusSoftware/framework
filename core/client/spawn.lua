@@ -46,6 +46,7 @@ local function awaitSetPlayerModel(model)
     return true
 end
 
+---the cache polls every 100ms and lags behind a model swap, so read the new ped directly
 ---@param model integer
 ---@return integer
 local function awaitPlayerPed(model)
@@ -199,13 +200,14 @@ function spawn(opts)
     lib.cache.set('spawned', false)
 
     awaitFadeOut()
-    toggleFreeze(PlayerPedId(), true)
+    toggleFreeze(lib.cache.ped, true)
 
     ShutdownLoadingScreen()
     ShutdownLoadingScreenNui()
 
     awaitSetPlayerModel(model)
     local playerPed = awaitPlayerPed(model)
+    lib.cache.set('ped', playerPed)
 
     awaitResurrect(playerPed, coords)
     SetPedSuffersCriticalHits(playerPed, not noCrits)
@@ -219,6 +221,7 @@ function spawn(opts)
     if vehicle then
         awaitSeat(playerPed, vehicle)
         car = GetVehiclePedIsIn(playerPed, false)
+        lib.cache.set('vehicle', car ~= 0 and car or nil)
         if car ~= 0 then
             FreezeEntityPosition(car, true)
             awaitCarOnGround(car, coords)

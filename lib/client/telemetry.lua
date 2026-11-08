@@ -1,4 +1,3 @@
-local RESOURCE <const> = GetCurrentResourceName()
 local EVENT <const> = 'pocus_framework:server:clientError'
 local MAX_LEN <const> = 2000
 local COOLDOWN <const> = 1000 ---@type integer ms
@@ -25,7 +24,7 @@ local function report(trace)
     if now - lastSent < COOLDOWN then return end
     lastSent = now
 
-    TriggerServerEvent(EVENT, { resource = RESOURCE, trace = trace:sub(1, MAX_LEN) })
+    TriggerServerEvent(EVENT, { resource = lib.cache.resource, trace = trace:sub(1, MAX_LEN) })
 end
 
 local function finish(ok, ...)

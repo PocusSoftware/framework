@@ -35,9 +35,9 @@ local function enterLobby()
     inZone = false
     shownSafezone = nil
     showCheckpoint(nil)
-    SetEntityAlpha(PlayerPedId(), 255, false)
+    SetEntityAlpha(lib.cache.ped, 255, false)
     enablePvP(false)
-    RemoveAllPedWeapons(PlayerPedId(), false)
+    RemoveAllPedWeapons(lib.cache.ped, false)
 end
 
 lib.onCache('game', function(game)
@@ -58,7 +58,7 @@ end)
 
 lib.onCache('weapon', function(weapon)
     if lib.cache.game == nil and weapon and weapon ~= `WEAPON_UNARMED` then
-        RemoveAllPedWeapons(PlayerPedId(), false)
+        RemoveAllPedWeapons(lib.cache.ped, false)
     end
 end)
 
@@ -72,24 +72,24 @@ lib.onCache('spawned', function(spawned)
 
     local safezone = core.gamemode.option('safezone')
     if safezone then
-        inZone = #(GetEntityCoords(PlayerPedId()) - safezone.coords.xyz) <= safezone.radius
+        inZone = #(GetEntityCoords(lib.cache.ped) - safezone.coords.xyz) <= safezone.radius
     end
 
-    SetEntityAlpha(PlayerPedId(), inZone and GHOST_ALPHA or 255, false)
+    SetEntityAlpha(lib.cache.ped, inZone and GHOST_ALPHA or 255, false)
     enablePvP(not inZone)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.ZONE_ENTERED, function()
     if lib.cache.game == nil then return end
     inZone = true
-    SetEntityAlpha(PlayerPedId(), GHOST_ALPHA, false)
+    SetEntityAlpha(lib.cache.ped, GHOST_ALPHA, false)
     enablePvP(false)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.ZONE_EXITED, function()
     if lib.cache.game == nil then return end
     inZone = false
-    SetEntityAlpha(PlayerPedId(), 255, false)
+    SetEntityAlpha(lib.cache.ped, 255, false)
     enablePvP(true)
 end)
 

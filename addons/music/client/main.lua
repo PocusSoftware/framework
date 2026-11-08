@@ -42,8 +42,8 @@ local function update()
 
     if not lib.cache.spawned then return end
 
-    local vehicle = GetVehiclePedIsIn(PlayerPedId(), false)
-    if vehicle ~= 0 then
+    local vehicle = lib.cache.vehicle
+    if vehicle then
         SetVehicleRadioEnabled(vehicle, false)
     end
 

@@ -132,8 +132,8 @@ function vehicleControls.update()
     DisableControlAction(0, INPUT_VEH_ROCKET_BOOST, true)
     DisableControlAction(0, INPUT_SPRINT, true)
 
-    local vehicle = GetVehiclePedIsIn(lib.cache.ped, false)
-    if vehicle == 0 or IsEntityDead(lib.cache.ped) then
+    local vehicle = lib.cache.vehicle
+    if not vehicle or IsEntityDead(lib.cache.ped) then
         effects.stopAll()
         aerial.stop()
         return
