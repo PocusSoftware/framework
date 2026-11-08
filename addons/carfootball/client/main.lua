@@ -6,6 +6,9 @@ local ball = require('addons.carfootball.client.ball')
 local aerial = require('addons.carfootball.client.aerial')
 local vehicleControls = require('addons.carfootball.client.vehicle')
 local matchHud = require('addons.carfootball.client.hud')
+local drawMatch, drawVehicleSelection = matchHud.drawMatch, matchHud.drawVehicleSelection
+local updateBallOwnership = ball.updateOwnership
+local updateVehicleControls = vehicleControls.update
 local hud = core.hud
 local ui = lib.ui
 
@@ -125,10 +128,10 @@ end)
 
 startLoop = lib.activeLoop(function() return state.inGame end, function()
     if state.running then
-        matchHud.drawMatch()
-        ball.updateOwnership()
+        drawMatch()
+        updateBallOwnership()
     else
-        matchHud.drawVehicleSelection()
+        drawVehicleSelection()
     end
-    vehicleControls.update()
+    updateVehicleControls()
 end)

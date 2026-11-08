@@ -2,6 +2,8 @@ local Config = require('addons.tron.config.shared')
 local state = require('addons.tron.client.state')
 local trails = require('addons.tron.client.trails')
 local matchHud = require('addons.tron.client.hud')
+local drawTrails = trails.draw
+local drawMatchHud = matchHud.draw
 local ui = lib.ui
 
 lib.sounds.register({
@@ -246,10 +248,10 @@ startDrawing = lib.activeLoop(function() return state.riders end, function()
     local riders = state.riders --[[@as table<integer, integer>]]
     local riding = riders[lib.cache.serverId] ~= nil
 
-    trails.draw(riders)
+    drawTrails(riders)
     drawPickups()
     drawZone()
-    matchHud.draw(riding)
+    drawMatchHud(riding)
 
     if riding then
         controlBike()

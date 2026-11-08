@@ -3,6 +3,9 @@ local state = require('addons.carfootball.client.state')
 local effects = require('addons.carfootball.client.effects')
 local aerial = require('addons.carfootball.client.aerial')
 local ball = require('addons.carfootball.client.ball')
+local setBoostFlames, setJumpBeams, setBoostSound = effects.setBoostFlames, effects.setJumpBeams, effects.setBoostSound
+local updateAerial = aerial.update
+local bounceOffWalls = ball.bounceOffWalls
 
 local FIELD <const> = config.CarFootball
 local BOOST <const> = FIELD.boost
@@ -86,8 +89,9 @@ end
 ---@param velocity vector3
 ---@param frameTime number
 local function applyBoost(vehicle, velocity, frameTime)
+    local boost = state.boost
     local cooling = GetGameTimer() < state.boostCooldownUntil
-    local boosting = not cooling and IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and state.boost > 0
+    local boosting = not cooling and IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and boost > 0
     local rocket = GetHasRocketBoost(vehicle)
     if rocket then
         SetVehicleRocketBoostPercentage(vehicle, 100.0)
@@ -95,19 +99,20 @@ local function applyBoost(vehicle, velocity, frameTime)
             SetVehicleRocketBoostActive(vehicle, boosting)
         end
     end
-    effects.setBoostFlames(vehicle, boosting and not rocket)
-    effects.setJumpBeams(vehicle, VEHICLES[state.vehicleIndex].jumpBeams == true and GetGameTimer() < state.beamsUntil)
-    effects.setBoostSound(vehicle, boosting and not rocket)
+    setBoostFlames(vehicle, boosting and not rocket)
+    setJumpBeams(vehicle, VEHICLES[state.vehicleIndex].jumpBeams == true and GetGameTimer() < state.beamsUntil)
+    setBoostSound(vehicle, boosting and not rocket)
 
     if not boosting then
         if not cooling then
-            state.boost = math.min(state.boost + BOOST.regen * frameTime, BOOST.max)
+            state.boost = math.min(boost + BOOST.regen * frameTime, BOOST.max)
         end
         return
     end
 
-    state.boost = math.max(state.boost - BOOST.drain * frameTime, 0)
-    if state.boost == 0 then
+    boost = math.max(boost - BOOST.drain * frameTime, 0)
+    state.boost = boost
+    if boost == 0 then
         state.boostCooldownUntil = GetGameTimer() + BOOST.cooldown * 1000
         lib.sounds.play('back')
     end
@@ -144,9 +149,9 @@ function vehicleControls.update()
         DisableControlAction(0, INPUT_VEH_ACCELERATE, true)
         DisableControlAction(0, INPUT_VEH_BRAKE, true)
         DisableControlAction(0, INPUT_VEH_HANDBRAKE, true)
-        effects.setBoostFlames(vehicle, false)
-        effects.setJumpBeams(0, false)
-        effects.setBoostSound(0, false)
+        setBoostFlames(vehicle, false)
+        setJumpBeams(0, false)
+        setBoostSound(0, false)
         if GetHasRocketBoost(vehicle) and IsVehicleRocketBoostActive(vehicle) then
             SetVehicleRocketBoostActive(vehicle, false)
         end
@@ -154,7 +159,7 @@ function vehicleControls.update()
     end
 
     local frameTime = GetFrameTime()
-    aerial.update(vehicle, frameTime)
+    updateAerial(vehicle, frameTime)
     local velocity = applyGrip(vehicle, GetEntityVelocity(vehicle), frameTime)
 
     if IsDisabledControlJustPressed(0, INPUT_VEH_AIM) then
@@ -166,7 +171,7 @@ function vehicleControls.update()
     end
 
     applyBoost(vehicle, velocity, frameTime)
-    ball.bounceOffWalls(vehicle, CAR_WALL_MARGIN, 0.0)
+    bounceOffWalls(vehicle, CAR_WALL_MARGIN, 0.0)
 end
 
 function vehicleControls.reset()

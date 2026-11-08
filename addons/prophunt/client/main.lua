@@ -4,6 +4,10 @@ local prop = require('addons.prophunt.client.prop')
 local hunter = require('addons.prophunt.client.hunter')
 local roundHud = require('addons.prophunt.client.hud')
 require('addons.prophunt.client.effects')
+local syncAll = objects.syncAll
+local drawBlindHint, drawRoundHud = roundHud.drawBlindHint, roundHud.draw
+local controlHunter = hunter.control
+local controlProp, controlGhost = prop.control, prop.controlGhost
 local hud = core.hud
 local ui = lib.ui
 
@@ -90,23 +94,23 @@ startLoop = lib.activeLoop(function() return state.sides end, function()
     local now = GetGameTimer()
     if now >= nextSync then
         nextSync = now + SYNC_INTERVAL
-        objects.syncAll()
+        syncAll()
     end
 
     local sides = state.sides
     local side = sides and sides[lib.cache.serverId]
     if side == 'hunters' and state.hiding then
-        roundHud.drawBlindHint(now)
+        drawBlindHint(now)
     end
-    roundHud.draw(now)
+    drawRoundHud(now)
 
     if side == 'hunters' then
-        hunter.control()
+        controlHunter()
     elseif side == 'props' and lib.cache.spawned then
         if state.found[lib.cache.serverId] then
-            prop.controlGhost()
+            controlGhost()
         else
-            prop.control()
+            controlProp()
         end
     end
 end)
