@@ -54,20 +54,20 @@ function lib.onClient(name, handler) end
 ---@param payload never
 function lib.emitClient(target, name, payload) end
 
----@overload fun(name: 'pocus_framework:purchaseAttachment', cb: fun(source: integer, weaponHash: string, attachmentType: string, attachmentHash: string|integer): boolean)
+---@overload fun(name: 'pocus_framework:purchaseAttachment', cb: fun(source: integer, weaponHash: string, attachmentType: string, attachmentHash: integer): boolean)
 ---@overload fun(name: 'pocus_framework:purchaseWeapon', cb: fun(source: integer, weaponHash: string): boolean)
 ---@overload fun(name: 'pocus_framework:updateWeaponAttachments', cb: fun(source: integer, weaponHash: string, attachments: table): boolean)
 ---@param name never
 ---@param cb never
 function lib.callback.register(name, cb) end
 
----@overload fun(name: 'pocus_framework:purchaseAttachment', weaponHash: string, attachmentType: string, attachmentHash: string|integer): boolean
+---@overload fun(name: 'pocus_framework:purchaseAttachment', weaponHash: string, attachmentType: string, attachmentHash: integer): boolean
 ---@overload fun(name: 'pocus_framework:purchaseWeapon', weaponHash: string): boolean
 ---@overload fun(name: 'pocus_framework:updateWeaponAttachments', weaponHash: string, attachments: table): boolean
 ---@param name never
 function lib.callback.await(name, ...) end
 
----@overload fun(name: 'pocus_framework:purchaseAttachment', cb: fun(result: boolean), weaponHash: string, attachmentType: string, attachmentHash: string|integer)
+---@overload fun(name: 'pocus_framework:purchaseAttachment', cb: fun(result: boolean), weaponHash: string, attachmentType: string, attachmentHash: integer)
 ---@overload fun(name: 'pocus_framework:purchaseWeapon', cb: fun(result: boolean), weaponHash: string)
 ---@overload fun(name: 'pocus_framework:updateWeaponAttachments', cb: fun(result: boolean), weaponHash: string, attachments: table)
 ---@param name never

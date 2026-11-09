@@ -122,7 +122,7 @@ end
 ---@param source integer
 ---@param weaponHash string
 ---@param attachmentType string
----@param attachmentHash string|integer
+---@param attachmentHash integer
 ---@return boolean
 local function PurchaseAttachment(source, weaponHash, attachmentType, attachmentHash)
     local src = source
@@ -141,13 +141,14 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
     local attachmentConfig = Config.WeaponAttachments[weaponHash] and Config.WeaponAttachments[weaponHash][attachmentType]
     if not attachmentConfig then return false end
 
-    local price = 0
+    local price
     for i = 1, #attachmentConfig do
         if attachmentConfig[i].hash == attachmentHash then
             price = attachmentConfig[i].price
             break
         end
     end
+    if not price then return false end
 
     local currentMoney = core.economy.getMoney(src, shopWallet(src) --[[@as string]])
     if not currentMoney or currentMoney < price then

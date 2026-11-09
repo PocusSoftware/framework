@@ -3,6 +3,9 @@ local STACK_WAIT <const> = 50 ---@type integer ms the runtime prints the stack a
 local ERROR_MARK <const> = 'SCRIPT ERROR'
 local CLIENT_TAG <const> = '[client error]'
 local SCRIPT_CHANNEL <const> = '^script:([^:]+)$'
+local MAX_RESOURCE_LEN <const> = 64
+local MAX_TRACE_LEN <const> = 2000 -- matches the client-side cap in lib/client/telemetry.lua
+local UNSAFE_CHARS <const> = '[%c\127]' -- control chars incl. ESC (ANSI escapes)
 
 ---@class TelemetryError
 ---@field side 'client'|'server'
@@ -26,13 +29,30 @@ local function emit(entry)
     TriggerEvent('pocus_framework:telemetry:error', entry)
 end
 
+---@param char string
+---@return string
+local function keepWhitespace(char)
+    return (char == '\n' or char == '\t') and char or ''
+end
+
+---Clamps client text and strips colour codes and control chars so it can't flood or forge console lines.
+---@param text string
+---@param maxLen integer
+---@param keepNewlines boolean
+---@return string
+local function sanitize(text, maxLen, keepNewlines)
+    text = text:sub(1, maxLen):gsub('%^%d', '')
+    return (text:gsub(UNSAFE_CHARS, keepNewlines and keepWhitespace or ''))
+end
+
 lib.onServer(lib.SERVER_EVENT.CLIENT_ERROR, function(src, payload)
     if isThrottled(src) then return end
 
-    Citizen.Trace(('^1%s %s (%d) in %s^7\n%s\n'):format(
-        CLIENT_TAG, GetPlayerName(src), src, payload.resource:sub(1, 64), payload.trace
-    ))
-    emit({ side = 'client', source = src, resource = payload.resource, trace = payload.trace })
+    local resource <const> = sanitize(payload.resource, MAX_RESOURCE_LEN, false)
+    local trace <const> = sanitize(payload.trace, MAX_TRACE_LEN, true)
+
+    Citizen.Trace(('^1%s %s (%d) in %s^7\n%s\n'):format(CLIENT_TAG, GetPlayerName(src), src, resource, trace))
+    emit({ side = 'client', source = src, resource = resource, trace = trace })
 end)
 
 AddEventHandler('playerDropped', function()

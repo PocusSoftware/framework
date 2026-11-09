@@ -26,7 +26,7 @@ return {
         },
         PURCHASE_ATTACHMENT = {
             name = 'pocus_framework:purchaseAttachment',
-            args = { { 'weaponHash', 'string' }, { 'attachmentType', 'string' }, { 'attachmentHash', 'string|integer' } },
+            args = { { 'weaponHash', 'string' }, { 'attachmentType', 'string' }, { 'attachmentHash', 'integer' } },
             returns = 'boolean',
         },
         UPDATE_WEAPON_ATTACHMENTS = {

@@ -76,7 +76,7 @@ end
 
 ---@class AttachmentChoice
 ---@field label string
----@field hash integer|string `NONE` for the empty slot
+---@field hash integer `NONE` for the empty slot
 ---@field price integer
 
 ---@param weaponData WeaponData
@@ -103,7 +103,7 @@ end
 
 ---@param weaponHash string
 ---@param attachmentType string
----@param hash integer|string
+---@param hash integer
 ---@param cb fun(success: boolean)
 local function purchaseAttachment(weaponHash, attachmentType, hash, cb)
     lib.callback.trigger(lib.CALLBACK.PURCHASE_ATTACHMENT, cb, weaponHash, attachmentType, hash)
