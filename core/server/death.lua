@@ -40,13 +40,13 @@ local function getAttackerSrc(attacker)
 end
 
 AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
-    print('hitComponent', data.hitComponent)
     if not games.hasPlayersInGames() then return end
 
     local hitGlobalIds = data.hitGlobalIds
     if not hitGlobalIds or #hitGlobalIds == 0 then return end
 
-    local victimSrc <const> = getPlayerSrc(NetworkGetEntityFromNetworkId(hitGlobalIds[1]))
+    local victimPed <const> = NetworkGetEntityFromNetworkId(hitGlobalIds[1])
+    local victimSrc <const> = getPlayerSrc(victimPed)
     if not victimSrc then return end
 
     local gameId <const> = games.getFromPlayer(victimSrc)
@@ -60,13 +60,18 @@ AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
 
     if mode?.headshotOnly then
         CancelEvent()
-        if damageRules.isHeadshot(data.hitComponent) and games.getFromPlayer(attackerSrc) == gameId then
+
+        if attackerSrc ~= victimSrc and
+        damageRules.isHeadshot(data.hitComponent) and
+        games.getFromPlayer(attackerSrc) == gameId and
+        GetEntityHealth(victimPed) > 0 and
+        GetEntityHealth(GetPlayerPed(attackerSrc)) > 0 then
             games.creditDeath(victimSrc, attackerSrc)
             lib.emitClient(victimSrc, lib.CLIENT_EVENT.DAMAGE_TAKEN, { damage = HEADSHOT_DAMAGE })
             lib.emitClient(attackerSrc, lib.CLIENT_EVENT.DAMAGE_DEALT, {
                 damage = HEADSHOT_DAMAGE,
                 hitType = 'health',
-                hitCoords = GetEntityCoords(GetPlayerPed(tostring(victimSrc))),
+                hitCoords = GetEntityCoords(victimPed),
             })
         end
         return
