@@ -1,3 +1,4 @@
+local Citizen = Citizen
 local GetInvokingResource = GetInvokingResource
 local RegisterNetEvent = RegisterNetEvent
 local math_type = math.type
@@ -5,7 +6,6 @@ local select = select
 local type = type
 
 local lib = _G.lib
-local schemas = require('core.shared.netevents')
 
 local CHECKS <const> = {
     integer = function(value) return math_type(value) == 'integer' end,
@@ -78,6 +78,13 @@ local byName = { server = {}, client = {}, callbacks = {} }
 
 local ENUMS <const> = { server = 'SERVER_EVENT', client = 'CLIENT_EVENT', callbacks = 'CALLBACK' }
 
+---@diagnostic disable-next-line: missing-fields
+_G.lib.SERVER_EVENT = {} --[[@as ServerEventNames]]
+---@diagnostic disable-next-line: missing-fields
+_G.lib.CLIENT_EVENT = {} --[[@as ClientEventNames]]
+---@diagnostic disable-next-line: missing-fields
+_G.lib.CALLBACK = {} --[[@as CallbackNames]]
+
 ---@param defs { server?: table, client?: table, callbacks?: table }
 function lib.defineNetEvents(defs)
     for sectionName, section in pairs(defs) do
@@ -99,13 +106,6 @@ function lib.defineNetEvents(defs)
             index[entry.name] = entry
             enum[key] = entry.name
         end
-    end
-end
-
-for sectionName, section in pairs(schemas) do
-    for key, entry in pairs(section) do
-        assertSchema(entry.payload or {}, key)
-        byName[sectionName][entry.name] = entry
     end
 end
 
@@ -148,7 +148,7 @@ if lib.isServer then
 
             local ok <const>, reason <const> = lib.validate(payload, entry.payload, 'payload')
             if not ok then
-                print(('^3[netevent] rejected %s from %s: %s^7'):format(name, src, reason))
+                Citizen.Trace(('^3[netevent] rejected %s from %s: %s^7\n'):format(name, src, reason))
                 return
             end
 

@@ -1,67 +1,37 @@
----@type table<string, integer>
-local players = {}
-local dbFunctions = require('core.server.database.functions')
+local identity = require('core.server.identity')
+
+local DoesPlayerExist = DoesPlayerExist
+local tostring = tostring
 
 AddEventHandler('playerJoining', function()
     local src = source
-    local license = GetPlayerIdentifierByType(src, 'license')
-    if license then
-        players[license] = src
+    identity.track(src)
+
+    local permanentId, created = identity.ensurePermanentId(src)
+    if not permanentId then
+        print('Player ' .. src .. ' failed to get permanent ID')
+        return
     end
 
-    local permanentId
-
-    if not dbFunctions.GetPermanentIdNoAutoInsert(src) then
-        dbFunctions.CreatePermanentId(src)
+    if created then
         lib.hook.emit('player:created', src)
-        permanentId = dbFunctions.GetPermanentId(src)
-        if permanentId then
-            print('Player ' ..
-                src ..
-                ' has been assigned a permanent ID: ' .. permanentId)
-        else
-            print('Player ' .. src .. ' failed to get permanent ID')
-        end
-    else
-        permanentId = dbFunctions.GetPermanentId(src)
+        print('Player ' .. src .. ' has been assigned a permanent ID: ' .. permanentId)
     end
 
-    if permanentId then
-        lib.emitClient(-1, lib.CLIENT_EVENT.PLAYER_IDENTIFIED, { serverId = src, permanentId = permanentId })
-    end
+    lib.emitClient(-1, lib.CLIENT_EVENT.PLAYER_IDENTIFIED, { serverId = src, permanentId = permanentId })
 end)
 
-AddEventHandler('playerDropped', function()
-    local src = source
-    local license = GetPlayerIdentifierByType(src, 'license')
-    if license then
-        players[license] = nil
-    end
-
-    lib.emitClient(-1, lib.CLIENT_EVENT.PLAYER_REMOVED, { serverId = src })
-end)
-
----@param license string|nil
----@return integer|false
-function GetPlayerByIdentifier(license)
-    if not license then return false end
-    return players[license] or false
-end
-
----@param id integer
----@return integer?
----@diagnostic disable-next-line: duplicate-set-field
-function lib.resolvePlayerId(id)
-    local src = dbFunctions.GetSourceFromPermanentId(id)
+lib.setPlayerIdResolver(function(id)
+    local src = identity.getSourceFromPermanentId(id)
     if src and DoesPlayerExist(tostring(src)) then return src end
-end
+end)
 
 lib.addCommand('id', {
     help = lib.locale('commands.id.help'),
 }, function(source)
     lib.notify(source, {
         title = lib.locale('identifier.title'),
-        description = lib.locale('identifier.summary', dbFunctions.GetPermanentId(source), source),
+        description = lib.locale('identifier.summary', identity.getPermanentId(source), source),
         type = 'success',
     })
 end)
@@ -69,10 +39,8 @@ end)
 AddEventHandler('onResourceStart', function(resourceName)
     if resourceName ~= lib.cache.resource then return end
 
-    for _, player in pairs(GetPlayers()) do
-        local license = GetPlayerIdentifierByType(player, 'license')
-        if license then
-            players[license] = tonumber(player) --[[@as integer]]
-        end
+    local allPlayers = GetPlayers()
+    for i = 1, #allPlayers do
+        identity.track(allPlayers[i])
     end
 end)

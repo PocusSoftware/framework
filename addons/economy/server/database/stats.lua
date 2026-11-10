@@ -113,7 +113,7 @@ end
 
 ---@param source integer
 local function OnPlayerDropped(source)
-    local license = GetLicense(tostring(source))
+    local license = functions.getLicense(source)
     if not license then return end
     unloadStats(license)
     FlushResourceKvp()
@@ -153,7 +153,7 @@ end
 ---@param field 'kills'|'deaths'
 local function increment(source, group, field)
     source = tostring(source)
-    local license = GetLicense(source)
+    local license = functions.getLicense(source)
     if not license then return end
     local data = cache[license] or getStats(license, GetPlayerName(source))
 
@@ -191,7 +191,7 @@ end
 ---@return PlayerStats
 local function GetPlayerStats(source, group)
     source = tostring(source)
-    local license = GetLicense(source)
+    local license = functions.getLicense(source)
     if not license then return { identifier = '', name = 'Unknown', kills = 0, deaths = 0 } end
     local data = cache[license] or getStats(license, GetPlayerName(source))
     local totals = group and data.groups[group] or not group and data or {}

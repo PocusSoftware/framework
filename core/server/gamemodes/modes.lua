@@ -219,7 +219,14 @@ end
 
 ---@param data GameModeData
 local function register(data)
+    assert(type(data) == 'table', 'gamemode registration needs a table')
     local id = data.id
+    assert(type(id) == 'string' and id ~= '', 'gamemode id must be a non-empty string')
+    assert(gamemodes[id] == nil, ('gamemode %s is already registered'):format(id))
+    assert(type(data.label) == 'string', ('gamemode %s needs a string label'):format(id))
+    local requiredPlayers = math.tointeger(data.requiredPlayers)
+    assert(requiredPlayers and requiredPlayers > 0, ('gamemode %s needs requiredPlayers as a positive integer'):format(id))
+
     gamemodes[id] = setmetatable({
         id = id,
         label = data.label,
@@ -300,8 +307,6 @@ local function join(id, player)
         return
     end
 
-    print(('player %s is joining gamemode %s'):format(player, id))
-
     for i = 1, #gamemode.gameIds do
         if games.join(gamemode.gameIds[i], player) then
             return
@@ -313,18 +318,15 @@ local function join(id, player)
         return
     end
 
-    print('queueing player')
     gamemode:enqueue(player)
     playerToQueue[player] = id
 
     local players = gamemode:takePlayers()
     if players == nil then
-        print('not enough players, waiting in queue')
         syncQueue(gamemode)
         return
     end
 
-    print('have enough players, creating game')
     for i = 1, #players do
         playerToQueue[players[i]] = nil
         lib.emitClient(players[i], lib.CLIENT_EVENT.GAME_QUEUE, {})
@@ -401,10 +403,6 @@ local function leave(player)
     games.leave(player)
 end
 
-AddEventHandler('playerDropped', function()
-    leave(source)
-end)
-
 AddEventHandler('onResourceStop', function(resource)
     local resourceGamemodes = resourceToGamemodes[resource]
     if resourceGamemodes == nil then
@@ -420,6 +418,7 @@ AddEventHandler('onResourceStop', function(resource)
             for queued, queuedId in pairs(playerToQueue) do
                 if queuedId == gamemode.id then
                     playerToQueue[queued] = nil
+                    lib.emitClient(queued, lib.CLIENT_EVENT.GAME_QUEUE, {})
                 end
             end
 

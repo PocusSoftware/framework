@@ -286,7 +286,12 @@ function addon.boot()
 
     local loaded = 0
     for i = 1, #definedOrder do
-        if addons[definedOrder[i]].state == 'loaded' then loaded += 1 end
+        local name = definedOrder[i]
+        if addons[name].state == 'loaded' then
+            loaded += 1
+        else
+            lib.removeLocaleRoot(('addons/%s/locales'):format(name))
+        end
     end
     log(('%d of %d loaded'):format(loaded, #definedOrder))
     lib.checkLocale()

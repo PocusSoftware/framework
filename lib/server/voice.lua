@@ -1,18 +1,19 @@
 local AddEventHandler = AddEventHandler
 local AddPlayerToVoiceChannel = AddPlayerToVoiceChannel
 local CreateVoiceChannel = CreateVoiceChannel
+local GetPlayers = GetPlayers
 local RemovePlayerFromVoiceChannel = RemovePlayerFromVoiceChannel
 local SetPlayerMutedInVoiceChannel = SetPlayerMutedInVoiceChannel
 
 local lib = _G.lib
-local Config = require('core.config.shared')
 
 lib.voice = {}
 
 local SPATIAL <const> = 1
 local NON_SPATIAL <const> = 0
 
-local localChannel = CreateVoiceChannel(SPATIAL, Config.Voice.localDistance)
+---@type integer?
+local localChannel
 
 ---@type table<integer, integer> frequency -> channel id
 local radioChannels = {}
@@ -30,6 +31,18 @@ local function getRadioChannel(frequency)
         radioChannels[frequency] = channelId
     end
     return channelId
+end
+
+---@param options { localDistance: number }
+function lib.voice.setup(options)
+    assert(not localChannel, 'lib.voice.setup called twice')
+    local channelId = CreateVoiceChannel(SPATIAL, options.localDistance)
+    localChannel = channelId
+
+    local players = GetPlayers()
+    for i = 1, #players do
+        AddPlayerToVoiceChannel(channelId, tonumber(players[i]) --[[@as integer]])
+    end
 end
 
 ---@param source integer
@@ -66,7 +79,9 @@ end
 ---@param muted boolean
 function lib.voice.setMuted(source, muted)
     mutedPlayers[source] = muted or nil
-    SetPlayerMutedInVoiceChannel(localChannel, source, muted)
+    if localChannel then
+        SetPlayerMutedInVoiceChannel(localChannel, source, muted)
+    end
 
     local frequency = playerFrequency[source]
     if frequency then
@@ -81,49 +96,15 @@ function lib.voice.isMuted(source)
 end
 
 AddEventHandler('playerJoining', function()
-    AddPlayerToVoiceChannel(localChannel, source)
+    if localChannel then
+        AddPlayerToVoiceChannel(localChannel, source)
+    end
 end)
 
 AddEventHandler('playerDropped', function()
-    RemovePlayerFromVoiceChannel(localChannel, source)
+    if localChannel then
+        RemovePlayerFromVoiceChannel(localChannel, source)
+    end
     lib.voice.tuneOut(source)
     mutedPlayers[source] = nil
-end)
-
-lib.addCommand('radio', {
-    help = lib.locale('commands.radio.help'),
-    params = {
-        { name = 'frequency', type = 'number', optional = true, help = lib.locale('commands.radio.frequency_help') },
-    },
-}, function(source, args)
-    if not args.frequency then
-        lib.voice.tuneOut(source)
-        lib.notify(source, { description = lib.locale('voice.radio_off'), type = 'info' })
-        return
-    end
-
-    lib.voice.tuneIn(source, args.frequency)
-    lib.notify(source, { description = lib.locale('voice.radio_tuned', args.frequency), type = 'success' })
-end)
-
-lib.addCommand('mute', {
-    help = lib.locale('commands.mute.help'),
-    restricted = true,
-    params = {
-        { name = 'target', type = 'playerId', help = lib.locale('commands.mute.target_help') },
-    },
-}, function(source, args)
-    local target = args.target
-    local muted = not lib.voice.isMuted(target)
-
-    lib.voice.setMuted(target, muted)
-
-    lib.notify(source, {
-        description = lib.locale(muted and 'voice.muted_admin' or 'voice.unmuted_admin', target),
-        type = 'success',
-    })
-    lib.notify(target, {
-        description = lib.locale(muted and 'voice.muted_target' or 'voice.unmuted_target'),
-        type = muted and 'error' or 'info',
-    })
 end)

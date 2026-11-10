@@ -4,6 +4,7 @@ local buckets = require('core.server.gamemodes.buckets')
 local spawns = require('core.server.gamemodes.spawns')
 local vehicles = require('core.server.gamemodes.vehicles')
 local dbModeData = require('core.server.database.modedata')
+local identity = require('core.server.identity')
 
 ---@alias GameState 'lobby' | 'running' | 'ended'
 
@@ -1132,7 +1133,7 @@ end
 ---@return table?
 local function getData(id, player)
     local game = games[id]
-    local license = GetLicense(tostring(toPlayer(player)))
+    local license = identity.getLicense(tostring(toPlayer(player)))
     if game == nil or license == nil then
         return nil
     end
@@ -1143,7 +1144,7 @@ end
 ---@param player unknown
 local function saveData(id, player)
     local game = games[id]
-    local license = GetLicense(tostring(toPlayer(player)))
+    local license = identity.getLicense(tostring(toPlayer(player)))
     if game ~= nil and license ~= nil then
         dbModeData.save(game.mode.store, license)
     end

@@ -2,6 +2,7 @@ return {
 
     Voice = {
         localDistance = 15.0,
+        maxFrequency = 999,
     },
 
     Lobby = {

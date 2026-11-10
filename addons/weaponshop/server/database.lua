@@ -31,7 +31,7 @@ end
 
 ---@param source integer
 local function OnPlayerDropped(source)
-    local license = GetLicense(tostring(source))
+    local license = functions.getLicense(source)
     if not license then return end
     unloadWeapons(license)
     FlushResourceKvp()
@@ -49,7 +49,7 @@ end
 ---@return PlayerWeapons
 local function GetPlayerWeapons(source)
     if not source or source == 0 then return {} end
-    local license = GetLicense(tostring(source))
+    local license = functions.getLicense(source)
     if not license then return {} end
     return getWeapons(license)
 end
@@ -59,7 +59,7 @@ end
 ---@return boolean
 local function SavePlayerWeapons(source, weapons)
     if not source or source == 0 then return false end
-    local license = GetLicense(tostring(source))
+    local license = functions.getLicense(source)
     if not license then return false end
     setWeapons(license, weapons)
     return true

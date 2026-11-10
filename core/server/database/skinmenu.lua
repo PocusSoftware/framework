@@ -1,4 +1,5 @@
 local functions = require('core.server.database.functions')
+local identity = require('core.server.identity')
 
 ---@type table<string, table|false>
 local cache = {}
@@ -21,10 +22,8 @@ local function setAppearance(license, data)
     functions.scheduleFlush()
 end
 
----@param source integer
-local function OnPlayerDropped(source)
-    local license = GetLicense(tostring(source))
-    if not license then return end
+---@param license string
+local function unload(license)
     cache[license] = nil
 end
 
@@ -32,58 +31,27 @@ end
 ---@field [string] any
 
 ---@param source integer
----@param appearanceData AppearanceData
+---@param appearanceData PlayerAppearance
+---@return boolean saved
 local function savePlayerAppearance(source, appearanceData)
-    local identifier = GetLicense(tostring(source))
+    local license = identity.getLicense(source)
+    if not license then return false end
 
-    if not identifier then
-        return false, 'Could not get player identifier'
-    end
-
-    setAppearance(identifier, appearanceData)
-
-    lib.notify(source, {
-        title = lib.locale('skinmenu.success_title'),
-        description = lib.locale('skinmenu.success'),
-        type = 'success',
-    })
+    setAppearance(license, appearanceData)
+    return true
 end
 
----@param source integer|string
----@param isLicense boolean|nil
+---@param source integer
 ---@return AppearanceData|false
-local function loadPlayerAppearance(source, isLicense)
-    ---@type string|nil
-    local identifier
+local function loadPlayerAppearance(source)
+    local license = identity.getLicense(source)
+    if not license then return false end
 
-    if isLicense then
-        if type(source) ~= 'string' then
-            return false
-        end
-
-        identifier = source
-    else
-        if type(source) ~= 'number' then
-            return false
-        end
-
-        local src = source
-        identifier = GetLicense(tostring(src))
-
-        if not identifier then
-            identifier = GetPlayerIdentifier(tostring(src), 0)
-
-            if not identifier then
-                return false
-            end
-        end
-    end
-
-    return getAppearance(identifier)
+    return getAppearance(license)
 end
 
 return {
     savePlayerAppearance = savePlayerAppearance,
     loadPlayerAppearance = loadPlayerAppearance,
-    OnPlayerDropped = OnPlayerDropped,
+    unload = unload,
 }

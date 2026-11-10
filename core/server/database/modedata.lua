@@ -96,23 +96,15 @@ local function unload(license)
     FlushResourceKvp()
 end
 
----@param source integer
-local function OnPlayerDropped(source)
-    local license = GetLicense(tostring(source))
-    if not license then return end
-    SetTimeout(0, function()
-        unload(license)
-    end)
-end
-
 ---@class ModeDataDatabase
 ---@field get fun(store: string, license: string): table
 ---@field save fun(store: string, license: string)
 ---@field forEach fun(store: string, callback: fun(key: string, data: table))
+---@field unload fun(license: string)
 
 return {
     get = get,
     save = save,
     forEach = forEach,
-    OnPlayerDropped = OnPlayerDropped,
+    unload = unload,
 }

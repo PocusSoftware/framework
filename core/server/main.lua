@@ -19,5 +19,6 @@ require('core.server.identifier')
 require('core.server.scoreboard')
 require('core.server.settings')
 require('core.server.telemetry')
+require('core.server.voice')
 
 core.addon.boot()

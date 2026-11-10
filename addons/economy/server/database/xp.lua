@@ -1,6 +1,8 @@
 local config = require('addons.economy.config.shared')
 local stats = require('addons.economy.server.database.stats')
 
+local getLicense = core.db.getLicense
+
 local BASE_XP <const> = config.Progression.baseXp
 local STEP_XP <const> = config.Progression.stepXp
 
@@ -39,7 +41,7 @@ end
 ---@param source integer
 ---@return table? data, string? license
 local function getRecord(source)
-    local license = GetLicense(tostring(source))
+    local license = getLicense(source)
     if not license then return end
 
     return stats.getStats(license), license

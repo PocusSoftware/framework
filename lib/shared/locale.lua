@@ -99,6 +99,10 @@ local function addRoot(root)
     end
 end
 
+---@type string[]
+local roots = {}
+local warnOnSet = false
+
 local function warnIfUntranslated()
     if currentLang ~= 'en' and not foundLang then
         print(("^3[locale] no locale folder has '%s.json', falling back to English^7"):format(currentLang))
@@ -113,22 +117,34 @@ function lib.setLocale(key)
     foundLang = false
 
     addRoot('locales')
-    -- core loads after lib, so the first call runs before the addon loader exists
-    local addon = core?.addon
-    local roots = addon and addon.localeRoots() or {}
     for i = 1, #roots do
         addRoot(roots[i])
     end
 
-    if addon and addon.isBooted() then warnIfUntranslated() end
+    if warnOnSet then warnIfUntranslated() end
     TriggerEvent('lib:localeChanged', currentLang)
 end
 
 ---@param root string folder holding `<key>.json`
+function lib.removeLocaleRoot(root)
+    for i = 1, #roots do
+        if roots[i] == root then
+            table.remove(roots, i)
+            return
+        end
+    end
+end
+
+---@param root string folder holding `<key>.json`
 function lib.addLocaleRoot(root)
+    lib.removeLocaleRoot(root)
+    roots[#roots + 1] = root
     addRoot(root)
 end
 
-lib.checkLocale = warnIfUntranslated
+function lib.checkLocale()
+    warnOnSet = true
+    warnIfUntranslated()
+end
 
 lib.setLocale()

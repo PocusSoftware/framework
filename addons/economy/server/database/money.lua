@@ -1,6 +1,8 @@
 local config = require('addons.economy.config.server')
 local stats = require('addons.economy.server.database.stats')
 
+local getLicense = core.db.getLicense
+
 local ECONOMIES <const> = config.Economies
 
 ---@param wallet string
@@ -22,7 +24,7 @@ end
 local function getWallets(source, wallet)
     if not isEconomy(wallet) then return end
 
-    local license = GetLicense(tostring(source))
+    local license = getLicense(source)
     if not license then return end
 
     return stats.getStats(license).wallets, license

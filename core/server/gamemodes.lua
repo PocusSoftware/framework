@@ -1,6 +1,19 @@
 local modes = require('core.server.gamemodes.modes')
 local games = require('core.server.gamemodes.games')
 
+---@param id string
+---@param player unknown
+---@return boolean joined false for an unknown gamemode, the player stays where they are
+local function switchMode(id, player)
+    if not modes.getMode(id) then
+        return false
+    end
+
+    modes.leave(player)
+    modes.join(id, player)
+    return true
+end
+
 lib.addCommand('join', {
     help = lib.locale('commands.join.help'),
     params = {
@@ -11,10 +24,9 @@ lib.addCommand('join', {
         },
     },
 }, function(source, args)
-    print(('player %s wants to join gamemode %s'):format(source, args.gamemode))
-
-    modes.leave(source)
-    modes.join(args.gamemode, source)
+    if not switchMode(args.gamemode, source) then
+        lib.notify(source, { description = lib.locale('gamemodes.unknown', args.gamemode), type = 'error' })
+    end
 end)
 
 lib.callback.register(lib.CALLBACK.GET_GAMEMODES, function(source)
@@ -23,10 +35,7 @@ lib.callback.register(lib.CALLBACK.GET_GAMEMODES, function(source)
 end)
 
 lib.onServer(lib.SERVER_EVENT.GAMEMODE_PICKED, function(source, payload)
-    if not modes.getMode(payload.id) then return end
-
-    modes.leave(source)
-    modes.join(payload.id, source)
+    switchMode(payload.id, source)
 end)
 
 lib.onServer(lib.SERVER_EVENT.GAMEMODE_LEFT, function(source)
@@ -36,15 +45,12 @@ end)
 lib.addCommand('leave', {
     help = lib.locale('commands.leave.help'),
 }, function(source)
-    print(('player %s wants to leave gamemode'):format(source))
-
     local gameId = games.getFromPlayer(source)
     if gameId == nil then
         print(('player %s is not in a game'):format(source))
         return
     end
 
-    print(('player %s is leaving game %s'):format(source, gameId))
     games.leave(source)
 end)
 
@@ -130,7 +136,7 @@ lib.addCommand('zonetest', {
 end)
 
 exports('registerGamemode', modes.register)
-exports('joinGamemode', modes.join)
+exports('joinGamemode', switchMode)
 exports('leaveGamemode', modes.leave)
 exports('endGame', games.endGame)
 exports('spawnGameVehicle', games.spawnVehicle)

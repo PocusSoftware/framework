@@ -1,37 +1,27 @@
-local BUCKET_MIN <const> = 1000
+local PLAYER_BUCKET_OFFSET <const> = 10
+local MAX_SERVER_ID <const> = 0xFFFF
+local BUCKET_MIN <const> = MAX_SERVER_ID + PLAYER_BUCKET_OFFSET
 local BUCKET_MAX <const> = 0xFFFFFFFF
 local nextBucket = BUCKET_MIN
 
----@type table<integer, integer>
-local occupiedBuckets = setmetatable({}, {
-    __index = function()
-        return 0
-    end,
-})
-
-AddEventHandler('onPlayerBucketChange', function(_, bucket, oldBucket)
-    if bucket ~= 0 then
-        occupiedBuckets[bucket] += 1
-    end
-
-    if oldBucket ~= 0 then
-        occupiedBuckets[oldBucket] -= 1
-    end
-end)
-
 ---@return integer
 local function getAvailableBucket()
-    repeat
-        nextBucket += 1
+    nextBucket += 1
 
-        if nextBucket > BUCKET_MAX then
-            nextBucket = BUCKET_MIN
-        end
-    until occupiedBuckets[nextBucket] == 0
+    if nextBucket > BUCKET_MAX then
+        nextBucket = BUCKET_MIN
+    end
 
     return nextBucket
 end
 
+---@param player integer
+---@return integer
+local function forPlayer(player)
+    return player + PLAYER_BUCKET_OFFSET
+end
+
 return {
     getAvailable = getAvailableBucket,
+    forPlayer = forPlayer,
 }

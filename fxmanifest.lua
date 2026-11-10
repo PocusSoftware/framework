@@ -20,7 +20,6 @@ shared_scripts {
     'lib/shared/notify.lua',
     'lib/shared/require.lua',
     'lib/shared/netevent.lua',
-    'lib/shared/netnames.lua',
     'lib/shared/hook.lua',
     'core/shared/main.lua',
     'addons/*/addon.lua',

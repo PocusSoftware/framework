@@ -1,30 +1,4 @@
-local dbFunctions = require('core.server.database.functions')
-
-local GetPlayerIdentifierByType = GetPlayerIdentifierByType
-local tostring = tostring
-
----@type table<string, string>
-local licenseCache = {}
-
----@param source string|integer
----@return string|nil
-function GetLicense(source)
-    local key = tostring(source)
-    local license = licenseCache[key]
-    if license then return license end
-
-    license = GetPlayerIdentifierByType(source, 'license')
-    if license then
-        licenseCache[key] = license
-    end
-
-    return license
-end
-
----@param source string|integer
-function ClearLicenseCache(source)
-    licenseCache[tostring(source)] = nil
-end
+local identity = require('core.server.identity')
 
 lib.addCommand('setgroup', {
     restricted = true,
@@ -42,7 +16,7 @@ lib.callback.register(lib.CALLBACK.GET_PLAYERS, function()
     local allPlayers = GetPlayers()
     for i = 1, #allPlayers do
         local playerId = allPlayers[i]
-        players[playerId] = dbFunctions.GetPermanentId(playerId)
+        players[playerId] = identity.getPermanentId(playerId)
     end
     return players
 end)

@@ -60,9 +60,22 @@ if lib.isServer then
 
     ---@param id integer
     ---@return integer?
-    ---@diagnostic disable-next-line: duplicate-set-field
-    function lib.resolvePlayerId(id)
+    local function resolveServerId(id)
         if DoesPlayerExist(tostring(id)) then return id end
+    end
+
+    ---@type fun(id: integer): integer?
+    local resolver = resolveServerId
+
+    ---@param fn fun(id: integer): integer?
+    function lib.setPlayerIdResolver(fn)
+        resolver = fn
+    end
+
+    ---@param id integer
+    ---@return integer?
+    function lib.resolvePlayerId(id)
+        return resolver(id)
     end
 
     ---@param commandName string|string[]
@@ -85,7 +98,7 @@ if lib.isServer then
         local function run(source, args, raw)
             local ok, err = xpcall(cb, debug.traceback, source, args, raw)
             if not ok then
-                print(('^1[commands] "%s" failed: %s^7'):format(raw, err))
+                Citizen.Trace(('^1[commands] "%s" failed: %s^7'):format(raw, err) .. '\n')
             end
         end
 
@@ -94,7 +107,7 @@ if lib.isServer then
                 local ok, parsed = parseParams(params, args)
                 if not ok then
                     if source == 0 then
-                        print(('^1[commands] %s^7'):format(parsed))
+                        Citizen.Trace(('^1[commands] %s^7'):format(parsed) .. '\n')
                     else
                         lib.notify(source, { title = raw, description = parsed --[[@as string]], type = 'error' })
                     end
@@ -116,8 +129,12 @@ if lib.isServer then
     end
 else
     ---@param commandName string
-    ---@param cb fun()
-    function lib.addCommand(commandName, cb)
+    ---@param properties CommandProperties|false|fun()
+    ---@param cb? fun()
+    function lib.addCommand(commandName, properties, cb)
+        if type(properties) == 'function' then
+            cb = properties
+        end
         assert(type(cb) == 'function', ('addCommand: missing callback for command "%s"'):format(commandName))
         RegisterCommand(commandName, cb, false)
     end

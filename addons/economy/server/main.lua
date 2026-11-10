@@ -2,6 +2,8 @@ local rewards = require('addons.economy.server.rewards')
 local dbStats = require('addons.economy.server.database.stats')
 local dbXP = require('addons.economy.server.database.xp')
 
+local getLicense = core.db.getLicense
+
 lib.hook.on('game:reward', function(_, mode, player, kind, earned)
     local xp, money = rewards.award(mode, player, kind)
     earned.xp += xp
@@ -16,7 +18,7 @@ lib.hook.on('game:death', function(_, mode, victim, killer)
 end)
 
 lib.hook.on('player:created', function(src)
-    local license = GetLicense(src)
+    local license = getLicense(src)
     if not license then return end
     dbStats.createStats(license, GetPlayerName(src) or 'Unknown')
 end)
