@@ -1,4 +1,4 @@
-Clothing = {}
+local Clothing = {}
 
 ---@class ClothingComponentVariation
 ---@field collection string
@@ -604,3 +604,5 @@ function Clothing.GetPropTextureCount(propId, drawableId, ped)
     local targetPed = resolvePed(ped)
     return GetNumberOfPedPropTextureVariations(targetPed, propId, drawableId)
 end
+
+return Clothing

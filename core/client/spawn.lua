@@ -1,6 +1,7 @@
 local Config = require('core.config.shared')
 local ui = lib.ui
 local ClientConfig = require('core.config.client')
+local Clothing = require('core.shared.clothing')
 
 local DEATH_RESPAWN_DELAY <const> = ClientConfig.Spawn.deathRespawnDelay
 local LOAD_TIMEOUT <const> = ClientConfig.Spawn.loadTimeout

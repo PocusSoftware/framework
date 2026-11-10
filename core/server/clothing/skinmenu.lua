@@ -1,3 +1,4 @@
+local Clothing = require('core.shared.clothing')
 local dbSkinmenu = require('core.server.database.skinmenu')
 local games = require('core.server.gamemodes.games')
 local buckets = require('core.server.gamemodes.buckets')

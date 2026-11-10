@@ -1,3 +1,5 @@
+local Clothing = require('core.shared.clothing')
+
 ---@param model number
 ---@return boolean
 local function isFreemodeModel(model)

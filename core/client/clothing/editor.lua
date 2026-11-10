@@ -1,5 +1,6 @@
 
 local Config = require('core.config.client')
+local Clothing = require('core.shared.clothing')
 
 local isInClothingMenu = false
 local originalPosition = nil
