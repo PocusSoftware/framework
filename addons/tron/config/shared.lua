@@ -50,18 +50,18 @@ return {
             },
             female = {
                 components = {
-                    [3] = { drawable = 111, texture = 0 },
-                    [4] = { drawable = 79, texture = 0 },
+                    [3] = { collection = 'Female_Heist', drawable = 91, texture = 0 },
+                    [4] = { collection = 'mp_f_bikerdlc_01', drawable = 6, texture = 0 },
                     [5] = { collection = '', drawable = 0, texture = 0 },
-                    [6] = { drawable = 58, texture = 0 },
+                    [6] = { collection = 'mp_f_bikerdlc_01', drawable = 7, texture = 0 },
                     [7] = { collection = '', drawable = 0, texture = 0 },
                     [8] = { collection = '', drawable = 14, texture = 0 },
                     [9] = { collection = '', drawable = 0, texture = 0 },
                     [10] = { collection = '', drawable = 0, texture = 0 },
-                    [11] = { drawable = 180, texture = 0 },
+                    [11] = { collection = 'mp_f_bikerdlc_01', drawable = 26, texture = 0 },
                 },
                 props = {
-                    [0] = { drawable = 90, texture = 0 },
+                    [0] = { collection = 'mp_f_bikerdlc_01', drawable = 8, texture = 0 },
                     [1] = { collection = '', drawable = -1, texture = 0 },
                     [2] = { collection = '', drawable = -1, texture = 0 },
                     [6] = { collection = '', drawable = -1, texture = 0 },
