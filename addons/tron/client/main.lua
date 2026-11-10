@@ -77,7 +77,7 @@ end
 ---@param color integer
 ---@return GameOutfit
 local function outfitFor(color)
-    local outfit = table.clone(TRON.outfit)
+    local outfit = table.clone(GetEntityModel(lib.cache.ped) == `mp_f_freemode_01` and TRON.outfit.female or TRON.outfit.male)
     local texture = COLORS[color].texture
 
     for kind, slots in pairs(TRON.outfitColored) do
