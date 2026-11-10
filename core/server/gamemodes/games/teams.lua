@@ -1,0 +1,114 @@
+local store = require('core.server.gamemodes.games.state')
+
+local games, playerToGame, toPlayer, removeValue, syncState in store
+
+---@param mode GameMode
+---@return table<string, GameTeam>?
+local function createTeams(mode)
+    local configs = mode.teams
+    if configs == nil then
+        return nil
+    end
+
+    local teams = {}
+    for i = 1, #configs do
+        local teamConfig = configs[i]
+        teams[teamConfig.id] = {
+            id = teamConfig.id,
+            label = teamConfig.label,
+            spawnPoints = teamConfig.spawnPoints,
+            players = {},
+            score = 0,
+        }
+    end
+    return teams
+end
+
+---@param game Game
+---@return string
+local function smallestTeam(game)
+    local configs = game.mode.teams --[[@as TeamConfig[] ]]
+    local teams = game.teams --[[@as table<string, GameTeam>]]
+    local tied = {}
+    local fewest
+    for i = 1, #configs do
+        local id = configs[i].id
+        local count = #teams[id].players
+        if fewest == nil or count < fewest then
+            fewest = count
+            tied = { id }
+        elseif count == fewest then
+            tied[#tied + 1] = id
+        end
+    end
+    return tied[math.random(#tied)]
+end
+
+---@param game Game
+---@param player integer
+---@param teamId string?
+local function assignTeam(game, player, teamId)
+    local teams = game.teams --[[@as table<string, GameTeam>]]
+    local current = game.playerTeam[player]
+    if current ~= nil then
+        removeValue(teams[current].players, player)
+    end
+
+    local team = teamId and teams[teamId]
+    if not team then
+        game.playerTeam[player] = nil
+    else
+        team.players[#team.players + 1] = player
+        game.playerTeam[player] = team.id
+    end
+
+    syncState(game)
+end
+
+---@param player unknown
+---@return string? teamId
+local function getTeam(player)
+    player = toPlayer(player)
+    local game = playerToGame[player]
+    return game and game.playerTeam[player]
+end
+
+---@param player unknown
+---@param teamId string
+---@return boolean
+local function setTeam(player, teamId)
+    player = toPlayer(player)
+    local game = playerToGame[player]
+    if game == nil or game.teams == nil or game.teams[teamId] == nil then
+        return false
+    end
+
+    assignTeam(game, player, teamId)
+    return true
+end
+
+---@param id integer
+---@param teamId string
+---@return integer[]?
+local function getTeamPlayers(id, teamId)
+    local team = games[id]?.teams?[teamId]
+    return team?.players
+end
+
+---@param id integer
+---@param teamId string
+---@return integer?
+local function getTeamScore(id, teamId)
+    local team = games[id]?.teams?[teamId]
+    return team?.score
+end
+
+return {
+    createTeams = createTeams,
+    smallestTeam = smallestTeam,
+    assignTeam = assignTeam,
+    getTeam = getTeam,
+    setTeam = setTeam,
+    getTeamPlayers = getTeamPlayers,
+    getTeamScore = getTeamScore,
+}
