@@ -68,7 +68,7 @@ local function getXPMultiplier()
     return eventState == EVENT_STATE.ACTIVE and MULTIPLIER or 1.0
 end
 
----@param source number
+---@param source integer
 local function handleStartCommand(source)
     if eventState == EVENT_STATE.ACTIVE then
         lib.notify(source, { title = lib.locale('events.already_active_title'), description = lib.locale('events.already_active'), type = 'warning' })
@@ -78,7 +78,7 @@ local function handleStartCommand(source)
     lib.notify(source, { title = lib.locale('events.started_title'), description = lib.locale('events.started'), type = 'success' })
 end
 
----@param source number
+---@param source integer
 local function handleStopCommand(source)
     if eventState ~= EVENT_STATE.ACTIVE then
         lib.notify(source, { title = lib.locale('events.none_active_title'), description = lib.locale('events.none_active'), type = 'warning' })
@@ -88,7 +88,7 @@ local function handleStopCommand(source)
     lib.notify(source, { title = lib.locale('events.stopped_title'), description = lib.locale('events.stopped'), type = 'success' })
 end
 
----@param source number
+---@param source integer
 local function handleStatusCommand(source)
     lib.notify(source, {
         title = lib.locale('events.status_title'),

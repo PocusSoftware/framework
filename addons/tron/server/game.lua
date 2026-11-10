@@ -67,9 +67,9 @@ local function broadcastState(gameId)
         end
     end
 
-    local pickups = {}
+    local pickupList = {}
     for id, pickup in pairs(tron.pickups) do
-        pickups[tostring(id)] = { kind = pickup.kind, coords = pickup.coords }
+        pickupList[tostring(id)] = { kind = pickup.kind, coords = pickup.coords }
     end
 
     local payload = {
@@ -77,7 +77,7 @@ local function broadcastState(gameId)
         riders = riders,
         lives = lives,
         ready = ready,
-        pickups = pickups,
+        pickups = pickupList,
         zoneElapsed = tron.zoneStartedAt and GetGameTimer() - tron.zoneStartedAt,
         timeLeft = tron.endsAt and not tron.zoneStartedAt and math.max(tron.endsAt - GetGameTimer(), 0) or nil,
     }

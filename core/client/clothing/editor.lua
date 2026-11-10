@@ -97,7 +97,7 @@ local isSwappingModel = false
 ---@param modelName string
 local function swapModel(modelName)
     if isSwappingModel then return end
-    local model <const> = joaat(modelName)
+    local model <const> = math.floor(joaat(modelName))
     if GetEntityModel(lib.cache.ped) == model then return end
     isSwappingModel = true
 

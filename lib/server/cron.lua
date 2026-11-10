@@ -81,7 +81,7 @@ end
 ---@param t integer
 ---@return integer|nil
 local function findNextMinuteInDay(parsed, t)
-    local start = os_date('*t', t)
+    local start = os_date('*t', t) --[[@as table]]
 
     for hour = start.hour, 23 do
         local minLo = hour == start.hour and start.min or 0

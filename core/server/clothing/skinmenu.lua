@@ -20,10 +20,10 @@ lib.callback.register(lib.CALLBACK.GET_APPEARANCE,
     end)
 
 lib.onServer(lib.SERVER_EVENT.SET_CUSTOM_BUCKET, function(src, payload)
-    local bucket <const> = payload.bucket
+    local bucket <const> = math.floor(payload.bucket)
     if games.getFromPlayer(src) then return end
     if bucket ~= 0 and bucket ~= buckets.forPlayer(src) then return end
-    SetPlayerRoutingBucket(src, bucket)
+    SetPlayerRoutingBucket(tostring(src), bucket)
     if bucket ~= 0 then
         SetRoutingBucketEntityLockdownMode(bucket, 'strict')
     end
