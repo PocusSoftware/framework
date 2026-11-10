@@ -53,7 +53,7 @@ end)
 modes.register({
     id = 'tron',
     label = lib.locale('tron.label'),
-    requiredPlayers = 2,
+    requiredPlayers = 1,
     maxPlayers = #COLORS,
     joinPolicy = 'lobby',
     lobby = true,
