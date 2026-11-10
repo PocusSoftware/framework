@@ -241,10 +241,6 @@ local function checkFinished(gameId)
     end
 
     local left = ridersLeft(tron)
-    if next(tron.riders) ~= nil and next(tron.riders, next(tron.riders)) == nil then
-        return
-    end
-
     if #left <= 1 then
         finish(gameId, left[1])
     end
