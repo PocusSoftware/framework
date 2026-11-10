@@ -7,6 +7,8 @@ local PlayerId = PlayerId
 local PlayerPedId = PlayerPedId
 local Wait = Wait
 local tostring = tostring
+local xpcall = xpcall
+local debug_traceback = debug.traceback
 
 local lib = _G.lib
 local resourceName, isServer in lib
@@ -17,7 +19,12 @@ local function emitCacheChange(key, value, oldValue)
     if not listeners then return end
 
     for i = 1, #listeners do
-        listeners[i](value, oldValue)
+        local ok, err = xpcall(listeners[i], debug_traceback, value, oldValue)
+        if not ok then
+            CreateThread(function()
+                error(("onCache '%s' listener %d failed: %s"):format(tostring(key), i, tostring(err)), 0)
+            end)
+        end
     end
 end
 

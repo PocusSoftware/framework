@@ -1,3 +1,5 @@
+if IsDuplicityVersion() then return end
+
 local EVENT <const> = 'pocus_framework:server:clientError'
 local MAX_LEN <const> = 2000
 local COOLDOWN <const> = 1000 ---@type integer ms

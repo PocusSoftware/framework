@@ -10,6 +10,7 @@ local Await = Citizen.Await
 
 ---@class PendingCallback
 ---@field timeout integer
+---@field target? string|integer
 ---@field cb fun(success: boolean, result: unknown, ...)
 
 ---@type table<string, PendingCallback>
@@ -31,7 +32,35 @@ local function runPending(nonce, success, result, ...)
     current.cb(success, result, ...)
 end
 
-RegisterNetEvent(RESPONSE_EVENT, runPending)
+if lib.isServer then
+    RegisterNetEvent(RESPONSE_EVENT, function(nonce, ...)
+        local current = pending[nonce]
+
+        if current == nil or tostring(current.target) ~= tostring(source) then
+            return
+        end
+
+        runPending(nonce, ...)
+    end)
+
+    AddEventHandler('playerDropped', function()
+        local dropped = tostring(source)
+        local nonces, count = {}, 0
+
+        for nonce, current in pairs(pending) do
+            if tostring(current.target) == dropped then
+                count += 1
+                nonces[count] = nonce
+            end
+        end
+
+        for i = 1, count do
+            runPending(nonces[i], false, 'player dropped')
+        end
+    end)
+else
+    RegisterNetEvent(RESPONSE_EVENT, runPending)
+end
 
 ---@param callbackName string
 ---@return string
@@ -56,7 +85,7 @@ end
 ---@param name string
 ---@param message string
 local function logError(name, message)
-    print(("^1Error in callback '%s': %s^7"):format(name, message))
+    Citizen.Trace(("^1Error in callback '%s': %s^7\n"):format(name, message))
 end
 
 local callback = {}
@@ -83,7 +112,7 @@ if lib.isServer then
 
             local ok, reason = validateArgs(...)
             if not ok then
-                print(('^3[callback] rejected %s from %s: %s^7'):format(name, source, reason))
+                Citizen.Trace(('^3[callback] rejected %s from %s: %s^7\n'):format(name, source, reason))
                 TriggerClientEvent(RESPONSE_EVENT, source, nonce, false, 'invalid arguments')
                 return
             end
@@ -110,6 +139,7 @@ if lib.isServer then
         pending[nonce] = {
             timeout = timeout,
             cb = cb,
+            target = playerId,
         }
 
         if not DoesPlayerExist(playerId) then

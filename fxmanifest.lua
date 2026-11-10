@@ -10,6 +10,7 @@ repository 'https://github.com/PocusSoftware/framework'
 description 'A lightweight FiveM PvP Framework focused on performance and ease of use.'
 
 shared_scripts {
+    'lib/shared/telemetry.lua',
     'lib/shared/lib.lua',
     'lib/shared/cache.lua',
     'lib/shared/callback.lua',

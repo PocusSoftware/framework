@@ -152,7 +152,7 @@ local function runDue()
             local ok, err = xpcall(callback, debug_traceback)
 
             if not ok then
-                print(('^1[cron] Error in job %d: %s^7'):format(id, err))
+                Citizen.Trace(('^1[cron] Error in job %d: %s^7\n'):format(id, err))
             end
 
             local nextRun = getNextRun(job.parsed)

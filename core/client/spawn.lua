@@ -186,16 +186,10 @@ end
 local spawn
 
 ---@param opts ClientPayload.Spawn
-function spawn(opts)
-    if isSpawning then
-        pendingSpawn = opts
-        return
-    end
-
+local function runSpawn(opts)
     local coords, loadout, showCountdown, noCrits, vehicle in opts
     local model = resolveModel(opts.model)
 
-    isSpawning = true
     deathTime = nil
     lib.cache.set('spawned', false)
 
@@ -250,8 +244,24 @@ function spawn(opts)
 
     FreezeEntityPosition(playerPed, opts.frozen)
     SetPlayerControl(lib.cache.playerId, not opts.frozen, 0)
+end
 
+---@param opts ClientPayload.Spawn
+function spawn(opts)
+    if isSpawning then
+        pendingSpawn = opts
+        return
+    end
+
+    isSpawning = true
+    local ok, err = xpcall(runSpawn, debug.traceback, opts)
     isSpawning = false
+
+    if not ok then
+        CreateThread(function()
+            error(err, 0)
+        end)
+    end
 
     local pending = pendingSpawn
     if pending then
@@ -259,6 +269,8 @@ function spawn(opts)
         spawn(pending)
         return
     end
+
+    if not ok then return end
 
     lib.emitServer(lib.SERVER_EVENT.PLAYER_SPAWNED, {})
     lib.cache.set('spawned', true)

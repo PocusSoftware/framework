@@ -4,7 +4,7 @@ local ERROR_MARK <const> = 'SCRIPT ERROR'
 local CLIENT_TAG <const> = '[client error]'
 local SCRIPT_CHANNEL <const> = '^script:([^:]+)$'
 local MAX_RESOURCE_LEN <const> = 64
-local MAX_TRACE_LEN <const> = 2000 -- matches the client-side cap in lib/client/telemetry.lua
+local MAX_TRACE_LEN <const> = 2000 -- matches the client-side cap in lib/shared/telemetry.lua
 local UNSAFE_CHARS <const> = '[%c\127]' -- control chars incl. ESC (ANSI escapes)
 
 ---@class TelemetryError
