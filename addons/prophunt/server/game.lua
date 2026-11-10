@@ -44,16 +44,6 @@ local function sideOf(player)
 end
 
 ---@param gameId integer
----@param event string
----@param payload table
-local function emitAll(gameId, event, payload)
-    local players = games.getPlayers(gameId) or {}
-    for i = 1, #players do
-        lib.emitClient(players[i], event, payload)
-    end
-end
-
----@param gameId integer
 local function broadcastState(gameId)
     local prophunt = prophuntGames[gameId]
     if prophunt == nil then
@@ -71,7 +61,7 @@ local function broadcastState(gameId)
         props[key] = prophunt.disguises[player]
     end
 
-    emitAll(gameId, lib.CLIENT_EVENT.PROPHUNT_STATE, {
+    games.emit(gameId, lib.CLIENT_EVENT.PROPHUNT_STATE, {
         running = prophunt.round > 0,
         hiding = prophunt.hiding,
         round = prophunt.round,
@@ -111,14 +101,11 @@ local function checkAllFound(gameId)
     end
 
     prophunt.allFound = true
-    local round = prophunt.round
     broadcastState(gameId)
 
-    SetTimeout(ROUND_END_DELAY, function()
-        if prophuntGames[gameId] == prophunt and prophunt.round == round then
-            games.endRound(gameId)
-        end
-    end)
+    games.after(gameId, ROUND_END_DELAY, function()
+        games.endRound(gameId)
+    end, 'round')
 end
 
 ---@param gameId integer
@@ -173,7 +160,7 @@ end
 local function taunt(gameId, prophunt, player, sound)
     prophunt.taunted[player] = GetGameTimer()
     prophunt.tauntSounds[player] = sound
-    emitAll(gameId, lib.CLIENT_EVENT.PROPHUNT_TAUNTED, { player = player, sound = sound })
+    games.emit(gameId, lib.CLIENT_EVENT.PROPHUNT_TAUNTED, { player = player, sound = sound })
 end
 
 ---@param gameId integer
@@ -190,15 +177,14 @@ local function autoTaunt(gameId, prophunt, round)
             taunt(gameId, prophunt, player, prophunt.tauntSounds[player] or math.random(#TAUNTS))
         end
     end
-    SetTimeout(AUTO_TAUNT_TICK, function()
+    games.after(gameId, AUTO_TAUNT_TICK, function()
         autoTaunt(gameId, prophunt, round)
-    end)
+    end, 'round')
 end
 
 return {
     games = prophuntGames,
     sideOf = sideOf,
-    emitAll = emitAll,
     broadcastState = broadcastState,
     removeDisguises = removeDisguises,
     checkAllFound = checkAllFound,

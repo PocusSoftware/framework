@@ -116,9 +116,8 @@ local function crash(gameId, player, owner)
     end
     lib.emitClient(player, lib.CLIENT_EVENT.TRON_CRASHED, {})
 
-    SetTimeout(CRASH_TIMEOUT, function()
-        local tron = tronGames[gameId]
-        if tron and tron.riders[player] == rider and rider.crashed then
+    games.after(gameId, CRASH_TIMEOUT, function()
+        if tronGames[gameId].riders[player] == rider and rider.crashed then
             loseLife(gameId, player)
         end
     end)
@@ -263,8 +262,8 @@ function loseLife(gameId, player)
     broadcastState(gameId)
 
     if rider.lives > 0 then
-        SetTimeout(RESPAWN_DELAY, function()
-            if tronGames[gameId] == tron and tron.running and rider.lives > 0 then
+        games.after(gameId, RESPAWN_DELAY, function()
+            if tron.running and rider.lives > 0 then
                 games.respawn(gameId, player)
             end
         end)

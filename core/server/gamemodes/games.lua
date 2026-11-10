@@ -97,6 +97,40 @@ local function getMode(id)
     return game?.mode
 end
 
+---@param id integer
+---@param event string
+---@param payload table
+local function emit(id, event, payload)
+    local game = games[id]
+    if game == nil then
+        return
+    end
+
+    local players = game.players
+    for i = 1, #players do
+        lib.emitClient(players[i], event, payload)
+    end
+end
+
+---@param id integer
+---@param delay integer ms
+---@param handler fun()
+---@param scope ('game' | 'round')? `round` also drops the timer once the core round changes, default `game`
+local function after(id, delay, handler, scope)
+    local game = games[id]
+    if game == nil then
+        return
+    end
+
+    local token = scope == 'round' and game.roundToken or nil
+    SetTimeout(delay, function()
+        if games[id] ~= game or game.state == 'ended' or token ~= nil and game.roundToken ~= token then
+            return
+        end
+        handler()
+    end)
+end
+
 ---@param list integer[]
 ---@param value integer
 ---@return integer?
@@ -566,7 +600,6 @@ function startRound(id)
     game.roundToken += 1
     game.deathHandledForRound = nil
     game.pendingDeath = nil
-    local token = game.roundToken
 
     local duration = game.mode.rounds.duration
     game.roundEndsAt = duration > 0 and GetGameTimer() + duration or nil
@@ -582,13 +615,9 @@ function startRound(id)
     game.mode.events.roundStarted(id, game.round)
 
     if duration > 0 then
-        SetTimeout(duration, function()
-            local currentGame = games[id]
-            if currentGame == nil or currentGame.roundToken ~= token then
-                return
-            end
+        after(id, duration, function()
             endRound(id)
-        end)
+        end, 'round')
     end
 end
 
@@ -810,9 +839,7 @@ local function begin(id)
     game.state = 'running'
     syncState(game)
     if game.mode.lobby then
-        for i = 1, #game.players do
-            lib.emitClient(game.players[i], lib.CLIENT_EVENT.GAME_LOBBY, {})
-        end
+        emit(id, lib.CLIENT_EVENT.GAME_LOBBY, {})
     end
     game.spawnedOnStart = {}
     game.mode.events.gameStarted(id)
@@ -885,10 +912,8 @@ local function create(gamemode, players, options)
         })
     end
 
-    SetTimeout(LOBBY_COUNTDOWN * 1000, function()
-        if games[id] == game then
-            begin(id)
-        end
+    after(id, LOBBY_COUNTDOWN * 1000, function()
+        begin(id)
     end)
 
     return id
@@ -1137,6 +1162,8 @@ end
 return {
     addZone = addZone,
     addTick = addTick,
+    after = after,
+    emit = emit,
     setState = setState,
     setLoadout = setLoadout,
     getStats = getStats,

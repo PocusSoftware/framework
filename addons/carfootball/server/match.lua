@@ -30,16 +30,6 @@ local ORPHAN_KEEP_ENTITY <const> = 2
 local rocketGames = {}
 
 ---@param gameId integer
----@param event string
----@param payload table
-local function emitToGame(gameId, event, payload)
-    local players = games.getPlayers(gameId) or {}
-    for i = 1, #players do
-        lib.emitClient(players[i], event, payload)
-    end
-end
-
----@param gameId integer
 local function broadcastState(gameId)
     local rocket = rocketGames[gameId]
     if rocket == nil then
@@ -47,7 +37,7 @@ local function broadcastState(gameId)
     end
 
     local ball = rocket.ball
-    emitToGame(gameId, lib.CLIENT_EVENT.ROCKET_STATE, {
+    games.emit(gameId, lib.CLIENT_EVENT.ROCKET_STATE, {
         running = rocket.running,
         overtime = rocket.overtime,
         timeLeft = rocket.endsAt and math.max(rocket.endsAt - GetGameTimer(), 0) or (not rocket.overtime and rocket.remaining or nil),
@@ -140,8 +130,8 @@ local function startKickoff(gameId)
     end
     broadcastState(gameId)
 
-    SetTimeout(KICKOFF_DELAY, function()
-        if rocketGames[gameId] == rocket and rocket.kickoffToken == token and rocket.running then
+    games.after(gameId, KICKOFF_DELAY, function()
+        if rocket.kickoffToken == token and rocket.running then
             spawnBall(gameId, token)
         end
     end)
@@ -189,11 +179,11 @@ local function scoreGoal(gameId, team)
     local ball = rocket.ball
     local coords = ball and DoesEntityExist(ball) and GetEntityCoords(ball) or nil
     deleteBall(rocket)
-    emitToGame(gameId, lib.CLIENT_EVENT.ROCKET_GOAL_SCORED, { team = team, coords = coords })
+    games.emit(gameId, lib.CLIENT_EVENT.ROCKET_GOAL_SCORED, { team = team, coords = coords })
     broadcastState(gameId)
 
-    SetTimeout(GOAL_DELAY, function()
-        if rocketGames[gameId] ~= rocket or rocket.kickoffToken ~= token then
+    games.after(gameId, GOAL_DELAY, function()
+        if rocket.kickoffToken ~= token then
             return
         end
 
@@ -216,7 +206,7 @@ local function handleTimeUp(gameId)
 
     rocket.overtime = true
     rocket.endsAt = nil
-    emitToGame(gameId, lib.CLIENT_EVENT.ROCKET_OVERTIME_STARTED, {})
+    games.emit(gameId, lib.CLIENT_EVENT.ROCKET_OVERTIME_STARTED, {})
     broadcastState(gameId)
 end
 
@@ -226,8 +216,8 @@ local function scheduleRespawn(gameId, player)
     local rocket = rocketGames[gameId]
     rocket.ready[player] = false
 
-    SetTimeout(RESPAWN_DELAY, function()
-        if rocketGames[gameId] == rocket and games.getFromPlayer(player) == gameId then
+    games.after(gameId, RESPAWN_DELAY, function()
+        if games.getFromPlayer(player) == gameId then
             games.respawn(gameId, player)
         end
     end)

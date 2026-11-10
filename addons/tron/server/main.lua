@@ -92,10 +92,8 @@ modes.register({
             game.broadcastState(gameId)
 
             if MATCH_DURATION > 0 then
-                SetTimeout(MATCH_DURATION, function()
-                    if tronGames[gameId] == tron then
-                        game.timeUp(gameId)
-                    end
+                games.after(gameId, MATCH_DURATION, function()
+                    game.timeUp(gameId)
                 end)
             end
         end,

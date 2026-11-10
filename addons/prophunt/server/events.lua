@@ -93,7 +93,7 @@ lib.onServer(lib.SERVER_EVENT.PROPHUNT_SHOT, function(src, payload)
 
     games.creditDeath(target, src)
     lib.emitClient(target, lib.CLIENT_EVENT.DAMAGE_TAKEN, { damage = HIT_DAMAGE })
-    game.emitAll(gameId, lib.CLIENT_EVENT.PROPHUNT_HIT, { target = target, hunter = src })
+    games.emit(gameId, lib.CLIENT_EVENT.PROPHUNT_HIT, { target = target, hunter = src })
 end)
 
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)

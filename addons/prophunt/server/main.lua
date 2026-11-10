@@ -111,15 +111,13 @@ modes.register({
             prophunt.endsAt = SEEK_TIME > 0 and now + HIDE_TIME + SEEK_TIME or nil
             game.broadcastState(gameId)
 
-            SetTimeout(HIDE_TIME, function()
-                if prophuntGames[gameId] == prophunt and prophunt.round == round then
-                    prophunt.hiding = false
-                    prophunt.hideStartedAt = GetGameTimer()
-                    table.wipe(prophunt.taunted)
-                    game.broadcastState(gameId)
-                    game.autoTaunt(gameId, prophunt, round)
-                end
-            end)
+            games.after(gameId, HIDE_TIME, function()
+                prophunt.hiding = false
+                prophunt.hideStartedAt = GetGameTimer()
+                table.wipe(prophunt.taunted)
+                game.broadcastState(gameId)
+                game.autoTaunt(gameId, prophunt, round)
+            end, 'round')
         end,
 
         roundEnded = function(gameId)
@@ -160,12 +158,9 @@ modes.register({
                 game.checkAllFound(gameId)
             end
 
-            local round = prophunt.round
-            SetTimeout(RESPAWN_DELAY, function()
-                if prophuntGames[gameId] == prophunt and prophunt.round == round then
-                    games.respawn(gameId, player)
-                end
-            end)
+            games.after(gameId, RESPAWN_DELAY, function()
+                games.respawn(gameId, player)
+            end, 'round')
         end,
     },
 })

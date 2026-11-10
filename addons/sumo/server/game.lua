@@ -40,16 +40,6 @@ local function zoneRadius(sumo)
 end
 
 ---@param gameId integer
----@param event string
----@param payload table
-local function emitAll(gameId, event, payload)
-    local players = games.getPlayers(gameId) or {}
-    for i = 1, #players do
-        lib.emitClient(players[i], event, payload)
-    end
-end
-
----@param gameId integer
 local function broadcastState(gameId)
     local sumo = sumoGames[gameId]
     if sumo == nil then
@@ -64,7 +54,7 @@ local function broadcastState(gameId)
         wins[key] = data.wins
     end
 
-    emitAll(gameId, lib.CLIENT_EVENT.SUMO_STATE, {
+    games.emit(gameId, lib.CLIENT_EVENT.SUMO_STATE, {
         running = sumo.running,
         round = sumo.round,
         rounds = ROUNDS,
@@ -166,13 +156,11 @@ local function endRound(gameId, winner)
         return
     end
 
-    emitAll(gameId, lib.CLIENT_EVENT.SUMO_ROUND_ENDED, { winner = winner })
+    games.emit(gameId, lib.CLIENT_EVENT.SUMO_ROUND_ENDED, { winner = winner })
     broadcastState(gameId)
 
-    SetTimeout(ROUND_END_DELAY, function()
-        if sumoGames[gameId] == sumo then
-            startRound(gameId)
-        end
+    games.after(gameId, ROUND_END_DELAY, function()
+        startRound(gameId)
     end)
 end
 
@@ -214,8 +202,8 @@ local function timeUp(gameId, token)
     sumo.zoneStartedAt = GetGameTimer()
     broadcastState(gameId)
 
-    SetTimeout(ZONE_DURATION, function()
-        if sumoGames[gameId] == sumo and sumo.roundToken == token then
+    games.after(gameId, ZONE_DURATION, function()
+        if sumo.roundToken == token then
             endRound(gameId, nil)
         end
     end)
@@ -238,7 +226,7 @@ function startRound(gameId)
 
     if ROUND_DURATION > 0 then
         local token = sumo.roundToken
-        SetTimeout(ROUND_DURATION, function()
+        games.after(gameId, ROUND_DURATION, function()
             timeUp(gameId, token)
         end)
     end
