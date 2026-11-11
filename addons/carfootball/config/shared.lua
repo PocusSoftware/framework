@@ -12,13 +12,25 @@ return {
         spacing = 5.0,
         spawnHeight = 1.0,
         vehicles = {
-            { model = 'sultan', label = 'Sultan' },
+            {
+                model = 'sultan',
+                label = 'Sultan',
+                handling = {
+                    fInitialDriveForce = 0.44,
+                    fInitialDriveMaxFlatVel = 165.0,
+                    fBrakeForce = 1.2,
+                    fTractionCurveMax = 2.6,
+                    fTractionCurveMin = 2.4,
+                    fSteeringLock = 40.0,
+                },
+            },
             {
                 model = 'voltic2',
                 label = 'Rocket Voltic',
                 handling = {
-                    fInitialDriveForce = 0.36,
+                    fInitialDriveForce = 0.44,
                     fInitialDriveMaxFlatVel = 165.0,
+                    fBrakeForce = 1.2,
                     fDriveInertia = 1.0,
                     fTractionCurveMax = 2.6,
                     fTractionCurveMin = 2.4,
@@ -32,8 +44,9 @@ return {
                 jumpBeams = true,
                 boostSteam = { offset = vec3(0.0, -2.4, -0.35), rotation = vec3(90.0, 0.0, 0.0) },
                 handling = {
-                    fInitialDriveForce = 0.36,
+                    fInitialDriveForce = 0.44,
                     fInitialDriveMaxFlatVel = 165.0,
+                    fBrakeForce = 1.2,
                     fTractionCurveMax = 2.6,
                     fTractionCurveMin = 2.4,
                     fSteeringLock = 40.0,
@@ -41,7 +54,6 @@ return {
             },
         },
         beamTime = 0.6,
-        tuning = { 11, 12, 13, 15, 0, 1, 2, 3, 4, 6, 7, 10 },
         ball = 'stt_prop_stunt_soccer_ball',
         ballMass = nil,
         jumpVelocity = 5.0,

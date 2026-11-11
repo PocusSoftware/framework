@@ -25,8 +25,6 @@ local INPUT_VEH_HANDBRAKE <const> = 76
 local INPUT_VEH_HORN <const> = 86
 local INPUT_SPRINT <const> = 21
 local INPUT_VEH_ROCKET_BOOST <const> = 351
-local MOD_TURBO <const> = 18
-local MOD_XENON <const> = 22
 
 ---@type integer? the own car, once tuned
 local tunedVehicle
@@ -45,16 +43,6 @@ local function applyVehicleTuning(vehicle)
     for name, value in pairs(VEHICLES[state.vehicleIndex].handling or {}) do
         SetVehicleHandlingFloat(vehicle, 'CHandlingData', name, value + 0.0)
     end
-
-    SetVehicleModKit(vehicle, 0)
-    for _, modType in ipairs(FIELD.tuning) do
-        local count = GetNumVehicleMods(vehicle, modType)
-        if count > 0 then
-            SetVehicleMod(vehicle, modType, count - 1, false)
-        end
-    end
-    ToggleVehicleMod(vehicle, MOD_TURBO, true)
-    ToggleVehicleMod(vehicle, MOD_XENON, true)
 end
 
 ---@param vehicle integer
