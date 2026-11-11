@@ -7,7 +7,6 @@ return {
 
     CarFootball = {
         teamSize = 1,
-        soloTest = true,
         matchDuration = 300,
         goalDelay = 4,
         kickoffDelay = 4,

@@ -62,7 +62,7 @@ end)
 modes.register({
     id = 'carfootball',
     label = lib.locale('carfootball.label'),
-    requiredPlayers = SETTINGS.soloTest and 1 or TEAM_SIZE * 2,
+    requiredPlayers = TEAM_SIZE * 2,
     maxPlayers = MAX_TEAM_SIZE * 2,
     joinPolicy = 'lobby',
     lobby = true,
