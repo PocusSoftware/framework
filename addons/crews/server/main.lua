@@ -30,3 +30,8 @@ core.crews = {
     end,
     onlineSources = store.onlineSources,
 }
+
+exports('getPlayerCrew', core.crews.ofPlayer)
+exports('findCrewByName', core.crews.findByName)
+exports('getCrew', core.crews.get)
+exports('getCrewOnlineSources', core.crews.onlineSources)

@@ -26,6 +26,9 @@ shared_scripts {
 }
 
 files {
+    'init.lua',
+    'lib/shared/*.lua',
+    'lib/client/*.lua',
     'core/client/**/*',
     'core/shared/**/*',
     'core/config/client.lua',

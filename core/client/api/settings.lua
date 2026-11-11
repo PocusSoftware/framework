@@ -64,3 +64,15 @@ function settings.step(key, step)
     local index = listing.get() --[[@as integer]]
     listing.set((index - 1 + (step or 1)) % count + 1)
 end
+
+exports('listSettings', function()
+    local rows = {}
+    for i = 1, #ordered do
+        local listing = ordered[i]
+        rows[i] = { key = listing.key, label = listing.label, kind = listing.kind, choices = listing.choices, value = listing.get() }
+    end
+    return rows
+end)
+exports('getSetting', settings.get)
+exports('setSetting', settings.set)
+exports('stepSetting', settings.step)

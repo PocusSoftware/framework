@@ -39,3 +39,10 @@ core.economy.addMoney = dbMoney.AddPlayerMoney
 core.economy.removeMoney = dbMoney.RemovePlayerMoney
 core.economy.getXp = dbXP.GetPlayerXP
 core.economy.addXp = dbXP.AddPlayerXP
+
+exports('isWallet', core.economy.isWallet)
+exports('getMoney', core.economy.getMoney)
+exports('addMoney', core.economy.addMoney)
+exports('removeMoney', core.economy.removeMoney)
+exports('getXp', core.economy.getXp)
+exports('addXp', core.economy.addXp)

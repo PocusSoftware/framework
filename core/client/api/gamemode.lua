@@ -64,3 +64,12 @@ lib.onCache('game', function(game, previous)
         handlers.onUpdate(game, previous)
     end
 end)
+
+exports('registerClientGamemode', gamemode.registerClient)
+exports('getGamemodeOption', gamemode.option)
+exports('fetchGamemodes', gamemode.fetch)
+exports('pickGamemode', gamemode.pick)
+exports('leaveCurrentGamemode', gamemode.leaveCurrent)
+exports('getCurrentGame', function()
+    return lib.cache.game
+end)

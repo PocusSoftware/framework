@@ -68,3 +68,7 @@ CreateThread(function()
 
     droppedEarly = nil
 end)
+
+exports('getPermanentId', players.permId)
+exports('getPermanentIds', players.all)
+exports('onPlayerChange', players.onChange)
