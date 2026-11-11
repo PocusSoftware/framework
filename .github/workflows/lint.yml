@@ -30,3 +30,11 @@ jobs:
           CFX_LUALS_PLUGIN: ${{ github.workspace }}/cfxlua-luals-plugin
         with:
           check: framework
+          fail_on_warnings: true
+
+      - name: Check generated types
+        working-directory: framework
+        run: |
+          sudo apt-get install -y lua5.4
+          lua5.4 tools/gen_types.lua
+          git diff --exit-code
