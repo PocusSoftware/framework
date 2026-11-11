@@ -14,7 +14,7 @@ lib.onClient(lib.CLIENT_EVENT.GAME_ROLE_ASSIGNED, function(payload)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.GAME_ROLE_REVEALED, function(payload)
-    local name = GetPlayerName(GetPlayerFromServerId(payload.player))
+    local name = lib.playerName(payload.player)
     ui.feed(lib.locale('gamemodes.role_revealed', name, payload.role))
 end)
 

@@ -27,8 +27,11 @@ local function propHit(entity)
 
     local found = state.found
     for serverId in pairs(state.disguises) do
-        if not found[serverId] and GetPlayerPed(GetPlayerFromServerId(serverId)) == entity then
-            return serverId
+        if not found[serverId] then
+            local player = GetPlayerFromServerId(serverId)
+            if player ~= -1 and GetPlayerPed(player) == entity then
+                return serverId
+            end
         end
     end
     return nil

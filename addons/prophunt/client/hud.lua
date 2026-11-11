@@ -1,5 +1,4 @@
 local state = require('addons.prophunt.client.state')
-local util = require('addons.prophunt.client.util')
 local hud = core.hud
 local ui = lib.ui
 
@@ -57,7 +56,7 @@ function roundHud.rebuild()
         { title = lib.locale('prophunt.hud_props'), value = ('%d/%d'):format(left, total) },
     }
     for serverId in pairs(sides) do
-        list[#list + 1] = { title = util.playerName(serverId), value = lib.locale('prophunt.hud_wins', wins[serverId] or 0) }
+        list[#list + 1] = { title = lib.playerName(serverId), value = lib.locale('prophunt.hud_wins', wins[serverId] or 0) }
     end
     bars = list
 end

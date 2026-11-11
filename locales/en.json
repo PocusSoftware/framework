@@ -124,7 +124,7 @@
         "unknown": "Unknown gamemode %s."
     },
 
-    "ui": { "round": "ROUND %d" },
+    "ui": { "round": "ROUND %d", "unknown_player": "Player %d" },
 
     "scoreboard": {
         "lobby": "Lobby",

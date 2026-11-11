@@ -44,7 +44,8 @@ end)
 
 lib.onClient(lib.CLIENT_EVENT.PROPHUNT_HIT, function(payload)
     local object = objects.byPlayer[payload.target]
-    local ped = GetPlayerPed(GetPlayerFromServerId(payload.target))
+    local player = GetPlayerFromServerId(payload.target)
+    local ped = player ~= -1 and GetPlayerPed(player) or 0
     local entity = object and DoesEntityExist(object.entity) and object.entity or ped
     if entity ~= 0 then
         local position = GetEntityCoords(entity)

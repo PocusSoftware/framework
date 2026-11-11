@@ -64,17 +64,11 @@ lib.onCache('ped', lockSeatbelt)
 lib.onCache('vehicle', lockSeatbelt)
 lib.onCache('spawned', lockSeatbelt)
 
----@param serverId integer
----@return string
-local function playerName(serverId)
-    return GetPlayerName(GetPlayerFromServerId(serverId))
-end
-
 ---@return SumoBar[]
 local function buildBars()
     local list = {}
     for serverId, color in pairs(players --[[@as table<integer, integer>]]) do
-        list[#list + 1] = { title = playerName(serverId), value = lib.locale('sumo.hud_wins', wins[serverId] or 0), rgb = COLORS[color].rgb }
+        list[#list + 1] = { title = lib.playerName(serverId), value = lib.locale('sumo.hud_wins', wins[serverId] or 0), rgb = COLORS[color].rgb }
     end
     return list
 end
@@ -144,7 +138,7 @@ lib.onClient(lib.CLIENT_EVENT.SUMO_ROUND_ENDED, function(payload)
     elseif winner == lib.cache.serverId then
         ui.midsized(lib.locale('sumo.round_won_title'), lib.locale('sumo.round_won'), colours.green, SHARD_DURATION)
     else
-        ui.midsized(lib.locale('sumo.round_lost_title'), lib.locale('sumo.round_lost', playerName(winner)), colours.red, SHARD_DURATION)
+        ui.midsized(lib.locale('sumo.round_lost_title'), lib.locale('sumo.round_lost', lib.playerName(winner)), colours.red, SHARD_DURATION)
     end
 end)
 

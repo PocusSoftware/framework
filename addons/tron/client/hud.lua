@@ -27,7 +27,7 @@ local matchHud = {}
 function matchHud.rebuild()
     local list, lives = {}, state.lives
     for serverId, color in pairs(state.riders --[[@as table<integer, integer>]]) do
-        local name = GetPlayerName(GetPlayerFromServerId(serverId))
+        local name = lib.playerName(serverId)
         list[#list + 1] = { title = name, value = lib.locale('tron.hud_lives', lives[serverId] or 0), rgb = COLORS[color].rgb }
     end
     bars = list

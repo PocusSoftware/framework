@@ -4,12 +4,6 @@ local PROPHUNT <const> = Config.Prophunt
 
 local util = {}
 
----@param serverId integer
----@return string
-function util.playerName(serverId)
-    return GetPlayerName(GetPlayerFromServerId(serverId))
-end
-
 ---@return vector3 from, vector3 direction of the gameplay camera
 local function cameraRay()
     local rotation = GetGameplayCamRot(2)
