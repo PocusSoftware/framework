@@ -25,7 +25,7 @@ local function showCheckpoint(safezone)
     if not safezone then return end
 
     local coords, color = safezone.coords, CHECKPOINT.color
-    checkpoint = CreateCheckpoint(CHECKPOINT.checkpointType, coords.x, coords.y, coords.z, coords.x, coords.y, coords.z, safezone.radius, color.r, color.g, color.b, color.a, 0)
+    checkpoint = CreateCheckpoint(CHECKPOINT.checkpointType, coords.x, coords.y, coords.z, coords.x, coords.y, coords.z, safezone.radius * 2, color.r, color.g, color.b, color.a, 0)
 end
 
 ---@type GameModeSafezone?
@@ -72,7 +72,7 @@ lib.onCache('spawned', function(spawned)
 
     local safezone = core.gamemode.option('safezone')
     if safezone then
-        inZone = #(GetEntityCoords(lib.cache.ped) - safezone.coords.xyz) <= safezone.radius
+        inZone = #(GetEntityCoords(lib.cache.ped).xy - safezone.coords.xy) <= safezone.radius
     end
 
     SetEntityAlpha(lib.cache.ped, inZone and GHOST_ALPHA or 255, false)
