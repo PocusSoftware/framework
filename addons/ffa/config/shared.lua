@@ -1,7 +1,7 @@
 return {
     Safezone = {
         coords = vec4(963.8472, -3076.1082, 340.3407, 270.9778),
-        scale = 2.5,
+        scale = 13.75,
     },
 
     FFA = {
