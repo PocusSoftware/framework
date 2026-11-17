@@ -1,6 +1,6 @@
 return {
     GunGame = {
-        coords = vec4(942.6111, -3075.3169, 341.2969, 308.1449),
+        coords = vec4(963.8472, -3076.1082, 341.3407, 270.9778),
         weapons = {
             { hash = 'weapon_pistol', label = 'Pistol' },
             { hash = 'weapon_combatpistol', label = 'Combat Pistol' },
