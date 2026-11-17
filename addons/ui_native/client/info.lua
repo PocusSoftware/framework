@@ -1,4 +1,3 @@
-
 local ClientConfig = require('addons.ui_native.config.client')
 local scoreboard = require('addons.ui_native.client.scoreboard')
 local sounds = require('addons.ui_native.client.sounds')
@@ -13,8 +12,8 @@ local HUD_CASH <const> = 3
 local HUD_MP_CASH <const> = 4
 local HUD_CASH_CHANGE <const> = 13
 local CASH_FADE_TIME <const> = 1000
-local RANK_UP_FIRST_DELAY <const> = 1500
-local RANK_UP_INTERVAL <const> = 1500
+local RANK_UP_FIRST_DELAY <const> = 1000
+local RANK_UP_INTERVAL <const> = 1100
 
 ---@type string?
 local activeWallet
@@ -25,7 +24,6 @@ lib.onCache('wallet', function(wallet)
     activeWallet = wallet?.wallet
     balance = math.floor(wallet?.money or 0)
 end)
-
 
 ---@return boolean
 local function awaitRankBar()
