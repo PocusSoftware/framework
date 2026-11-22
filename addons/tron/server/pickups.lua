@@ -29,7 +29,7 @@ function pickups.spawn(tron)
 
     local angle = math.random() * math.pi * 2
     local distance = math.sqrt(math.random()) * POWERUPS.spawnRadius
-    local center = TRON.center
+    local center = TRON.coords
     local kinds = POWERUPS.kinds
 
     tron.nextPickupId += 1

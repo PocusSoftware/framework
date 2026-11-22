@@ -145,7 +145,7 @@ local function advanceRider(gameId, tron, player, rider)
     local picked = collectPickup(tron, player, position)
 
     local radius = zoneRadius(tron)
-    if radius and #(position.xy - TRON.center.xy) > radius then
+    if radius and #(position.xy - TRON.coords.xy) > radius then
         crash(gameId, player, nil)
         return picked
     end

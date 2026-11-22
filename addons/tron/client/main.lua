@@ -205,7 +205,7 @@ local function drawZone()
 
     local progress = math.min((GetGameTimer() - zoneStart) / (SUDDEN_DEATH.shrinkTime * 1000), 1.0)
     local diameter = (SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress) * 2
-    local center = TRON.center
+    local center = TRON.coords
     ---@diagnostic disable-next-line: param-type-mismatch
     DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, diameter, diameter, diameter, 255, 40, 40, 60, false, false, 2, false, nil, nil, false)
 end
@@ -233,7 +233,7 @@ end
 local function parkSpectator()
     if not lib.cache.spawned or not IsEntityVisible(lib.cache.ped) then return end
 
-    local center = TRON.center
+    local center = TRON.coords
     SetEntityVisible(lib.cache.ped, false, false)
     SetEntityCollision(lib.cache.ped, false, false)
     SetEntityCoordsNoOffset(lib.cache.ped, center.x, center.y, center.z + SPECTATE_HEIGHT, false, false, false)

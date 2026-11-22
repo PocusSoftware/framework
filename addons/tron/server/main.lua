@@ -19,7 +19,7 @@ local tick = game.tick
 
 ---@return vector4[]
 local function startPositions()
-    local center = TRON.center
+    local center = TRON.coords
     local heading = math.rad(center.w)
     local right = vec3(math.cos(heading), math.sin(heading), 0.0)
 
