@@ -6,6 +6,8 @@ local GHOST_ALPHA <const> = 100
 local inZone = false
 ---@type integer?
 local checkpoint
+---@type CPoint?
+local checkpointPoint
 
 ---@param state boolean
 local function enablePvP(state)
@@ -16,16 +18,36 @@ local function enablePvP(state)
     SetPlayerInvincible(lib.cache.playerId, not state)
 end
 
----@param safezone GameModeSafezone?
-local function showCheckpoint(safezone)
+local function deleteCheckpoint()
     if checkpoint then
         DeleteCheckpoint(checkpoint)
         checkpoint = nil
     end
+end
+
+---@param point CPoint
+local function createCheckpoint(point)
+    deleteCheckpoint()
+    local coords, color = point.coords, CHECKPOINT.color
+    checkpoint = CreateCheckpoint(CHECKPOINT.checkpointType, coords.x, coords.y, coords.z, coords.x, coords.y, coords.z, point.diameter, color.r, color.g, color.b, color.a, 0)
+end
+
+---@param safezone GameModeSafezone?
+local function showCheckpoint(safezone)
+    if checkpointPoint then
+        checkpointPoint:remove()
+        checkpointPoint = nil
+    end
+    deleteCheckpoint()
     if not safezone then return end
 
-    local coords, color = safezone.coords, CHECKPOINT.color
-    checkpoint = CreateCheckpoint(CHECKPOINT.checkpointType, coords.x, coords.y, coords.z, coords.x, coords.y, coords.z, safezone.radius * 2, color.r, color.g, color.b, color.a, 0)
+    checkpointPoint = lib.points.new({
+        coords = safezone.coords,
+        distance = safezone.radius + CHECKPOINT.drawDistance,
+        diameter = safezone.radius * 2,
+        onEnter = createCheckpoint,
+        onExit = deleteCheckpoint,
+    })
 end
 
 ---@type GameModeSafezone?

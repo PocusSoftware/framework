@@ -6,6 +6,7 @@ return {
 
     Safezone = {
         checkpointType = 47,
+        drawDistance = 100.0,
         color = { r = 139, g = 69, b = 119, a = 180 },
     },
 
