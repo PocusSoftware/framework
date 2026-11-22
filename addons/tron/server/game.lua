@@ -3,6 +3,7 @@ local config = require('addons.tron.config.shared')
 local serverConfig = require('addons.tron.config.server')
 local collision = require('addons.tron.server.collision')
 local pickups = require('addons.tron.server.pickups')
+local trailWindow = require('addons.tron.shared.trail')
 local findHitTrail = collision.findHitTrail
 local collectPickup, spawnPickup = pickups.collect, pickups.spawn
 
@@ -13,7 +14,6 @@ local POWERUPS <const> = TRON.powerups
 local SUDDEN_DEATH <const> = TRON.suddenDeath
 local CRASH_TIMEOUT <const> = SETTINGS.crashTimeout * 1000
 local RESPAWN_DELAY <const> = SETTINGS.respawnDelay * 1000
-local TRAIL_POINTS <const> = TRON.trailPoints
 local POINT_DISTANCE <const> = TRON.trailPointDistance
 local TRAIL_OFFSET <const> = TRON.trailOffset
 
@@ -23,7 +23,7 @@ local TRAIL_OFFSET <const> = TRON.trailOffset
 ---@field crashed boolean waiting for the crash to arrive as a death
 ---@field ready boolean on their bike, set once their spawn is confirmed
 ---@field graceUntil integer game timer until which trails can not hit the rider
----@field trail vector3[]
+---@field trail TronTrail
 
 ---@class TronPickup
 ---@field kind 'boost' | 'zoned' | 'hop'
@@ -163,10 +163,7 @@ local function advanceRider(gameId, tron, player, rider)
         return picked
     end
 
-    trail[#trail + 1] = back
-    if #trail > TRAIL_POINTS then
-        table.remove(trail, 1)
-    end
+    trailWindow.push(trail, back)
     return picked
 end
 
@@ -258,7 +255,7 @@ function loseLife(gameId, player)
     rider.crashed = false
     rider.ready = false
     rider.lives -= 1
-    rider.trail = {}
+    rider.trail = trailWindow.new()
     broadcastState(gameId)
 
     if rider.lives > 0 then
@@ -299,7 +296,7 @@ local function timeUp(gameId)
             lib.notify(player, { title = lib.locale('tron.sudden_death_title'), description = lib.locale('tron.sudden_death'), type = 'warning' })
         elseif rider.lives > 0 then
             rider.lives = 0
-            rider.trail = {}
+            rider.trail = trailWindow.new()
             lib.emitClient(player, lib.CLIENT_EVENT.TRON_CRASHED, {})
         end
     end

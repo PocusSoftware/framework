@@ -64,7 +64,7 @@ function collision.findHitTrail(tron, player, from, to)
     for owner, rider in pairs(tron.riders) do
         local trail = rider.trail
         local last = owner == player and #trail - OWN_TRAIL_GRACE or #trail
-        for i = 2, last do
+        for i = trail.start + 1, last do
             if hitsWall(from, to, trail[i - 1], trail[i]) then
                 return owner
             end

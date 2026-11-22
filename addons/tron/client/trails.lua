@@ -1,10 +1,10 @@
 local Config = require('addons.tron.config.shared')
 local state = require('addons.tron.client.state')
+local trailWindow = require('addons.tron.shared.trail')
 
 local TRON <const> = Config.Tron
 local COLORS <const> = TRON.colors
 local TRAIL_HEIGHT <const> = TRON.trailHeight
-local TRAIL_POINTS <const> = TRON.trailPoints
 local POINT_DISTANCE <const> = TRON.trailPointDistance
 local TRAIL_OFFSET <const> = TRON.trailOffset
 local FADE_POINTS <const> = TRON.trailFadePoints
@@ -17,11 +17,11 @@ local SAMPLE_INTERVAL <const> = 50
 local DrawPoly, DrawLine = DrawPoly, DrawLine
 
 ---@class VanishingTrail
----@field points vector3[]
+---@field points TronTrail
 ---@field rgb integer[]
 ---@field startedAt integer
 
----@type table<integer, vector3[]>
+---@type table<integer, TronTrail>
 local active = {}
 ---@type VanishingTrail[] trails of crashed riders, drawn fading away and harmless
 local vanishing = {}
@@ -41,17 +41,14 @@ local function recordPosition(serverId)
     local player = GetPlayerFromServerId(serverId)
     if player == -1 then return end
 
-    local trail = active[serverId] or {}
+    local trail = active[serverId] or trailWindow.new()
     active[serverId] = trail
 
     local position = trailEnd(GetPlayerPed(player))
     local last = trail[#trail]
     if last and #(position - last) < POINT_DISTANCE then return end
 
-    trail[#trail + 1] = position
-    if #trail > TRAIL_POINTS then
-        table.remove(trail, 1)
-    end
+    trailWindow.push(trail, position)
 end
 
 trails.startRecording = lib.activeLoop(function() return state.riders and state.running end, function()
@@ -87,13 +84,14 @@ local function drawWall(a, b, r, g, bl, fade)
     DrawLine(ax, ay, az, bx, by, bz, r, g, bl, math.floor(120 * fade))
 end
 
----@param trail vector3[]
+---@param trail TronTrail
 ---@param rgb integer[]
 ---@param fade number the whole trail's visibility on top
 local function drawTrail(trail, rgb, fade)
     local r, g, b = rgb[1], rgb[2], rgb[3]
-    for i = 2, #trail do
-        drawWall(trail[i - 1], trail[i], r, g, b, (TAIL_MIN + (1.0 - TAIL_MIN) * math.min((i - 1) / FADE_POINTS, 1.0)) * fade)
+    local start = trail.start
+    for i = start + 1, #trail do
+        drawWall(trail[i - 1], trail[i], r, g, b, (TAIL_MIN + (1.0 - TAIL_MIN) * math.min((i - start) / FADE_POINTS, 1.0)) * fade)
     end
 end
 
@@ -107,8 +105,9 @@ function trails.draw(colors)
             drawTrail(trail, rgb, 1.0)
 
             local player = GetPlayerFromServerId(serverId)
-            if #trail > 0 and ready[serverId] and player ~= -1 then
-                drawWall(trail[#trail], trailEnd(GetPlayerPed(player)), rgb[1], rgb[2], rgb[3], TAIL_MIN + (1.0 - TAIL_MIN) * math.min(#trail / FADE_POINTS, 1.0))
+            local count = trailWindow.count(trail)
+            if count > 0 and ready[serverId] and player ~= -1 then
+                drawWall(trail[#trail], trailEnd(GetPlayerPed(player)), rgb[1], rgb[2], rgb[3], TAIL_MIN + (1.0 - TAIL_MIN) * math.min(count / FADE_POINTS, 1.0))
             end
         end
     end
@@ -135,7 +134,7 @@ function trails.update(newReady, newLives, running)
         if not newReady[serverId] or newLives[serverId] == nil or not running then
             active[serverId] = nil
             local color = riders and riders[serverId] and COLORS[riders[serverId]]
-            if color and #trail > 1 and running then
+            if color and trailWindow.count(trail) > 1 and running then
                 vanishing[#vanishing + 1] = { points = trail, rgb = color.rgb, startedAt = GetGameTimer() }
             end
         end

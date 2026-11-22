@@ -3,6 +3,7 @@ local games = core.game
 local config = require('addons.tron.config.shared')
 local serverConfig = require('addons.tron.config.server')
 local game = require('addons.tron.server.game')
+local trailWindow = require('addons.tron.shared.trail')
 
 local TRON <const> = config.Tron
 local SETTINGS <const> = serverConfig.Tron
@@ -45,7 +46,7 @@ lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     end
 
     rider.ready = true
-    rider.trail = {}
+    rider.trail = trailWindow.new()
     rider.graceUntil = GetGameTimer() + RESPAWN_GRACE
     game.broadcastState(gameId --[[@as integer]])
 end)
@@ -87,7 +88,7 @@ modes.register({
 
             for _, rider in pairs(tron.riders) do
                 rider.ready = false
-                rider.trail = {}
+                rider.trail = trailWindow.new()
             end
             game.broadcastState(gameId)
 
@@ -104,7 +105,7 @@ modes.register({
 
         playerJoined = function(gameId, player)
             local tron = tronGames[gameId]
-            tron.riders[player] = { color = game.freeColor(tron), lives = LIVES, crashed = false, ready = false, graceUntil = 0, trail = {} }
+            tron.riders[player] = { color = game.freeColor(tron), lives = LIVES, crashed = false, ready = false, graceUntil = 0, trail = trailWindow.new() }
             game.broadcastState(gameId)
         end,
 
