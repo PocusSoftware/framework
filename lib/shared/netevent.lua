@@ -138,6 +138,8 @@ end
 if lib.isServer then
     local TriggerClientEvent = TriggerClientEvent
 
+    ---@param name string
+    ---@param handler fun(src: integer, payload: table)
     ---@diagnostic disable-next-line: duplicate-set-field
     function lib.onServer(name, handler)
         local entry <const> = entryFor('server', name)
@@ -156,17 +158,22 @@ if lib.isServer then
         end)
     end
 
+    ---@param target integer|string
+    ---@param name string
+    ---@param payload table?
     ---@diagnostic disable-next-line: duplicate-set-field
     function lib.emitClient(target, name, payload)
         local entry <const> = entryFor('client', name)
         local ok <const>, reason <const> = lib.validate(payload, entry.payload, 'payload')
         if not ok then error(('[netevent] %s: %s'):format(name, reason), 2) end
 
-        TriggerClientEvent(name, target, payload)
+        TriggerClientEvent(name, target --[[@as integer]], payload)
     end
 else
     local TriggerServerEvent = TriggerServerEvent
 
+    ---@param name string
+    ---@param handler fun(payload: table)
     ---@diagnostic disable-next-line: duplicate-set-field
     function lib.onClient(name, handler)
         entryFor('client', name)
@@ -177,6 +184,8 @@ else
         end)
     end
 
+    ---@param name string
+    ---@param payload table?
     ---@diagnostic disable-next-line: duplicate-set-field
     function lib.emitServer(name, payload)
         entryFor('server', name)
