@@ -29,7 +29,7 @@ local function noop() end
 ---@field isMenuOpen? fun(): boolean
 ---@field notify? fun(options: NotifyOptions)
 ---@field progress? fun(active: boolean, label: string?, duration: integer?) shows or hides the progress of `lib.progressBar`
----@field countdown? fun(from: integer, stepMs: integer) the round start countdown, from `from` down to go; blocks until it is done
+---@field countdown? fun(from: integer, stepMs: integer, cancelled?: fun(): boolean) the round start countdown, from `from` down to go; blocks until it is done or `cancelled` returns true
 ---@field damageNumber? fun(damage: number, hitType: 'armor'|'health', coords: vector3) a hit the player dealt, shown where it landed
 
 ---@class MenuRow
@@ -72,7 +72,12 @@ local FALLBACK <const> = {
         ))
     end,
     progress = noop,
-    countdown = function(from, stepMs) Wait(from * stepMs) end,
+    countdown = function(from, stepMs, cancelled)
+        local endsAt = GetGameTimer() + from * stepMs
+        while GetGameTimer() < endsAt and not (cancelled and cancelled()) do
+            Wait(0)
+        end
+    end,
     damageNumber = noop,
 }
 

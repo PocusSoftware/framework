@@ -98,8 +98,16 @@ local function giveLoadout(playerPed, loadout)
     end
 end
 
+---@type ClientPayload.Spawn? the newest spawn that came in during another, run right after it
+local pendingSpawn
+
+---@return boolean
+local function hasPendingSpawn()
+    return pendingSpawn ~= nil
+end
+
 local function playRoundCountdown()
-    ui.countdown(3, COUNTDOWN_STEP)
+    ui.countdown(3, COUNTDOWN_STEP, hasPendingSpawn)
 end
 
 ---@param playerPed integer
@@ -121,11 +129,11 @@ end
 local function awaitSeat(playerPed, netId)
     local timeout = GetGameTimer() + LOAD_TIMEOUT
 
-    while not NetworkDoesEntityExistWithNetworkId(netId) and GetGameTimer() < timeout do
+    while not pendingSpawn and not NetworkDoesEntityExistWithNetworkId(netId) and GetGameTimer() < timeout do
         Wait(50)
     end
 
-    if not NetworkDoesEntityExistWithNetworkId(netId) then
+    if pendingSpawn or not NetworkDoesEntityExistWithNetworkId(netId) then
         return
     end
 
@@ -150,8 +158,6 @@ end
 
 local deathTime = nil
 local isSpawning = false
----@type ClientPayload.Spawn? the newest spawn that came in during another, run right after it
-local pendingSpawn
 
 ---@type integer
 ---@diagnostic disable-next-line: assign-type-mismatch
@@ -196,6 +202,7 @@ local function runSpawn(opts)
 
     awaitFadeOut()
     toggleFreeze(lib.cache.ped, true)
+    if pendingSpawn then return end
 
     ShutdownLoadingScreen()
     ShutdownLoadingScreenNui()
@@ -203,8 +210,10 @@ local function runSpawn(opts)
     awaitSetPlayerModel(model)
     local playerPed = awaitPlayerPed(model)
     lib.cache.set('ped', playerPed)
+    if pendingSpawn then return end
 
     awaitResurrect(playerPed, coords)
+    if pendingSpawn then return end
     SetPedSuffersCriticalHits(playerPed, not noCrits)
 
     local health = opts.health or DEFAULT_HEALTH
@@ -215,6 +224,7 @@ local function runSpawn(opts)
     local car = 0
     if vehicle then
         awaitSeat(playerPed, vehicle)
+        if pendingSpawn then return end
         car = GetVehiclePedIsIn(playerPed, false)
         lib.cache.set('vehicle', car ~= 0 and car or nil)
         if car ~= 0 then
@@ -231,6 +241,7 @@ local function runSpawn(opts)
     if showCountdown then
         awaitFadeIn()
         playRoundCountdown()
+        if pendingSpawn then return end
         toggleFreeze(playerPed, false)
     else
         toggleFreeze(playerPed, false)

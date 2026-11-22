@@ -6,7 +6,8 @@ local LOAD_TIMEOUT <const> = ClientConfig.loadTimeout
 
 ---@param from integer
 ---@param stepMs integer
-local function countdown(from, stepMs)
+---@param cancelled? fun(): boolean
+local function countdown(from, stepMs, cancelled)
     local scaleform = RequestScaleformMovie('COUNTDOWN')
     local timeout = GetGameTimer() + LOAD_TIMEOUT
     while not HasScaleformMovieLoaded(scaleform) and GetGameTimer() < timeout do
@@ -14,7 +15,10 @@ local function countdown(from, stepMs)
     end
 
     if not HasScaleformMovieLoaded(scaleform) then
-        Wait(from * stepMs)
+        local endsAt = GetGameTimer() + from * stepMs
+        while GetGameTimer() < endsAt and not (cancelled and cancelled()) do
+            Wait(0)
+        end
         return
     end
 
@@ -26,6 +30,10 @@ local function countdown(from, stepMs)
 
         local stepEnd = GetGameTimer() + stepMs
         while GetGameTimer() < stepEnd do
+            if cancelled and cancelled() then
+                SetScaleformMovieAsNoLongerNeeded(scaleform)
+                return
+            end
             DrawScaleformMovieFullscreen(scaleform, 255, 255, 255, 255, 0)
             Wait(0)
         end
