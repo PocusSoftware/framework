@@ -1,6 +1,6 @@
 local store = require('core.server.gamemodes.games.state')
 
-local games, playerToGame, toPlayer, removeValue, syncState in store
+local games, playerToGame, toPlayer, pushIndexed, removeIndexed, syncState in store
 
 ---@param mode GameMode
 ---@return table<string, GameTeam>?
@@ -18,6 +18,7 @@ local function createTeams(mode)
             label = teamConfig.label,
             spawnPoints = teamConfig.spawnPoints,
             players = {},
+            playerIndex = {},
             score = 0,
         }
     end
@@ -51,14 +52,15 @@ local function assignTeam(game, player, teamId)
     local teams = game.teams --[[@as table<string, GameTeam>]]
     local current = game.playerTeam[player]
     if current ~= nil then
-        removeValue(teams[current].players, player)
+        local previous = teams[current]
+        removeIndexed(previous.players, previous.playerIndex, player)
     end
 
     local team = teamId and teams[teamId]
     if not team then
         game.playerTeam[player] = nil
     else
-        team.players[#team.players + 1] = player
+        pushIndexed(team.players, team.playerIndex, player)
         game.playerTeam[player] = team.id
     end
 

@@ -2,7 +2,7 @@ local spawns = require('core.server.gamemodes.spawns')
 local vehicles = require('core.server.gamemodes.vehicles')
 local store = require('core.server.gamemodes.games.state')
 
-local games, toPlayer, indexOf in store
+local games, toPlayer in store
 
 ---@param id integer
 ---@param data VehicleSpawn
@@ -92,7 +92,7 @@ local function spawnPlayer(game, player)
 
     local coords
     if team then
-        coords = spawns.resolve(team.spawnPoints or game.mode.spawnPoints, indexOf(team.players, player) or 1)
+        coords = spawns.resolve(team.spawnPoints or game.mode.spawnPoints, team.playerIndex[player] or 1)
     else
         coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
     end

@@ -6,7 +6,7 @@ local store = require('core.server.gamemodes.games.state')
 local spawning = require('core.server.gamemodes.games.spawning')
 local teamSetup = require('core.server.gamemodes.games.teams')
 
-local games, playerToGame, toPlayer, removeValue, pay, syncState, emit, after in store
+local games, playerToGame, toPlayer, pushIndexed, removeIndexed, pay, syncState, emit, after in store
 local spawnPlayer, spawnModeVehicles in spawning
 local createTeams, smallestTeam, assignTeam in teamSetup
 
@@ -128,7 +128,7 @@ end
 local function addPlayer(game, player, teamId)
     playerToGame[player] = game
 
-    game.players[#game.players + 1] = player
+    pushIndexed(game.players, game.playerIndex, player)
     game.nextSpawnIndex += 1
     game.spawnIndex[player] = game.nextSpawnIndex
 
@@ -168,10 +168,11 @@ local function leave(player)
     playerToGame[player] = nil
     game.spawnIndex[player] = nil
     vehicles.deleteOwned(game.id, player)
-    removeValue(game.players, player)
+    removeIndexed(game.players, game.playerIndex, player)
 
     if game.playerTeam[player] ~= nil then
-        removeValue(game.teams[game.playerTeam[player]].players, player)
+        local team = game.teams[game.playerTeam[player]]
+        removeIndexed(team.players, team.playerIndex, player)
         game.playerTeam[player] = nil
     end
     syncState(game)
@@ -324,6 +325,7 @@ local function create(gamemode, players, options)
         bucket = buckets.getAvailable(),
         state = 'lobby',
         players = {},
+        playerIndex = {},
         spawnIndex = {},
         nextSpawnIndex = 0,
         roundToken = 0,

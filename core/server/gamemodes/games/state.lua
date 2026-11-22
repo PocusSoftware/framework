@@ -5,6 +5,7 @@
 ---@field label string
 ---@field spawnPoints SpawnPoints?
 ---@field players integer[]
+---@field playerIndex table<integer, integer>
 ---@field score integer
 
 ---@class Game
@@ -13,6 +14,7 @@
 ---@field bucket integer
 ---@field state GameState
 ---@field players integer[]
+---@field playerIndex table<integer, integer>
 ---@field spawnIndex table<integer, integer>
 ---@field nextSpawnIndex integer
 ---@field round integer?
@@ -112,23 +114,29 @@ local function after(id, delay, handler, scope)
 end
 
 ---@param list integer[]
+---@param index table<integer, integer>
 ---@param value integer
----@return integer?
-local function indexOf(list, value)
-    for i = 1, #list do
-        if list[i] == value then
-            return i
-        end
-    end
+local function pushIndexed(list, index, value)
+    local position = #list + 1
+    list[position] = value
+    index[value] = position
 end
 
 ---@param list integer[]
+---@param index table<integer, integer>
 ---@param value integer
-local function removeValue(list, value)
-    local index = indexOf(list, value)
-    if index then
-        table.remove(list, index)
+local function removeIndexed(list, index, value)
+    local position = index[value]
+    if position == nil then
+        return
     end
+
+    local last = #list
+    local moved = list[last]
+    list[position] = moved
+    index[moved] = position
+    list[last] = nil
+    index[value] = nil
 end
 
 ---@param game Game
@@ -199,8 +207,8 @@ return {
     getMode = getMode,
     emit = emit,
     after = after,
-    indexOf = indexOf,
-    removeValue = removeValue,
+    pushIndexed = pushIndexed,
+    removeIndexed = removeIndexed,
     pay = pay,
     syncState = syncState,
 }
