@@ -1,11 +1,11 @@
-local Config = require('addons.ui_native.config.client')
+local Config = require('addons.playernames.config.client')
 
 local MP_TAG_GAMER_NAME <const> = 0
 local MP_TAG_CREW_TAG <const> = 1
 local MP_TAG_AUDIO_ICON <const> = 4
 
 local tags = {}
-local MAX_TAG_DISTANCE <const> = Config.IdOverhead.maxTagDistance
+local MAX_TAG_DISTANCE <const> = Config.PlayerNames.maxTagDistance
 
 local serverPlayers <const> = core.players.all()
 
@@ -46,11 +46,23 @@ local function setTagShown(entry, shown)
     SetMpGamerTagVisibility(entry.tag, MP_TAG_CREW_TAG, shown and entry.crewmate)
 end
 
-lib.onCache('hudInfo', function(shown)
+local KVP_KEY <const> = 'playernames_enabled'
+local saved = GetResourceKvpString(KVP_KEY)
+lib.cache.set('playerNames', saved ~= 'false')
+
+lib.onCache('playerNames', function(shown)
+    SetResourceKvp(KVP_KEY, tostring(shown == true))
     for _, entry in pairs(tags) do
         setTagShown(entry, shown == true)
     end
 end)
+
+core.settings.define('playerNames', {
+    label = lib.locale('settings.player_names.label'),
+    kind = 'toggle',
+    get = function() return lib.cache.playerNames == true end,
+    set = function(on) lib.cache.set('playerNames', on == true) end,
+})
 
 ---@param permId integer
 ---@return boolean isCrewmate, string crewName, boolean crewIsPrivate
@@ -93,7 +105,7 @@ local function registerTags()
                     talking = false,
                     crewmate = isCrewmate,
                 }
-                setTagShown(entry, lib.cache.hudInfo == true)
+                setTagShown(entry, lib.cache.playerNames == true)
                 tags[player] = entry
             end
         end

@@ -53,4 +53,3 @@ lib.ui.register({
 require('addons.ui_native.client.game')
 require('addons.ui_native.client.celebration')
 require('addons.ui_native.client.info')
-require('addons.ui_native.client.idoverhead')

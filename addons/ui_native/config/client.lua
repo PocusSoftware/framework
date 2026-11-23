@@ -9,9 +9,5 @@ return {
         },
     },
 
-    IdOverhead = {
-        maxTagDistance = 20.0,
-    },
-
     loadTimeout = 5000,
 }
