@@ -4,7 +4,8 @@
 
 !*.lua
 !*.json
-!*.md
+!README.md
+!SECURITY.md
 !*.yml
 !*.yaml
 !*.cfg
