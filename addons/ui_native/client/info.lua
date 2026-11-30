@@ -193,6 +193,7 @@ lib.addKeybind({
     onPressed = function()
         if infoHeld then return end
         infoHeld = true
+        lib.cache.set('infoHeld', true)
         sounds.play('scoreboard')
         if infoPhase == nil then
             openInfo()
@@ -201,5 +202,6 @@ lib.addKeybind({
     end,
     onReleased = function()
         infoHeld = false
+        lib.cache.set('infoHeld', false)
     end,
 })

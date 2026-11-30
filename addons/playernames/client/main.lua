@@ -46,16 +46,27 @@ local function setTagShown(entry, shown)
     SetMpGamerTagVisibility(entry.tag, MP_TAG_CREW_TAG, shown and entry.crewmate)
 end
 
-local KVP_KEY <const> = 'playernames_enabled'
-local saved = GetResourceKvpString(KVP_KEY)
-lib.cache.set('playerNames', saved ~= 'false')
+---@return boolean
+local function tagsShown()
+    return lib.cache.playerNames == true or lib.cache.infoHeld == true
+end
+
+local function refreshShown()
+    local shown = tagsShown()
+    for _, entry in pairs(tags) do
+        setTagShown(entry, shown)
+    end
+end
+
+local KVP_KEY <const> = 'playernames_always'
+lib.cache.set('playerNames', GetResourceKvpString(KVP_KEY) == 'true')
 
 lib.onCache('playerNames', function(shown)
     SetResourceKvp(KVP_KEY, tostring(shown == true))
-    for _, entry in pairs(tags) do
-        setTagShown(entry, shown == true)
-    end
+    refreshShown()
 end)
+
+lib.onCache('infoHeld', refreshShown)
 
 core.settings.define('playerNames', {
     label = lib.locale('settings.player_names.label'),
@@ -105,7 +116,7 @@ local function registerTags()
                     talking = false,
                     crewmate = isCrewmate,
                 }
-                setTagShown(entry, lib.cache.playerNames == true)
+                setTagShown(entry, tagsShown())
                 tags[player] = entry
             end
         end
