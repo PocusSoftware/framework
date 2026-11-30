@@ -702,7 +702,8 @@ local function collectEntities(runtime, system)
     local list, seen = system.list, system.seen
     local previous = #list
     local count = 0
-    for _, tracker in ipairs(trackers) do
+    for t = 1, #trackers do
+        local tracker = trackers[t]
         local entities = tracker.entity
         for i = 1, tracker.count do
             local entity = entities[i]
@@ -713,7 +714,8 @@ local function collectEntities(runtime, system)
             end
         end
     end
-    for _, tracker in ipairs(removedTrackers) do
+    for t = 1, #removedTrackers do
+        local tracker = removedTrackers[t]
         local entities = tracker.entity
         for i = 1, tracker.count do
             local entity = entities[i]
@@ -763,11 +765,12 @@ local function runSystem(runtime, system, now)
     local ok, err = xpcall(system.spec.run, traceback, ctx)
     store:flush()
 
-    for _, tracker in ipairs(system.trackers) do
-        store:clearTracker(tracker)
+    local trackers, removedTrackers = system.trackers, system.removedTrackers
+    for t = 1, #trackers do
+        store:clearTracker(trackers[t])
     end
-    for _, tracker in ipairs(system.removedTrackers) do
-        store:clearTracker(tracker)
+    for t = 1, #removedTrackers do
+        store:clearTracker(removedTrackers[t])
     end
 
     if not ok then

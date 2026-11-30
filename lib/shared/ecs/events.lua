@@ -122,6 +122,7 @@ end
 
 ---@param channel EcsChannel
 function events.compact(channel)
+    if channel.head == channel.low then return end
     local readers = channel.readers
     local keep = channel.head
     for i = 1, #readers do
