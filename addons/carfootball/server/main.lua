@@ -1,19 +1,18 @@
 local modes = core.gamemode
-local games = core.game
 local config = require('addons.carfootball.config.shared')
 local serverConfig = require('addons.carfootball.config.server')
 local field = require('addons.carfootball.shared.field')
+local carfootball = require('addons.carfootball.shared.components')
+local balls = require('addons.carfootball.server.ball')
 local match = require('addons.carfootball.server.match')
+local drivers = require('addons.carfootball.server.drivers')
+
+local ecsCore = lib.ecs.core
 
 local FIELD <const> = config.CarFootball
 local SETTINGS <const> = serverConfig.CarFootball
 local TEAM_SIZE <const> = SETTINGS.teamSize
 local MAX_TEAM_SIZE <const> = 4
-local MATCH_DURATION <const> = SETTINGS.matchDuration * 1000
-local PICK_COOLDOWN <const> = 1000 ---@type integer ms between lobby car picks, each swaps every car
-local TICK_INTERVAL <const> = SETTINGS.tickInterval
-
-local rocketGames = match.games
 
 ---@param sign number -1 for team a, 1 for team b
 ---@return vector4[]
@@ -29,33 +28,32 @@ local function getKickoffPositions(sign)
     return positions
 end
 
-lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
-    local gameId = games.getFromPlayer(src)
-    if not gameId then return end
-    local rocket = rocketGames[gameId]
-    local index = payload.index
-    if not rocket or rocket.started or FIELD.vehicles[index] == nil then
-        return
-    end
+lib.ecs.mode('carfootball', function(mode)
+    mode:tickInterval(SETTINGS.tickInterval)
 
-    local now = GetGameTimer()
-    if index == rocket.vehicle or rocket.pickedAt and now - rocket.pickedAt < PICK_COOLDOWN then
-        return
+    mode:system(match.detectTimeUp)
+    mode:system(balls.detectGoals)
+    mode:system(balls.detectBallFalls)
+    mode:system(balls.detectBallVanished)
+    mode:system(drivers.detectDriverFalls)
+    for _, system in ipairs(match.systems) do
+        mode:system(system)
     end
-
-    rocket.vehicle, rocket.pickedAt = index, now
-    match.broadcastState(gameId)
-
-    for _, player in ipairs(games.getPlayers(gameId) or {}) do
-        games.replaceVehicle(gameId, player)
+    for _, system in ipairs(drivers.systems) do
+        mode:system(system)
     end
+    mode:system(balls.createBall)
+    mode:system(balls.resolvePendingBalls)
+    mode:system(drivers.paintVehicles)
 end)
 
-lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
-    local gameId = games.getFromPlayer(src)
-    local rocket = gameId and rocketGames[gameId]
-    if rocket and rocket.ready[src] ~= nil then
-        rocket.ready[src] = true
+lib.onServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, function(src, payload)
+    local world = lib.ecs.worldOf(src)
+    if world == nil or world.mode ~= 'carfootball' or math.type(payload.index) ~= 'integer' then return end
+
+    local driver = world:find(ecsCore.Player, 'serverId', src)
+    if driver then
+        world:emit(carfootball.VehiclePickRequested, driver, payload.index)
     end
 end)
 
@@ -81,75 +79,8 @@ modes.register({
         return { text = '' }
     end,
     playerVehicle = function(gameId)
-        local rocket = rocketGames[gameId]
-        return { model = FIELD.vehicles[rocket and rocket.vehicle or 1].model }
+        local world = lib.ecs.worldOfGame(gameId)
+        local index = world and world:readResource(carfootball.VehicleChoice, 'vehicleIndex') or 1
+        return { model = FIELD.vehicles[index].model }
     end,
-    events = {
-        gameCreated = function(gameId)
-            local rocket = { running = false, overtime = false, remaining = MATCH_DURATION > 0 and MATCH_DURATION or nil, kickoffToken = 0, ready = {}, started = false, vehicle = 1 }
-            rocketGames[gameId] = rocket
-
-            games.addTick(gameId, TICK_INTERVAL, function()
-                match.updateGame(gameId, rocket)
-            end)
-        end,
-
-        gameStarted = function(gameId)
-            local rocket = rocketGames[gameId]
-            rocket.started, rocket.running = true, true
-            match.startKickoff(gameId)
-        end,
-
-        gameEnded = function(gameId)
-            local rocket = rocketGames[gameId]
-            if rocket then
-                match.deleteBall(rocket)
-            end
-            rocketGames[gameId] = nil
-        end,
-
-        playerJoined = function(gameId, player)
-            rocketGames[gameId].ready[player] = false
-            match.broadcastState(gameId)
-        end,
-
-        playerLeft = function(gameId, player)
-            local rocket = rocketGames[gameId]
-            if rocket == nil then
-                return
-            end
-
-            rocket.ready[player] = nil
-            lib.emitClient(player, lib.CLIENT_EVENT.ROCKET_STATE, {})
-
-            local teamA, teamB = games.getTeamPlayers(gameId, 'a') or {}, games.getTeamPlayers(gameId, 'b') or {}
-            if #teamA == 0 or #teamB == 0 then
-                games.endGame(gameId, {
-                    notify = { title = lib.locale('carfootball.match_ended_title'), description = lib.locale('carfootball.match_ended'), type = 'error' },
-                })
-                return
-            end
-
-            match.broadcastState(gameId)
-        end,
-
-        vehicleSpawned = function(gameId, vehicle, owner)
-            local team = owner and games.getFromPlayer(owner) == gameId and games.getTeam(owner)
-            local teamConfig = team and FIELD.teams[team]
-            if not teamConfig then
-                return
-            end
-
-            local r, g, b = table.unpack(teamConfig.rgb)
-            SetVehicleCustomPrimaryColour(vehicle, r, g, b)
-            SetVehicleCustomSecondaryColour(vehicle, r, g, b)
-            SetVehicleNumberPlateText(vehicle, lib.locale('carfootball.teams.' .. team):upper())
-        end,
-
-        playerDied = function(gameId, player)
-            if rocketGames[gameId] then
-                match.scheduleRespawn(gameId, player)
-            end
-        end,
-    },
 })

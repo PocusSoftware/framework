@@ -1,6 +1,7 @@
 local spawns = require('core.server.gamemodes.spawns')
 local vehicles = require('core.server.gamemodes.vehicles')
 local store = require('core.server.gamemodes.games.state')
+local gameEcs = require('core.server.gamemodes.ecs')
 
 local games, toPlayer in store
 
@@ -19,6 +20,7 @@ local function spawnVehicle(id, data, owner)
     local vehicle = vehicles.spawn(game, data, owner)
     if vehicle ~= nil then
         game.mode.events.vehicleSpawned(id, vehicle, owner)
+        gameEcs.emit(game, lib.ecs.core.VehicleSpawned, vehicle, owner or 0)
     end
 
     return vehicle

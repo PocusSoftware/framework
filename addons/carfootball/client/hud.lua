@@ -1,5 +1,6 @@
 local config = require('addons.carfootball.config.shared')
-local state = require('addons.carfootball.client.state')
+local carfootball = require('addons.carfootball.shared.components')
+local client = require('addons.carfootball.client.components')
 local hud = core.hud
 local ui = lib.ui
 
@@ -27,8 +28,6 @@ local boostTexts = {}
 ---@type table<integer, string> score -> its timer bar text
 local scoreTexts = {}
 
-local matchHud = {}
-
 ---@param key string
 ---@return string
 local function getHudTitle(key)
@@ -40,9 +39,10 @@ local function getHudTitle(key)
     return title
 end
 
+---@param boost number
 ---@return string
-local function getBoostText()
-    local percent = math.floor(state.boost / BOOST.max * 100)
+local function getBoostText(boost)
+    local percent = math.floor(boost / BOOST.max * 100)
     local text = boostTexts[percent]
     if text == nil then
         text = ('%d%%'):format(percent)
@@ -63,51 +63,68 @@ local function getScoreText(score)
     return text
 end
 
-function matchHud.drawMatch()
-    if state.overtime then
-        ui.timerBar(1, getHudTitle('carfootball.hud_overtime'), '', WARNING_RGB)
-    else
-        local endsAt = state.endsAt
-        local left = endsAt and endsAt - GetGameTimer() or state.stoppedTime
-        ui.timerBar(1, getHudTitle('carfootball.hud_time'), left and hud.formatTime(left) or '--:--')
-        if endsAt then
-            ui.timerWarning('carfootball', endsAt - GetGameTimer())
+---@type EcsSystemSpec
+local drawMatchHud = {
+    name = 'DrawMatchHud',
+    phase = 'write',
+    resources = { read = { carfootball.Match, carfootball.Score, client.LocalDriver } },
+    run = function(ctx)
+        local match = ctx.resource(carfootball.Match)
+        if not carfootball.inPlay(match.phase) then return end
+
+        if match.phase == carfootball.Phase.overtime then
+            ui.timerBar(1, getHudTitle('carfootball.hud_overtime'), '', WARNING_RGB)
+        else
+            local endsAt = match.endsAt
+            local left = endsAt ~= 0 and endsAt - ctx.now or (match.hasTimeLimit and match.pausedTimeLeft or nil)
+            ui.timerBar(1, getHudTitle('carfootball.hud_time'), left and hud.formatTime(left) or '--:--')
+            if endsAt ~= 0 then
+                ui.timerWarning('carfootball', endsAt - ctx.now)
+            end
         end
-    end
 
-    local cooldownLeft = state.boostCooldownUntil - GetGameTimer()
-    if cooldownLeft > 0 then
-        ui.timerBar(2, getHudTitle('carfootball.hud_boost_cooldown'), hud.formatTime(cooldownLeft), WARNING_RGB)
-    else
-        ui.timerBar(2, getHudTitle('carfootball.hud_boost'), getBoostText())
-    end
-    local scores = state.scores
-    ui.timerBar(3, TEAM_TITLES.b, getScoreText(scores.b), TEAMS.b.rgb)
-    ui.timerBar(4, TEAM_TITLES.a, getScoreText(scores.a), TEAMS.a.rgb)
+        local driver = ctx.resource(client.LocalDriver)
+        local cooldownLeft = driver.boostCooldownUntil - ctx.now
+        if cooldownLeft > 0 then
+            ui.timerBar(2, getHudTitle('carfootball.hud_boost_cooldown'), hud.formatTime(cooldownLeft), WARNING_RGB)
+        else
+            ui.timerBar(2, getHudTitle('carfootball.hud_boost'), getBoostText(driver.boost))
+        end
+        local score = ctx.resource(carfootball.Score)
+        ui.timerBar(3, TEAM_TITLES.b, getScoreText(score.teamB), TEAMS.b.rgb)
+        ui.timerBar(4, TEAM_TITLES.a, getScoreText(score.teamA), TEAMS.a.rgb)
 
-    driveButtons = driveButtons or {
-        { control = INPUT_VEH_ATTACK, label = lib.locale('carfootball.button_boost') },
-        { control = INPUT_VEH_AIM, label = lib.locale('carfootball.button_jump') },
-        { control = INPUT_SPRINT, label = lib.locale('carfootball.button_slide') },
-    }
-    ui.instructional(driveButtons)
-end
+        driveButtons = driveButtons or {
+            { control = INPUT_VEH_ATTACK, label = lib.locale('carfootball.button_boost') },
+            { control = INPUT_VEH_AIM, label = lib.locale('carfootball.button_jump') },
+            { control = INPUT_SPRINT, label = lib.locale('carfootball.button_slide') },
+        }
+        ui.instructional(driveButtons)
+    end,
+}
 
-function matchHud.drawVehicleSelection()
-    if lib.cache.game?.state ~= 'lobby' then return end
+---@type EcsSystemSpec
+local drawVehicleSelection = {
+    name = 'DrawVehicleSelection',
+    phase = 'write',
+    resources = { read = { carfootball.Match, carfootball.VehicleChoice } },
+    run = function(ctx)
+        if carfootball.inPlay(ctx.resource(carfootball.Match).phase) or lib.cache.game?.state ~= 'lobby' then return end
 
-    local step = IsControlJustPressed(0, INPUT_CELLPHONE_RIGHT) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_LEFT) and -1 or 0
-    if step ~= 0 then
-        lib.sounds.play('navLeftRight')
-        lib.emitServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, { index = (state.vehicleIndex - 1 + step) % #VEHICLES + 1 })
-    end
+        local vehicleIndex = ctx.resource(carfootball.VehicleChoice).vehicleIndex
+        local step = IsControlJustPressed(0, INPUT_CELLPHONE_RIGHT) and 1 or IsControlJustPressed(0, INPUT_CELLPHONE_LEFT) and -1 or 0
+        if step ~= 0 then
+            lib.sounds.play('navLeftRight')
+            lib.emitServer(lib.SERVER_EVENT.ROCKET_VEHICLE_PICKED, { index = (vehicleIndex - 1 + step) % #VEHICLES + 1 })
+        end
 
-    ui.timerBar(2, getHudTitle('carfootball.hud_vehicle'), VEHICLES[state.vehicleIndex].label)
-    pickButtons = pickButtons or {
-        { control = INPUT_CELLPHONE_LEFT, label = '' },
-        { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('carfootball.button_vehicle') },
-    }
-    ui.instructional(pickButtons)
-end
+        ui.timerBar(2, getHudTitle('carfootball.hud_vehicle'), VEHICLES[vehicleIndex].label)
+        pickButtons = pickButtons or {
+            { control = INPUT_CELLPHONE_LEFT, label = '' },
+            { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('carfootball.button_vehicle') },
+        }
+        ui.instructional(pickButtons)
+    end,
+}
 
-return matchHud
+return { drawMatchHud = drawMatchHud, drawVehicleSelection = drawVehicleSelection }

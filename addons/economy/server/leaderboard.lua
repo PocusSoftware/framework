@@ -5,7 +5,7 @@ local UPDATE_INTERVAL <const> = config.Leaderboard.updateInterval * 1000
 local GLOBAL_GROUP <const> = dbLeaderboard.GLOBAL_GROUP
 
 ---@type table<string, true>
-local published = {}
+local built = {}
 
 local function updateLeaderboards()
     local changed = dbLeaderboard.TakeChanged()
@@ -16,7 +16,7 @@ local function updateLeaderboards()
     local stale = {}
     for i = 1, #groups do
         local group = groups[i]
-        if changed[group] or not published[group] then
+        if changed[group] or not built[group] then
             stale[#stale + 1] = group
         end
     end
@@ -24,15 +24,8 @@ local function updateLeaderboards()
     dbLeaderboard.Rebuild(stale)
 
     for i = 1, #stale do
-        local group = stale[i]
-        published[group] = true
-        GlobalState:set('leaderboards:' .. group, dbLeaderboard.GetLeaderboards(group), true)
+        built[stale[i]] = true
     end
 end
 
-CreateThread(function()
-    while true do
-        updateLeaderboards()
-        Wait(UPDATE_INTERVAL)
-    end
-end)
+lib.tick.add(updateLeaderboards, UPDATE_INTERVAL)

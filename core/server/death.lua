@@ -1,4 +1,6 @@
 local games = require('core.server.gamemodes.games')
+local gameState = require('core.server.gamemodes.games.state')
+local gameEcs = require('core.server.gamemodes.ecs')
 local damageRules = require('core.server.gamemodes.damage')
 local serverConfig = require('core.config.server')
 
@@ -117,6 +119,11 @@ end)
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
     local ped = GetPlayerPed(src)
     if ped == 0 or GetEntityHealth(ped) <= 0 then return end
+
+    local game = gameState.playerToGame[src]
+    if game then
+        gameEcs.emitForPlayer(game, src, lib.ecs.core.PlayerSpawned, GetGameTimer())
+    end
 
     for _, flag in pairs(PED_FLAG) do
         SetPedConfigFlag(ped, flag, true)

@@ -13,6 +13,7 @@
 ---@class ClientEventNames
 ---@field DAMAGE_DEALT 'pocus_framework:client:damageDealt'
 ---@field DAMAGE_TAKEN 'pocus_framework:client:damageTaken'
+---@field ECS_SYNC 'pocus_framework:client:ecsSync'
 ---@field GAME_LOBBY 'pocus_framework:client:gameLobby'
 ---@field GAME_QUEUE 'pocus_framework:client:gameQueue'
 ---@field GAME_RESULT 'pocus_framework:client:gameResult'
@@ -62,6 +63,11 @@
 
 ---@class ClientPayload.DamageTaken
 ---@field damage integer
+
+---@class ClientPayload.EcsSync
+---@field batch table
+---@field mode string
+---@field snapshot? boolean
 
 ---@class ClientPayload.GameLobby
 ---@field label? string
@@ -165,6 +171,7 @@ function lib.emitServer(name, payload) end
 
 ---@overload fun(name: 'pocus_framework:client:damageDealt', handler: fun(payload: ClientPayload.DamageDealt))
 ---@overload fun(name: 'pocus_framework:client:damageTaken', handler: fun(payload: ClientPayload.DamageTaken))
+---@overload fun(name: 'pocus_framework:client:ecsSync', handler: fun(payload: ClientPayload.EcsSync))
 ---@overload fun(name: 'pocus_framework:client:gameLobby', handler: fun(payload: ClientPayload.GameLobby))
 ---@overload fun(name: 'pocus_framework:client:gameQueue', handler: fun(payload: ClientPayload.GameQueue))
 ---@overload fun(name: 'pocus_framework:client:gameResult', handler: fun(payload: ClientPayload.GameResult))
@@ -186,6 +193,7 @@ function lib.onClient(name, handler) end
 
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:damageDealt', payload: ClientPayload.DamageDealt)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:damageTaken', payload: ClientPayload.DamageTaken)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:ecsSync', payload: ClientPayload.EcsSync)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameLobby', payload: ClientPayload.GameLobby)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameQueue', payload: ClientPayload.GameQueue)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameResult', payload: ClientPayload.GameResult)

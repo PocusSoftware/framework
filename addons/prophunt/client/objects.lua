@@ -1,126 +1,263 @@
 local Config = require('addons.prophunt.config.shared')
-local state = require('addons.prophunt.client.state')
+local prophunt = require('addons.prophunt.shared.components')
+local client = require('addons.prophunt.client.components')
+local util = require('addons.prophunt.client.util')
+
+local ecsCore = lib.ecs.core
 
 local MODELS <const> = Config.Prophunt.models
 local PED_FEET <const> = 1.0
+local SYNC_INTERVAL <const> = 100
+local OUTSIDE_CHECK <const> = 500
+local MARKER_ARROW <const> = 2
+local OUTSIDE_RGB <const> = { 255, 60, 60 }
 
----@class ProphuntObject
----@field entity integer local object, every client builds its own
----@field model integer
----@field variation integer
----@field ped integer the ped it hangs on, or stands where while placed
----@field placed boolean
----@field heading number
+local GetEntityCoords = GetEntityCoords
+local DoesEntityExist = DoesEntityExist
+local GetPlayerFromServerId = GetPlayerFromServerId
+local GetPlayerPed = GetPlayerPed
+local DrawMarker = DrawMarker
+local isOutside = util.isOutside
 
----@type table<integer, ProphuntObject> server id -> the disguise built on this client
-local byPlayer = {}
----@type table<integer, integer> object entity -> server id of its prop
-local owners = {}
+---@type integer[]
+local modelHashes = {}
+for i = 1, #MODELS do
+    modelHashes[i] = joaat(MODELS[i]) & 0xFFFFFFFF
+end
 
-local objects = {
-    byPlayer = byPlayer,
-    owners = owners,
+local objects = {}
+
+---@param handle integer
+---@param variation integer
+local function applyVariation(handle, variation)
+    SetObjectTextureVariation(handle, variation)
+end
+
+---@param handle integer
+---@param ped integer
+---@param placed boolean
+---@param heading number
+local function applyLayout(handle, ped, placed, heading)
+    SetEntityNoCollisionEntity(handle, ped, false)
+    local min = GetModelDimensions(GetEntityModel(handle))
+
+    if not placed then
+        FreezeEntityPosition(handle, false)
+        AttachEntityToEntity(handle, ped, 0, 0.0, 0.0, -PED_FEET - min.z, 0.0, 0.0, 0.0, false, false, true, false, 2, true)
+        return
+    end
+
+    DetachEntity(handle, false, false)
+    local feet = GetEntityCoords(ped) - vec3(0.0, 0.0, PED_FEET)
+    SetEntityCoordsNoOffset(handle, feet.x, feet.y, feet.z - min.z, false, false, false)
+    SetEntityHeading(handle, heading)
+    PlaceObjectOnGroundProperly(handle)
+    FreezeEntityPosition(handle, true)
+end
+
+---@param store ProphuntDisguiseObjectStore
+---@param gameObjects EcsStore
+---@param object EcsEntity
+---@param ped integer
+---@param variation integer
+---@param placed boolean
+---@param heading number
+local function refresh(store, gameObjects, object, ped, variation, placed, heading)
+    local slot = store.slot[object]
+    local handle = gameObjects.handle[gameObjects.slot[object]]
+
+    if store.variation[slot] ~= variation then
+        store.variation[slot] = variation
+        applyVariation(handle, variation)
+    end
+
+    if store.ped[slot] ~= ped or store.placed[slot] ~= placed or store.heading[slot] ~= heading then
+        store.ped[slot], store.placed[slot], store.heading[slot] = ped, placed, heading
+        applyLayout(handle, ped, placed, heading)
+    end
+end
+
+---@param store ProphuntDisguiseObjectStore
+---@param parents EcsStore
+---@param player EcsEntity
+---@return EcsEntity?
+local function objectOf(store, parents, player)
+    for i = 1, store.count do
+        local object = store.entity[i]
+        if parents.parent[parents.slot[object]] == player then
+            return object
+        end
+    end
+    return nil
+end
+
+---@param store ProphuntDisguiseObjectStore
+---@param gameObjects EcsStore
+---@param serverId integer
+---@return integer? handle
+function objects.handleOf(store, gameObjects, serverId)
+    for i = 1, store.count do
+        if store.owner[i] == serverId then
+            return gameObjects.handle[gameObjects.slot[store.entity[i]]]
+        end
+    end
+    return nil
+end
+
+---@param store ProphuntDisguiseObjectStore
+---@param gameObjects EcsStore
+---@param handle integer
+---@return integer? serverId
+function objects.ownerOf(store, gameObjects, handle)
+    for i = 1, store.count do
+        if gameObjects.handle[gameObjects.slot[store.entity[i]]] == handle then
+            return store.owner[i]
+        end
+    end
+    return nil
+end
+
+---@type EcsSystemSpec
+objects.syncDisguiseObjects = {
+    name = 'SyncDisguiseObjects',
+    phase = 'write',
+    interval = SYNC_INTERVAL,
+    query = { with = { prophunt.Disguise, ecsCore.Player }, without = { prophunt.Found } },
+    reads = { prophunt.Disguise, ecsCore.Player, client.Local },
+    writes = { client.DisguiseObject, ecsCore.GameObject, ecsCore.ChildOf },
+    run = function(ctx)
+        local store = ctx.view(client.DisguiseObject) --[[@as ProphuntDisguiseObjectStore]]
+        local gameObjects, parents = ctx.view(ecsCore.GameObject), ctx.view(ecsCore.ChildOf)
+        local disguises = ctx.view(prophunt.Disguise) --[[@as ProphuntDisguiseStore]]
+        local players, locals = ctx.view(ecsCore.Player), ctx.view(client.Local) --[[@as ProphuntLocalStore]]
+        local ownId = lib.cache.serverId
+        local me = ctx.find(ecsCore.Player, 'serverId', ownId)
+        local localSlot = me and locals.slot[me]
+
+        for i = 1, store.count do
+            local object = store.entity[i]
+            local parent = parents.parent[parents.slot[object]]
+            if not parent or not ctx.has(parent, prophunt.Disguise) or ctx.has(parent, prophunt.Found) then
+                ctx.destroy(object)
+            end
+        end
+
+        for i = 1, ctx.count do
+            local player = ctx.entities[i]
+            local serverId = players.serverId[players.slot[player]]
+            local d = disguises.slot[player]
+            local model, variation = disguises.model[d], disguises.variation[d]
+
+            local playerId = GetPlayerFromServerId(serverId)
+            local ped = playerId ~= -1 and GetPlayerPed(playerId) or 0
+            local object = objectOf(store, parents, player)
+
+            if object and (ped == 0 or store.model[store.slot[object]] ~= model) then
+                ctx.destroy(object)
+                object = nil
+            end
+
+            if ped ~= 0 then
+                local placed, heading = disguises.placed[d], disguises.heading[d]
+                if serverId == ownId and localSlot then
+                    placed, heading = locals.placed[localSlot], locals.heading[localSlot]
+                end
+
+                if object then
+                    refresh(store, gameObjects, object, ped, variation, placed, heading)
+                else
+                    local hash = modelHashes[model]
+                    if not IsModelInCdimage(hash) then
+                        print(('prophunt: disguise model %s does not exist'):format(MODELS[model]))
+                    elseif not HasModelLoaded(hash) then
+                        RequestModel(hash)
+                    else
+                        local position = GetEntityCoords(ped)
+                        local handle = CreateObjectNoOffset(hash, position.x, position.y, position.z, false, false, false)
+                        SetModelAsNoLongerNeeded(hash)
+                        applyVariation(handle, variation)
+                        applyLayout(handle, ped, placed, heading)
+                        ctx.spawn({
+                            [client.DisguiseObject] = { owner = serverId, model = model, variation = variation, ped = ped, placed = placed, heading = heading },
+                            [ecsCore.GameObject] = { handle = handle },
+                            [ecsCore.ChildOf] = { parent = player },
+                        })
+                    end
+                end
+            end
+        end
+    end,
 }
 
----@param serverId integer
-local function removeObject(serverId)
-    local object = byPlayer[serverId]
-    if object == nil then return end
+---@type EcsSystemSpec
+objects.syncOwnDisguise = {
+    name = 'SyncOwnDisguise',
+    phase = 'write',
+    query = { with = { client.Local } },
+    writes = { client.Local, client.DisguiseObject },
+    reads = { ecsCore.GameObject },
+    run = function(ctx)
+        if ctx.count == 0 then return end
 
-    byPlayer[serverId] = nil
-    owners[object.entity] = nil
-    if DoesEntityExist(object.entity) then
-        DeleteEntity(object.entity)
-    end
-end
+        local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
+        local slot = locals.slot[ctx.entities[1]]
+        if not locals.syncOwn[slot] then return end
+        locals.syncOwn[slot] = false
 
----@param object ProphuntObject
-local function layout(object)
-    local entity, ped = object.entity, object.ped
-    local min = GetModelDimensions(GetEntityModel(entity))
-
-    if not object.placed then
-        FreezeEntityPosition(entity, false)
-        AttachEntityToEntity(entity, ped, 0, 0.0, 0.0, -PED_FEET - min.z, 0.0, 0.0, 0.0, false, false, true, false, 2, true)
-        return
-    end
-
-    DetachEntity(entity, false, false)
-    local feet = GetEntityCoords(ped) - vec3(0.0, 0.0, PED_FEET)
-    SetEntityCoordsNoOffset(entity, feet.x, feet.y, feet.z - min.z, false, false, false)
-    SetEntityHeading(entity, object.heading)
-    PlaceObjectOnGroundProperly(entity)
-    FreezeEntityPosition(entity, true)
-end
-
----@param serverId integer
----@param disguise ProphuntDisguiseState
-local function syncObject(serverId, disguise)
-    local player = GetPlayerFromServerId(serverId)
-    local ped = player ~= -1 and GetPlayerPed(player) or 0
-    if ped == 0 then
-        removeObject(serverId)
-        return
-    end
-
-    local object = byPlayer[serverId] --[[@as ProphuntObject?]]
-    if object and (object.model ~= disguise.model or not DoesEntityExist(object.entity)) then
-        removeObject(serverId)
-        object = nil
-    end
-
-    if object == nil then
-        local name = MODELS[disguise.model]
-        local model = joaat(name) & 0xFFFFFFFF
-        if not IsModelInCdimage(model) then
-            print(('prophunt: disguise model %s does not exist'):format(name))
-            return
+        local store = ctx.view(client.DisguiseObject) --[[@as ProphuntDisguiseObjectStore]]
+        local gameObjects = ctx.view(ecsCore.GameObject)
+        local ownId = lib.cache.serverId
+        for i = 1, store.count do
+            if store.owner[i] == ownId then
+                refresh(store, gameObjects, store.entity[i], store.ped[i], store.variation[i], locals.placed[slot], locals.heading[slot])
+            end
         end
-        if not HasModelLoaded(model) then
-            RequestModel(model)
-            return
+    end,
+}
+
+---@type EcsSystemSpec
+objects.flagOutsideObjects = {
+    name = 'FlagOutsideObjects',
+    interval = OUTSIDE_CHECK,
+    query = { with = { client.DisguiseObject } },
+    reads = { ecsCore.GameObject },
+    writes = { client.Outside },
+    run = function(ctx)
+        local gameObjects = ctx.view(ecsCore.GameObject)
+        for i = 1, ctx.count do
+            local object = ctx.entities[i]
+            local handle = gameObjects.handle[gameObjects.slot[object]]
+            local outside = DoesEntityExist(handle) and isOutside(GetEntityCoords(handle))
+            local flagged = ctx.has(object, client.Outside)
+            if outside and not flagged then
+                ctx.add(object, client.Outside)
+            elseif not outside and flagged then
+                ctx.remove(object, client.Outside)
+            end
         end
+    end,
+}
 
-        local position = GetEntityCoords(ped)
-        local entity = CreateObjectNoOffset(model, position.x, position.y, position.z, false, false, false)
-        SetModelAsNoLongerNeeded(model)
-        object = { entity = entity, model = disguise.model, variation = -1, ped = 0, placed = false, heading = 0.0 }
-        byPlayer[serverId] = object
-        owners[entity] = serverId
-    end
+---@type EcsSystemSpec
+objects.drawOutsideMarkers = {
+    name = 'DrawOutsideMarkers',
+    phase = 'write',
+    query = { with = { client.DisguiseObject, client.Outside } },
+    reads = { ecsCore.GameObject },
+    resources = { read = { prophunt.Round } },
+    run = function(ctx)
+        if ctx.count == 0 or lib.cache.gameTeam ~= 'hunters' or ctx.resource(prophunt.Round).phase == prophunt.Phase.hiding then return end
 
-    if object.variation ~= disguise.variation then
-        object.variation = disguise.variation
-        SetObjectTextureVariation(object.entity, disguise.variation)
-    end
-
-    if object.ped ~= ped or object.placed ~= disguise.placed or object.heading ~= disguise.heading then
-        object.ped, object.placed, object.heading = ped, disguise.placed, disguise.heading
-        SetEntityNoCollisionEntity(object.entity, ped, false)
-        layout(object)
-    end
-end
-
-function objects.syncAll()
-    local disguises, found = state.disguises, state.found
-    for serverId in pairs(byPlayer) do
-        if disguises[serverId] == nil or found[serverId] then
-            removeObject(serverId)
+        local gameObjects = ctx.view(ecsCore.GameObject)
+        for i = 1, ctx.count do
+            local handle = gameObjects.handle[gameObjects.slot[ctx.entities[i]]]
+            if DoesEntityExist(handle) then
+                local position = GetEntityCoords(handle)
+                ---@diagnostic disable-next-line: param-type-mismatch
+                DrawMarker(MARKER_ARROW, position.x, position.y, position.z + 2.0, 0.0, 0.0, 0.0, 180.0, 0.0, 0.0, 1.0, 1.0, 1.0, OUTSIDE_RGB[1], OUTSIDE_RGB[2], OUTSIDE_RGB[3], 200, true, true, 2, false, nil, nil, false)
+            end
         end
-    end
-    for serverId, disguise in pairs(disguises) do
-        if not found[serverId] then
-            syncObject(serverId, disguise)
-        end
-    end
-end
-
-function objects.removeAll()
-    for serverId in pairs(byPlayer) do
-        removeObject(serverId)
-    end
-end
-
-objects.sync = syncObject
+    end,
+}
 
 return objects

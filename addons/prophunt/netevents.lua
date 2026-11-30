@@ -19,16 +19,12 @@ return {
     },
 
     client = {
-        PROPHUNT_STATE = {
-            name = 'pocus_framework:client:prophuntState',
-            payload = { running = 'boolean?', hiding = 'boolean?', round = 'integer?', rounds = 'integer?', hideLeft = 'number?', timeLeft = 'number?', sides = 'table?', props = 'table?', found = 'table?', wins = 'table?' },
-        },
-        PROPHUNT_TAUNTED = {
-            name = 'pocus_framework:client:prophuntTaunted',
+        PROPHUNT_PLAY_TAUNT = {
+            name = 'pocus_framework:client:prophuntPlayTaunt',
             payload = { player = 'integer', sound = 'integer' },
         },
-        PROPHUNT_HIT = {
-            name = 'pocus_framework:client:prophuntHit',
+        PROPHUNT_SHOW_HIT = {
+            name = 'pocus_framework:client:prophuntShowHit',
             payload = { target = 'integer', hunter = 'integer' },
         },
     },

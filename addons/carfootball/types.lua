@@ -5,28 +5,16 @@
 ---@field ROCKET_VEHICLE_PICKED 'pocus_framework:server:rocketVehiclePicked'
 
 ---@class ClientEventNames
----@field ROCKET_GOAL_SCORED 'pocus_framework:client:rocketGoalScored'
----@field ROCKET_OVERTIME_STARTED 'pocus_framework:client:rocketOvertimeStarted'
----@field ROCKET_STATE 'pocus_framework:client:rocketState'
+---@field ROCKET_CELEBRATE_GOAL 'pocus_framework:client:rocketCelebrateGoal'
 
 ---@class CallbackNames
 
 ---@class ServerPayload.RocketVehiclePicked
 ---@field index integer
 
----@class ClientPayload.RocketGoalScored
----@field coords? vector3
+---@class ClientPayload.RocketCelebrateGoal
+---@field coords vector3
 ---@field team string
-
----@class ClientPayload.RocketOvertimeStarted
-
----@class ClientPayload.RocketState
----@field ball? integer
----@field overtime? boolean
----@field running? boolean
----@field scores? table
----@field timeLeft? number
----@field vehicle? integer
 
 ---@overload fun(name: 'pocus_framework:server:rocketVehiclePicked', handler: fun(src: integer, payload: ServerPayload.RocketVehiclePicked))
 ---@param name never
@@ -38,16 +26,12 @@ function lib.onServer(name, handler) end
 ---@param payload never
 function lib.emitServer(name, payload) end
 
----@overload fun(name: 'pocus_framework:client:rocketGoalScored', handler: fun(payload: ClientPayload.RocketGoalScored))
----@overload fun(name: 'pocus_framework:client:rocketOvertimeStarted', handler: fun(payload: ClientPayload.RocketOvertimeStarted))
----@overload fun(name: 'pocus_framework:client:rocketState', handler: fun(payload: ClientPayload.RocketState))
+---@overload fun(name: 'pocus_framework:client:rocketCelebrateGoal', handler: fun(payload: ClientPayload.RocketCelebrateGoal))
 ---@param name never
 ---@param handler never
 function lib.onClient(name, handler) end
 
----@overload fun(target: integer|string, name: 'pocus_framework:client:rocketGoalScored', payload: ClientPayload.RocketGoalScored)
----@overload fun(target: integer|string, name: 'pocus_framework:client:rocketOvertimeStarted', payload: ClientPayload.RocketOvertimeStarted)
----@overload fun(target: integer|string, name: 'pocus_framework:client:rocketState', payload: ClientPayload.RocketState)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:rocketCelebrateGoal', payload: ClientPayload.RocketCelebrateGoal)
 ---@param target never
 ---@param name never
 ---@param payload never

@@ -40,11 +40,6 @@ function lib.locale(str, ...)
     return lstr
 end
 
----@return table<string, string>
-function lib.getLocales()
-    return dict
-end
-
 ---@return string
 function lib.getLocaleKey()
     return GetConvar('pocus:locale', 'en')

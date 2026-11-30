@@ -1,0 +1,104 @@
+local Config = require('addons.sumo.config.shared')
+local sumo = require('addons.sumo.shared.components')
+local client = require('addons.sumo.client.components')
+
+local hud = core.hud
+local ui = lib.ui
+local ecsCore = lib.ecs.core
+
+local SUMO <const> = Config.Sumo
+local COLORS <const> = SUMO.colors
+local SUDDEN_DEATH <const> = SUMO.suddenDeath
+local SHRINK_TIME <const> = SUDDEN_DEATH.shrinkTime * 1000
+local MARKER_SPHERE <const> = 28
+local SUDDEN_DEATH_RGB <const> = { 255, 60, 60 }
+local TEXTS <const> = {
+    suddenDeath = lib.locale('sumo.hud_sudden_death'),
+    time = lib.locale('sumo.hud_time'),
+    round = lib.locale('sumo.hud_round'),
+}
+
+local DrawMarker = DrawMarker
+
+---@class SumoBar
+---@field title string
+---@field value string
+---@field rgb integer[]
+
+---@type SumoBar[]
+local bars = {}
+local barSource = 0
+local shownRound, shownRounds = 0, 0
+local roundText = ''
+
+---@type EcsSystemSpec
+local drawMatchHud = {
+    name = 'DrawMatchHud',
+    phase = 'write',
+    query = { with = { sumo.Fighter, ecsCore.Player } },
+    reads = { sumo.Fighter, ecsCore.Player },
+    resources = { read = { sumo.Match }, write = { client.LocalView } },
+    run = function(ctx)
+        local match = ctx.resource(sumo.Match)
+        if match.round == 0 then return end
+
+        local view = ctx.resource(client.LocalView)
+        if match.round ~= shownRound or match.rounds ~= shownRounds then
+            shownRound, shownRounds = match.round, match.rounds
+            roundText = ('%d/%d'):format(shownRound, shownRounds)
+        end
+
+        if view.hudDirty or ctx.count ~= barSource then
+            view.hudDirty = false
+            barSource = ctx.count
+
+            local store = ctx.view(sumo.Fighter) --[[@as SumoFighterStore]]
+            local players = ctx.view(ecsCore.Player)
+            local list = {}
+            for i = 1, ctx.count do
+                local fighter = ctx.entities[i]
+                local slot = store.slot[fighter]
+                list[i] = {
+                    title = lib.playerName(players.serverId[players.slot[fighter]]),
+                    value = lib.locale('sumo.hud_wins', store.wins[slot]),
+                    rgb = COLORS[store.color[slot]].rgb,
+                }
+            end
+            bars = list
+        end
+
+        if match.phase == sumo.Phase.suddenDeath then
+            ui.timerBar(1, TEXTS.suddenDeath, '', SUDDEN_DEATH_RGB)
+        elseif match.endsAt ~= 0 then
+            local left = match.endsAt - ctx.now
+            ui.timerBar(1, TEXTS.time, hud.formatTime(left))
+            ui.timerWarning('sumo', left)
+        end
+
+        ui.timerBar(2, TEXTS.round, roundText)
+
+        for i = 1, #bars do
+            local bar = bars[i]
+            ui.timerBar(i + 2, bar.title, bar.value, bar.rgb)
+        end
+    end,
+}
+
+---@type EcsSystemSpec
+local drawZone = {
+    name = 'DrawZone',
+    phase = 'write',
+    resources = { read = { sumo.Match } },
+    run = function(ctx)
+        local startedAt = ctx.resource(sumo.Match).zoneStartedAt
+        if startedAt == 0 then return end
+
+        local progress = math.min((ctx.now - startedAt) / SHRINK_TIME, 1.0)
+        local diameter = (SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress) * 2
+        local center = SUMO.center
+        ---@diagnostic disable-next-line: param-type-mismatch
+        DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, diameter, diameter, diameter, 255, 40, 40, 60, false, false, 2, false, nil, nil, false)
+    end,
+}
+
+return { drawMatchHud = drawMatchHud, drawZone = drawZone }

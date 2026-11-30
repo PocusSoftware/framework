@@ -1,7 +1,5 @@
-local Wait = Wait
-local setmetatable = setmetatable
-
 local lib = _G.lib
+local addTask = lib.tick.add
 
 ---@param active fun(): any checked before every tick, the loop ends once it is falsy
 ---@param tick fun(): integer? the wait in ms until the next tick, nil for the next frame
@@ -10,23 +8,19 @@ local lib = _G.lib
 function lib.activeLoop(active, tick, onStop)
     local running = false
 
-    local stopper = setmetatable({}, {
-        __close = function()
-            running = false
-            if onStop then onStop() end
-        end,
-    })
+    local function run()
+        if not active() then return false end
+        return tick() or 0
+    end
 
-    local function loop()
-        local _ <close> = stopper
-        while active() do
-            Wait(tick() or 0)
-        end
+    local function stopped()
+        running = false
+        if onStop then onStop() end
     end
 
     return function()
         if running or not active() then return end
         running = true
-        CreateThread(loop)
+        addTask(run, 0, stopped)
     end
 end

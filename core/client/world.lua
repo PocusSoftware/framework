@@ -1,18 +1,13 @@
-CreateThread(function()
-    while true do
-        Wait(1200)
-        SetPlayerStamina(lib.cache.playerId, 100.0)
-    end
-end)
+lib.tick.add(function()
+    SetPlayerStamina(lib.cache.playerId, 100.0)
+end, 1200)
 
-CreateThread(function()
-    SetRandomEventFlag(false)
-    SetDeepOceanScaler(0.0)
-    SetPlayerRockstarEditorDisabled(true)
-    NetworkSetLocalPlayerSyncLookAt(true)
-    local coords = GetEntityCoords(lib.cache.ped)
-    RemoveDecalsInRange(coords.x, coords.y, coords.z, 50.0)
-end)
+SetRandomEventFlag(false)
+SetDeepOceanScaler(0.0)
+SetPlayerRockstarEditorDisabled(true)
+NetworkSetLocalPlayerSyncLookAt(true)
+local spawnCoords = GetEntityCoords(lib.cache.ped)
+RemoveDecalsInRange(spawnCoords.x, spawnCoords.y, spawnCoords.z, 50.0)
 
 local INPUT_VEH_MOUSE_CONTROL_OVERRIDE <const> = 106
 

@@ -5,6 +5,7 @@ local vehicles = require('core.server.gamemodes.vehicles')
 local store = require('core.server.gamemodes.games.state')
 local spawning = require('core.server.gamemodes.games.spawning')
 local teamSetup = require('core.server.gamemodes.games.teams')
+local gameEcs = require('core.server.gamemodes.ecs')
 
 local games, playerToGame, toPlayer, pushIndexed, removeIndexed, pay, syncState, emit, after in store
 local spawnPlayer, spawnModeVehicles in spawning
@@ -63,6 +64,7 @@ function startRound(id)
     end
 
     game.mode.events.roundStarted(id, game.round)
+    gameEcs.emit(game, lib.ecs.core.RoundStarted, game.round, GetGameTimer())
 
     if duration > 0 then
         after(id, duration, function()
@@ -81,11 +83,13 @@ function endRound(id)
     game.roundToken += 1
     game.roundEndsAt = nil
     game.mode.events.roundEnded(id, game.round)
+    gameEcs.emitNow(game, lib.ecs.core.RoundEnded, game.round, GetGameTimer())
     vehicles.deleteAll(id)
     sweepBucketObjects(game.bucket)
 
     if game.round >= game.mode.rounds.count then
         game.mode.events.matchEnded(id)
+        gameEcs.emitNow(game, lib.ecs.core.MatchEnded, GetGameTimer())
         endGame(id)
         return
     end
@@ -120,6 +124,7 @@ local function destroy(game, result)
     end
 
     game.mode.events.gameEnded(id, result)
+    gameEcs.destroy(game)
 end
 
 ---@param game Game
@@ -142,6 +147,7 @@ local function addPlayer(game, player, teamId)
         syncState(game)
     end
     game.mode.events.playerJoined(game.id, player)
+    gameEcs.addPlayer(game, player)
 
     if game.state == 'lobby' and game.mode.lobby then
         lib.emitClient(player, lib.CLIENT_EVENT.GAME_LOBBY, {
@@ -186,6 +192,7 @@ local function leave(player)
 
     SetPlayerRoutingBucket(tostring(player), 0)
     game.mode.events.playerLeft(game.id, player)
+    gameEcs.removePlayer(game, player)
     lib.emitClient(player, lib.CLIENT_EVENT.GAME_STATE, {})
     lib.emitClient(player, lib.CLIENT_EVENT.GAME_LOBBY, {})
     lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, { coords = config.Lobby.coords })
@@ -294,6 +301,7 @@ local function begin(id)
     end
     game.spawnedOnStart = {}
     game.mode.events.gameStarted(id)
+    gameEcs.emit(game, lib.ecs.core.GameStarted, GetGameTimer())
     local spawnedOnStart = game.spawnedOnStart --[[@as table<integer, boolean>]]
     game.spawnedOnStart = nil
 
@@ -343,6 +351,7 @@ local function create(gamemode, players, options)
     games[id] = game
     gamemode.gameIds[#gamemode.gameIds + 1] = id
 
+    gameEcs.create(game)
     gamemode.events.gameCreated(id)
 
     local teamOf = options?.teams or {}

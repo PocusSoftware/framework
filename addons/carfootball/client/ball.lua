@@ -1,6 +1,5 @@
 local config = require('addons.carfootball.config.shared')
 local field = require('addons.carfootball.shared.field')
-local state = require('addons.carfootball.client.state')
 
 local FIELD <const> = config.CarFootball
 local BALL_HASH <const> = math.floor(joaat(FIELD.ball))
@@ -22,9 +21,9 @@ local ball = {
     HASH = BALL_HASH,
 }
 
+---@param netId integer?
 ---@return integer? ball entity, nil while it is not in play or not in scope yet
-local function getBall()
-    local netId = state.ballNetId
+local function getBall(netId)
     if netId == nil or not NetworkDoesEntityExistWithNetworkId(netId) then
         return nil
     end
@@ -73,8 +72,9 @@ function ball.bounceOffWalls(entity, margin, bounce)
     end
 end
 
-function ball.updateOwnership()
-    local entity = getBall()
+---@param netId integer?
+function ball.updateOwnership(netId)
+    local entity = getBall(netId)
     if entity == nil then
         controlledBall = nil
         return

@@ -8,23 +8,23 @@ local menu = require('addons.ui_native.client.menu')
 local countdown = require('addons.ui_native.client.countdown')
 local damageNumber = require('addons.ui_native.client.damage')
 
----@type integer bumped on every start or stop, an older progress thread ends with it
-local progressToken = 0
+---@type TickTask?
+local progressTask
 
 ---@param active boolean
 ---@param label string?
 ---@param duration integer?
 local function progress(active, label, duration)
-    progressToken += 1
+    if progressTask then
+        progressTask:stop()
+        progressTask = nil
+    end
     if not active or not duration or duration <= 0 then return end
 
-    local token = progressToken
+    local title = label or ''
     local startedAt = GetGameTimer()
-    CreateThread(function()
-        while progressToken == token do
-            hud.progressBar(label or '', (GetGameTimer() - startedAt) / duration)
-            Wait(0)
-        end
+    progressTask = lib.tick.add(function(now)
+        hud.progressBar(title, (now - startedAt) / duration)
     end)
 end
 

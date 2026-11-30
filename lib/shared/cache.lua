@@ -5,7 +5,6 @@ local GetVehiclePedIsIn = GetVehiclePedIsIn
 local NetworkIsSessionStarted = NetworkIsSessionStarted
 local PlayerId = PlayerId
 local PlayerPedId = PlayerPedId
-local Wait = Wait
 local tostring = tostring
 local xpcall = xpcall
 local debug_traceback = debug.traceback
@@ -79,27 +78,20 @@ else
         setCacheValue(cache, key, value)
     end
 
-    local function trackCacheState()
-        while true do
-            local ped = PlayerPedId()
-            local weapon, vehicle = pedState(ped)
+    lib.tick.add(function()
+        local ped = PlayerPedId()
+        local weapon, vehicle = pedState(ped)
 
-            setCacheValue(cache, 'ped', ped)
-            setCacheValue(cache, 'weapon', weapon)
-            setCacheValue(cache, 'vehicle', vehicle)
+        setCacheValue(cache, 'ped', ped)
+        setCacheValue(cache, 'weapon', weapon)
+        setCacheValue(cache, 'vehicle', vehicle)
+    end, 100)
 
-            Wait(100)
-        end
-    end
-
-    CreateThread(trackCacheState)
-
-    CreateThread(function()
-        while not NetworkIsSessionStarted() do
-            Wait(500)
-        end
+    lib.tick.add(function()
+        if not NetworkIsSessionStarted() then return end
 
         setCacheValue(cache, 'playerId', PlayerId())
         setCacheValue(cache, 'serverId', GetPlayerServerId(PlayerId()))
-    end)
+        return false
+    end, 500)
 end

@@ -64,8 +64,6 @@
         "kicked_target": "You were removed from \"%s\".",
         "left_title": "Left Crew",
         "left": "You left \"%s\".",
-        "disbanded_title": "Crew Disbanded",
-        "disbanded": "\"%s\" was disbanded.",
         "promoted_title": "Crew Owner",
         "promoted": "You are now the owner of \"%s\".",
         "info_title": "Crew Info",

@@ -149,7 +149,7 @@ exports('isRecoilEnabled', function()
     return recoil.enabled
 end)
 
-CreateThread(function()
+do
     local savedHour = GetResourceKvpString('time_hour')
     local savedMinute = GetResourceKvpString('time_minute')
 
@@ -159,7 +159,7 @@ CreateThread(function()
     end
 
     setTime(currentTime.hour, currentTime.minute)
-end)
+end
 
 AddEventHandler('onClientResourceStart', function(resourceName)
     if resourceName ~= lib.cache.resource then return end

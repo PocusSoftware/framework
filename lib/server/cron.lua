@@ -1,11 +1,9 @@
-local SetTimeout = SetTimeout
 local os_time = os.time
 local os_date = os.date
 local xpcall = xpcall
 local debug_traceback = debug.traceback
 
 local MAX_SEARCH_DAYS <const> = 366
-local MS_PER_MINUTE <const> = 60 * 1000
 local SECONDS_PER_MINUTE <const> = 60
 
 ---@param field string
@@ -166,20 +164,12 @@ local function runDue()
     end
 end
 
-local function tick()
-    runDue()
-    SetTimeout(MS_PER_MINUTE, tick)
-end
-
-local function startTicker()
-    local now = os_time()
-    local delay = (SECONDS_PER_MINUTE - (now % SECONDS_PER_MINUTE)) * 1000
-    SetTimeout(delay, tick)
-end
-
-startTicker()
-
 local lib = _G.lib
+
+lib.tick.add(function()
+    runDue()
+    return (SECONDS_PER_MINUTE - os_time() % SECONDS_PER_MINUTE) * 1000
+end)
 local cron = {}
 
 ---@param expression string

@@ -18,32 +18,34 @@ local TEXTS <const> = {
 ---@type number? game timer when the lobby countdown ends, nil outside of a lobby
 local lobbyEndsAt
 
-local function runLobby()
-    local nextRefresh = 0
-    while lobbyEndsAt do
-        local now = GetGameTimer()
-        local left = lobbyEndsAt - now
-        if now >= nextRefresh then
-            nextRefresh = now + LOBBY_REFRESH
-            CreateThread(function()
-                scoreboard.refresh(lib.locale('ui.starting_in', shared.formatTime(left)))
-            end)
-        end
+---@type TickTask?
+local lobbyTask
+local lobbyRefreshAt = 0
 
-        scoreboard.draw()
-        hud.timerBar(1, TEXTS.starting, shared.formatTime(left))
-        sounds.timerWarning('lobby', left)
-        Wait(0)
+---@param now integer
+---@return false?
+local function drawLobby(now)
+    if not lobbyEndsAt then return false end
+
+    local left = lobbyEndsAt - now
+    if now >= lobbyRefreshAt then
+        lobbyRefreshAt = now + LOBBY_REFRESH
+        CreateThread(function()
+            scoreboard.refresh(lib.locale('ui.starting_in', shared.formatTime(left)))
+        end)
     end
-    scoreboard.releaseHeadshots()
+
+    scoreboard.draw()
+    hud.timerBar(1, TEXTS.starting, shared.formatTime(left))
+    sounds.timerWarning('lobby', left)
 end
 
 lib.onClient(lib.CLIENT_EVENT.GAME_LOBBY, function(payload)
-    local wasInLobby = lobbyEndsAt ~= nil
     lobbyEndsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
 
-    if lobbyEndsAt and not wasInLobby then
-        CreateThread(runLobby)
+    if lobbyEndsAt and not (lobbyTask and not lobbyTask.stopped) then
+        lobbyRefreshAt = 0
+        lobbyTask = lib.tick.add(drawLobby, 0, scoreboard.releaseHeadshots)
     end
 end)
 
@@ -52,24 +54,29 @@ local queue
 ---@type number game timer when the player joined the queue
 local queuedAt = 0
 
-local function runQueue()
-    local playersTitle, waitTitle = lib.locale('ui.hud_queue_players'), lib.locale('ui.hud_queue')
-    local players, waited, nextUpdate = '', '', 0
-    local shown
+local QUEUE_TITLES <const> = { players = lib.locale('ui.hud_queue_players'), wait = lib.locale('ui.hud_queue') }
 
-    while queue do
-        local now = GetGameTimer()
-        if now >= nextUpdate or queue ~= shown then
-            shown = queue
-            nextUpdate = now + 1000 - (now - queuedAt - 1) % 1000
-            players = ('%d/%d'):format(queue.queued or 0, queue.required or 0)
-            waited = shared.formatTime(now - queuedAt)
-        end
+---@type TickTask?
+local queueTask
+local queuePlayers, queueWaited, queueUpdateAt = '', '', 0
+---@type ClientPayload.GameQueue?
+local queueShown
 
-        hud.timerBar(1, playersTitle, players)
-        hud.timerBar(2, waitTitle, waited)
-        Wait(0)
+---@param now integer
+---@return false?
+local function drawQueue(now)
+    local current = queue
+    if not current then return false end
+
+    if now >= queueUpdateAt or current ~= queueShown then
+        queueShown = current
+        queueUpdateAt = now + 1000 - (now - queuedAt - 1) % 1000
+        queuePlayers = ('%d/%d'):format(current.queued or 0, current.required or 0)
+        queueWaited = shared.formatTime(now - queuedAt)
     end
+
+    hud.timerBar(1, QUEUE_TITLES.players, queuePlayers)
+    hud.timerBar(2, QUEUE_TITLES.wait, queueWaited)
 end
 
 lib.onClient(lib.CLIENT_EVENT.GAME_QUEUE, function(payload)
@@ -79,7 +86,10 @@ lib.onClient(lib.CLIENT_EVENT.GAME_QUEUE, function(payload)
     if queue and not wasQueued then
         queuedAt = GetGameTimer()
         hud.midsized(queue.label:upper(), lib.locale('ui.queue_joined'), shared.HUD_COLOURS.freemode, ROUND_DURATION)
-        CreateThread(runQueue)
+        if not (queueTask and not queueTask.stopped) then
+            queueShown, queueUpdateAt = nil, 0
+            queueTask = lib.tick.add(drawQueue)
+        end
     end
 end)
 

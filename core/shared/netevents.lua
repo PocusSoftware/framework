@@ -47,6 +47,10 @@ return {
             name = 'pocus_framework:client:damageDealt',
             payload = { damage = 'number', hitType = 'string', hitCoords = 'vector3' },
         },
+        ECS_SYNC = {
+            name = 'pocus_framework:client:ecsSync',
+            payload = { mode = 'string', batch = 'table', snapshot = 'boolean?' },
+        },
         GAME_STATE = {
             name = 'pocus_framework:client:gameState',
             payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?', group = 'string?', noWeaponDamage = 'boolean?', damageMultiplier = 'number?', friendlyFire = 'boolean?', options = 'table?' },

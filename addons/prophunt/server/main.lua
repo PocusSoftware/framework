@@ -1,21 +1,94 @@
 local modes = core.gamemode
-local games = core.game
 local config = require('addons.prophunt.config.shared')
 local serverConfig = require('addons.prophunt.config.server')
-local game = require('addons.prophunt.server.game')
-require('addons.prophunt.server.events')
+local prophunt = require('addons.prophunt.shared.components')
+local roster = require('addons.prophunt.server.roster')
+local taunts = require('addons.prophunt.server.taunts')
+local hunting = require('addons.prophunt.server.hunting')
+local rounds = require('addons.prophunt.server.rounds')
+
+local games = core.game
+local ecsCore = lib.ecs.core
 
 local PROPHUNT <const> = config.Prophunt
 local SETTINGS <const> = serverConfig.Prophunt
 local ROUNDS <const> = SETTINGS.rounds
 local HIDE_TIME <const> = SETTINGS.hideTime * 1000
 local SEEK_TIME <const> = SETTINGS.seekTime * 1000
-local RESPAWN_DELAY <const> = SETTINGS.respawnDelay * 1000
+local MODE <const> = 'prophunt'
 
-local prophuntGames = game.games
+lib.ecs.mode(MODE, function(mode)
+    mode:tickInterval(SETTINGS.tickInterval)
+
+    mode:system(roster.changeDisguises)
+    mode:system(roster.placeDisguises)
+    mode:system(taunts.acceptTaunts)
+    mode:system(taunts.tauntAutomatically)
+    mode:system(hunting.validateShots)
+
+    mode:system(roster.addPlayers)
+    mode:system(rounds.endRound)
+    mode:system(rounds.startRound)
+    mode:system(roster.assignDisguises)
+    mode:system(rounds.releaseHunters)
+    mode:system(hunting.markFoundProps)
+    mode:system(hunting.checkAllFound)
+    mode:system(hunting.applyShots)
+    mode:system(taunts.announceTaunts)
+    mode:system(rounds.endRoundWhenDue)
+    mode:system(rounds.concludeRound)
+    mode:system(rounds.finishMatch)
+    mode:system(rounds.scheduleRespawns)
+    mode:system(rounds.respawnPlayers)
+    mode:system(rounds.endAbandonedMatch)
+end)
+
+---@param src integer
+---@return EcsPublicWorld? world
+---@return EcsEntity? player
+local function requestOf(src)
+    local world = lib.ecs.worldOf(src)
+    if world == nil or world.mode ~= MODE then return nil, nil end
+    return world, world:find(ecsCore.Player, 'serverId', src)
+end
+
+lib.onServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, function(src, payload)
+    local world, player = requestOf(src)
+    if world and player then
+        world:emit(prophunt.PropPickRequested, player, payload.index, payload.variation)
+    end
+end)
+
+lib.onServer(lib.SERVER_EVENT.PROPHUNT_PLACED, function(src, payload)
+    local world, player = requestOf(src)
+    if world and player then
+        world:emit(prophunt.PropPlacementRequested, player, payload.placed, payload.heading)
+    end
+end)
+
+lib.onServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, function(src, payload)
+    local world, player = requestOf(src)
+    if world and player then
+        world:emit(prophunt.TauntRequested, player, payload.sound)
+    end
+end)
+
+lib.onServer(lib.SERVER_EVENT.PROPHUNT_SHOT, function(src, payload)
+    local world, player = requestOf(src)
+    if world and player then
+        world:emit(prophunt.ShotRequested, player, payload.target)
+    end
+end)
+
+AddEventHandler('weaponDamageEvent', function(attacker)
+    local world = lib.ecs.worldOf(attacker)
+    if world and world.mode == MODE then
+        CancelEvent()
+    end
+end)
 
 modes.register({
-    id = 'prophunt',
+    id = MODE,
     label = lib.locale('prophunt.label'),
     requiredPlayers = 2,
     maxPlayers = 12,
@@ -33,134 +106,26 @@ modes.register({
         { id = 'props', label = lib.locale('prophunt.teams.props'), hudColour = PROPHUNT.teams.props.hudColour, spawnPoints = { PROPHUNT.propSpawn } },
     },
     loadout = function(_, player)
-        return game.sideOf(player) == 'hunters' and PROPHUNT.hunterLoadout or nil
+        return games.getTeam(player) == 'hunters' and PROPHUNT.hunterLoadout or nil
     end,
-    spawnOptions = function(gameId, player)
-        if game.sideOf(player) ~= 'props' then
+    spawnOptions = function(_, player)
+        if games.getTeam(player) ~= 'props' then
             return nil
         end
-        if prophuntGames[gameId]?.found[player] then
+
+        local world = lib.ecs.worldOf(player)
+        local entity = world and world:find(ecsCore.Player, 'serverId', player)
+        if entity and world:has(entity, prophunt.Found) then
             return { invincible = true }
         end
         return { health = PROPHUNT.propHealth }
     end,
-    scoreboard = function(gameId, player)
-        local wins = prophuntGames[gameId]?.wins[player]
-        if wins == nil then return nil end
-        local team = PROPHUNT.teams[game.sideOf(player) or 'props']
-        return { text = lib.locale('prophunt.hud_wins', wins), colour = team.hudColour }
+    scoreboard = function(_, player)
+        local world = lib.ecs.worldOf(player)
+        local entity = world and world:find(ecsCore.Player, 'serverId', player)
+        if entity == nil or not world:has(entity, prophunt.Score) then return nil end
+
+        local team = PROPHUNT.teams[games.getTeam(player) or 'props']
+        return { text = lib.locale('prophunt.hud_wins', world:read(entity, prophunt.Score, 'wins')), colour = team.hudColour }
     end,
-    events = {
-        gameCreated = function(gameId)
-            prophuntGames[gameId] = {
-                round = 0,
-                hiding = false,
-                hideStartedAt = 0,
-                allFound = false,
-                found = {},
-                disguises = {},
-                picked = {},
-                placedAt = {},
-                shot = {},
-                taunted = {},
-                tauntSounds = {},
-                wins = {},
-            }
-        end,
-
-        gameEnded = function(gameId)
-            prophuntGames[gameId] = nil
-        end,
-
-        playerJoined = function(gameId, player)
-            prophuntGames[gameId].wins[player] = 0
-            game.broadcastState(gameId)
-        end,
-
-        playerLeft = function(gameId, player)
-            local prophunt = prophuntGames[gameId]
-            if prophunt == nil then
-                return
-            end
-
-            prophunt.disguises[player] = nil
-            prophunt.wins[player] = nil
-            prophunt.found[player] = nil
-            lib.emitClient(player, lib.CLIENT_EVENT.PROPHUNT_STATE, {})
-
-            local hunters = games.getTeamPlayers(gameId, 'hunters') or {}
-            local props = games.getTeamPlayers(gameId, 'props') or {}
-            if prophunt.round > 0 and (#hunters == 0 or #props == 0) then
-                games.endGame(gameId, {
-                    notify = { title = lib.locale('prophunt.match_ended_title'), description = lib.locale('prophunt.match_ended'), type = 'error' },
-                })
-                return
-            end
-
-            game.broadcastState(gameId)
-            game.checkAllFound(gameId)
-        end,
-
-        roundStarted = function(gameId, round)
-            local prophunt = prophuntGames[gameId]
-            local now = GetGameTimer()
-            prophunt.round = round
-            prophunt.hiding = true
-            prophunt.allFound = false
-            prophunt.hideEndsAt = now + HIDE_TIME
-            prophunt.endsAt = SEEK_TIME > 0 and now + HIDE_TIME + SEEK_TIME or nil
-            game.broadcastState(gameId)
-
-            games.after(gameId, HIDE_TIME, function()
-                prophunt.hiding = false
-                prophunt.hideStartedAt = GetGameTimer()
-                table.wipe(prophunt.taunted)
-                game.broadcastState(gameId)
-                game.autoTaunt(gameId, prophunt, round)
-            end, 'round')
-        end,
-
-        roundEnded = function(gameId)
-            local prophunt = prophuntGames[gameId]
-            local winners = prophunt.allFound and 'hunters' or 'props'
-            for _, player in ipairs(games.getTeamPlayers(gameId, winners) or {}) do
-                prophunt.wins[player] = (prophunt.wins[player] or 0) + 1
-            end
-
-            game.removeDisguises(prophunt)
-            table.wipe(prophunt.found)
-            prophunt.hiding, prophunt.hideEndsAt, prophunt.endsAt = false, nil, nil
-
-            if prophunt.round < ROUNDS then
-                local players = games.getPlayers(gameId) or {}
-                for i = 1, #players do
-                    local player = players[i]
-                    games.setTeam(player, game.sideOf(player) == 'hunters' and 'props' or 'hunters')
-                end
-            end
-            game.broadcastState(gameId)
-        end,
-
-        matchEnded = function(gameId)
-            game.finish(gameId)
-        end,
-
-        playerDied = function(gameId, player)
-            local prophunt = prophuntGames[gameId]
-            if prophunt == nil then
-                return
-            end
-
-            if prophunt.round > 0 and game.sideOf(player) == 'props' and not prophunt.found[player] then
-                prophunt.found[player] = true
-                prophunt.disguises[player] = nil
-                game.broadcastState(gameId)
-                game.checkAllFound(gameId)
-            end
-
-            games.after(gameId, RESPAWN_DELAY, function()
-                games.respawn(gameId, player)
-            end, 'round')
-        end,
-    },
 })

@@ -6,36 +6,60 @@ local TEXT_SCALE <const> = ClientConfig.Damage.textScale
 local TEXT_FONT <const> = ClientConfig.Damage.textFont
 local HIT_COLORS <const> = ClientConfig.Damage.hitColors
 
----@param damage number
----@param hitType 'armor'|'health'
----@param hitCoords vector3
-local function displayDamageText(damage, hitType, hitCoords)
-    local startTime = GetGameTimer()
-    local color = HIT_COLORS[hitType]
-    local damageStr = tostring(damage)
+---@class DamageText
+---@field text string
+---@field color { r: integer, g: integer, b: integer, a: integer }
+---@field coords vector3
+---@field endsAt integer
 
-    while GetGameTimer() - startTime < DAMAGE_DISPLAY_MS do
-        SetDrawOrigin(hitCoords.x, hitCoords.y, hitCoords.z)
-        SetTextScale(TEXT_SCALE, TEXT_SCALE)
-        SetTextFont(TEXT_FONT)
-        SetTextColour(color.r, color.g, color.b, color.a)
-        SetTextOutline()
-        SetTextCentre(true)
-        BeginTextCommandDisplayText('STRING')
-        AddTextComponentSubstringPlayerName(damageStr)
-        EndTextCommandDisplayText(0.0, 0.0)
-        ClearDrawOrigin()
-        Wait(0)
+---@type DamageText[]
+local shown = {}
+local count = 0
+local drawing = false
+
+---@param now integer
+---@return false?
+local function drawDamageTexts(now)
+    local i = 1
+    while i <= count do
+        local entry = shown[i]
+        if now >= entry.endsAt then
+            shown[i] = shown[count]
+            shown[count] = nil
+            count -= 1
+        else
+            local coords, color = entry.coords, entry.color
+            SetDrawOrigin(coords.x, coords.y, coords.z)
+            SetTextScale(TEXT_SCALE, TEXT_SCALE)
+            SetTextFont(TEXT_FONT)
+            SetTextColour(color.r, color.g, color.b, color.a)
+            SetTextOutline()
+            SetTextCentre(true)
+            BeginTextCommandDisplayText('STRING')
+            AddTextComponentSubstringPlayerName(entry.text)
+            EndTextCommandDisplayText(0.0, 0.0)
+            ClearDrawOrigin()
+            i += 1
+        end
     end
+
+    if count == 0 then return false end
+end
+
+local function stopDrawing()
+    drawing = false
 end
 
 ---@param damage number
 ---@param hitType 'armor'|'health'
 ---@param hitCoords vector3
 local function damageNumber(damage, hitType, hitCoords)
-    CreateThread(function()
-        displayDamageText(damage, hitType, hitCoords)
-    end)
+    count += 1
+    shown[count] = { text = tostring(damage), color = HIT_COLORS[hitType], coords = hitCoords, endsAt = GetGameTimer() + DAMAGE_DISPLAY_MS }
+
+    if drawing then return end
+    drawing = true
+    lib.tick.add(drawDamageTexts, 0, stopDrawing)
 end
 
 return damageNumber

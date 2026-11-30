@@ -25,20 +25,6 @@ lib.onCache('wallet', function(wallet)
     balance = math.floor(wallet?.money or 0)
 end)
 
----@return boolean
-local function awaitRankBar()
-    if HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT) then return true end
-
-    RequestScaleformScriptHudMovie(RANK_BAR_COMPONENT)
-
-    local timeout = GetGameTimer() + LOAD_TIMEOUT
-    while not HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT) and GetGameTimer() < timeout do
-        Wait(0)
-    end
-
-    return HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT)
-end
-
 ---@param level integer
 ---@return integer
 local function levelFloor(level)
@@ -64,21 +50,18 @@ local function drawRankBar(level, fromXp, toXp, colour)
     EndScaleformMovieMethod()
 end
 
+---@param levelsUp integer
+local function playRankUps(levelsUp)
+    lib.tick.add(function()
+        sounds.play('rankUp')
+        levelsUp -= 1
+        if levelsUp == 0 then return false end
+    end, RANK_UP_INTERVAL, nil, RANK_UP_FIRST_DELAY)
+end
+
 ---@param previous ClientPayload.XpUpdated
 ---@param current ClientPayload.XpUpdated
-local function showRankChange(previous, current)
-    local levelsUp = current.level - previous.level
-    if levelsUp > 0 then
-        CreateThread(function()
-            for i = 1, levelsUp do
-                Wait(i == 1 and RANK_UP_FIRST_DELAY or RANK_UP_INTERVAL)
-                sounds.play('rankUp')
-            end
-        end)
-    end
-
-    if not awaitRankBar() then return end
-
+local function drawRankChange(previous, current)
     if current.xp < previous.xp then
         local level = current.level
         drawRankBar(level, math.min(previous.xp, levelFloor(level + 1)), current.xp, RANK_BAR_LOSS_COLOUR)
@@ -94,21 +77,49 @@ local function showRankChange(previous, current)
     drawRankBar(current.level, fromXp, current.xp, RANK_BAR_COLOUR)
 end
 
+---@param previous ClientPayload.XpUpdated
+---@param current ClientPayload.XpUpdated
+local function showRankChange(previous, current)
+    local levelsUp = current.level - previous.level
+    if levelsUp > 0 then
+        playRankUps(levelsUp)
+    end
+
+    if HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT) then
+        drawRankChange(previous, current)
+        return
+    end
+
+    RequestScaleformScriptHudMovie(RANK_BAR_COMPONENT)
+    local giveUpAt = GetGameTimer() + LOAD_TIMEOUT
+    lib.tick.add(function(now)
+        if HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT) then
+            drawRankChange(previous, current)
+            return false
+        end
+        if now >= giveUpAt then return false end
+    end)
+end
+
 ---@type ClientPayload.XpUpdated? last synced progression, nil until the first sync after joining
 local synced
 
 lib.onCache('progression', function(payload, previous)
     synced = payload
     if previous and payload and payload.xp ~= previous.xp then
-        CreateThread(function()
-            showRankChange(previous, payload)
-        end)
+        showRankChange(previous, payload)
     end
 end)
 
 local infoHeld = false
+---@type 'showing'|'fading'|nil
+local infoPhase
+local nextRankBar = 0
+local fadeEndsAt = 0
 
-local function showInfo()
+local function openInfo()
+    infoPhase = 'showing'
+    nextRankBar = 0
     lib.cache.set('hudInfo', true)
     if activeWallet then
         StatSetInt('BANK_BALANCE', balance, true)
@@ -118,40 +129,60 @@ local function showInfo()
     CreateThread(function()
         scoreboard.refresh()
     end)
+end
 
-    local nextRankBar = 0
-    while infoHeld do
-        if activeWallet then
-            ShowHudComponentThisFrame(HUD_CASH)
-            ShowHudComponentThisFrame(HUD_MP_CASH)
-        end
-
-        if synced and GetGameTimer() >= nextRankBar then
-            if HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT) then
-                nextRankBar = GetGameTimer() + RANK_BAR_REFRESH
-                drawRankBar(synced.level, synced.xp, synced.xp, RANK_BAR_COLOUR)
-            else
-                nextRankBar = GetGameTimer() + RANK_BAR_RETRY
-                RequestScaleformScriptHudMovie(RANK_BAR_COMPONENT)
-            end
-        end
-
-        scoreboard.draw()
-        Wait(0)
-    end
-
+---@param now integer
+local function closeInfo(now)
+    infoPhase = 'fading'
+    fadeEndsAt = now + CASH_FADE_TIME
     lib.cache.set('hudInfo', false)
     RemoveScaleformScriptHudMovie(RANK_BAR_COMPONENT)
     RemoveMultiplayerBankCash()
     scoreboard.releaseHeadshots()
+end
 
-    local fadeEndsAt = GetGameTimer() + CASH_FADE_TIME
-    while GetGameTimer() < fadeEndsAt and not infoHeld do
-        HideHudComponentThisFrame(HUD_CASH)
-        HideHudComponentThisFrame(HUD_MP_CASH)
-        HideHudComponentThisFrame(HUD_CASH_CHANGE)
-        Wait(0)
+---@param now integer
+local function drawInfo(now)
+    if activeWallet then
+        ShowHudComponentThisFrame(HUD_CASH)
+        ShowHudComponentThisFrame(HUD_MP_CASH)
     end
+
+    if synced and now >= nextRankBar then
+        if HasScaleformScriptHudMovieLoaded(RANK_BAR_COMPONENT) then
+            nextRankBar = now + RANK_BAR_REFRESH
+            drawRankBar(synced.level, synced.xp, synced.xp, RANK_BAR_COLOUR)
+        else
+            nextRankBar = now + RANK_BAR_RETRY
+            RequestScaleformScriptHudMovie(RANK_BAR_COMPONENT)
+        end
+    end
+
+    scoreboard.draw()
+end
+
+---@param now integer
+---@return false?
+local function runInfo(now)
+    if infoPhase == 'showing' and not infoHeld then
+        closeInfo(now)
+    elseif infoPhase == 'fading' and infoHeld then
+        openInfo()
+    end
+
+    if infoPhase == 'showing' then
+        drawInfo(now)
+        return
+    end
+
+    if now >= fadeEndsAt then return false end
+    HideHudComponentThisFrame(HUD_CASH)
+    HideHudComponentThisFrame(HUD_MP_CASH)
+    HideHudComponentThisFrame(HUD_CASH_CHANGE)
+end
+
+local function infoStopped()
+    infoPhase = nil
 end
 
 
@@ -163,7 +194,10 @@ lib.addKeybind({
         if infoHeld then return end
         infoHeld = true
         sounds.play('scoreboard')
-        CreateThread(showInfo)
+        if infoPhase == nil then
+            openInfo()
+            lib.tick.add(runInfo, 0, infoStopped)
+        end
     end,
     onReleased = function()
         infoHeld = false

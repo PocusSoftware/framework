@@ -63,12 +63,10 @@ local function addTick(id, interval, handler)
         return
     end
 
-    CreateThread(function()
-        while games[id] == game do
-            handler()
-            Wait(interval)
-        end
-    end)
+    lib.tick.add(function()
+        if games[id] ~= game then return false end
+        handler()
+    end, interval)
 end
 
 ---@param id integer

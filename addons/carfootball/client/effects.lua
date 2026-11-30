@@ -1,8 +1,5 @@
-local config = require('addons.carfootball.config.shared')
-local state = require('addons.carfootball.client.state')
 local ui = lib.ui
 
-local VEHICLES <const> = config.CarFootball.vehicles
 local MAX_EXHAUSTS <const> = 16
 local FLAMES_OFFSET <const> = vec3(0.0, -2.3, 0.2) ---@type vector3 behind a car without exhaust bones
 local WHEEL_BONES <const> = { 'wheel_lf', 'wheel_rf', 'wheel_lr', 'wheel_rr' }
@@ -53,7 +50,8 @@ end
 
 ---@param vehicle integer
 ---@param active boolean
-function effects.setBoostFlames(vehicle, active)
+---@param burst { offset: vector3, rotation: vector3 }?
+function effects.setBoostFlames(vehicle, active, burst)
     if active == flamesWanted then return end
     flamesWanted = active
     flamesId += 1
@@ -67,7 +65,6 @@ function effects.setBoostFlames(vehicle, active)
 
     CreateThread(function()
         local started = {}
-        local burst = VEHICLES[state.vehicleIndex].boostSteam
         if burst then
             started[1] = ui.attachEffect('steam', vehicle, burst.offset, burst.rotation)
         end

@@ -1,15 +1,11 @@
 return {
     client = {
-        TRON_STATE = {
-            name = 'pocus_framework:client:tronState',
-            payload = { running = 'boolean?', riders = 'table?', lives = 'table?', ready = 'table?', pickups = 'table?', zoneElapsed = 'number?', timeLeft = 'number?' },
-        },
-        TRON_CRASHED = {
-            name = 'pocus_framework:client:tronCrashed',
+        TRON_KILL_RIDER = {
+            name = 'pocus_framework:client:tronKillRider',
             payload = {},
         },
-        TRON_POWERUP = {
-            name = 'pocus_framework:client:tronPowerup',
+        TRON_APPLY_POWERUP = {
+            name = 'pocus_framework:client:tronApplyPowerup',
             payload = { kind = 'string' },
         },
     },

@@ -47,8 +47,6 @@ core.addon = addon
 local addons = {}
 ---@type string[] names in definition order
 local definedOrder = {}
----@type string[] names in the order they loaded
-local loadOrder = {}
 local booted = false
 
 ---@param message string
@@ -259,7 +257,6 @@ visit = function(name, disabled, visiting)
     end
 
     entry.state = 'loaded'
-    loadOrder[#loadOrder + 1] = name
 end
 
 function addon.boot()
@@ -297,11 +294,6 @@ function addon.boot()
     lib.checkLocale()
 end
 
----@return boolean
-function addon.isBooted()
-    return booted
-end
-
 ---@param name string
 ---@return boolean
 function addon.isLoaded(name)
@@ -317,15 +309,6 @@ function addon.list()
         list[i] = { name = definedOrder[i], version = entry.definition.version, state = entry.state, reason = entry.reason }
     end
     return list
-end
-
----@return string[]
-function addon.localeRoots()
-    local roots = {}
-    for i = 1, #loadOrder do
-        roots[i] = ('addons/%s/locales'):format(loadOrder[i])
-    end
-    return roots
 end
 
 exports('addonLoaded', addon.isLoaded)

@@ -115,7 +115,7 @@ lib.onClient(lib.CLIENT_EVENT.ZONE_EXITED, function()
     enablePvP(true)
 end)
 
-CreateThread(enterLobby)
+enterLobby()
 
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= lib.cache.resource then return end

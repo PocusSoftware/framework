@@ -1,16 +1,15 @@
 local modes = core.gamemode
-local games = core.game
 local config = require('addons.sumo.config.shared')
 local serverConfig = require('addons.sumo.config.server')
-local game = require('addons.sumo.server.game')
+local sumo = require('addons.sumo.shared.components')
+local fighters = require('addons.sumo.server.fighters')
+local rounds = require('addons.sumo.server.rounds')
 
 local SUMO <const> = config.Sumo
 local SETTINGS <const> = serverConfig.Sumo
 local COLORS <const> = SUMO.colors
-local TICK_INTERVAL <const> = SETTINGS.tickInterval
 
-local sumoGames = game.games
-local tick = game.tick
+local ecsCore = lib.ecs.core
 
 ---@return vector4[]
 local function startPositions()
@@ -33,15 +32,16 @@ local function startPositions()
     return positions
 end
 
-lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)
-    local gameId = games.getFromPlayer(src)
-    local sumo = gameId and sumoGames[gameId]
-    local data = sumo and sumo.players[src]
-    if data == nil or not data.alive then
-        return
-    end
+lib.ecs.mode('sumo', function(mode)
+    mode:tickInterval(SETTINGS.tickInterval)
 
-    data.ready = true
+    mode:system(fighters.detectRingExits)
+    mode:system(fighters.addFighters)
+    mode:system(fighters.markFightersReady)
+    for _, system in ipairs(rounds.systems) do
+        mode:system(system)
+    end
+    mode:system(fighters.paintVehicles)
 end)
 
 modes.register({
@@ -58,80 +58,13 @@ modes.register({
     rewards = serverConfig.Rewards.sumo,
     options = { music = 'PENNED_IN_START_MUSIC' },
     spawnPoints = startPositions(),
-    scoreboard = function(gameId, player)
-        local data = sumoGames[gameId]?.players[player]
-        if data == nil then return nil end
-        return { text = lib.locale('sumo.hud_wins', data.wins), colour = COLORS[data.color].hudColour }
+    scoreboard = function(_, player)
+        local world = lib.ecs.worldOf(player)
+        local fighter = world and world:find(ecsCore.Player, 'serverId', player)
+        if fighter == nil or not world:has(fighter, sumo.Fighter) then return nil end
+
+        local wins, color = world:read(fighter, sumo.Fighter, 'wins'), world:read(fighter, sumo.Fighter, 'color')
+        return { text = lib.locale('sumo.hud_wins', wins), colour = COLORS[color].hudColour }
     end,
     playerVehicle = { model = SUMO.vehicle },
-    events = {
-        gameCreated = function(gameId)
-            local sumo = { running = false, round = 0, roundToken = 0, players = {} }
-            sumoGames[gameId] = sumo
-
-            games.addTick(gameId, TICK_INTERVAL, function()
-                tick(gameId, sumo)
-            end)
-        end,
-
-        gameStarted = function(gameId)
-            game.startRound(gameId)
-        end,
-
-        gameEnded = function(gameId)
-            sumoGames[gameId] = nil
-        end,
-
-        playerJoined = function(gameId, player)
-            local sumo = sumoGames[gameId]
-            sumo.players[player] = { color = game.freeColor(sumo), alive = true, ready = false, wins = 0 }
-            game.broadcastState(gameId)
-        end,
-
-        playerLeft = function(gameId, player)
-            local sumo = sumoGames[gameId]
-            if sumo == nil then
-                return
-            end
-
-            sumo.players[player] = nil
-            lib.emitClient(player, lib.CLIENT_EVENT.SUMO_STATE, {})
-
-            local players = games.getPlayers(gameId) or {}
-            if #players < 2 then
-                games.endGame(gameId, {
-                    notify = { title = lib.locale('sumo.match_ended_title'), description = lib.locale('sumo.match_ended'), type = 'error' },
-                })
-                return
-            end
-
-            game.broadcastState(gameId)
-            game.checkRoundOver(gameId)
-        end,
-
-        vehicleSpawned = function(gameId, vehicle, owner)
-            local sumo = sumoGames[gameId]
-            local data = owner and sumo and sumo.players[owner]
-            if data == nil then
-                return
-            end
-
-            local r, g, b = table.unpack(COLORS[data.color].rgb)
-            SetVehicleCustomPrimaryColour(vehicle, r, g, b)
-            SetVehicleCustomSecondaryColour(vehicle, r, g, b)
-        end,
-
-        playerDied = function(gameId, player)
-            local sumo = sumoGames[gameId]
-            if sumo == nil then
-                return
-            end
-
-            if sumo.running then
-                game.eliminate(gameId, player)
-            elseif sumo.round == 0 then
-                games.respawn(gameId, player)
-            end
-        end,
-    },
 })

@@ -29,6 +29,17 @@ local function loadAsset(asset)
     return HasNamedPtfxAssetLoaded(asset)
 end
 
+---@param effect Effect
+---@param coords vector3
+---@param rgb integer[]?
+local function fireBurst(effect, coords, rgb)
+    UseParticleFxAsset(effect.asset)
+    if rgb then
+        SetParticleFxNonLoopedColour(rgb[1] / 255, rgb[2] / 255, rgb[3] / 255)
+    end
+    StartParticleFxNonLoopedAtCoord(effect.name, coords.x, coords.y, coords.z, 0.0, 0.0, 0.0, effect.scale, false, false, false)
+end
+
 ---@param key string a key of `EFFECTS`
 ---@param coords vector3
 ---@param rgb integer[]? tint, for effects that take one
@@ -36,14 +47,20 @@ local function burst(key, coords, rgb)
     local effect = EFFECTS[key]
     if effect == nil then return end
 
-    CreateThread(function()
-        if not loadAsset(effect.asset) then return end
+    local asset = effect.asset
+    if HasNamedPtfxAssetLoaded(asset) then
+        fireBurst(effect, coords, rgb)
+        return
+    end
 
-        UseParticleFxAsset(effect.asset)
-        if rgb then
-            SetParticleFxNonLoopedColour(rgb[1] / 255, rgb[2] / 255, rgb[3] / 255)
+    RequestNamedPtfxAsset(asset)
+    local giveUpAt = GetGameTimer() + LOAD_TIMEOUT
+    lib.tick.add(function(now)
+        if HasNamedPtfxAssetLoaded(asset) then
+            fireBurst(effect, coords, rgb)
+            return false
         end
-        StartParticleFxNonLoopedAtCoord(effect.name, coords.x, coords.y, coords.z, 0.0, 0.0, 0.0, effect.scale, false, false, false)
+        if now >= giveUpAt then return false end
     end)
 end
 

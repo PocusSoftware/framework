@@ -1,4 +1,3 @@
-local CreateThread = CreateThread
 local Wait = Wait
 local GetGameTimer = GetGameTimer
 local RequestAnimDict = RequestAnimDict
@@ -104,23 +103,18 @@ local function progressBar(options)
 
     local disabledControls = options.disable and flattenDisabledControls(options.disable)
 
-    CreateThread(function()
-        while active do
-            if disabledControls then
-                disableControlsTick(disabledControls)
-            end
-
-            if not options.useWhileDead and IsPedDeadOrDying(ped, true) then
-                active = false
-            end
-
-            Wait(0)
-        end
-    end)
-
     local startTime = GetGameTimer()
 
     while active do
+        if disabledControls then
+            disableControlsTick(disabledControls)
+        end
+
+        if not options.useWhileDead and IsPedDeadOrDying(ped, true) then
+            active = false
+            break
+        end
+
         if GetGameTimer() - startTime >= options.duration then
             break
         end

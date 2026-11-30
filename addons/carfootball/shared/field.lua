@@ -24,11 +24,15 @@ local function toWorld(along, side, height)
     return vec3(point.x, point.y, FIELD.center.z + height)
 end
 
----@param position vector3
+---@param x number
+---@param y number
+---@param z number
 ---@return 'a' | 'b' | nil
-local function goalAt(position)
-    local along, side, height = toField(position)
-    if math.abs(side) > HALF_GOAL or height > FIELD.goalHeight or math.abs(along) <= HALF_LENGTH then
+local function goalAt(x, y, z)
+    local offsetX, offsetY = x - FIELD.center.x, y - FIELD.center.y
+    local along = offsetX * FORWARD.x + offsetY * FORWARD.y
+    local side = offsetX * RIGHT.x + offsetY * RIGHT.y
+    if math.abs(side) > HALF_GOAL or z - FIELD.center.z > FIELD.goalHeight or math.abs(along) <= HALF_LENGTH then
         return nil
     end
     return along < 0 and 'a' or 'b'

@@ -18,6 +18,7 @@ local SHARD_MOVIE <const> = 'MP_BIG_MESSAGE_FREEMODE'
 local MIDSIZED_MOVIE <const> = 'MIDSIZED_MESSAGE'
 local BUTTONS_MOVIE <const> = 'INSTRUCTIONAL_BUTTONS'
 local SHARD_OUT_TIME <const> = 750
+local MOVIE_LOAD_TIMEOUT <const> = 2000
 local BUTTON_PAD <const> = 2
 
 local buttonsFrame = -2
@@ -98,38 +99,41 @@ local function progressBar(title, fraction, rgb)
     DrawRect(left + fill / 2, y, fill, PROGRESS_HEIGHT, rgb[1], rgb[2], rgb[3], 255)
 end
 
-local shardToken = 0
+---@type TickTask?
+local messageTask
 
 ---@param movieName string
 ---@param duration integer
 ---@param setup fun(movie: integer)
 ---@param animateOut (fun(movie: integer))?
 local function playMessage(movieName, duration, setup, animateOut)
-    shardToken += 1
-    local token = shardToken
+    if messageTask then messageTask:stop() end
 
-    CreateThread(function()
-        local movie = scaleform.request(movieName)
-        if movie == nil or shardToken ~= token then return end
+    local movie = RequestScaleformMovie(movieName)
+    local giveUpAt = GetGameTimer() + MOVIE_LOAD_TIMEOUT
+    local endsAt, outAt
 
-        while (IsScreenFadedOut() or IsScreenFadingOut()) and shardToken == token do
-            Wait(0)
-        end
-
-        setup(movie)
-
-        local endsAt = GetGameTimer() + duration
-        local outAt = animateOut and endsAt - SHARD_OUT_TIME
-        while GetGameTimer() < endsAt and shardToken == token do
-            if outAt and GetGameTimer() >= outAt then
-                ---@cast animateOut -nil
-                animateOut(movie)
-                outAt = nil
+    messageTask = lib.tick.add(function(now)
+        if endsAt == nil then
+            if not HasScaleformMovieLoaded(movie) then
+                if now >= giveUpAt then return false end
+                return
             end
-            DrawScaleformMovieFullscreen(movie, 255, 255, 255, 255, 0)
-            Wait(0)
+            if IsScreenFadedOut() or IsScreenFadingOut() then return end
+
+            setup(movie)
+            endsAt = now + duration
+            outAt = animateOut and endsAt - SHARD_OUT_TIME
         end
 
+        if now >= endsAt then return false end
+        if outAt and now >= outAt then
+            ---@cast animateOut -nil
+            animateOut(movie)
+            outAt = nil
+        end
+        DrawScaleformMovieFullscreen(movie, 255, 255, 255, 255, 0)
+    end, 0, function()
         SetScaleformMovieAsNoLongerNeeded(movie)
     end)
 end
@@ -171,7 +175,8 @@ end
 
 ---@type integer?
 local buttonsMovie
-local buttonsLoading = false
+---@type integer?
+local buttonsRequest
 local buttonsKey = ''
 ---@type InstructionalButton[]? the list drawn last, the same list again skips building its key
 local lastButtons
@@ -179,14 +184,9 @@ local lastButtons
 ---@param buttons InstructionalButton[]
 local function instructional(buttons)
     if buttonsMovie == nil then
-        if not buttonsLoading then
-            buttonsLoading = true
-            CreateThread(function()
-                buttonsMovie = scaleform.request(BUTTONS_MOVIE)
-                buttonsLoading = false
-            end)
-        end
-        return
+        buttonsRequest = buttonsRequest or RequestScaleformMovie(BUTTONS_MOVIE)
+        if not HasScaleformMovieLoaded(buttonsRequest) then return end
+        buttonsMovie = buttonsRequest
     end
 
     local movie = buttonsMovie

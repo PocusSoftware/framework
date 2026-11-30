@@ -1,5 +1,4 @@
 local config = require('addons.carfootball.config.shared')
-local state = require('addons.carfootball.client.state')
 local effects = require('addons.carfootball.client.effects')
 local aerial = require('addons.carfootball.client.aerial')
 local ball = require('addons.carfootball.client.ball')
@@ -32,7 +31,8 @@ local tunedVehicle
 local vehicleControls = {}
 
 ---@param vehicle integer
-local function applyVehicleTuning(vehicle)
+---@param vehicleIndex integer
+local function applyVehicleTuning(vehicle, vehicleIndex)
     SetVehicleFixed(vehicle)
     SetVehicleCanBeVisiblyDamaged(vehicle, false)
     SetVehicleCanDeformWheels(vehicle, false)
@@ -40,7 +40,7 @@ local function applyVehicleTuning(vehicle)
     SetVehicleTyresCanBurst(vehicle, false)
     SetVehicleStrong(vehicle, true)
 
-    for name, value in pairs(VEHICLES[state.vehicleIndex].handling or {}) do
+    for name, value in pairs(VEHICLES[vehicleIndex].handling or {}) do
         SetVehicleHandlingFloat(vehicle, 'CHandlingData', name, value + 0.0)
     end
 end
@@ -76,9 +76,11 @@ end
 ---@param vehicle integer
 ---@param velocity vector3
 ---@param frameTime number
-local function applyBoost(vehicle, velocity, frameTime)
-    local boost = state.boost
-    local cooling = GetGameTimer() < state.boostCooldownUntil
+---@param driver table
+---@param vehicleIndex integer
+local function applyBoost(vehicle, velocity, frameTime, driver, vehicleIndex)
+    local boost = driver.boost
+    local cooling = GetGameTimer() < driver.boostCooldownUntil
     local boosting = not cooling and IsDisabledControlPressed(0, INPUT_VEH_ATTACK) and boost > 0
     local rocket = GetHasRocketBoost(vehicle)
     if rocket then
@@ -87,21 +89,21 @@ local function applyBoost(vehicle, velocity, frameTime)
             SetVehicleRocketBoostActive(vehicle, boosting)
         end
     end
-    setBoostFlames(vehicle, boosting and not rocket)
-    setJumpBeams(vehicle, VEHICLES[state.vehicleIndex].jumpBeams == true and GetGameTimer() < state.beamsUntil)
+    setBoostFlames(vehicle, boosting and not rocket, VEHICLES[vehicleIndex].boostSteam)
+    setJumpBeams(vehicle, VEHICLES[vehicleIndex].jumpBeams == true and GetGameTimer() < driver.beamsUntil)
     setBoostSound(vehicle, boosting and not rocket)
 
     if not boosting then
         if not cooling then
-            state.boost = math.min(boost + BOOST.regen * frameTime, BOOST.max)
+            driver.boost = math.min(boost + BOOST.regen * frameTime, BOOST.max)
         end
         return
     end
 
     boost = math.max(boost - BOOST.drain * frameTime, 0)
-    state.boost = boost
+    driver.boost = boost
     if boost == 0 then
-        state.boostCooldownUntil = GetGameTimer() + BOOST.cooldown * 1000
+        driver.boostCooldownUntil = GetGameTimer() + BOOST.cooldown * 1000
         lib.sounds.play('back')
     end
     local forward = GetEntityForwardVector(vehicle)
@@ -111,7 +113,9 @@ local function applyBoost(vehicle, velocity, frameTime)
     end
 end
 
-function vehicleControls.update()
+---@param driver table
+---@param vehicleIndex integer
+function vehicleControls.update(driver, vehicleIndex)
     DisableControlAction(0, INPUT_VEH_EXIT, true)
     DisableControlAction(0, INPUT_VEH_ATTACK, true)
     DisableControlAction(0, INPUT_VEH_ATTACK2, true)
@@ -130,7 +134,7 @@ function vehicleControls.update()
 
     if tunedVehicle ~= vehicle and NetworkHasControlOfEntity(vehicle) then
         tunedVehicle = vehicle
-        applyVehicleTuning(vehicle)
+        applyVehicleTuning(vehicle, vehicleIndex)
     end
 
     if not lib.cache.spawned then
@@ -151,14 +155,14 @@ function vehicleControls.update()
     local velocity = applyGrip(vehicle, GetEntityVelocity(vehicle), frameTime)
 
     if IsDisabledControlJustPressed(0, INPUT_VEH_AIM) then
-        local jumped = aerial.jump(vehicle, velocity)
+        local jumped = aerial.jump(vehicle, velocity, driver)
         if jumped ~= velocity then
             velocity = jumped
             SetEntityVelocity(vehicle, velocity.x, velocity.y, velocity.z)
         end
     end
 
-    applyBoost(vehicle, velocity, frameTime)
+    applyBoost(vehicle, velocity, frameTime, driver, vehicleIndex)
     bounceOffWalls(vehicle, CAR_WALL_MARGIN, 0.0)
 end
 

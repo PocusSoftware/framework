@@ -33,6 +33,7 @@
 ---@field data table<string, any> mode state synced to every player, see `setState`
 ---@field zones CColshape[] removed with the game
 ---@field spawnedOnStart table<integer, boolean>? players `gameStarted` spawned itself, only while it runs
+---@field ecs GameEcs?
 local gameApi = {}
 
 ---@type table<integer, Game>

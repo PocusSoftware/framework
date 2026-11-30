@@ -1,5 +1,4 @@
 local config = require('addons.carfootball.config.shared')
-local state = require('addons.carfootball.client.state')
 
 local FIELD <const> = config.CarFootball
 local UPRIGHT <const> = FIELD.upright
@@ -240,8 +239,9 @@ end
 
 ---@param vehicle integer
 ---@param velocity vector3
+---@param driver table
 ---@return vector3 velocity unchanged when no jump happened
-function aerial.jump(vehicle, velocity)
+function aerial.jump(vehicle, velocity, driver)
     local now = GetGameTimer()
 
     if isCapsized(vehicle) and math.abs(velocity.z) < RIGHTING_MAX_FALL then
@@ -252,7 +252,7 @@ function aerial.jump(vehicle, velocity)
 
     if grounded and now - jumpedAt > JUMP_DEBOUNCE then
         jumpedAt, canDoubleJump = now, true
-        state.beamsUntil = now + BEAM_TIME
+        driver.beamsUntil = now + BEAM_TIME
         lib.sounds.play('hop')
         return vec3(velocity.x, velocity.y, velocity.z + FIELD.jumpVelocity)
     end
@@ -261,7 +261,7 @@ function aerial.jump(vehicle, velocity)
         return velocity
     end
     canDoubleJump = false
-    state.beamsUntil = now + BEAM_TIME
+    driver.beamsUntil = now + BEAM_TIME
     lib.sounds.play('hop')
 
     local side = GetDisabledControlNormal(0, INPUT_VEH_MOVE_LR)

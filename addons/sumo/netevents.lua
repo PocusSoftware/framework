@@ -1,11 +1,7 @@
 return {
     client = {
-        SUMO_STATE = {
-            name = 'pocus_framework:client:sumoState',
-            payload = { running = 'boolean?', round = 'integer?', rounds = 'integer?', players = 'table?', alive = 'table?', wins = 'table?', zoneElapsed = 'number?', timeLeft = 'number?' },
-        },
-        SUMO_ROUND_ENDED = {
-            name = 'pocus_framework:client:sumoRoundEnded',
+        SUMO_SHOW_ROUND_RESULT = {
+            name = 'pocus_framework:client:sumoShowRoundResult',
             payload = { winner = 'integer?' },
         },
     },

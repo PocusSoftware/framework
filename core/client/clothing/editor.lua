@@ -35,15 +35,20 @@ end
 local IK_PART_HEAD <const> = 1
 local IK_HEAD_LOOK_BONE <const> = 12844
 
+local function holdPedStill()
+    if not isInClothingMenu then return false end
+
+    local playerPed = lib.cache.ped
+    SetIkTarget(playerPed, IK_PART_HEAD, playerPed, IK_HEAD_LOOK_BONE, 0.0, 0.0, 0.0, 0, -1, -1)
+    ForcePedMotionState(playerPed, `MotionState_None`, false, 1, true)
+end
+
+---@type TickTask?
+local stillTask
+
 local function suppressPedIdleMovement()
-    CreateThread(function()
-        while isInClothingMenu do
-            local playerPed = lib.cache.ped
-            SetIkTarget(playerPed, IK_PART_HEAD, playerPed, IK_HEAD_LOOK_BONE, 0.0, 0.0, 0.0, 0, -1, -1)
-            ForcePedMotionState(playerPed, `MotionState_None`, false, 1, true)
-            Wait(0)
-        end
-    end)
+    if stillTask and not stillTask.stopped then return end
+    stillTask = lib.tick.add(holdPedStill)
 end
 
 local function enterClothingMode()
@@ -324,8 +329,6 @@ core.clothing = {
     end,
     startEditing = enterClothingMode,
     stopEditing = exitClothingMode,
-    ---@return boolean
-    isEditing = function() return isInClothingMenu end,
     save = saveAppearance,
     ---@type ClothingSlot[]
     slots = SLOT_ROWS,

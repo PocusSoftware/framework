@@ -7,6 +7,7 @@ return {
         trailPoints = 40,
         trailFadePoints = 12,
         trailVanishTime = 1.0,
+        trailDetailDistance = 30.0,
         trailPointDistance = 1.5,
         trailOffset = 1.0,
         minSpeed = 12.0,

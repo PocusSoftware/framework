@@ -1,7 +1,10 @@
 local Config = require('addons.tron.config.shared')
-local state = require('addons.tron.client.state')
+local tron = require('addons.tron.shared.components')
+local client = require('addons.tron.client.components')
+
 local hud = core.hud
 local ui = lib.ui
+local ecsCore = lib.ecs.core
 
 local TRON <const> = Config.Tron
 local COLORS <const> = TRON.colors
@@ -17,48 +20,65 @@ local TEXTS <const> = {
 ---@field value string
 ---@field rgb integer[]
 
----@type TronBar[] every rider's lives, built when the state changes instead of every frame
+---@type TronBar[]
 local bars = {}
 ---@type InstructionalButton[]?
 local hopButtons
+local barSource = 0
 
-local matchHud = {}
+---@type EcsSystemSpec
+local drawMatchHud = {
+    name = 'DrawMatchHud',
+    phase = 'write',
+    query = { with = { tron.Rider, ecsCore.Player } },
+    reads = { tron.Rider, ecsCore.Player },
+    resources = { read = { tron.MatchClock }, write = { client.LocalPlayer } },
+    run = function(ctx)
+        local store = ctx.view(tron.Rider) --[[@as TronRiderStore]]
+        local players = ctx.view(ecsCore.Player)
+        local localPlayer = ctx.resource(client.LocalPlayer)
 
-function matchHud.rebuild()
-    local list, lives = {}, state.lives
-    for serverId, color in pairs(state.riders --[[@as table<integer, integer>]]) do
-        local name = lib.playerName(serverId)
-        list[#list + 1] = { title = name, value = lib.locale('tron.hud_lives', lives[serverId] or 0), rgb = COLORS[color].rgb }
-    end
-    bars = list
-end
+        if localPlayer.hudDirty or ctx.count ~= barSource then
+            localPlayer.hudDirty = false
+            barSource = ctx.count
+            local list = {}
+            for i = 1, ctx.count do
+                local rider = ctx.entities[i]
+                local slot = store.slot[rider]
+                if store.lives[slot] > 0 then
+                    list[#list + 1] = {
+                        title = lib.playerName(players.serverId[players.slot[rider]]),
+                        value = lib.locale('tron.hud_lives', store.lives[slot]),
+                        rgb = COLORS[store.color[slot]].rgb,
+                    }
+                end
+            end
+            bars = list
+        end
 
----@param riding boolean
-function matchHud.draw(riding)
-    if not state.running then return end
+        local clock = ctx.resource(tron.MatchClock)
+        if not tron.inPlay(clock.phase) then return end
 
-    local endsAt = state.endsAt
-    if state.zoneStart then
-        ui.timerBar(1, TEXTS.suddenDeath, '', SUDDEN_DEATH_RGB)
-    elseif endsAt then
-        local left = endsAt - GetGameTimer()
-        ui.timerBar(1, TEXTS.time, hud.formatTime(left))
-        ui.timerWarning('tron', left)
-    end
+        if clock.phase == tron.Phase.suddenDeath then
+            ui.timerBar(1, TEXTS.suddenDeath, '', SUDDEN_DEATH_RGB)
+        elseif clock.endsAt ~= 0 then
+            local left = clock.endsAt - ctx.now
+            ui.timerBar(1, TEXTS.time, hud.formatTime(left))
+            ui.timerWarning('tron', left)
+        end
 
-    for i = 1, #bars do
-        local bar = bars[i]
-        ui.timerBar(i + 1, bar.title, bar.value, bar.rgb)
-    end
+        for i = 1, #bars do
+            local bar = bars[i]
+            ui.timerBar(i + 1, bar.title, bar.value, bar.rgb)
+        end
 
-    if state.hasHop and riding then
-        hopButtons = hopButtons or { { control = INPUT_VEH_HORN, label = lib.locale('tron.button_hop') } }
-        ui.instructional(hopButtons)
-    end
-end
+        local me = ctx.find(ecsCore.Player, 'serverId', lib.cache.serverId)
+        local riding = me ~= nil and store.slot[me] ~= nil and store.lives[store.slot[me]] > 0
+        if localPlayer.hasHop and riding then
+            hopButtons = hopButtons or { { control = INPUT_VEH_HORN, label = lib.locale('tron.button_hop') } }
+            ui.instructional(hopButtons)
+        end
+    end,
+}
 
-function matchHud.reset()
-    bars = {}
-end
-
-return matchHud
+return { drawMatchHud = drawMatchHud }

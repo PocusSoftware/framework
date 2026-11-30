@@ -122,31 +122,25 @@ lib.onCache('game', function()
     end
 end)
 
-CreateThread(function()
-    SetMpGamerTagsVisibleDistance(MAX_TAG_DISTANCE)
+SetMpGamerTagsVisibleDistance(MAX_TAG_DISTANCE)
 
-    while true do
-        registerTags()
-        for player in pairs(tags) do
-            if not NetworkIsPlayerActive(player) then
-                removeTag(player)
+lib.tick.add(function()
+    registerTags()
+    for player in pairs(tags) do
+        if not NetworkIsPlayerActive(player) then
+            removeTag(player)
+        end
+    end
+end, 5000)
+
+lib.tick.add(function()
+    for player, entry in pairs(tags) do
+        if player ~= lib.cache.playerId then
+            local talking = NetworkIsPlayerActive(player) and NetworkIsPlayerTalking(player)
+            if entry.talking ~= talking then
+                entry.talking = talking
+                SetMpGamerTagVisibility(entry.tag, MP_TAG_AUDIO_ICON, talking)
             end
         end
-        Wait(5000)
     end
-end)
-
-CreateThread(function()
-    while true do
-        for player, entry in pairs(tags) do
-            if player ~= lib.cache.playerId then
-                local talking = NetworkIsPlayerActive(player) and NetworkIsPlayerTalking(player)
-                if entry.talking ~= talking then
-                    entry.talking = talking
-                    SetMpGamerTagVisibility(entry.tag, MP_TAG_AUDIO_ICON, talking)
-                end
-            end
-        end
-        Wait(200)
-    end
-end)
+end, 200)

@@ -1,6 +1,7 @@
 local store = require('core.server.gamemodes.games.state')
 local spawning = require('core.server.gamemodes.games.spawning')
 local lifecycle = require('core.server.gamemodes.games.lifecycle')
+local gameEcs = require('core.server.gamemodes.ecs')
 
 local games, playerToGame, toPlayer, pay, syncState in store
 local spawnPlayer in spawning
@@ -69,6 +70,7 @@ local function handleDeath(game, victim, killer, weapon)
     end
 
     mode.events.playerDied(game.id, victim, killer, weapon)
+    gameEcs.emitForPlayer(game, victim, lib.ecs.core.PlayerDied, killer or 0, weapon or 0, GetGameTimer())
 
     if games[game.id] ~= game or game.state == 'ended' or playerToGame[victim] ~= game then
         return

@@ -12,6 +12,7 @@ description 'A lightweight FiveM PvP Framework focused on performance and ease o
 shared_scripts {
     'lib/shared/telemetry.lua',
     'lib/shared/lib.lua',
+    'lib/shared/tick.lua',
     'lib/shared/cache.lua',
     'lib/shared/callback.lua',
     'lib/shared/command.lua',
@@ -21,6 +22,7 @@ shared_scripts {
     'lib/shared/require.lua',
     'lib/shared/netevent.lua',
     'lib/shared/hook.lua',
+    'lib/shared/ecs.lua',
     'core/shared/main.lua',
     'addons/*/addon.lua',
 }
@@ -28,6 +30,7 @@ shared_scripts {
 files {
     'init.lua',
     'lib/shared/*.lua',
+    'lib/shared/ecs/*.lua',
     'lib/client/*.lua',
     'core/client/**/*',
     'core/shared/**/*',

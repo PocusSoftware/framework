@@ -12,9 +12,6 @@ local stealthKills = {
     `ACT_stealth_kill_d`,
     `ACT_stealth_kill_a_gardener`,
 }
-CreateThread(function()
-    for i = 1, #stealthKills do
-        local hash = stealthKills[i]
-        RemoveStealthKill(hash, false)
-    end
-end)
+for i = 1, #stealthKills do
+    RemoveStealthKill(stealthKills[i], false)
+end

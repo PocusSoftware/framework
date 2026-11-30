@@ -1,5 +1,4 @@
 local AddEventHandler = AddEventHandler
-local Player = Player
 local SetTimeout = SetTimeout
 
 local lib = _G.lib
@@ -29,14 +28,6 @@ function lib.state.set(src, key, val)
     end
 
     playerStore[key] = val
-end
-
----@param src integer
----@param key string
----@param val unknown
-function lib.state.setShared(src, key, val)
-    lib.state.set(src, key, val)
-    Player(src).state:set(key, val, true)
 end
 
 AddEventHandler('playerDropped', function()
