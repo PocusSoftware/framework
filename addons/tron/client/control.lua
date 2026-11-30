@@ -15,6 +15,8 @@ local KNOCK_OFF_NEVER <const> = 1
 local PROTECTION_ALPHA <const> = 150
 local PROTECTION_INTERVAL <const> = 100
 
+local knockOffPed = 0
+
 ---@param ctx EcsContext
 ---@return EcsEntity?
 local function myRider(ctx)
@@ -45,7 +47,10 @@ local function controlBike(ctx, rider)
     local vehicle = lib.cache.vehicle
     if not vehicle or not tron.inPlay(ctx.resource(tron.MatchClock).phase) or not ctx.has(rider, tron.OnBike) or IsEntityDead(lib.cache.ped) then return end
 
-    SetPedCanBeKnockedOffVehicle(lib.cache.ped, KNOCK_OFF_NEVER)
+    if knockOffPed ~= lib.cache.ped then
+        knockOffPed = lib.cache.ped
+        SetPedCanBeKnockedOffVehicle(lib.cache.ped, KNOCK_OFF_NEVER)
+    end
 
     if GetEntitySpeed(vehicle) < MIN_SPEED then
         SetVehicleForwardSpeed(vehicle, MIN_SPEED)
@@ -79,7 +84,10 @@ local controlBikeOrSpectate = {
         local rider = myRider(ctx)
         if rider then
             controlBike(ctx, rider)
-        elseif tron.inPlay(ctx.resource(tron.MatchClock).phase) then
+            return
+        end
+        knockOffPed = 0
+        if tron.inPlay(ctx.resource(tron.MatchClock).phase) then
             parkSpectator()
         end
     end,

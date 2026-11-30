@@ -35,6 +35,10 @@ end
 ---@field bx number[]
 ---@field by number[]
 ---@field bz number[]
+---@field cx number[]
+---@field cy number[]
+---@field cz number[]
+---@field radius number[]
 
 ---@class TronPickupStore : EcsStore
 ---@field kind string[]
@@ -71,6 +75,10 @@ return {
         bx = 'number',
         by = 'number',
         bz = 'number',
+        cx = 'number',
+        cy = 'number',
+        cz = 'number',
+        radius = 'number',
     }),
     Pickup = ecs.component('tron.Pickup', { kind = 'string', x = 'number', y = 'number', z = 'number' }, { replicate = true }),
     Vanishing = ecs.component('tron.Vanishing', {

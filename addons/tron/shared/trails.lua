@@ -2,13 +2,14 @@ local config = require('addons.tron.config.shared')
 local tron = require('addons.tron.shared.components')
 
 local core = lib.ecs.core
-local sin, cos, rad = math.sin, math.cos, math.rad
+local sin, cos, rad, sqrt = math.sin, math.cos, math.rad, math.sqrt
 
 local TRON <const> = config.Tron
 local TRAIL_OFFSET <const> = TRON.trailOffset
 local POINT_DISTANCE_SQ <const> = TRON.trailPointDistance * TRON.trailPointDistance
 local TRAIL_POINTS <const> = TRON.trailPoints
 local MAX_SEGMENTS <const> = TRAIL_POINTS - 1
+local HALF_HEIGHT <const> = TRON.trailHeight * 0.5
 
 local trails = {}
 
@@ -60,16 +61,22 @@ function trails.addPoint(ctx, rider, store, slot, ownerPlayer, backX, backY, z)
     local pointIndex = store.pointIndex[slot] + 1
     store.pointIndex[slot] = pointIndex
     if store.hasLastPoint[slot] then
+        local ax, ay, az = store.lastPointX[slot], store.lastPointY[slot], store.lastPointZ[slot]
+        local sx, sy, sz = backX - ax, backY - ay, z - az
         ctx.spawn({
             [tron.TrailSegment] = {
                 ownerPlayer = ownerPlayer,
                 pointIndex = pointIndex,
-                ax = store.lastPointX[slot],
-                ay = store.lastPointY[slot],
-                az = store.lastPointZ[slot],
+                ax = ax,
+                ay = ay,
+                az = az,
                 bx = backX,
                 by = backY,
                 bz = z,
+                cx = (ax + backX) * 0.5,
+                cy = (ay + backY) * 0.5,
+                cz = (az + z) * 0.5 + HALF_HEIGHT,
+                radius = sqrt(sx * sx + sy * sy + sz * sz) * 0.5 + HALF_HEIGHT,
             },
             [core.ChildOf] = { parent = rider },
         })

@@ -7,6 +7,7 @@ local GetEntityHeading = GetEntityHeading
 local GetPlayerPed = GetPlayerPed
 local GetVehiclePedIsIn = GetVehiclePedIsIn
 local GetPlayerFromServerId = GetPlayerFromServerId
+local PlayerPedId = PlayerPedId
 local IsDuplicityVersion = IsDuplicityVersion
 local ipairs = ipairs
 local tostring = tostring
@@ -47,6 +48,9 @@ local isServer = IsDuplicityVersion ~= nil and IsDuplicityVersion()
 local function pedOf(serverId)
     if isServer then
         return GetPlayerPed(tostring(serverId))
+    end
+    if serverId == lib.cache.serverId then
+        return PlayerPedId()
     end
     local player = GetPlayerFromServerId(serverId)
     if player == -1 then return 0 end
