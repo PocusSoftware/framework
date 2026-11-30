@@ -183,7 +183,7 @@ function lib.points.new(...)
     points[self.id] = self
     if not scanRunning then
         scanRunning = true
-        lib.tick.add(scanPoints, 300, scanStopped)
+        lib.tick.add(scanPoints, 250, scanStopped)
     end
     return self
 end

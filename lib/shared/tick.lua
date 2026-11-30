@@ -9,6 +9,7 @@ local maxinteger = math.maxinteger
 local lib = _G.lib
 
 local MAX_SLACK <const> = lib.isServer and 0 or 50
+local GRID <const> = lib.isServer and 0 or 250
 
 ---@alias TickRun fun(now: integer): (integer|false)?
 
@@ -72,7 +73,11 @@ local function loop()
                         local interval = result or task.interval
                         local slack = interval // 4
                         task.slack = slack < MAX_SLACK and slack or MAX_SLACK
-                        task.due = (now < task.due and task.due or now) + interval
+                        local due = (now < task.due and task.due or now) + interval
+                        if GRID > 0 and interval >= GRID then
+                            due = (due + GRID - 1) // GRID * GRID
+                        end
+                        task.due = due
                     end
                 end
 
