@@ -8,8 +8,6 @@ local maxinteger = math.maxinteger
 
 local lib = _G.lib
 
-local MAX_SLEEP <const> = lib.isServer and 50 or 0
-
 ---@alias TickRun fun(now: integer): (integer|false)?
 
 ---@class TickTask
@@ -24,6 +22,8 @@ local MAX_SLEEP <const> = lib.isServer and 50 or 0
 local tasks = {}
 local count = 0
 local nextDue = 0
+local wakeAt = 0
+local generation = 0
 local running = false
 
 ---@param err any
@@ -50,6 +50,7 @@ local function stop(task)
 end
 
 local function loop()
+    local gen = generation
     while count > 0 do
         local now = GetGameTimer()
         if now >= nextDue then
@@ -83,7 +84,10 @@ local function loop()
         end
 
         local sleep = nextDue - now
-        Wait(sleep > MAX_SLEEP and MAX_SLEEP or sleep > 0 and sleep or 0)
+        if sleep < 0 then sleep = 0 end
+        wakeAt = now + sleep
+        Wait(sleep)
+        if gen ~= generation then return end
     end
     running = false
 end
@@ -107,6 +111,11 @@ function lib.tick.add(run, interval, onStop, delay)
         CreateThread(loop)
     elseif due < nextDue then
         nextDue = due
+        if due < wakeAt then
+            generation += 1
+            wakeAt = due
+            CreateThread(loop)
+        end
     end
     return task
 end
