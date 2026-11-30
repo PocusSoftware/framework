@@ -39,12 +39,19 @@ end
 
 lib.onCache('crew', applyCrewUpdate)
 
----@param entry { tag: integer, crewmate: boolean }
+---@param entry { tag: integer, crewmate: boolean, talking: boolean }
 ---@param shown boolean
 local function setTagShown(entry, shown)
     SetMpGamerTagVisibility(entry.tag, MP_TAG_GAMER_NAME, shown)
     SetMpGamerTagVisibility(entry.tag, MP_TAG_CREW_TAG, shown and entry.crewmate)
+    if not shown and entry.talking then
+        entry.talking = false
+        SetMpGamerTagVisibility(entry.tag, MP_TAG_AUDIO_ICON, false)
+    end
 end
+
+---@type fun()
+local startTalkingLoop
 
 ---@return boolean
 local function tagsShown()
@@ -56,6 +63,7 @@ local function refreshShown()
     for _, entry in pairs(tags) do
         setTagShown(entry, shown)
     end
+    if shown then startTalkingLoop() end
 end
 
 local KVP_KEY <const> = 'playernames_always'
@@ -100,7 +108,9 @@ local function hasOtherTags()
     return false
 end
 
-local startTalkingLoop = lib.activeLoop(hasOtherTags, function()
+startTalkingLoop = lib.activeLoop(function()
+    return tagsShown() and hasOtherTags()
+end, function()
     local own = lib.cache.playerId
     for player, entry in pairs(tags) do
         if player ~= own then
