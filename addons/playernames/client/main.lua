@@ -89,7 +89,7 @@ local function tagsHidden()
     return core.gamemode.option('overheadIds') == false
 end
 
-local TALK_INTERVAL <const> = 200
+local TALK_INTERVAL <const> = 250
 
 ---@return boolean
 local function hasOtherTags()

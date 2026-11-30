@@ -8,7 +8,7 @@ local maxinteger = math.maxinteger
 
 local lib = _G.lib
 
-local SHORT_SLEEP <const> = lib.isServer and 0 or 250
+local MAX_SLACK <const> = lib.isServer and 0 or 50
 
 ---@alias TickRun fun(now: integer): (integer|false)?
 
@@ -16,6 +16,7 @@ local SHORT_SLEEP <const> = lib.isServer and 0 or 250
 ---@field run TickRun
 ---@field interval integer
 ---@field due integer
+---@field slack integer
 ---@field onStop fun()?
 ---@field stopped boolean
 ---@field stop fun(self: TickTask)
@@ -60,7 +61,7 @@ local function loop()
             local i = 1
             while i <= count do
                 local task = tasks[i]
-                if not task.stopped and now >= task.due then
+                if not task.stopped and now + task.slack >= task.due then
                     local ok, result = xpcall(task.run, traceback, now)
                     if not ok then
                         report(result)
@@ -68,7 +69,10 @@ local function loop()
                     elseif result == false then
                         finish(task)
                     else
-                        task.due = now + (result or task.interval)
+                        local interval = result or task.interval
+                        local slack = interval // 4
+                        task.slack = slack < MAX_SLACK and slack or MAX_SLACK
+                        task.due = (now < task.due and task.due or now) + interval
                     end
                 end
 
@@ -86,7 +90,7 @@ local function loop()
         end
 
         local sleep = nextDue - now
-        if sleep <= SHORT_SLEEP then sleep = 0 end
+        if sleep < 0 then sleep = 0 end
         wakeAt = now + sleep
         sleeping = true
         Wait(sleep)
@@ -105,7 +109,9 @@ lib.tick = {}
 ---@return TickTask
 function lib.tick.add(run, interval, onStop, delay)
     local due = GetGameTimer() + (delay or 0)
-    local task = { run = run, interval = interval or 0, due = due, onStop = onStop, stopped = false, stop = stop }
+    interval = interval or 0
+    local slack = interval // 4
+    local task = { run = run, interval = interval, due = due, slack = slack < MAX_SLACK and slack or MAX_SLACK, onStop = onStop, stopped = false, stop = stop }
     count += 1
     tasks[count] = task
 
