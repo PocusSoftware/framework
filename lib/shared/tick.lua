@@ -8,6 +8,8 @@ local maxinteger = math.maxinteger
 
 local lib = _G.lib
 
+local SHORT_SLEEP <const> = lib.isServer and 0 or 250
+
 ---@alias TickRun fun(now: integer): (integer|false)?
 
 ---@class TickTask
@@ -84,7 +86,7 @@ local function loop()
         end
 
         local sleep = nextDue - now
-        if sleep < 0 then sleep = 0 end
+        if sleep <= SHORT_SLEEP then sleep = 0 end
         wakeAt = now + sleep
         sleeping = true
         Wait(sleep)

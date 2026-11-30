@@ -89,6 +89,31 @@ local function tagsHidden()
     return core.gamemode.option('overheadIds') == false
 end
 
+local TALK_INTERVAL <const> = 200
+
+---@return boolean
+local function hasOtherTags()
+    local own = lib.cache.playerId
+    for player in pairs(tags) do
+        if player ~= own then return true end
+    end
+    return false
+end
+
+local startTalkingLoop = lib.activeLoop(hasOtherTags, function()
+    local own = lib.cache.playerId
+    for player, entry in pairs(tags) do
+        if player ~= own then
+            local talking = NetworkIsPlayerActive(player) and NetworkIsPlayerTalking(player)
+            if entry.talking ~= talking then
+                entry.talking = talking
+                SetMpGamerTagVisibility(entry.tag, MP_TAG_AUDIO_ICON, talking)
+            end
+        end
+    end
+    return TALK_INTERVAL
+end)
+
 local function registerTags()
     if tagsHidden() then return end
 
@@ -121,6 +146,8 @@ local function registerTags()
             end
         end
     end
+
+    startTalkingLoop()
 end
 
 lib.onCache('game', function()
@@ -143,15 +170,3 @@ lib.tick.add(function()
         end
     end
 end, 5000)
-
-lib.tick.add(function()
-    for player, entry in pairs(tags) do
-        if player ~= lib.cache.playerId then
-            local talking = NetworkIsPlayerActive(player) and NetworkIsPlayerTalking(player)
-            if entry.talking ~= talking then
-                entry.talking = talking
-                SetMpGamerTagVisibility(entry.tag, MP_TAG_AUDIO_ICON, talking)
-            end
-        end
-    end
-end, 200)

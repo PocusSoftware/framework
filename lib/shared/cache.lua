@@ -55,6 +55,8 @@ else
         return GetSelectedPedWeapon(ped), vehicle ~= 0 and vehicle or nil
     end
 
+    local IDLE_POLL <const> = 500
+
     local cache = {
         ped = PlayerPedId(),
         playerId = PlayerId(),
@@ -85,6 +87,7 @@ else
         setCacheValue(cache, 'ped', ped)
         setCacheValue(cache, 'weapon', weapon)
         setCacheValue(cache, 'vehicle', vehicle)
+        return cache.game == nil and IDLE_POLL or nil
     end, 100)
 
     lib.tick.add(function()

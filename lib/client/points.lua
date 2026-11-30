@@ -2,6 +2,9 @@ local GetEntityCoords = GetEntityCoords
 local pairs = pairs
 local type = type
 local sqrt = math.sqrt
+local xpcall = xpcall
+local traceback = debug.traceback
+local trace = Citizen.Trace
 
 local lib = _G.lib
 
@@ -71,7 +74,18 @@ local function toVector(coords)
     error(('expected vector3, vector4 or table (received %s)'):format(t), 2)
 end
 
-lib.tick.add(function()
+---@param fn fun(self: CPoint)
+---@param point CPoint
+local function callPoint(fn, point)
+    local ok, err = xpcall(fn, traceback, point)
+    if not ok then
+        trace(('^1SCRIPT ERROR: %s^7\n'):format(err))
+    end
+end
+
+local scanRunning = false
+
+local function scanPoints()
     if next(points) then
         local ped = lib.cache.ped
         if ped and ped ~= 0 then
@@ -103,10 +117,10 @@ lib.tick.add(function()
 
                     if not point.inside then
                         point.inside = true
-                        if point.onEnter then point:onEnter() end
+                        if point.onEnter then callPoint(point.onEnter, point) end
                     end
                 elseif point.inside then
-                    if point.onExit then point:onExit() end
+                    if point.onExit then callPoint(point.onExit, point) end
                     point.inside = nil
                     point.currentDistance = nil
                 end
@@ -122,14 +136,20 @@ lib.tick.add(function()
                 startNearby()
             end
         end
-    elseif nearbyCount > 0 then
-        for i = 1, nearbyCount do
-            nearbyList[i] = nil
-        end
-        nearbyCount = 0
-        closestPoint = nil
+        return
     end
-end, 300)
+
+    for i = 1, nearbyCount do
+        nearbyList[i] = nil
+    end
+    nearbyCount = 0
+    closestPoint = nil
+    return false
+end
+
+local function scanStopped()
+    scanRunning = false
+end
 
 lib.points = {}
 
@@ -161,6 +181,10 @@ function lib.points.new(...)
     self.remove = removePoint
 
     points[self.id] = self
+    if not scanRunning then
+        scanRunning = true
+        lib.tick.add(scanPoints, 300, scanStopped)
+    end
     return self
 end
 
