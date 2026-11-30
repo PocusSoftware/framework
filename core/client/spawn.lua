@@ -30,6 +30,13 @@ end
 ---@param model integer
 ---@return boolean
 local function awaitSetPlayerModel(model)
+    local ped = PlayerPedId()
+    if ped ~= 0 and GetEntityModel(ped) == model then
+        ClearPedBloodDamage(ped)
+        ResetPedVisibleDamage(ped)
+        return true
+    end
+
     RequestModel(model)
     local timeout = GetGameTimer() + LOAD_TIMEOUT
 
