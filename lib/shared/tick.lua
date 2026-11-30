@@ -1,4 +1,4 @@
-local CreateThread = CreateThread
+local CreateThread = Citizen.RawCreateThread or CreateThread
 local GetGameTimer = GetGameTimer
 local Wait = Wait
 local xpcall = xpcall
@@ -23,6 +23,7 @@ local tasks = {}
 local count = 0
 local nextDue = 0
 local wakeAt = 0
+local sleeping = false
 local generation = 0
 local running = false
 
@@ -46,7 +47,6 @@ end
 local function stop(task)
     if task.stopped then return end
     finish(task)
-    nextDue = 0
 end
 
 local function loop()
@@ -86,8 +86,10 @@ local function loop()
         local sleep = nextDue - now
         if sleep < 0 then sleep = 0 end
         wakeAt = now + sleep
+        sleeping = true
         Wait(sleep)
         if gen ~= generation then return end
+        sleeping = false
     end
     running = false
 end
@@ -109,11 +111,11 @@ function lib.tick.add(run, interval, onStop, delay)
         running = true
         nextDue = due
         CreateThread(loop)
-    elseif due < nextDue then
-        nextDue = due
-        if due < wakeAt then
+    else
+        if due < nextDue then nextDue = due end
+        if sleeping and due < wakeAt then
             generation += 1
-            wakeAt = due
+            sleeping = false
             CreateThread(loop)
         end
     end

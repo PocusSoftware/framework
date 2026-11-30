@@ -109,6 +109,7 @@ _G.CreateThread = function(fn)
     return rawCreateThread(wrap(fn))
 end
 Citizen.CreateThread = _G.CreateThread
+Citizen.RawCreateThread = rawCreateThread
 
 ---@diagnostic disable-next-line: duplicate-set-field
 _G.SetTimeout = function(ms, fn)
