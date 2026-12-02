@@ -6,6 +6,11 @@
 !*.json
 !README.md
 !SECURITY.md
+!LICENSE
+!NAME_POLICY.md
+!CONTRIBUTING.md
+!.github/pull_request_template.md
+!.github/ISSUE_TEMPLATE/*.md
 !*.yml
 !*.yaml
 !*.cfg
