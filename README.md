@@ -4,7 +4,7 @@ A lightweight FiveM PvP framework for GTA V Enhanced, focused on performance and
 
 ## License
 
-Pocus Framework is source-available (not open source) under the [Pocus Community License 1.0](LICENSE) or any later version.
+Pocus Framework is source-available (not open source) under the [Pocus Community License 1.0](https://github.com/PocusSoftware/license) or any later version.
 
 In short (the `LICENSE` file is what counts):
 
