@@ -87,6 +87,9 @@ function ball.bounceOffWalls(entity, margin, bounce, vx, vy, vz)
         local velocity = GetEntityVelocity(entity)
         vx, vy, vz = velocity.x, velocity.y, velocity.z
     end
+    ---@cast vx number
+    ---@cast vy number
+    ---@cast vz number
     local va, vs = vx * FX + vy * FY, vx * RX + vy * RY
     local bounced = false
 
