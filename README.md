@@ -1,6 +1,6 @@
 # Pocus Framework
 
-A lightweight FiveM PvP framework for GTA V Enhanced, focused on performance and ease of use.
+A modular framework for FiveM Enhanced, focused on performance and Developer Experience.
 
 ## License
 
