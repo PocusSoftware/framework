@@ -1,5 +1,4 @@
 fx_version 'cerulean'
-use_experimental_fxv2_oal 'yes'
 game 'gta5enhanced'
 
 name 'pocus_framework'
