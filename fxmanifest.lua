@@ -4,10 +4,10 @@ game 'gta5enhanced'
 
 name 'pocus_framework'
 author 'enty@pocus.software'
-version '0.0.1'
+version '1.0.0'
 license 'Pocus Community License 1.0 or later'
 repository 'https://github.com/PocusSoftware/framework'
-description 'A lightweight FiveM PvP Framework focused on performance and ease of use.'
+description 'A modular framework for FiveM Enhanced, focused on performance and Developer Experience.'
 
 shared_scripts {
     'lib/shared/telemetry.lua',
