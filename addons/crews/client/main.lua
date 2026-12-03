@@ -1,4 +1,5 @@
 lib.onClient(lib.CLIENT_EVENT.CREW_UPDATED, function(payload)
+    ---@cast payload ClientPayload.CrewUpdated
     lib.cache.set('crew', payload.crew)
 end)
 
