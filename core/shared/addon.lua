@@ -13,6 +13,7 @@ local isServer in lib
 ---@class AddonDefinition
 ---@field name string folder name under addons/, also the module root (`addons.<name>.*`)
 ---@field version? string `major.minor.patch`, required for other addons to pin it
+---@field repository? string `http(s)://` URL of the addon's source repository
 ---@field type? 'gamemode'|'ui'|'map'|'feature'|'locale' a `locale` addon (translations only) loads after all others, so its strings win
 ---@field dependencies? table<string, AddonVersionSpec> addons that must load first, e.g. `{ economy = '>=1.0.0' }`; a missing or mismatched one skips this addon
 ---@field optionalDependencies? table<string, AddonVersionSpec> same format, loaded first when present; a missing one never skips this addon, a present one with a mismatched version does
@@ -142,6 +143,9 @@ function addon.define(definition)
 
     local version = definition.version
     assert(version == nil or (type(version) == 'string' and parseVersion(version)), ('addon %s: version must be major.minor.patch'):format(name))
+
+    local repository = definition.repository
+    assert(repository == nil or (type(repository) == 'string' and repository:match('^https?://%S+$')), ('addon %s: repository must be an http(s) URL'):format(name))
 
     addons[name] = {
         definition = definition,
@@ -301,12 +305,12 @@ function addon.isLoaded(name)
     return entry ~= nil and entry.state == 'loaded'
 end
 
----@return { name: string, version?: string, state: AddonState, reason?: string }[]
+---@return { name: string, version?: string, repository?: string, state: AddonState, reason?: string }[]
 function addon.list()
     local list = {}
     for i = 1, #definedOrder do
         local entry = addons[definedOrder[i]]
-        list[i] = { name = definedOrder[i], version = entry.definition.version, state = entry.state, reason = entry.reason }
+        list[i] = { name = definedOrder[i], version = entry.definition.version, repository = entry.definition.repository, state = entry.state, reason = entry.reason }
     end
     return list
 end
