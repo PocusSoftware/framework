@@ -7,6 +7,24 @@ local util = require('addons.prophunt.client.util')
 local ecsCore = lib.ecs.core
 
 local PROPHUNT <const> = Config.Prophunt
+local INPUT_CONTEXT <const> = 38
+local SCAN_BUTTONS <const> = { { control = INPUT_CONTEXT, label = lib.locale('prophunt.button_scan', PROPHUNT.scanRadius) } }
+local SCAN_DURATION <const> = 2500
+local SCAN_COOLDOWN <const> = PROPHUNT.scanCooldown * 1000
+
+---@param objects EcsStore
+---@param handles EcsStore
+---@param position vector3
+local function nearby(objects, handles, position)
+    for i = 1, objects.count do
+        local handle = handles.handle[handles.slot[objects.entity[i]]]
+        if DoesEntityExist(handle) and #(GetEntityCoords(handle) - position) <= PROPHUNT.scanRadius then
+            return true
+        end
+    end
+    return false
+end
+
 local SHOT_DISTANCE <const> = 150.0
 local SHAPE_TEST_SHOT <const> = 1 | 2 | 8 | 16
 
@@ -37,7 +55,7 @@ end
 local controlHunter = {
     name = 'ControlHunter',
     query = { with = { client.Local } },
-    reads = { prophunt.Disguise, ecsCore.Player, client.DisguiseObject, ecsCore.GameObject },
+    reads = { prophunt.Disguise, ecsCore.Player, client.DisguiseObject, client.DecoyObject, ecsCore.GameObject },
     writes = { client.Local },
     resources = { read = { prophunt.Round } },
     run = function(ctx)
@@ -61,7 +79,20 @@ local controlHunter = {
             return
         end
 
-        if round.number > 0 and IsPedShooting(lib.cache.ped) then
+        if round.phase ~= prophunt.Phase.seeking or not lib.cache.spawned then return end
+        if ctx.now >= locals.scanReadyAt[slot] and not lib.isInputBlocked() then
+            lib.ui.instructional(SCAN_BUTTONS)
+            if IsControlJustPressed(0, INPUT_CONTEXT) then
+                local handles, position = ctx.view(ecsCore.GameObject), GetEntityCoords(lib.cache.ped)
+                locals.nearby[slot] = nearby(ctx.view(client.DisguiseObject), handles, position)
+                  or nearby(ctx.view(client.DecoyObject), handles, position)
+                locals.scanUntil[slot] = ctx.now + SCAN_DURATION
+                locals.scanReadyAt[slot] = ctx.now + SCAN_COOLDOWN
+                lib.sounds.play(locals.nearby[slot] and 'pickup' or 'back')
+            end
+        end
+
+        if IsPedShooting(lib.cache.ped) then
             local _, _, entity = util.castCameraRay(SHOT_DISTANCE, SHAPE_TEST_SHOT)
             local target = propHit(ctx, entity)
             if target then

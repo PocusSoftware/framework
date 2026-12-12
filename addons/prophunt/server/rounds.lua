@@ -17,7 +17,7 @@ local endRound = {
     phase = 'apply',
     receives = { ecsCore.RoundEnded },
     query = { with = { prophunt.Score } },
-    writes = { prophunt.Disguise, prophunt.Found },
+    writes = { prophunt.Disguise, prophunt.Found, prophunt.Decoy },
     resources = { write = { prophunt.Round } },
     run = function(ctx)
         if ctx.received(ecsCore.RoundEnded).count == 0 then return end
@@ -27,6 +27,7 @@ local endRound = {
             if ctx.has(entity, prophunt.Disguise) then
                 ctx.remove(entity, prophunt.Disguise)
             end
+            if ctx.has(entity, prophunt.Decoy) then ctx.remove(entity, prophunt.Decoy) end
             if ctx.has(entity, prophunt.Found) then
                 ctx.remove(entity, prophunt.Found)
             end
@@ -69,7 +70,7 @@ local releaseHunters = {
     phase = 'apply',
     after = { 'StartRound' },
     receives = { prophunt.HideEnded },
-    writes = { prophunt.Cooldowns },
+    writes = { prophunt.Cooldowns, prophunt.Disguise },
     resources = { write = { prophunt.Round } },
     run = function(ctx)
         local ended = ctx.received(prophunt.HideEnded)
@@ -82,11 +83,18 @@ local releaseHunters = {
         end
         if not current then return end
 
-        round.hideStartedAt = ctx.now
+        round.autoReadyAt = ctx.now
         ctx.setResource(prophunt.Round, 'phase', Phase.seeking)
         local cooldowns = ctx.view(prophunt.Cooldowns) --[[@as ProphuntCooldownsStore]]
         for i = 1, cooldowns.count do
-            cooldowns.tauntedAt[i] = 0
+            cooldowns.tauntSound[i] = 0
+        end
+
+        local disguises = ctx.view(prophunt.Disguise) --[[@as ProphuntDisguiseStore]]
+        local interval = SETTINGS.autoTauntInterval * 1000
+        local spacing = math.min(1500, interval // math.max(1, disguises.count --[[@as integer]]))
+        for i = 1, disguises.count do
+            ctx.set(disguises.entity[i], prophunt.Disguise, 'nextCallAt', ctx.now + interval - (i - 1) * spacing)
         end
     end,
 }

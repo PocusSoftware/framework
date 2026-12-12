@@ -6,6 +6,7 @@ local util = require('addons.prophunt.client.util')
 
 local ecsCore = lib.ecs.core
 local ui = lib.ui
+local audio = require('addons.prophunt.client.audio')
 
 local PROPHUNT <const> = Config.Prophunt
 local MODELS <const> = PROPHUNT.models
@@ -14,6 +15,8 @@ local TAUNTS <const> = PROPHUNT.taunts
 local SHAPE_TEST_OBJECTS <const> = 16
 local INPUT_ATTACK <const> = 24
 local INPUT_CONTEXT <const> = 38
+local INPUT_COVER <const> = 44
+local INPUT_VEH_DUCK <const> = 73
 local INPUT_RELOAD <const> = 45
 local INPUT_DETONATE <const> = 47
 local INPUT_MELEE_ATTACK_LIGHT <const> = 140
@@ -43,13 +46,38 @@ local ROTATE_STEP <const> = 15.0
 ---@type table<integer, integer>
 local modelIndex = {}
 for i = 1, #MODELS do
-    modelIndex[joaat(MODELS[i])] = i
+    modelIndex[joaat(MODELS[i]) & 0xFFFFFFFF] = i
 end
 
----@type InstructionalButton[]?
-local propButtons
----@type InstructionalButton[]?
-local placedButtons
+---@type table<integer, InstructionalButton[]>
+local buttonSets = {}
+
+---@param placed boolean
+---@param seeking boolean
+---@param sound integer
+local function showButtons(placed, seeking, sound)
+    local key = sound + (placed and #TAUNTS or 0) + (seeking and #TAUNTS * 2 or 0)
+    local buttons = buttonSets[key]
+    if not buttons then
+        buttons = {
+            { control = INPUT_DETONATE, label = lib.locale(placed and 'prophunt.button_move' or 'prophunt.button_place') },
+            { control = INPUT_RELOAD, label = lib.locale('prophunt.button_preview', TAUNTS[sound].label) },
+        }
+        if seeking then
+            buttons[#buttons + 1] = { control = INPUT_COVER, label = lib.locale('prophunt.button_taunt') }
+            buttons[#buttons + 1] = { control = INPUT_VEH_DUCK, label = lib.locale('prophunt.button_decoy') }
+        end
+        if placed then
+            buttons[#buttons + 1] = { control = INPUT_CURSOR_SCROLL_UP, label = lib.locale('prophunt.button_rotate') }
+        else
+            buttons[#buttons + 1] = { control = INPUT_CELLPHONE_UP, label = lib.locale('prophunt.button_variation') }
+            buttons[#buttons + 1] = { control = INPUT_CELLPHONE_LEFT, label = lib.locale('prophunt.button_previous') }
+            buttons[#buttons + 1] = { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('prophunt.button_next') }
+        end
+        buttonSets[key] = buttons
+    end
+    ui.instructional(buttons)
+end
 
 ---@param locals ProphuntLocalStore
 ---@param slot integer
@@ -93,11 +121,11 @@ local function findLookedAt(ctx, locals, slot)
     local store = ctx.view(client.DisguiseObject) --[[@as ProphuntDisguiseObjectStore]]
     if objects.ownerOf(store, ctx.view(ecsCore.GameObject), entity) then return false end
 
-    local index = modelIndex[GetEntityModel(entity)]
+    local index = modelIndex[GetEntityModel(entity) & 0xFFFFFFFF]
     if index == nil then return false end
 
     locals.lookedIndex[slot] = index
-    locals.lookedVariation[slot] = GetObjectTextureVariation(entity)
+    locals.lookedVariation[slot] = math.max(0, math.min(VARIATIONS - 1, GetObjectTextureVariation(entity)))
     locals.lookedHeading[slot] = GetEntityHeading(entity)
     return true
 end
@@ -116,19 +144,12 @@ local function controlPlaced(locals, slot)
     if step ~= 0.0 then
         setPlaced(locals, slot, true, (heading + step) % 360.0)
     end
-
-    placedButtons = placedButtons or {
-        { control = INPUT_DETONATE, label = lib.locale('prophunt.button_move') },
-        { control = INPUT_CURSOR_SCROLL_UP, label = lib.locale('prophunt.button_rotate') },
-        { control = INPUT_CONTEXT, label = lib.locale('prophunt.button_taunt', TAUNTS[locals.tauntSound[slot]].label) },
-        { control = INPUT_RELOAD, label = lib.locale('prophunt.button_taunt_next') },
-    }
-    ui.instructional(placedButtons)
 end
 
 ---@type EcsSystemSpec
 local controlProp = {
     name = 'ControlProp',
+    resources = { read = { prophunt.Round } },
     query = { with = { client.Local } },
     reads = { prophunt.Disguise, client.DisguiseObject, ecsCore.GameObject },
     writes = { client.Local },
@@ -158,21 +179,32 @@ local controlProp = {
         local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
         local slot = locals.slot[me]
 
-        if util.isOutside(GetEntityCoords(lib.cache.ped)) then
-            ui.helpText(lib.locale('prophunt.outside'))
-        end
+        if lib.isInputBlocked() then return end
+        local round = ctx.resource(prophunt.Round)
+        local seeking = round.phase == prophunt.Phase.seeking
+        if not seeking and round.phase ~= prophunt.Phase.hiding then return end
+        local outside = util.isOutside(GetEntityCoords(lib.cache.ped))
+        if outside then ui.helpText(lib.locale('prophunt.outside')) end
 
         DisableControlAction(0, INPUT_RELOAD, true)
+        DisableControlAction(0, INPUT_COVER, true)
+        DisableControlAction(0, INPUT_VEH_DUCK, true)
+        local sound = locals.tauntSound[slot]
         if IsDisabledControlJustPressed(0, INPUT_RELOAD) then
-            lib.sounds.play('navLeftRight')
-            locals.tauntSound[slot] = locals.tauntSound[slot] % #TAUNTS + 1
-            propButtons, placedButtons = nil, nil
+            sound = sound % #TAUNTS + 1
+            locals.tauntSound[slot] = sound
+            audio.play(TAUNTS[sound].voice, 0, 0.12)
+        end
+        showButtons(locals.placed[slot], seeking, sound)
+        if seeking then
+            if IsDisabledControlJustPressed(0, INPUT_COVER) and ctx.now >= disguises.readyAt[dslot] then
+                lib.emitServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, { sound = sound, round = round.number })
+            elseif IsDisabledControlJustPressed(0, INPUT_VEH_DUCK) and not outside and disguises.charges[dslot] > 0 and not ctx.has(me, prophunt.Decoy) then
+                lib.emitServer(lib.SERVER_EVENT.PROPHUNT_DECOY, { sound = sound, round = round.number })
+            end
         end
 
         if locals.placed[slot] then
-            if IsControlJustPressed(0, INPUT_CONTEXT) then
-                lib.emitServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, { sound = locals.tauntSound[slot] })
-            end
             controlPlaced(locals, slot)
             return
         end
@@ -185,22 +217,20 @@ local controlProp = {
             if not looked then locals.lookedIndex[slot] = 0 end
         end
 
-        if looked then
+        if looked and not outside then
             ui.helpText(lib.locale('prophunt.copy_hint'))
-        end
-        if IsControlJustPressed(0, INPUT_CONTEXT) then
-            if looked then
+            if IsControlJustPressed(0, INPUT_CONTEXT) and findLookedAt(ctx, locals, slot) then
                 lib.sounds.play('select')
                 locals.hasPlacedHeading[slot], locals.placedHeading[slot] = true, locals.lookedHeading[slot]
                 lib.emitServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, { index = locals.lookedIndex[slot], variation = locals.lookedVariation[slot] })
-            else
-                lib.emitServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, { sound = locals.tauntSound[slot] })
+                return
             end
         end
 
         if IsControlJustPressed(0, INPUT_DETONATE) then
             lib.sounds.play('select')
             setPlaced(locals, slot, true, locals.hasPlacedHeading[slot] and locals.placedHeading[slot] or GetGameplayCamRot(2).z)
+            return
         end
 
         local model, variation = disguises.model[dslot], disguises.variation[dslot]
@@ -216,16 +246,6 @@ local controlProp = {
             lib.sounds.play('navUpDown')
             lib.emitServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, { index = model, variation = (variation + variationStep) % VARIATIONS })
         end
-
-        propButtons = propButtons or {
-            { control = INPUT_DETONATE, label = lib.locale('prophunt.button_place') },
-            { control = INPUT_CONTEXT, label = lib.locale('prophunt.button_taunt', TAUNTS[locals.tauntSound[slot]].label) },
-            { control = INPUT_RELOAD, label = lib.locale('prophunt.button_taunt_next') },
-            { control = INPUT_CELLPHONE_UP, label = lib.locale('prophunt.button_variation') },
-            { control = INPUT_CELLPHONE_LEFT, label = lib.locale('prophunt.button_previous') },
-            { control = INPUT_CELLPHONE_RIGHT, label = lib.locale('prophunt.button_next') },
-        }
-        ui.instructional(propButtons)
     end,
 }
 

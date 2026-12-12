@@ -16,7 +16,10 @@ return {
         hitDamage = 10,
         shotRange = 120.0,
         shotInterval = 60,
-        tauntCooldown = 3,
+        tauntCooldown = 8,
+        decoyDelay = 4,
+        decoyLifetime = 15,
+        rushInterval = 10,
         autoTauntInterval = 25,
     },
 }

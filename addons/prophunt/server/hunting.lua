@@ -55,7 +55,7 @@ local markFoundProps = {
     phase = 'apply',
     receives = { ecsCore.PlayerDied },
     reads = { ecsCore.Player },
-    writes = { prophunt.Found, prophunt.Disguise },
+    writes = { prophunt.Found, prophunt.Disguise, prophunt.Decoy },
     emits = { prophunt.PropFound },
     resources = { read = { prophunt.Round } },
     run = function(ctx)
@@ -67,6 +67,7 @@ local markFoundProps = {
             local entity = died.entity[i]
             if entity and died.at[i] >= round.startedAt and isHidden(ctx, entity) then
                 ctx.add(entity, prophunt.Found)
+                if ctx.has(entity, prophunt.Decoy) then ctx.remove(entity, prophunt.Decoy) end
                 if ctx.has(entity, prophunt.Disguise) then
                     ctx.remove(entity, prophunt.Disguise)
                 end

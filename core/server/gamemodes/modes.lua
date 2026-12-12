@@ -102,7 +102,7 @@ local events = {
 ---@field radio boolean? The radio animation of the settings menu can be played.
 ---@field noMouseSteering boolean? Mouse steering is disabled in vehicles, it is allowed otherwise.
 ---@field overheadIds boolean? Overhead player ids are shown, true unless set to false.
----@field music string? Music event the music addon starts the game with, one of its playlist.
+---@field music? string|false Playlist event to start, or false to silence the music addon for this mode.
 ---@field [string] any
 
 ---@class GameModeData

@@ -35,7 +35,7 @@ end
 
 local function update()
     local game = lib.cache.game
-    if not enabled or game == nil or game.state ~= 'running' then
+    if not enabled or game == nil or game.state ~= 'running' or game.options?.music == false then
         stop()
         return
     end
@@ -59,7 +59,7 @@ local function songOf(event)
 end
 
 lib.onCache('game', function(game, previous)
-    if game and previous == nil then
+    if game and previous == nil and game.options?.music ~= false then
         lib.cache.set('musicSong', songOf(game.options?.music) or math.random(#PLAYLIST))
     end
     update()

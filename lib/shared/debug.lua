@@ -1,4 +1,5 @@
 local rawPrint = print
+lib.log = rawPrint
 local convarName = ('%s_debug'):format(lib.resourceName)
 
 local function noop() end

@@ -1,6 +1,7 @@
 local prophunt = require('addons.prophunt.shared.components')
 local client = require('addons.prophunt.client.components')
 
+local audio = require('addons.prophunt.client.audio')
 local hud = core.hud
 local ui = lib.ui
 local ecsCore = lib.ecs.core
@@ -20,6 +21,7 @@ local trackLocalPlayer = {
             local entity = ctx.entities[i]
             if players.serverId[players.slot[entity]] == lib.cache.serverId then
                 ctx.add(entity, client.Local)
+                audio.open()
             end
         end
     end,
@@ -42,7 +44,7 @@ local announceRoundChanges = {
 
         local hiding = round.phase == prophunt.Phase.hiding
         local roundStarted = round.number > locals.seenRound[slot]
-        local released = locals.seenHiding[slot] and not hiding and not roundStarted
+        local released = locals.seenHiding[slot] and round.phase == prophunt.Phase.seeking and not roundStarted
         local found = ctx.has(me, prophunt.Found)
         local justFound = found and not locals.seenFound[slot]
         locals.seenRound[slot], locals.seenHiding[slot], locals.seenFound[slot] = round.number, hiding, found
@@ -52,6 +54,8 @@ local announceRoundChanges = {
         if roundStarted then
             lib.sounds.play('roundStart')
             locals.hasPlacedHeading[slot] = false
+            locals.scanReadyAt[slot], locals.scanUntil[slot], locals.clueUntil[slot] = 0, 0, 0
+            locals.lookedIndex[slot], locals.nextLookCheckAt[slot] = 0, 0
             ui.midsized(lib.locale('ui.round', round.number), lib.locale(hunting and 'prophunt.round_hunt' or 'prophunt.round_hide'), hunting and colours.red or colours.blue, SHARD_DURATION)
         elseif released then
             lib.sounds.play('go')

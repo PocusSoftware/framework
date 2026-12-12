@@ -3,6 +3,7 @@
 !*/
 
 !*.lua
+!/addons/prophunt/client/audio.html
 !*.json
 !README.md
 !SECURITY.md

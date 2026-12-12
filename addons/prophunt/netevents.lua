@@ -14,14 +14,18 @@ return {
         },
         PROPHUNT_TAUNT = {
             name = 'pocus_framework:server:prophuntTaunt',
-            payload = { sound = 'integer' },
+            payload = { sound = 'integer', round = 'integer' },
+        },
+        PROPHUNT_DECOY = {
+            name = 'pocus_framework:server:prophuntDecoy',
+            payload = { sound = 'integer', round = 'integer' },
         },
     },
 
     client = {
         PROPHUNT_PLAY_TAUNT = {
             name = 'pocus_framework:client:prophuntPlayTaunt',
-            payload = { player = 'integer', sound = 'integer' },
+            payload = { round = 'integer', sound = 'integer', x = 'number', y = 'number', z = 'number' },
         },
         PROPHUNT_SHOW_HIT = {
             name = 'pocus_framework:client:prophuntShowHit',

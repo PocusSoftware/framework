@@ -1,5 +1,4 @@
 local GetConvar = GetConvar
-local Citizen = Citizen
 local pairs = pairs
 local pcall = pcall
 local table_sort = table.sort
@@ -51,7 +50,7 @@ local booted = false
 
 ---@param message string
 local function log(message)
-    Citizen.Trace(('[addon] %s\n'):format(message))
+    lib.log(('[addon] %s'):format(message))
 end
 
 ---@param list unknown

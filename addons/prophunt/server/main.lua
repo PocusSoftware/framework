@@ -23,6 +23,7 @@ lib.ecs.mode(MODE, function(mode)
     mode:system(roster.changeDisguises)
     mode:system(roster.placeDisguises)
     mode:system(taunts.acceptTaunts)
+    mode:system(taunts.dropDecoys)
     mode:system(taunts.tauntAutomatically)
     mode:system(hunting.validateShots)
 
@@ -69,7 +70,14 @@ end)
 lib.onServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, function(src, payload)
     local world, player = requestOf(src)
     if world and player then
-        world:emit(prophunt.TauntRequested, player, payload.sound)
+        world:emit(prophunt.TauntRequested, player, payload.sound, payload.round)
+    end
+end)
+
+lib.onServer(lib.SERVER_EVENT.PROPHUNT_DECOY, function(src, payload)
+    local world, player = requestOf(src)
+    if world and player then
+        world:emit(prophunt.DecoyRequested, player, payload.sound, payload.round)
     end
 end)
 
@@ -100,7 +108,7 @@ modes.register({
     noWeaponDamage = true,
     group = 'prophunt',
     rewards = serverConfig.Rewards.prophunt,
-    options = { overheadIds = false, music = 'KILL_LIST_START_MUSIC' },
+    options = { overheadIds = false, music = false },
     rounds = { count = ROUNDS, duration = SEEK_TIME > 0 and HIDE_TIME + SEEK_TIME or 0 },
     teams = {
         { id = 'hunters', label = lib.locale('prophunt.teams.hunters'), hudColour = PROPHUNT.teams.hunters.hudColour, spawnPoints = { PROPHUNT.hunterSpawn } },

@@ -18,6 +18,7 @@ lib.ecs.mode('prophunt', function(mode)
     mode:system(roundHud.rebuildRoundBars)
     mode:system(objects.syncDisguiseObjects)
     mode:system(objects.syncOwnDisguise)
+    mode:system(objects.syncDecoys)
     mode:system(effects.playTaunts)
     mode:system(effects.showHitEffects)
     mode:system(roundHud.drawBlindHint)
@@ -28,7 +29,7 @@ end)
 lib.onClient(lib.CLIENT_EVENT.PROPHUNT_PLAY_TAUNT, function(payload)
     local world = lib.ecs.worldOf()
     if world and world.mode == 'prophunt' then
-        world:emit(client.TauntHeard, payload.player, payload.sound)
+        world:emit(client.TauntHeard, payload.round, payload.sound, payload.x, payload.y, payload.z)
     end
 end)
 

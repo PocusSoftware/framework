@@ -63,10 +63,14 @@ local changeDisguises = {
         for i = 1, picks.count do
             local entity, index, variation = picks.player[i], picks.index[i], picks.variation[i]
             local slot = entity and cooldowns.slot[entity]
-            local valid = slot and MODELS[index] ~= nil and variation >= 0 and variation < VARIATIONS
+            local valid = slot and ctx.has(entity --[[@as EcsEntity]], prophunt.Disguise) and MODELS[index] ~= nil and variation >= 0 and variation < VARIATIONS
             if valid and ctx.now - cooldowns.pickedAt[slot] >= PICK_COOLDOWN and isHidden(ctx, entity --[[@as EcsEntity]]) then
                 cooldowns.pickedAt[slot] = ctx.now
-                ctx.add(entity --[[@as EcsEntity]], prophunt.Disguise, { model = index, variation = variation, placed = false, heading = 0.0 })
+                local prop = entity --[[@as EcsEntity]]
+                ctx.set(prop, prophunt.Disguise, 'model', index)
+                ctx.set(prop, prophunt.Disguise, 'variation', variation)
+                ctx.set(prop, prophunt.Disguise, 'placed', false)
+                ctx.set(prop, prophunt.Disguise, 'heading', 0.0)
             end
         end
     end,
@@ -88,9 +92,11 @@ local placeDisguises = {
             local entity, heading = requests.player[i], requests.heading[i]
             local slot = entity and cooldowns.slot[entity]
             local valid = slot and heading == heading and math.abs(heading) <= MAX_HEADING and ctx.has(entity --[[@as EcsEntity]], prophunt.Disguise)
-            if valid and ctx.now - cooldowns.placedAt[slot] >= PLACE_COOLDOWN and isHidden(ctx, entity --[[@as EcsEntity]]) then
+            local placed = requests.placed[i]
+            if valid and (ctx.read(entity --[[@as EcsEntity]], prophunt.Disguise, 'placed') ~= placed
+                or ctx.now - cooldowns.placedAt[slot] >= PLACE_COOLDOWN) and isHidden(ctx, entity --[[@as EcsEntity]]) then
                 cooldowns.placedAt[slot] = ctx.now
-                ctx.set(entity --[[@as EcsEntity]], prophunt.Disguise, 'placed', requests.placed[i])
+                ctx.set(entity --[[@as EcsEntity]], prophunt.Disguise, 'placed', placed)
                 ctx.set(entity --[[@as EcsEntity]], prophunt.Disguise, 'heading', heading % 360.0)
             end
         end

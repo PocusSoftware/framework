@@ -2,6 +2,7 @@
 ---@diagnostic disable: undefined-doc-name
 
 ---@class ServerEventNames
+---@field PROPHUNT_DECOY 'pocus_framework:server:prophuntDecoy'
 ---@field PROPHUNT_PLACED 'pocus_framework:server:prophuntPlaced'
 ---@field PROPHUNT_PROP_PICKED 'pocus_framework:server:prophuntPropPicked'
 ---@field PROPHUNT_SHOT 'pocus_framework:server:prophuntShot'
@@ -12,6 +13,10 @@
 ---@field PROPHUNT_SHOW_HIT 'pocus_framework:client:prophuntShowHit'
 
 ---@class CallbackNames
+
+---@class ServerPayload.ProphuntDecoy
+---@field round integer
+---@field sound integer
 
 ---@class ServerPayload.ProphuntPlaced
 ---@field heading number
@@ -25,16 +30,21 @@
 ---@field target integer
 
 ---@class ServerPayload.ProphuntTaunt
+---@field round integer
 ---@field sound integer
 
 ---@class ClientPayload.ProphuntPlayTaunt
----@field player integer
+---@field round integer
 ---@field sound integer
+---@field x number
+---@field y number
+---@field z number
 
 ---@class ClientPayload.ProphuntShowHit
 ---@field hunter integer
 ---@field target integer
 
+---@overload fun(name: 'pocus_framework:server:prophuntDecoy', handler: fun(src: integer, payload: ServerPayload.ProphuntDecoy))
 ---@overload fun(name: 'pocus_framework:server:prophuntPlaced', handler: fun(src: integer, payload: ServerPayload.ProphuntPlaced))
 ---@overload fun(name: 'pocus_framework:server:prophuntPropPicked', handler: fun(src: integer, payload: ServerPayload.ProphuntPropPicked))
 ---@overload fun(name: 'pocus_framework:server:prophuntShot', handler: fun(src: integer, payload: ServerPayload.ProphuntShot))
@@ -43,6 +53,7 @@
 ---@param handler never
 function lib.onServer(name, handler) end
 
+---@overload fun(name: 'pocus_framework:server:prophuntDecoy', payload: ServerPayload.ProphuntDecoy)
 ---@overload fun(name: 'pocus_framework:server:prophuntPlaced', payload: ServerPayload.ProphuntPlaced)
 ---@overload fun(name: 'pocus_framework:server:prophuntPropPicked', payload: ServerPayload.ProphuntPropPicked)
 ---@overload fun(name: 'pocus_framework:server:prophuntShot', payload: ServerPayload.ProphuntShot)
