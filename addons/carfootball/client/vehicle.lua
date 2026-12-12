@@ -10,7 +10,7 @@ local FIELD <const> = config.CarFootball
 local BOOST <const> = FIELD.boost
 local SLIDE <const> = FIELD.superslide
 local VEHICLES <const> = FIELD.vehicles
-local CAR_WALL_MARGIN <const> = 1.5 ---@type number metres a car's middle stays inside the invisible walls
+local CAR_WALL_MARGIN <const> = 1.5 ---@type number
 local STEER_DEADZONE <const> = 0.1
 
 local INPUT_VEH_MOVE_LR <const> = 59
@@ -25,7 +25,7 @@ local INPUT_VEH_HORN <const> = 86
 local INPUT_SPRINT <const> = 21
 local INPUT_VEH_ROCKET_BOOST <const> = 351
 
----@type integer? the own car, once tuned
+---@type integer?
 local tunedVehicle
 
 local vehicleControls = {}
@@ -85,7 +85,7 @@ local function applyGrip(vehicle, vx, vy, vz, fx, fy, frameTime)
     return vx, vy, vz
 end
 
----@type integer? the car `hasRocket` belongs to
+---@type integer?
 local rocketVehicle
 local hasRocket = false
 

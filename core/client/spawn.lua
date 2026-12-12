@@ -54,7 +54,6 @@ local function awaitSetPlayerModel(model)
     return true
 end
 
----the cache polls every 100ms and lags behind a model swap, so read the new ped directly
 ---@param model integer
 ---@return integer
 local function awaitPlayerPed(model)
@@ -105,7 +104,7 @@ local function giveLoadout(playerPed, loadout)
     end
 end
 
----@type ClientPayload.Spawn? the newest spawn that came in during another, run right after it
+---@type ClientPayload.Spawn?
 local pendingSpawn
 
 ---@return boolean

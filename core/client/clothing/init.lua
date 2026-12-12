@@ -21,7 +21,6 @@ function Clothing.CacheSavedAppearance(appearance)
     savedAppearance = appearance
 end
 
----the cache polls every 100ms and lags behind a model swap, so read the ped directly
 ---@param timeoutMs number|nil
 ---@return boolean
 local function awaitFreemodePed(timeoutMs)
@@ -68,7 +67,6 @@ local function dress(waitForFreemode)
     end
 
     local rawAppearance = Clothing.FetchSavedAppearance()
-    -- may run right after awaitFreemodePed, before the cache catches up
     local playerPed = PlayerPedId()
     if id ~= applyId or not isFreemodeModel(GetEntityModel(playerPed)) then return end
 

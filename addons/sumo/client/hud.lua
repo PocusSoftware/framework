@@ -103,7 +103,6 @@ local drawZone = {
         local progress = math.min((ctx.now - startedAt) / SHRINK_TIME, 1.0)
         local diameter = (SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress) * 2
         local center = SUMO.center
-        -- A fixed target makes the overtime tie-break visible as the dome contracts.
         ---@diagnostic disable-next-line: param-type-mismatch
         DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 1.5, 1.5, 255, 215, 80, 175, false, false, 2, false, nil, nil, false)
         ---@diagnostic disable-next-line: param-type-mismatch

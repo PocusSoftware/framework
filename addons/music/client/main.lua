@@ -8,7 +8,7 @@ local KVP_KEY <const> = 'music_enabled'
 
 local saved = GetResourceKvpString(KVP_KEY)
 local enabled = saved == nil and MUSIC.enabled or saved == 'true'
----@type integer? the playlist index that plays right now
+---@type integer?
 local playing
 lib.cache.set('music', enabled)
 lib.cache.set('musicSong', 1)

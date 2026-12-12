@@ -15,7 +15,7 @@ local SetEntityRoutingBucket = SetEntityRoutingBucket
 local FIELD <const> = config.CarFootball
 local SETTINGS <const> = serverConfig.CarFootball
 local BALL_CREATE_TIMEOUT <const> = SETTINGS.ballCreateTimeout * 1000
-local LATE_BALL_GRACE <const> = 15000 ---@type integer ms a ball that was slow to exist is still watched for
+local LATE_BALL_GRACE <const> = 15000 ---@type integer
 local BALL_HASH <const> = joaat(FIELD.ball) & 0xFFFFFFFF
 local BALL_DROP_HEIGHT <const> = 2.0
 local ORPHAN_KEEP_ENTITY <const> = 2
@@ -164,7 +164,6 @@ balls.resolvePendingBalls = {
                 print(('carfootball: failed to create ball %s for game %s'):format(FIELD.ball, ctx.resource(ecsCore.Game).id))
                 store.failed[slot] = true
                 if match.ballAttempts < SETTINGS.ballCreateAttempts then
-                    -- Retry only the ball. Keep the existing kickoff and late-handle cleanup.
                     ctx.emitAfter(0, carfootball.KickoffDelayPassed, match.kickoffId)
                 else
                     ctx.setResource(carfootball.Match, 'phase', carfootball.Phase.finished)

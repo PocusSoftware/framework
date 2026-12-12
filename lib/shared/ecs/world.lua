@@ -347,7 +347,6 @@ local function detach(world, entity, def)
 
     local hook = def.onRemove
     if hook then
-        -- The hook still needs the old row. Apply structural changes after detaching it.
         world.deferring += 1
         runHook(world, hook, 'onRemove', def, store, slot, entity)
         world.deferring -= 1
@@ -404,7 +403,6 @@ local function destroyNow(world, entity)
     local children = world.childrenOf[entity]
     if children then
         world.childrenOf[entity] = nil
-        -- Unlinking a child can no longer mutate this detached set.
         for child in pairs(children) do
             destroyNow(world, child)
         end
@@ -415,7 +413,6 @@ local function destroyNow(world, entity)
     if mask ~= 0 then
         if #world.queryList > 0 then refreshQueries(world, entity, mask, 0) end
         local bitDefs = world.bitDefs
-        -- Visit only the attached components, in the same order as registration.
         while mask ~= 0 do
             local bit = mask & -mask
             detach(world, entity, bitDefs[bit])
@@ -681,7 +678,6 @@ function World:query(with, without, trackerOnly)
         end
     end
     if withMask == 0 then
-        -- Tracker-only queries use this mask as a predicate, never as a live set.
         if not trackerOnly then error('ecs query needs at least one component in with', 2) end
         local filter = newSet() --[[@as EcsQuery]]
         filter.with, filter.without = 0, withoutMask

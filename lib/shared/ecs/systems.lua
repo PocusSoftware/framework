@@ -824,8 +824,6 @@ function systems.step(runtime, now, leaving)
         events.compact(channel)
     end
 
-    -- PlayerLeft readers need the entity through the last system, but mirrors
-    -- must see its destruction in this same batch.
     if leaving then
         for i = #leaving, 1, -1 do
             local entity = leaving[i]

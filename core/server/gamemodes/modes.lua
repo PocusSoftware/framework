@@ -43,14 +43,14 @@ local events = {
 }
 
 ---@alias JoinPolicy
----| 'open' Players can join any time while there is room.
----| 'lobby' Players can join only during the lobby countdown.
----| 'closed' Only the players the game was created with.
+---| 'open'
+---| 'lobby'
+---| 'closed'
 
 ---@alias DeathPolicy
----| 'respawn' Respawns the player at their spawn point.
----| 'endRound' Ends the round. Only one death per round counts.
----| 'none' The mode handles it in `playerDied`.
+---| 'respawn'
+---| 'endRound'
+---| 'none'
 
 ---@class RoundConfig
 ---@field count integer

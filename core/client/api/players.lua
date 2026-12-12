@@ -33,7 +33,6 @@ function players.permId(serverId)
     return permIds[serverId]
 end
 
----Every identified player, keyed by server id. Shared table, do not mutate it.
 ---@return table<integer, integer>
 function players.all()
     return permIds

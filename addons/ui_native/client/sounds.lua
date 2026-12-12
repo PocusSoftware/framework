@@ -33,7 +33,7 @@ local function play(key)
     end
 end
 
----@type table<string, integer> timer -> last whole second a warning played for
+---@type table<string, integer>
 local lastWarned = {}
 
 ---@param timer string

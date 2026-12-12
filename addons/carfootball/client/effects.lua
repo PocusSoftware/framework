@@ -1,21 +1,21 @@
 local ui = lib.ui
 
 local MAX_EXHAUSTS <const> = 16
-local FLAMES_OFFSET <const> = vec3(0.0, -2.3, 0.2) ---@type vector3 behind a car without exhaust bones
+local FLAMES_OFFSET <const> = vec3(0.0, -2.3, 0.2) ---@type vector3
 local WHEEL_BONES <const> = { 'wheel_lf', 'wheel_rf', 'wheel_lr', 'wheel_rr' }
 local BEAM_OFFSETS <const> = { vec3(-0.8, 1.3, -0.4), vec3(0.8, 1.3, -0.4), vec3(-0.8, -1.3, -0.4), vec3(0.8, -1.3, -0.4) }
-local BEAM_DROP <const> = vec3(0.0, 0.0, -0.2) ---@type vector3 below the wheel bone
-local BEAM_ROTATION <const> = vec3(180.0, 0.0, 0.0) ---@type vector3 the steam jet points up by default
+local BEAM_DROP <const> = vec3(0.0, 0.0, -0.2) ---@type vector3
+local BEAM_ROTATION <const> = vec3(180.0, 0.0, 0.0) ---@type vector3
 
----@type integer? the car whose boost sound plays
+---@type integer?
 local boostSoundVehicle
----@type integer[] looped flames out of every exhaust while boosting
+---@type integer[]
 local flames = {}
 ---@type boolean
 local flamesWanted = false
----@type integer bumped on every change, a start still loading stops its flames when stale
+---@type integer
 local flamesId = 0
----@type integer[] looped steam jets under the car after a jump
+---@type integer[]
 local beams = {}
 ---@type boolean
 local beamsWanted = false

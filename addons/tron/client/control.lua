@@ -118,7 +118,6 @@ local applyPowerup = {
         local rider = myRider(ctx)
         if not rider or not ctx.has(rider, tron.OnBike) or IsEntityDead(lib.cache.ped) then return end
 
-        -- One slot. The most recent pickup replaces an unused one.
         local kind = granted.kind[granted.count]
         ctx.resource(client.LocalPlayer).heldPowerup = kind
         lib.sounds.play('pickup')

@@ -2,7 +2,7 @@ local config = require('addons.carfootball.config.shared')
 
 local FIELD <const> = config.CarFootball
 local HEADING <const> = math.rad(FIELD.center.w)
----@type vector2 GTA headings turn counter-clockwise from north, a heading faces (-sin, cos)
+---@type vector2
 local FORWARD <const> = vec2(-math.sin(HEADING), math.cos(HEADING))
 local RIGHT <const> = vec2(math.cos(HEADING), math.sin(HEADING))
 local HALF_LENGTH <const> = FIELD.fieldLength / 2

@@ -66,7 +66,6 @@ lib.callback.register(lib.CALLBACK.GET_SCOREBOARD, function(source, page)
     local total = #players
     local pages = math.max(1, math.ceil(total / MAX_ROWS))
 
-    -- Start on the viewer's page, including in large free-for-all matches.
     if not page then
         for i = 1, total do
             if tonumber(players[i]) == viewer then

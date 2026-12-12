@@ -15,11 +15,11 @@ local NON_SPATIAL <const> = 0
 ---@type integer?
 local localChannel
 
----@type table<integer, integer> frequency -> channel id
+---@type table<integer, integer>
 local radioChannels = {}
----@type table<integer, integer> source -> frequency
+---@type table<integer, integer>
 local playerFrequency = {}
----@type table<integer, true> source -> muted
+---@type table<integer, true>
 local mutedPlayers = {}
 
 ---@param frequency integer

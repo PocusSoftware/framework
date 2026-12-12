@@ -13,7 +13,7 @@ local TEXTS <const> = {
     round = lib.locale('ui.hud_round'),
 }
 
----@type number? game timer when the lobby countdown ends, nil outside of a lobby
+---@type number?
 local lobbyEndsAt
 
 ---@type TickTask?
@@ -37,9 +37,9 @@ lib.onClient(lib.CLIENT_EVENT.GAME_LOBBY, function(payload)
     end
 end)
 
----@type ClientPayload.GameQueue? the queue the player waits in, nil outside of one
+---@type ClientPayload.GameQueue?
 local queue
----@type number game timer when the player joined the queue
+---@type number
 local queuedAt = 0
 
 local QUEUE_TITLES <const> = { players = lib.locale('ui.hud_queue_players'), wait = lib.locale('ui.hud_queue') }
@@ -81,16 +81,16 @@ lib.onClient(lib.CLIENT_EVENT.GAME_QUEUE, function(payload)
     end
 end)
 
----@type ClientPayload.GameState? the player's game, nil outside of one
+---@type ClientPayload.GameState?
 local game
----@type number? game timer when the round runs out
+---@type number?
 local roundEndsAt
 ---@class TeamBar
 ---@field title string
 ---@field score string
 ---@field rgb integer[]?
 
----@type TeamBar[] own team first, built when the state changes instead of every frame
+---@type TeamBar[]
 local teamBars = {}
 ---@type string?
 local roundText

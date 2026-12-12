@@ -113,7 +113,6 @@ local function scanPoints()
                         if point.onEnter then callPoint(point.onEnter, point) end
                     end
 
-                    -- An enter callback can remove its own point.
                     if points[point.id] == point then
                         nextCount += 1
                         nearbyList[nextCount] = point

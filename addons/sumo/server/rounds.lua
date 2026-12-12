@@ -114,7 +114,6 @@ local applyEliminations = {
     run = function(ctx)
         local left, died = ctx.received(sumo.RingLeft), ctx.received(ecsCore.PlayerDied)
         if left.count + died.count == 0 then return end
-        -- These observations predate the spawns requested in this apply phase.
         if ctx.received(sumo.RoundBegan).count > 0 then return end
 
         local phase = ctx.resource(sumo.Match).phase
@@ -176,7 +175,6 @@ local endMatchWhenAlone = {
     end,
 }
 
----Only fighters still on the platform after this tick's eliminations can win.
 ---@param ctx EcsContext
 ---@return EcsEntity | false
 local function closestSurvivor(ctx)

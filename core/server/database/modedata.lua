@@ -8,7 +8,7 @@ local json_encode = json.encode
 local json_decode = json.decode
 
 
----@type table<string, table> key -> record
+---@type table<string, table>
 local cache = {}
 
 ---@type table<string, table<string, true>> license -> keys of its cached records

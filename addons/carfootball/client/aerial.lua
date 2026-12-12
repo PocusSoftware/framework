@@ -8,67 +8,67 @@ local INPUT_VEH_MOVE_LR <const> = 59
 local INPUT_VEH_ACCELERATE <const> = 71
 local INPUT_VEH_BRAKE <const> = 72
 local INPUT_SPRINT <const> = 21
----@type integer[] controls the game turns an airborne car with, against the script's own air control
+---@type integer[]
 local AIR_CONTROLS <const> = { 59, 60, 61, 62, 63, 64, 71, 72 }
 
 local DODGE_DEADZONE <const> = 0.3
 local STEER_DEADZONE <const> = 0.1
-local JUMP_DEBOUNCE <const> = 120 ---@type integer ms between two jumps off the ground
+local JUMP_DEBOUNCE <const> = 120 ---@type integer
 local DOUBLE_JUMP_WINDOW <const> = FIELD.doubleJumpWindow * 1000
-local RIGHTING_MAX_FALL <const> = 1.5 ---@type number m/s, a capsized car falling faster can still double jump
-local RIGHTING_UP <const> = 0.95 ---@type number up.z at which a righted car counts as upright
-local RIGHTING_MAX_TIME <const> = 1.5 ---@type number s
-local WHEEL_CONTACT <const> = 0.001 ---@type number suspension compression that counts as touching
-local AIR_DELAY <const> = 50 ---@type integer ms with no wheel down before the air control takes over
+local RIGHTING_MAX_FALL <const> = 1.5 ---@type number
+local RIGHTING_UP <const> = 0.95 ---@type number
+local RIGHTING_MAX_TIME <const> = 1.5 ---@type number
+local WHEEL_CONTACT <const> = 0.001 ---@type number
+local AIR_DELAY <const> = 50 ---@type integer
 
----@type number rad/s, Car football's spin cap
+---@type number
 local MAX_SPIN <const> = FIELD.maxSpin or 5.5
-local SPIN_STOP <const> = 0.3 ---@type number rad/s below which an idle spin is let go
-local AIR_ACCEL <const> = { pitch = 12.0, roll = 36.0, yaw = 9.0 } ---@type table<string, number> rad/s^2 per full input
-local AIR_DAMP <const> = { pitch = 2.8, roll = 4.0, yaw = 1.9 } ---@type table<string, number> damping per second
-local FLIP_TIME <const> = FIELD.flipTime or 0.65 ---@type number s a dodge torques the car
+local SPIN_STOP <const> = 0.3 ---@type number
+local AIR_ACCEL <const> = { pitch = 12.0, roll = 36.0, yaw = 9.0 } ---@type table<string, number>
+local AIR_DAMP <const> = { pitch = 2.8, roll = 4.0, yaw = 1.9 } ---@type table<string, number>
+local FLIP_TIME <const> = FIELD.flipTime or 0.65 ---@type number
 local FLIP_ANGLE <const> = FIELD.flipAngle or (math.pi * 2)
 local FLIP_RATE <const> = FLIP_ANGLE / FLIP_TIME
 local FLIP_MAX_TIME <const> = FLIP_TIME * 2.5
-local FLIP_GRACE <const> = 0.2 ---@type number s after the dodge before touching the ground ends it
+local FLIP_GRACE <const> = 0.2 ---@type number
 local FLIP_CANCEL_INPUT <const> = 0.5
-local FLIP_MIN_REST <const> = 0.2 ---@type number axis length left after a cancel worth turning on
-local FLIP_DONE_ANGLE <const> = 0.05 ---@type number rad
-local FLIP_EASE <const> = 8.0 ---@type number rad/s per radian left
+local FLIP_MIN_REST <const> = 0.2 ---@type number
+local FLIP_DONE_ANGLE <const> = 0.05 ---@type number
+local FLIP_EASE <const> = 8.0 ---@type number
 
----@type boolean any wheel on the ground
+---@type boolean
 local grounded = true
----@type boolean no wheel on the ground for `AIR_DELAY`
+---@type boolean
 local airborne = false
----@type number? game timer since no wheel touched
+---@type number?
 local offGroundSince
----@type number game timer of the last jump off the ground
+---@type number
 local jumpedAt = 0
 ---@type boolean
 local canDoubleJump = false
----@type boolean a capsized car's jump is rolling it back onto its wheels
+---@type boolean
 local righting = false
----@type number s
+---@type number
 local rightingElapsed = 0.0
----@type vector3? the car's spin in world space while the script steers it in the air. The game's own spin is never read back, its axes are not the ones `SetEntityAngularVelocity` takes.
+---@type vector3?
 local airSpin
----@type boolean a dodge is still turning the car
+---@type boolean
 local flipping = false
----@type vector3? world axis of the running flip
+---@type vector3?
 local flipAxis
----@type vector3? the car's right vector at the dodge, the axis a cancel takes out
+---@type vector3?
 local flipRight
----@type vector3? the car's up at the start of the flip, or of the part left after a cancel
+---@type vector3?
 local flipUp
----@type number -1 front flip, 1 back flip, 0 no pitch
+---@type number
 local flipPitch = 0.0
----@type number s
+---@type number
 local flipElapsed = 0.0
----@type number rad the flip has to turn from `flipUp`
+---@type number
 local flipTarget = 0.0
----@type number rad turned so far
+---@type number
 local flipDone = 0.0
----@type number rad measured last frame, to unwrap the angle
+---@type number
 local flipLastAngle = 0.0
 
 local aerial = {}
@@ -222,7 +222,6 @@ local function applyAirControl(vehicle, frameTime)
     setAngularVelocity(vehicle, spin)
 end
 
----Ground contact, then the running flip or righting, then air control. Runs before grip and the jump.
 ---@param vehicle integer
 ---@param frameTime number
 function aerial.update(vehicle, frameTime)
@@ -283,7 +282,6 @@ function aerial.jump(vehicle, velocity, driver)
     return velocity + flat * FIELD.dodgeVelocity + vec3(0.0, 0.0, FIELD.jumpVelocity / 2)
 end
 
----Lets go of a running flip, righting or air spin.
 function aerial.stop()
     flipping, righting, airSpin = false, false, nil
 end

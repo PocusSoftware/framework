@@ -36,7 +36,6 @@ local detectTrailHits = {
             if not skip then
                 local p = positions.slot[rider]
                 local x, y, z = positions.x[p], positions.y[p], positions.z[p]
-                -- Test every movement, independent of how often the trail gets a new point.
                 if store.hasLastPoint[slot] then
                     local player = players.serverId[players.slot[rider]]
                     local owner = findHitTrail(segments, player, store.pointIndex[slot], store.lastBikeX[slot], store.lastBikeY[slot], store.lastBikeZ[slot], x, y, z)

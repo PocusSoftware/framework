@@ -1,11 +1,11 @@
-local COOLDOWN <const> = 1000 ---@type integer ms
-local STACK_WAIT <const> = 50 ---@type integer ms the runtime prints the stack after the error
+local COOLDOWN <const> = 1000 ---@type integer
+local STACK_WAIT <const> = 50 ---@type integer
 local ERROR_MARK <const> = 'SCRIPT ERROR'
 local CLIENT_TAG <const> = '[client error]'
 local SCRIPT_CHANNEL <const> = '^script:([^:]+)$'
 local MAX_RESOURCE_LEN <const> = 64
-local MAX_TRACE_LEN <const> = 2000 -- matches the client-side cap in lib/shared/telemetry.lua
-local UNSAFE_CHARS <const> = '[%c\127]' -- control chars incl. ESC (ANSI escapes)
+local MAX_TRACE_LEN <const> = 2000
+local UNSAFE_CHARS <const> = '[%c\127]'
 
 ---@class TelemetryError
 ---@field side 'client'|'server'
@@ -35,7 +35,6 @@ local function keepWhitespace(char)
     return (char == '\n' or char == '\t') and char or ''
 end
 
----Clamps client text and strips colour codes and control chars so it can't flood or forge console lines.
 ---@param text string
 ---@param maxLen integer
 ---@param keepNewlines boolean

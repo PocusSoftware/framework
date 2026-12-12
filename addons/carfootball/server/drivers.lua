@@ -13,7 +13,7 @@ local FIELD <const> = config.CarFootball
 local SETTINGS <const> = serverConfig.CarFootball
 local RESPAWN_DELAY <const> = SETTINGS.respawnDelay * 1000
 local FALL_HEIGHT <const> = FIELD.center.z - FIELD.fallDepth
-local PICK_COOLDOWN <const> = 1000 ---@type integer ms between lobby car picks, each swaps every car
+local PICK_COOLDOWN <const> = 1000 ---@type integer
 
 ---@type EcsSystemSpec
 local detectDriverFalls = {

@@ -95,7 +95,6 @@ local soundSpecs = {}
 local sounds = { play = FALLBACK.sound }
 lib.sounds = sounds
 
----Registers named sounds for `lib.sounds.play`, a later key replaces an earlier one.
 ---@param specs table<string, SoundSpec>
 function sounds.register(specs)
     for key, spec in pairs(specs) do
@@ -122,7 +121,6 @@ function ui.register(provider)
             print(('[ui] unknown hook "%s" ignored'):format(hook))
         else
             ui[hook] = handler
-            -- play is the handler itself, so a sound costs no extra call
             if hook == 'sound' then sounds.play = handler --[[@as fun(key: string)]] end
         end
     end

@@ -98,7 +98,6 @@ local function reserve(world, entity, def, values, existing)
     local reserved = world.reserved or {}
     world.reserved = reserved
     local indexes = world:store(def).index
-    -- Freeze the queued values while reserving indexed fields in the same pass.
     local copy = {}
     local fields = def.fields
     for i = 1, #fields do
@@ -179,10 +178,8 @@ function strict.install(world)
                 checkValue(def, field, value, 'spawn')
             end
         end
-        -- Immediate add hooks may change the indexes between components.
         if self.deferring == 0 then return World.spawn(self, components) end
 
-        -- Deferred fields were validated together before allocating an ID.
         local entity = World.create(self)
         for def, values in pairs(components) do
             local input = values

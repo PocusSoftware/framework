@@ -21,7 +21,7 @@ local REPEAT_INTERVAL <const> = 60
 ---@field options MenuOptions
 ---@field selected integer
 
----@type MenuPage[] the shown menu last, the ones it was opened from before it
+---@type MenuPage[]
 local pages = {}
 local running = false
 

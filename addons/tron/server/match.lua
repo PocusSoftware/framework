@@ -256,7 +256,6 @@ local loseLives = {
             clearTrail(ctx, rider)
 
             if store.lives[slot] > 0 then
-                -- A late death notification may follow the crash timeout.
                 ctx.add(rider, tron.AwaitingRespawn)
                 ctx.emitAfter(at + RESPAWN_DELAY - ctx.now, tron.RespawnDue, rider)
             else

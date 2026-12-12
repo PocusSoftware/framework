@@ -31,7 +31,6 @@ local function hitsWall(fx, fy, fz, tx, ty, tz, ax, ay, az, bx, by, bz)
     local d3 = ftx * (ay - fy) - fty * (ax - fx)
     local d4 = ftx * (by - fy) - fty * (bx - fx)
     if d1 * d2 <= 0 and d3 * d4 <= 0 and d1 ~= d2 and d3 ~= d4 then
-        -- A hop can start or finish mid-tick. Compare heights at the crossing.
         local riderZ = fz + (tz - fz) * (d1 / (d1 - d2))
         local wallZ = az + (bz - az) * (d3 / (d3 - d4))
         if riderZ >= wallZ - 1.0 and riderZ <= wallZ + TRAIL_HEIGHT then return true end
@@ -64,7 +63,6 @@ function collision.findHitTrail(store, player, pointIndex, fx, fy, fz, tx, ty, t
     local axs, ays, azs, bxs, bys, bzs = store.ax, store.ay, store.az, store.bx, store.by, store.bz
     local ownLimit = pointIndex - OWN_TRAIL_GRACE
 
-    -- Cull distant walls before doing the intersection and height tests.
     local left, right = math.min(fx, tx) - RADIUS, math.max(fx, tx) + RADIUS
     local bottom, top = math.min(fy, ty) - RADIUS, math.max(fy, ty) + RADIUS
     for i = 1, store.count do

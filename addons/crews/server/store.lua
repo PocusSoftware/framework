@@ -14,9 +14,9 @@ local json = json
 
 ---@type table<integer, Crew>
 local crews = {}
----@type table<integer, integer> permanent id -> crew id
+---@type table<integer, integer>
 local crewOfPid = {}
----@type table<integer, integer> invited player's permanent id -> crew id
+---@type table<integer, integer>
 local pendingInvites = {}
 
 local nextCrewId = 0

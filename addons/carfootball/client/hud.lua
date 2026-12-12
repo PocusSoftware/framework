@@ -21,11 +21,11 @@ local INPUT_CELLPHONE_RIGHT <const> = 175
 local driveButtons
 ---@type InstructionalButton[]?
 local pickButtons
----@type table<string, string> locale key -> its text
+---@type table<string, string>
 local hudTitles = {}
----@type table<integer, string> boost percent -> its timer bar text
+---@type table<integer, string>
 local boostTexts = {}
----@type table<integer, string> score -> its timer bar text
+---@type table<integer, string>
 local scoreTexts = {}
 
 ---@param key string

@@ -24,7 +24,7 @@ local RELATIONSHIP_HATE <const> = 5
 local TEAM_CHECK <const> = 500
 local PLAYER_GROUP <const> = GetHashKey('PLAYER')
 
----@type table<string, integer> team id -> relationship group hash
+---@type table<string, integer>
 local teamGroups = {}
 
 ---@param teamId string

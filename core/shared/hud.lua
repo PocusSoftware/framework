@@ -28,7 +28,7 @@ local HUD_RGB <const> = {
 
 local MAX_CACHED_SECONDS <const> = 3600
 
----@type table<integer, string> seconds -> "mm:ss", timer bars redraw the same text every frame
+---@type table<integer, string>
 local timeTexts = {}
 
 ---@param ms number

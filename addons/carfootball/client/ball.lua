@@ -7,19 +7,19 @@ local HALF_LENGTH <const> = field.HALF_LENGTH
 local HALF_WIDTH <const> = FIELD.fieldWidth / 2
 local HALF_GOAL <const> = field.HALF_GOAL
 local GOAL_BACK <const> = HALF_LENGTH + FIELD.goalDepth
-local CONTROL_MARGIN <const> = 3.0 ---@type number metres closer than everyone else before taking the ball over
-local CLOSEST_INTERVAL <const> = 250 ---@type integer ms between `isClosestToBall` checks
+local CONTROL_MARGIN <const> = 3.0 ---@type number
+local CLOSEST_INTERVAL <const> = 250 ---@type integer
 local RESOLVE_INTERVAL <const> = 1000
 local GOAL_HEIGHT <const> = FIELD.goalHeight
 local FX <const>, FY <const> = field.FORWARD.x, field.FORWARD.y
 local RX <const>, RY <const> = field.RIGHT.x, field.RIGHT.y
 local CX <const>, CY <const>, CZ <const> = FIELD.center.x, FIELD.center.y, FIELD.center.z
 
----@type integer? the ball entity this client last set up after taking it over
+---@type integer?
 local controlledBall
----@type number metres from the ball's middle to its surface
+---@type number
 local ballRadius = 0.0
----@type number game timer of the next `isClosestToBall` check
+---@type number
 local nextClosestCheck = 0
 
 local ball = {

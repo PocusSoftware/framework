@@ -117,7 +117,6 @@ local function swapModel(modelName)
             SetPlayerModel(lib.cache.playerId, model)
             SetModelAsNoLongerNeeded(model)
 
-            -- the cache polls every 100ms, read the new ped directly and push it in
             local ped = PlayerPedId()
             while GetEntityModel(ped) ~= model and GetGameTimer() < timeout do
                 Wait(50)

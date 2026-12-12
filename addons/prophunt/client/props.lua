@@ -40,7 +40,7 @@ local WEAPON_WHEEL_INPUTS <const> = {
 }
 local ROTATE_STEP <const> = 15.0
 
----@type table<integer, integer> model hash -> index into `Prophunt.models`
+---@type table<integer, integer>
 local modelIndex = {}
 for i = 1, #MODELS do
     modelIndex[joaat(MODELS[i])] = i

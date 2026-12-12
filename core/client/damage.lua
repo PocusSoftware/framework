@@ -6,7 +6,7 @@ lib.onClient(lib.CLIENT_EVENT.DAMAGE_TAKEN, function(payload)
     ApplyDamageToPed(lib.cache.ped, payload.damage, false)
 end)
 
----@type table<integer, true> weapons whose damage is off in modes that deal every hit themselves
+---@type table<integer, true>
 local mutedWeapons = {}
 
 ---@param weapon integer?

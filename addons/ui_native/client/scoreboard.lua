@@ -102,7 +102,6 @@ local function draw(data, countdown)
         countdownText = countdown and lib.locale('ui.starting_in', countdown) or ''
     end
 
-    -- Names and scores are usable immediately, even for players outside streaming range.
     local now = GetGameTimer()
     if now >= nextPortraitCheck then
         nextPortraitCheck = now + 200

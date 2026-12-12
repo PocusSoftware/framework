@@ -24,7 +24,6 @@ local isServer in lib
 
 ---@alias AddonState 'defined'|'loaded'|'skipped'|'failed'
 
----`'=1.2.0'` exactly that version, `'>=1.2.0'` that version or newer, `true` any version
 ---@alias AddonVersionSpec string|true
 
 ---@class AddonDependency
@@ -46,7 +45,7 @@ core.addon = addon
 
 ---@type table<string, Addon>
 local addons = {}
----@type string[] names in definition order
+---@type string[]
 local definedOrder = {}
 local booted = false
 

@@ -81,7 +81,6 @@ function replication.server(store, defs, resourceDefs)
             replicator.changed[def.id] = store:tracker('changed', def)
         end
     end
-    -- The final replicated component may have disappeared in an earlier step.
     store.onDestroy = function(entity)
         if replicator.known[entity] == nil then return end
         replicator.known[entity] = nil
@@ -191,7 +190,6 @@ function replication.snapshot(replicator, resources, now)
             local entity = store.entity[i]
             if not seen[entity] then
                 seen[entity] = true
-                -- Snapshot-only entities still need their first broadcast spawn.
                 if replicator.known[entity] == nil then replicator.known[entity] = false end
                 batch.spawn[#batch.spawn + 1] = entity
             end
@@ -252,8 +250,6 @@ function replication.apply(mirror, resources, batch, snapshot, localNow)
         end
     end
 
-    -- A replacement can reuse an indexed value (such as Player.serverId)
-    -- in the same batch. Release the previous owner before applying new rows.
     for serverId, names in pairs(batch.remove or {}) do
         local entity = toLocal[serverId]
         if entity then

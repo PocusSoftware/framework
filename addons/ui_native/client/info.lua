@@ -100,7 +100,7 @@ local function showRankChange(previous, current)
     end)
 end
 
----@type ClientPayload.XpUpdated? last synced progression, nil until the first sync after joining
+---@type ClientPayload.XpUpdated?
 local synced
 
 lib.onCache('progression', function(payload, previous)
