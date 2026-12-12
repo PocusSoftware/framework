@@ -12,6 +12,7 @@ return {
         kickoffDelay = 4,
         respawnDelay = 2,
         ballCreateTimeout = 3,
+        ballCreateAttempts = 3,
         tickInterval = 100,
     },
 }

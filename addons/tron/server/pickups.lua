@@ -20,11 +20,23 @@ local spawnPickups = {
         if not tron.inPlay(clock.phase) or ctx.now < clock.nextPickupAt then return end
 
         clock.nextPickupAt = ctx.now + SPAWN_INTERVAL
-        if ctx.view(tron.Pickup).count >= POWERUPS.max then return end
+        local center = TRON.coords
+        local radius = tron.zoneRadius(ctx.now, clock.suddenDeathStartedAt)
+        local pickups = ctx.view(tron.Pickup) --[[@as TronPickupStore]]
+        local active = pickups.count
+        if radius < POWERUPS.spawnRadius then
+            for i = 1, pickups.count do
+                local dx, dy = pickups.x[i] - center.x, pickups.y[i] - center.y
+                if dx * dx + dy * dy > radius * radius then
+                    ctx.destroy(pickups.entity[i])
+                    active -= 1
+                end
+            end
+        end
+        if active >= POWERUPS.max then return end
 
         local angle = math.random() * math.pi * 2
-        local distance = math.sqrt(math.random()) * POWERUPS.spawnRadius
-        local center = TRON.coords
+        local distance = math.sqrt(math.random()) * math.min(POWERUPS.spawnRadius, math.max(0, radius - POWERUPS.pickupRadius))
         local kinds = POWERUPS.kinds
 
         ctx.spawn({

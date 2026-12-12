@@ -15,12 +15,13 @@ local TRAIL_RIDERS <const> = {
 local detectTrailHits = {
     name = 'DetectTrailHits',
     query = TRAIL_RIDERS,
-    reads = { tron.TrailBuilder, core.Player, core.Position, core.Heading, tron.TrailSegment },
+    reads = { core.Player, core.Position, tron.TrailSegment },
+    writes = { tron.TrailBuilder },
     receives = { tron.ZoneLeft },
     emits = { tron.TrailHit },
     run = function(ctx)
         local store = ctx.view(tron.TrailBuilder) --[[@as TronTrailBuilderStore]]
-        local players, positions, headings = ctx.view(core.Player), ctx.view(core.Position), ctx.view(core.Heading)
+        local players, positions = ctx.view(core.Player), ctx.view(core.Position)
         local segments = ctx.view(tron.TrailSegment) --[[@as TronTrailSegmentStore]]
         local left = ctx.received(tron.ZoneLeft)
 
@@ -32,16 +33,18 @@ local detectTrailHits = {
             end
 
             local slot = store.slot[rider]
-            if not skip and store.hasLastPoint[slot] then
+            if not skip then
                 local p = positions.slot[rider]
                 local x, y, z = positions.x[p], positions.y[p], positions.z[p]
-                if nextPoint(store, slot, x, y, z, headings.degrees[headings.slot[rider]]) then
+                -- Test every movement, independent of how often the trail gets a new point.
+                if store.hasLastPoint[slot] then
                     local player = players.serverId[players.slot[rider]]
-                    local owner = findHitTrail(segments, player, store.pointIndex[slot], store.lastPointX[slot], store.lastPointY[slot], x, y, z)
+                    local owner = findHitTrail(segments, player, store.pointIndex[slot], store.lastBikeX[slot], store.lastBikeY[slot], store.lastBikeZ[slot], x, y, z)
                     if owner then
                         ctx.emit(tron.TrailHit, rider, owner)
                     end
                 end
+                store.lastBikeX[slot], store.lastBikeY[slot], store.lastBikeZ[slot] = x, y, z
             end
         end
     end,

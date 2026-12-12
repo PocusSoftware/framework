@@ -41,7 +41,7 @@ local function runNearby()
 
     for i = 1, nearbyCount do
         local point = nearbyList[i]
-        if point?.nearby then
+        if point and points[point.id] == point and point.nearby then
             point:nearby()
         end
     end
@@ -62,6 +62,7 @@ local function removePoint(self)
         closestPoint = nil
     end
     points[self.id] = nil
+    self.inside, self.isClosest, self.currentDistance = nil, nil, nil
 end
 
 local function toVector(coords)
@@ -92,6 +93,7 @@ local function scanPoints()
             local coords = GetEntityCoords(ped)
             local px, py, pz = coords.x, coords.y, coords.z
 
+            if closestPoint then closestPoint.isClosest = nil end
             closestPoint = nil
             local nextCount = 0
             local newClosest
@@ -106,18 +108,21 @@ local function scanPoints()
                 if dist2 <= point.radius2 then
                     local dist = sqrt(dist2)
                     point.currentDistance = dist
-                    nextCount += 1
-                    nearbyList[nextCount] = point
-
-                    if not newClosest or dist < newClosest.currentDistance then
-                        if newClosest then newClosest.isClosest = nil end
-                        point.isClosest = true
-                        newClosest = point
-                    end
-
                     if not point.inside then
                         point.inside = true
                         if point.onEnter then callPoint(point.onEnter, point) end
+                    end
+
+                    -- An enter callback can remove its own point.
+                    if points[point.id] == point then
+                        nextCount += 1
+                        nearbyList[nextCount] = point
+
+                        if not newClosest or not newClosest.currentDistance or dist < newClosest.currentDistance then
+                            if newClosest then newClosest.isClosest = nil end
+                            point.isClosest = true
+                            newClosest = point
+                        end
                     end
                 elseif point.inside then
                     if point.onExit then callPoint(point.onExit, point) end
@@ -130,7 +135,7 @@ local function scanPoints()
                 nearbyList[i] = nil
             end
             nearbyCount = nextCount
-            closestPoint = newClosest
+            if newClosest and points[newClosest.id] then closestPoint = newClosest end
 
             if nearbyCount > 0 then
                 startNearby()

@@ -53,6 +53,7 @@
     },
 
     "keybinds": {
+        "hud_info": "Hold for scoreboard, rank and money",
         "radio_animation": "Toggle Radio animation",
         "progress_cancel": "Cancel current action"
     },

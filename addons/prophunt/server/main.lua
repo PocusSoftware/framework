@@ -94,6 +94,7 @@ modes.register({
     maxPlayers = 12,
     joinPolicy = 'lobby',
     lobby = true,
+    events = { gameStarted = rounds.checkTeams },
     onDeath = 'none',
     hud = false,
     noWeaponDamage = true,

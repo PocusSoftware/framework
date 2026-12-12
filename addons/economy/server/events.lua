@@ -17,6 +17,7 @@ local MULTIPLIER <const> = config.Events.multiplier
 local DURATION_MS <const> = config.Events.duration * 60000
 
 local eventState = EVENT_STATE.INACTIVE
+local activation = 0
 
 ---@param title string
 ---@param description string
@@ -45,7 +46,13 @@ end
 local function activateDoubleEvent()
     eventState = EVENT_STATE.ACTIVE
     notifyAll(lib.locale('events.double_started_title'), lib.locale('events.double_started'), 'success')
-    SetTimeout(DURATION_MS, stopDoubleEvent)
+    activation += 1
+    local current = activation
+    SetTimeout(DURATION_MS, function()
+        if activation == current and eventState ~= EVENT_STATE.INACTIVE then
+            stopDoubleEvent()
+        end
+    end)
 end
 
 local function startDoubleEvent()

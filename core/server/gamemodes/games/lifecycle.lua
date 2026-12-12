@@ -301,9 +301,10 @@ local function begin(id)
     end
     game.spawnedOnStart = {}
     game.mode.events.gameStarted(id)
-    gameEcs.emit(game, lib.ecs.core.GameStarted, GetGameTimer())
     local spawnedOnStart = game.spawnedOnStart --[[@as table<integer, boolean>]]
     game.spawnedOnStart = nil
+    if games[id] ~= game or game.state ~= 'running' then return end
+    gameEcs.emit(game, lib.ecs.core.GameStarted, GetGameTimer())
 
     if game.mode.rounds then
         startRound(id)
@@ -311,6 +312,7 @@ local function begin(id)
     end
 
     spawnModeVehicles(game)
+    if game.mode.spawnOnStart == false then return end
     for i = 1, #game.players do
         local player = game.players[i]
         if not spawnedOnStart[player] then

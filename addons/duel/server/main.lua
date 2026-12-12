@@ -18,6 +18,10 @@ modes.register({
         count = serverConfig.Duel.rounds,
         duration = serverConfig.Duel.roundDuration * 1000,
     },
+    scoreboard = function(gameId, player)
+        local wins = duelWins[gameId]
+        return { text = lib.locale('duel.round_wins', wins and wins[player] or 0) }
+    end,
     events = {
         gameCreated = function(gameId)
             duelWins[gameId] = {}

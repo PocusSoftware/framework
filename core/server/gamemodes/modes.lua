@@ -111,6 +111,7 @@ local events = {
 ---@field requiredPlayers integer
 ---@field maxPlayers integer?
 ---@field joinPolicy JoinPolicy? Defaults to `open`.
+---@field spawnOnStart? boolean Set false when the mode handles its own initial spawns outside core rounds.
 ---@field lobby boolean? Waits `Gamemodes.lobbyCountdown` seconds before the game starts.
 ---@field onDeath DeathPolicy? Defaults to `endRound` with rounds, `respawn` otherwise.
 ---@field spawnPoints SpawnPoints?
@@ -234,6 +235,7 @@ local function register(data)
         maxPlayers = data.maxPlayers or data.requiredPlayers,
         joinPolicy = data.joinPolicy or 'open',
         lobby = data.lobby or false,
+        spawnOnStart = data.spawnOnStart ~= false,
         onDeath = data.onDeath or (data.rounds and 'endRound' or 'respawn'),
         spawnPoints = data.spawnPoints,
         loadout = data.loadout,

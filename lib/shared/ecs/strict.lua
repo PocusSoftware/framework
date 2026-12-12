@@ -56,10 +56,69 @@ end
 ---@param action string
 local function checkIndex(world, def, field, value, entity, action)
     if not def.indexed[field] then return end
-    local owner = World.find(world, def, field, value)
+    local index = world:store(def).index[field]
+    local pending = world.reserved and world.reserved[index]
+    local owner = pending and pending[value] or index[value]
     if owner ~= nil and owner ~= entity and isAlive(world, owner) then
         error(('ecs %s: %s.%s = %s is already used by entity %d'):format(action, def.name, field, tostring(value), owner), 4)
     end
+end
+
+---@param world EcsWorld
+---@param def EcsDef
+---@param values table?
+---@param entity EcsEntity
+---@param existing boolean
+local function checkFields(world, def, values, entity, existing)
+    if not existing then
+        local required = def.requiredFields
+        for i = 1, #required do
+            local field = required[i]
+            if values == nil or values[field] == nil then
+                error(('ecs add: %s.%s is required'):format(def.name, field), 3)
+            end
+        end
+    end
+    local indexed = def.indexFields
+    for i = 1, #indexed do
+        local field = indexed[i]
+        local value = values and values[field]
+        if value == nil and not existing then value = def.defaults[field] end
+        if value ~= nil then checkIndex(world, def, field, value, entity, 'add') end
+    end
+end
+
+---@param world EcsWorld
+---@param entity EcsEntity
+---@param def EcsDef
+---@param values table?
+---@param existing boolean
+---@return table
+local function reserve(world, entity, def, values, existing)
+    local reserved = world.reserved or {}
+    world.reserved = reserved
+    local indexes = world:store(def).index
+    -- Freeze the queued values while reserving indexed fields in the same pass.
+    local copy = {}
+    local fields = def.fields
+    for i = 1, #fields do
+        local field = fields[i]
+        local value = values and values[field]
+        copy[field] = value
+        local index = indexes[field]
+        if index then
+            if value == nil and not existing then value = def.defaults[field] end
+            if value ~= nil then
+                local owners = reserved[index]
+                if owners then
+                    owners[value] = entity
+                else
+                    reserved[index] = { [value] = entity }
+                end
+            end
+        end
+    end
+    return copy
 end
 
 ---@param world EcsWorld
@@ -72,15 +131,11 @@ function strict.install(world)
         if values ~= nil then
             for field, value in pairs(values) do
                 checkValue(def, field, value, 'add')
-                checkIndex(self, def, field, value, entity, 'add')
             end
         end
-        if not existing then
-            for field in pairs(def.required) do
-                if def.required[field] and (values == nil or values[field] == nil) then
-                    error(('ecs add: %s.%s is required'):format(def.name, field), 3)
-                end
-            end
+        checkFields(self, def, values, entity, existing)
+        if self.deferring > 0 and #def.indexFields > 0 then
+            values = reserve(self, entity, def, values, existing)
         end
         return World.add(self, entity, def, values)
     end
@@ -119,11 +174,24 @@ function strict.install(world)
     function world:spawn(components)
         for def, values in pairs(components) do
             checkDef(def, 'spawn')
+            checkFields(self, def, values, 0, false)
             for field, value in pairs(values) do
                 checkValue(def, field, value, 'spawn')
             end
         end
-        return World.spawn(self, components)
+        -- Immediate add hooks may change the indexes between components.
+        if self.deferring == 0 then return World.spawn(self, components) end
+
+        -- Deferred fields were validated together before allocating an ID.
+        local entity = World.create(self)
+        for def, values in pairs(components) do
+            local input = values
+            if #def.indexFields > 0 then
+                input = reserve(self, entity, def, values, false)
+            end
+            World.add(self, entity, def, input)
+        end
+        return entity
     end
 end
 

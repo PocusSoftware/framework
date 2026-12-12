@@ -16,6 +16,8 @@ local TEXTS <const> = {
     suddenDeath = lib.locale('sumo.hud_sudden_death'),
     time = lib.locale('sumo.hud_time'),
     round = lib.locale('sumo.hud_round'),
+    nextRound = lib.locale('sumo.next_round'),
+    out = lib.locale('sumo.hud_out'),
 }
 
 local DrawMarker = DrawMarker
@@ -46,6 +48,7 @@ local drawMatchHud = {
         if match.round ~= shownRound or match.rounds ~= shownRounds then
             shownRound, shownRounds = match.round, match.rounds
             roundText = ('%d/%d'):format(shownRound, shownRounds)
+            view.hudDirty = true
         end
 
         if view.hudDirty or ctx.count ~= barSource then
@@ -60,7 +63,7 @@ local drawMatchHud = {
                 local slot = store.slot[fighter]
                 list[i] = {
                     title = lib.playerName(players.serverId[players.slot[fighter]]),
-                    value = lib.locale('sumo.hud_wins', store.wins[slot]),
+                    value = ctx.has(fighter, sumo.Alive) and lib.locale('sumo.hud_wins', store.wins[slot]) or TEXTS.out,
                     rgb = COLORS[store.color[slot]].rgb,
                 }
             end
@@ -68,7 +71,11 @@ local drawMatchHud = {
         end
 
         if match.phase == sumo.Phase.suddenDeath then
-            ui.timerBar(1, TEXTS.suddenDeath, '', SUDDEN_DEATH_RGB)
+            local left = match.endsAt - ctx.now
+            ui.timerBar(1, TEXTS.suddenDeath, hud.formatTime(left), SUDDEN_DEATH_RGB)
+            ui.timerWarning('sumo_overtime', left)
+        elseif match.phase == sumo.Phase.intermission then
+            ui.timerBar(1, TEXTS.nextRound, hud.formatTime(match.endsAt - ctx.now))
         elseif match.endsAt ~= 0 then
             local left = match.endsAt - ctx.now
             ui.timerBar(1, TEXTS.time, hud.formatTime(left))
@@ -96,6 +103,9 @@ local drawZone = {
         local progress = math.min((ctx.now - startedAt) / SHRINK_TIME, 1.0)
         local diameter = (SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress) * 2
         local center = SUMO.center
+        -- A fixed target makes the overtime tie-break visible as the dome contracts.
+        ---@diagnostic disable-next-line: param-type-mismatch
+        DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 1.5, 1.5, 255, 215, 80, 175, false, false, 2, false, nil, nil, false)
         ---@diagnostic disable-next-line: param-type-mismatch
         DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, diameter, diameter, diameter, 255, 40, 40, 60, false, false, 2, false, nil, nil, false)
     end,

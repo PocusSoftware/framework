@@ -8,6 +8,7 @@ local Phase = sumo.Phase
 
 local SETTINGS <const> = serverConfig.Sumo
 local SUDDEN_DEATH <const> = config.Sumo.suddenDeath
+local CENTER <const> = config.Sumo.center
 local ROUNDS <const> = SETTINGS.rounds
 local WINS_NEEDED <const> = ROUNDS // 2 + 1
 local ROUND_DURATION <const> = SETTINGS.roundDuration * 1000
@@ -66,7 +67,6 @@ local startSuddenDeath = {
     after = { 'BeginRounds' },
     receives = { sumo.RoundTimeUp },
     resources = { write = { sumo.Match } },
-    schedules = { sumo.RoundDecided },
     run = function(ctx)
         local timeUp = ctx.received(sumo.RoundTimeUp)
         if timeUp.count == 0 then return end
@@ -76,7 +76,7 @@ local startSuddenDeath = {
             if match.phase == Phase.fighting and match.round == timeUp.round[i] then
                 ctx.setResource(sumo.Match, 'phase', Phase.suddenDeath)
                 ctx.setResource(sumo.Match, 'zoneStartedAt', ctx.now)
-                ctx.emitAfter(ZONE_DURATION, sumo.RoundDecided, match.round, false)
+                ctx.setResource(sumo.Match, 'endsAt', ctx.now + ZONE_DURATION)
             end
         end
     end,
@@ -106,7 +106,7 @@ local applyEliminations = {
     name = 'ApplyEliminations',
     phase = 'apply',
     after = { 'RespawnFighters' },
-    receives = { sumo.RingLeft, ecsCore.PlayerDied },
+    receives = { sumo.RingLeft, ecsCore.PlayerDied, sumo.RoundBegan },
     reads = { ecsCore.Player },
     writes = { sumo.Alive, sumo.Ready },
     resources = { read = { sumo.Match, ecsCore.Game } },
@@ -114,6 +114,8 @@ local applyEliminations = {
     run = function(ctx)
         local left, died = ctx.received(sumo.RingLeft), ctx.received(ecsCore.PlayerDied)
         if left.count + died.count == 0 then return end
+        -- These observations predate the spawns requested in this apply phase.
+        if ctx.received(sumo.RoundBegan).count > 0 then return end
 
         local phase = ctx.resource(sumo.Match).phase
         local fighting = phase == Phase.fighting or phase == Phase.suddenDeath
@@ -174,6 +176,29 @@ local endMatchWhenAlone = {
     end,
 }
 
+---Only fighters still on the platform after this tick's eliminations can win.
+---@param ctx EcsContext
+---@return EcsEntity | false
+local function closestSurvivor(ctx)
+    local positions = ctx.view(ecsCore.Position)
+    local best = math.huge
+    local winner = false ---@type EcsEntity | false
+    for i = 1, ctx.count do
+        local fighter = ctx.entities[i]
+        local slot = positions.slot[fighter]
+        if slot and ctx.has(fighter, sumo.Ready) and ctx.has(fighter, ecsCore.HasPed) then
+            local dx, dy = positions.x[slot] - CENTER.x, positions.y[slot] - CENTER.y
+            local distance = math.floor(math.sqrt(dx * dx + dy * dy) * 100 + 0.5)
+            if distance < best then
+                best, winner = distance, fighter
+            elseif distance == best then
+                winner = false
+            end
+        end
+    end
+    return winner
+end
+
 ---@type EcsSystemSpec
 local decideRound = {
     name = 'DecideRound',
@@ -181,14 +206,19 @@ local decideRound = {
     after = { 'EndMatchWhenAlone' },
     receives = { sumo.FighterEliminated, ecsCore.PlayerLeft },
     query = { with = { sumo.Fighter, sumo.Alive, ecsCore.Player } },
+    reads = { ecsCore.Position },
     resources = { read = { sumo.Match } },
     emits = { sumo.RoundDecided },
     run = function(ctx)
-        if ctx.received(sumo.FighterEliminated).count + ctx.received(ecsCore.PlayerLeft).count == 0 then return end
-
         local match = ctx.resource(sumo.Match)
-        if (match.phase == Phase.fighting or match.phase == Phase.suddenDeath) and ctx.count <= 1 then
+        if match.phase ~= Phase.fighting and match.phase ~= Phase.suddenDeath then return end
+        local expired = match.phase == Phase.suddenDeath and ctx.now >= match.endsAt
+        if not expired and ctx.received(sumo.FighterEliminated).count + ctx.received(ecsCore.PlayerLeft).count == 0 then return end
+
+        if ctx.count <= 1 then
             ctx.emit(sumo.RoundDecided, match.round, ctx.entities[1] or false)
+        elseif expired then
+            ctx.emit(sumo.RoundDecided, match.round, closestSurvivor(ctx))
         end
     end,
 }
@@ -273,6 +303,7 @@ local endRound = {
                 end
 
                 ctx.setResource(sumo.Match, 'phase', Phase.intermission)
+                ctx.setResource(sumo.Match, 'endsAt', ctx.now + ROUND_END_DELAY)
                 games.emit(gameId, lib.CLIENT_EVENT.SUMO_SHOW_ROUND_RESULT, { winner = winnerId or nil })
                 ctx.emitAfter(ROUND_END_DELAY, sumo.NextRoundDue)
                 return

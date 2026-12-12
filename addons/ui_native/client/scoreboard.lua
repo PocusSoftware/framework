@@ -1,98 +1,155 @@
+local ROW_HEIGHT <const> = 0.034
+local HEADER_HEIGHT <const> = 0.041
+local PORTRAIT_HEIGHT <const> = 0.030
 
-local scaleform = require('addons.ui_native.client.scaleform')
+---@class ScoreboardPortrait
+---@field ped integer
+---@field handle integer
+---@field texture? string
 
-local CARD_X <const> = 0.122
-local CARD_Y <const> = 0.3
-local CARD_WIDTH <const> = 0.28
-local CARD_HEIGHT <const> = 0.6
-local RANK_ICON <const> = 65
-local JOB_POINTS_TEXT <const> = 0
-local JOB_POINTS_NONE <const> = 2
-local HEADSHOT_TIMEOUT <const> = 1000
+---@type table<integer, ScoreboardPortrait>
+local portraits = {}
+---@type ScoreboardData?
+local current
+local countText, pageText, countdownText = '', '', ''
+local lastCountdown
+local nextPortraitCheck = 0
+local left, top, width, portraitWidth = 0.0, 0.0, 0.0, 0.0
+local lines = {}
 
----@type integer?
-local movie
----@type table<integer, integer> server id -> headshot handle
-local headshots = {}
-local refreshing = false
-
-local function releaseHeadshots()
-    for serverId, handle in pairs(headshots) do
-        UnregisterPedheadshot(handle)
-        headshots[serverId] = nil
+local function release()
+    for id, portrait in pairs(portraits) do
+        UnregisterPedheadshot(portrait.handle)
+        portraits[id] = nil
     end
+    current = nil
+    lines = {}
 end
 
----@param rows ScoreboardRow[]
----@return table<integer, string> server id -> texture dictionary
-local function loadHeadshots(rows)
-    for i = 1, #rows do
-        local serverId = rows[i].serverId
-        local player = GetPlayerFromServerId(serverId)
-        if headshots[serverId] == nil and player ~= -1 then
-            headshots[serverId] = RegisterPedheadshot(GetPlayerPed(player))
+---@param name string
+---@return string
+local function displayName(name)
+    local clean = name:gsub('[%c~]', ' ')
+    local cut = utf8.offset(clean, 21)
+    return cut and cut <= #clean and clean:sub(1, cut - 1) .. '…' or clean
+end
+
+---@param data ScoreboardData
+local function prepare(data)
+    local aspect = GetAspectRatio(false)
+    local inset = (1.0 - GetSafeZoneSize()) * 0.5
+    left, top = inset + 0.012, inset + 0.075
+    width, portraitWidth = 0.51 / aspect, PORTRAIT_HEIGHT / aspect
+    countText = lib.locale('ui.players', data.total)
+    pageText = data.pages > 1 and lib.locale('ui.score_page', data.page, data.pages) or ''
+    local peds = {}
+    lines = {}
+    for i = 1, #data.rows do
+        local row = data.rows[i]
+        local player = GetPlayerFromServerId(row.serverId)
+        if player ~= -1 then
+            local ped = GetPlayerPed(player)
+            if ped ~= 0 then peds[row.serverId] = ped end
+        end
+        local r, g, b = GetHudColour(row.colour)
+        lines[i] = {
+            name = displayName(row.name),
+            level = row.level and tostring(row.level) or '',
+            r = r, g = g, b = b,
+        }
+    end
+    for id, portrait in pairs(portraits) do
+        if peds[id] ~= portrait.ped then
+            UnregisterPedheadshot(portrait.handle)
+            portraits[id] = nil
         end
     end
+    for id, ped in pairs(peds) do
+        if not portraits[id] then
+            local handle = RegisterPedheadshot(ped)
+            if handle >= 0 then portraits[id] = { ped = ped, handle = handle } end
+        end
+    end
+    nextPortraitCheck = 0
+    current = data
+end
 
-    local timeout = GetGameTimer() + HEADSHOT_TIMEOUT
-    local textures = {}
-    repeat
-        local pending = false
-        for serverId, handle in pairs(headshots) do
-            if IsPedheadshotReady(handle) and IsPedheadshotValid(handle) then
-                textures[serverId] = GetPedheadshotTxdString(handle)
-            else
-                pending = true
+---@param value string
+---@param x number
+---@param y number
+---@param right? boolean
+local function text(value, x, y, right)
+    SetTextFont(0)
+    SetTextScale(0.30, 0.30)
+    SetTextColour(255, 255, 255, 255)
+    SetTextRightJustify(right == true)
+    SetTextWrap(0.0, right and x or 1.0)
+    BeginTextCommandDisplayText('STRING')
+    AddTextComponentSubstringPlayerName(value)
+    EndTextCommandDisplayText(x, y - 0.012)
+end
+
+---@param data ScoreboardData?
+---@param countdown string?
+local function draw(data, countdown)
+    if not data then
+        release()
+        return
+    end
+    if data ~= current then prepare(data) end
+    if countdown ~= lastCountdown then
+        lastCountdown = countdown
+        countdownText = countdown and lib.locale('ui.starting_in', countdown) or ''
+    end
+
+    -- Names and scores are usable immediately, even for players outside streaming range.
+    local now = GetGameTimer()
+    if now >= nextPortraitCheck then
+        nextPortraitCheck = now + 200
+        for _, portrait in pairs(portraits) do
+            local handle = portrait.handle
+            if not portrait.texture and IsPedheadshotReady(handle) and IsPedheadshotValid(handle) then
+                portrait.texture = GetPedheadshotTxdString(handle)
             end
         end
-        if pending then Wait(50) end
-    until not pending or GetGameTimer() >= timeout
-
-    return textures
-end
-
----@param title string
----@param rightText string
----@param rows ScoreboardRow[]
-local function fill(title, rightText, rows)
-    local card = movie --[[@as integer]]
-    local textures = loadHeadshots(rows)
-
-    scaleform.call(card, 'SET_DATA_SLOT_EMPTY')
-    scaleform.call(card, 'SET_TITLE', title, rightText, 0)
-
-    for i = 1, #rows do
-        local row = rows[i]
-        local texture = textures[row.serverId] or ''
-        scaleform.call(card, 'SET_DATA_SLOT', i - 1, row.level and tostring(row.level) or '', row.name, row.colour, RANK_ICON, '',
-            row.text, '', row.text ~= '' and JOB_POINTS_TEXT or JOB_POINTS_NONE, texture, texture, 0)
     end
 
-    scaleform.call(card, 'DISPLAY_VIEW')
-end
+    local center = left + width * 0.5
+    local right = left + width - 0.006
+    DrawRect(center, top, width, HEADER_HEIGHT, 23, 45, 70, 235)
+    text(data.title, left + 0.006, top)
+    text(countdown and countdownText or countText, right, top, true)
 
----@param rightText string? defaults to the player count
-local function refresh(rightText)
-    if refreshing then return end
-    refreshing = true
-
-    movie = movie or scaleform.request('MP_MM_CARD_FREEMODE')
-    local data = movie and lib.callback.await(lib.CALLBACK.GET_SCOREBOARD)
-    if data then
-        fill(data.title, rightText or lib.locale('ui.players', #data.rows), data.rows)
+    local y = top + (HEADER_HEIGHT - ROW_HEIGHT) * 0.5
+    for i = 1, #data.rows do
+        local row, line = data.rows[i], lines[i]
+        y = y + ROW_HEIGHT
+        if row.serverId == lib.cache.serverId then
+            DrawRect(center, y, width, ROW_HEIGHT, 43, 82, 110, 230)
+        else
+            DrawRect(center, y, width, ROW_HEIGHT, 12, 16, 22, i % 2 == 0 and 192 or 212)
+        end
+        DrawRect(left + 0.0015, y, 0.003, ROW_HEIGHT, line.r, line.g, line.b, 255)
+        local portrait = portraits[row.serverId]
+        if portrait and portrait.texture then
+            DrawSprite(portrait.texture, portrait.texture, left + 0.005 + portraitWidth * 0.5, y,
+                portraitWidth, PORTRAIT_HEIGHT, 0.0, 255, 255, 255, 255)
+        end
+        local rank = left + portraitWidth + width * 0.10
+        text(line.level, rank, y, true)
+        text(line.name, rank + 0.006, y)
+        text(row.text, right, y, true)
     end
-
-    refreshing = false
-end
-
-local function draw()
-    if movie then
-        DrawScaleformMovie(movie, CARD_X, CARD_Y, CARD_WIDTH, CARD_HEIGHT, 255, 255, 255, 255, 0)
+    if data.pages > 1 then
+        y = y + ROW_HEIGHT
+        DrawRect(center, y, width, ROW_HEIGHT, 23, 45, 70, 235)
+        text(countText, left + 0.006, y)
+        text(pageText, right, y, true)
     end
 end
 
-return {
-    refresh = refresh,
-    draw = draw,
-    releaseHeadshots = releaseHeadshots,
-}
+AddEventHandler('onResourceStop', function(resource)
+    if resource == lib.cache.resource then release() end
+end)
+
+return draw

@@ -67,6 +67,7 @@ local reactToEliminations = {
     resources = { read = { sumo.Match }, write = { client.LocalView } },
     run = function(ctx)
         local view = ctx.resource(client.LocalView)
+        if ctx.count > 0 then view.hudDirty = true end
         if ctx.count > 0 and view.wasFighting then
             lib.sounds.play('vehicleOut')
             for i = 1, ctx.count do

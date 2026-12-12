@@ -58,15 +58,19 @@ local scheduleRespawns = {
     receives = { carfootball.DriverFell, ecsCore.PlayerDied },
     writes = { carfootball.OnField },
     schedules = { carfootball.RespawnDue },
+    resources = { read = { carfootball.Match } },
     run = function(ctx)
         local fell, died = ctx.received(carfootball.DriverFell), ctx.received(ecsCore.PlayerDied)
 
+        if fell.count + died.count == 0 then return end
+        local match = ctx.resource(carfootball.Match)
+        if match.phase == carfootball.Phase.finished then return end
+        local scheduled = {}
         local function schedule(driver)
-            if not driver then return end
-            if ctx.has(driver, carfootball.OnField) then
-                ctx.remove(driver, carfootball.OnField)
-            end
-            ctx.emitAfter(RESPAWN_DELAY, carfootball.RespawnDue, driver)
+            if not driver or scheduled[driver] or not ctx.has(driver, carfootball.OnField) then return end
+            scheduled[driver] = true
+            ctx.remove(driver, carfootball.OnField)
+            ctx.emitAfter(RESPAWN_DELAY, carfootball.RespawnDue, driver, match.kickoffId)
         end
 
         for i = 1, fell.count do
@@ -85,16 +89,18 @@ local respawnDrivers = {
     after = { 'ScheduleRespawns' },
     receives = { carfootball.RespawnDue },
     reads = { ecsCore.Player },
-    resources = { read = { ecsCore.Game } },
+    resources = { read = { ecsCore.Game, carfootball.Match } },
     run = function(ctx)
         local due = ctx.received(carfootball.RespawnDue)
         if due.count == 0 then return end
 
         local gameId = ctx.resource(ecsCore.Game).id
+        local match = ctx.resource(carfootball.Match)
+        if match.phase == carfootball.Phase.finished then return end
         for i = 1, due.count do
             local driver = due.driver[i]
             local player = driver and ctx.read(driver, ecsCore.Player, 'serverId')
-            if player then
+            if player and due.kickoffId[i] == match.kickoffId and not ctx.has(driver, carfootball.OnField) then
                 games.respawn(gameId, player)
             end
         end

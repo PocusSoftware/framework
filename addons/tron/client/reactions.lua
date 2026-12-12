@@ -9,7 +9,6 @@ local ui = lib.ui
 
 local TRON <const> = Config.Tron
 local COLORS <const> = TRON.colors
-local RESPAWN_GRACE <const> = TRON.respawnGrace * 1000
 local SHARD_DURATION <const> = 4000
 
 ---@param color integer
@@ -67,14 +66,16 @@ local reactToRiderChanges = {
         local riders = ctx.view(tron.Rider) --[[@as TronRiderStore]]
         local seen = ctx.view(client.LastSeen) --[[@as TronLastSeenStore]]
         local localPlayer = ctx.resource(client.LocalPlayer)
-        local running = tron.inPlay(ctx.resource(tron.MatchClock).phase)
+        local phase = ctx.resource(tron.MatchClock).phase
+        local running = tron.inPlay(phase)
+        local startingOvertime = phase == tron.Phase.suddenDeath and not localPlayer.sawSuddenDeath
         local crashed = false
 
         for i = 1, ctx.count do
             local rider = ctx.entities[i]
             local slot, seenSlot = riders.slot[rider], seen.slot[rider]
             local lives, before = riders.lives[slot], seen.lives[seenSlot]
-            if lives < before then
+            if lives < before and not (startingOvertime and lives == 1) then
                 crashed = true
                 if lives == 0 and running and ctx.has(rider, client.MyRider) then
                     ui.shard(lib.locale('tron.out_title'), lib.locale('tron.out'), SHARD_DURATION)
@@ -92,18 +93,6 @@ local reactToRiderChanges = {
             lib.sounds.play('crash')
         end
         localPlayer.hudDirty = true
-    end,
-}
-
----@type EcsSystemSpec
-local protectFreshRiders = {
-    name = 'ProtectFreshRiders',
-    query = { with = { tron.Rider }, added = { tron.OnBike } },
-    writes = { tron.Protected },
-    run = function(ctx)
-        for i = 1, ctx.count do
-            ctx.add(ctx.entities[i], tron.Protected, { endsAt = ctx.now + RESPAWN_GRACE })
-        end
     end,
 }
 
@@ -188,7 +177,6 @@ local announceSuddenDeath = {
 return {
     trackRiders = trackRiders,
     reactToRiderChanges = reactToRiderChanges,
-    protectFreshRiders = protectFreshRiders,
     releaseTrails = releaseTrails,
     announceSuddenDeath = announceSuddenDeath,
 }

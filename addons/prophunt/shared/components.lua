@@ -30,6 +30,7 @@ local Phase = ecs.phases('prophunt.Phase', { 'waiting', 'hiding', 'seeking', 'in
 ---@field hideEndsAt integer
 ---@field endsAt integer
 ---@field allFound boolean
+---@field startedAt integer
 ---@field hideStartedAt integer
 
 return {
@@ -59,6 +60,7 @@ return {
         hideEndsAt = { 'time', 0 },
         endsAt = { 'time', 0 },
         allFound = { 'boolean', false },
+        startedAt = { 'integer', 0 },
         hideStartedAt = { 'integer', 0 },
     }, { replicate = { 'number', 'rounds', 'phase', 'hideEndsAt', 'endsAt' } }),
 

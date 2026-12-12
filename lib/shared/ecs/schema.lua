@@ -25,6 +25,8 @@ local mathType = math.type
 ---@field required table<string, boolean>
 ---@field replicated table<string, boolean>
 ---@field indexed table<string, boolean>
+---@field indexFields string[]
+---@field requiredFields string[]
 ---@field track boolean
 ---@field replicates boolean
 ---@field onAdd? fun(store: EcsStore, slot: integer, entity: integer, world: EcsWorld)
@@ -212,6 +214,13 @@ local function define(kind, name, spec, options)
         indexed[field] = true
     end
 
+    local indexFields, requiredFields = {}, {}
+    for i = 1, #fields do
+        local field = fields[i]
+        if indexed[field] then indexFields[#indexFields + 1] = field end
+        if required[field] then requiredFields[#requiredFields + 1] = field end
+    end
+
     nextId += 1
     local def = {
         id = nextId,
@@ -223,6 +232,8 @@ local function define(kind, name, spec, options)
         required = required,
         replicated = replicated,
         indexed = indexed,
+        indexFields = indexFields,
+        requiredFields = requiredFields,
         track = options.track == true or next(replicated) ~= nil,
         replicates = options.replicate == true or type(options.replicate) == 'table',
         onAdd = options.onAdd,

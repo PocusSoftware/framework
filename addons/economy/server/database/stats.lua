@@ -19,6 +19,9 @@ local GLOBAL_GROUP <const> = 'global'
 ---@type table<string, true> groups whose kills or deaths changed since the last takeChanged
 local changedGroups = {}
 
+---@type table<string, true> groups awaiting the next KVP write
+local pendingGroups = {}
+
 ---@param license string
 ---@param data table
 local function writeRecord(license, data)
@@ -36,6 +39,11 @@ local function writeUnsaved()
         unsaved[license] = nil
     end
 
+    -- Leaderboards enumerate KVP, so publish invalidations only after writing.
+    for group in pairs(pendingGroups) do
+        changedGroups[group] = true
+        pendingGroups[group] = nil
+    end
     functions.scheduleFlush()
 end
 
@@ -158,7 +166,7 @@ local function increment(source, group, field)
     local data = cache[license] or getStats(license, GetPlayerName(source))
 
     data[field] = (data[field] or 0) + 1
-    changedGroups[GLOBAL_GROUP] = true
+    pendingGroups[GLOBAL_GROUP] = true
 
     if group then
         local groupStats = data.groups[group]
@@ -168,7 +176,7 @@ local function increment(source, group, field)
         end
 
         groupStats[field] = (groupStats[field] or 0) + 1
-        changedGroups[group] = true
+        pendingGroups[group] = true
     end
 
     saveStats(license)

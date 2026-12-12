@@ -10,7 +10,6 @@ local TRON <const> = config.Tron
 local SETTINGS <const> = serverConfig.Tron
 local COLORS <const> = TRON.colors
 local POWERUPS <const> = TRON.powerups
-local SUDDEN_DEATH <const> = TRON.suddenDeath
 local LIVES <const> = SETTINGS.lives
 local MATCH_DURATION <const> = SETTINGS.matchDuration * 1000
 local RESPAWN_DELAY <const> = SETTINGS.respawnDelay * 1000
@@ -41,8 +40,7 @@ local detectZoneExits = {
         local startedAt = ctx.resource(tron.MatchClock).suddenDeathStartedAt
         if startedAt == 0 then return end
 
-        local progress = math.min((ctx.now - startedAt) / (SUDDEN_DEATH.shrinkTime * 1000), 1.0)
-        local radius = SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress
+        local radius = tron.zoneRadius(ctx.now, startedAt)
         local radiusSq = radius * radius
         local positions = ctx.view(ecsCore.Position)
 
@@ -144,7 +142,9 @@ local startMatch = {
         local at = started.at[1]
         ctx.setResource(tron.MatchClock, 'phase', tron.Phase.racing)
         ctx.setResource(tron.MatchClock, 'endsAt', MATCH_DURATION > 0 and at + MATCH_DURATION or 0)
-        ctx.resource(tron.MatchClock).nextPickupAt = at + POWERUPS.interval * 1000
+        local clock = ctx.resource(tron.MatchClock)
+        clock.startedAt = at
+        clock.nextPickupAt = at + POWERUPS.interval * 1000
 
         for i = 1, ctx.count do
             local rider = ctx.entities[i]
@@ -165,7 +165,7 @@ local putRidersOnBikes = {
     after = { 'StartMatch' },
     receives = { ecsCore.PlayerSpawned },
     reads = { tron.Rider },
-    writes = { tron.TrailBuilder, tron.TrailSegment, tron.OnBike, tron.Protected },
+    writes = { tron.TrailBuilder, tron.TrailSegment, tron.OnBike, tron.Protected, tron.AwaitingRespawn },
     resources = { read = { tron.MatchClock } },
     run = function(ctx)
         local spawned = ctx.received(ecsCore.PlayerSpawned)
@@ -176,6 +176,7 @@ local putRidersOnBikes = {
             local rider = spawned.entity[i]
             local slot = rider and store.slot[rider]
             if slot and store.lives[slot] > 0 then
+                setTag(ctx, rider, tron.AwaitingRespawn, false)
                 setTag(ctx, rider, tron.OnBike, true)
                 ctx.add(rider, tron.Protected, { endsAt = spawned.at[i] + RESPAWN_GRACE })
                 clearTrail(ctx, rider)
@@ -228,7 +229,7 @@ local loseLives = {
     after = { 'ApplyHits' },
     receives = { ecsCore.PlayerDied, tron.DeathTimedOut },
     reads = { ecsCore.Player },
-    writes = { tron.Rider, tron.TrailBuilder, tron.TrailSegment, tron.OnBike, tron.Dying, tron.Protected, tron.OutOfLives },
+    writes = { tron.Rider, tron.TrailBuilder, tron.TrailSegment, tron.OnBike, tron.Dying, tron.Protected, tron.OutOfLives, tron.AwaitingRespawn },
     resources = { read = { tron.MatchClock, ecsCore.Game } },
     emits = { tron.MatchDecided },
     schedules = { tron.RespawnDue },
@@ -244,7 +245,7 @@ local loseLives = {
 
         local function loseLife(rider, at)
             local slot = rider and store.slot[rider]
-            if not slot or handled[rider] or store.lives[slot] <= 0 then return end
+            if not slot or handled[rider] or store.lives[slot] <= 0 or ctx.has(rider, tron.AwaitingRespawn) then return end
 
             handled[rider] = true
             lost = true
@@ -255,6 +256,8 @@ local loseLives = {
             clearTrail(ctx, rider)
 
             if store.lives[slot] > 0 then
+                -- A late death notification may follow the crash timeout.
+                ctx.add(rider, tron.AwaitingRespawn)
                 ctx.emitAfter(at + RESPAWN_DELAY - ctx.now, tron.RespawnDue, rider)
             else
                 ctx.add(rider, tron.OutOfLives)
@@ -263,8 +266,10 @@ local loseLives = {
 
         for i = 1, died.count do
             if tron.inPlay(clock.phase) then
-                loseLife(died.entity[i], died.at[i])
-            else
+                if died.at[i] >= clock.startedAt then
+                    loseLife(died.entity[i], died.at[i])
+                end
+            elseif clock.phase == tron.Phase.waiting then
                 games.respawn(gameId, died.player[i])
             end
         end
@@ -297,7 +302,7 @@ local respawnRiders = {
         for i = 1, due.count do
             local rider = due.rider[i]
             local player = rider and ctx.read(rider, ecsCore.Player, 'serverId')
-            if player and ctx.read(rider, tron.Rider, 'lives') > 0 then
+            if player and ctx.has(rider, tron.AwaitingRespawn) and ctx.read(rider, tron.Rider, 'lives') > 0 then
                 games.respawn(gameId, player)
             end
         end

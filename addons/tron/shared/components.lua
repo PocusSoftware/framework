@@ -1,4 +1,14 @@
 local ecs = lib.ecs
+local zone = require('addons.tron.config.shared').Tron.suddenDeath
+
+---@param now integer
+---@param startedAt integer
+---@return number
+local function zoneRadius(now, startedAt)
+    if startedAt == 0 then return math.huge end
+    local progress = math.max(0.0, math.min((now - startedAt) / (zone.shrinkTime * 1000), 1.0))
+    return zone.startRadius + (zone.endRadius - zone.startRadius) * progress
+end
 
 local Phase = ecs.phases('tron.Phase', { 'waiting', 'racing', 'suddenDeath', 'finished' }, {
     waiting = { 'racing', 'finished' },
@@ -18,6 +28,9 @@ end
 
 ---@class TronTrailBuilderStore : EcsStore
 ---@field pointIndex integer[]
+---@field lastBikeX number[]
+---@field lastBikeY number[]
+---@field lastBikeZ number[]
 ---@field lastPointX number[]
 ---@field lastPointY number[]
 ---@field lastPointZ number[]
@@ -56,16 +69,20 @@ end
 return {
     Phase = Phase,
     inPlay = inPlay,
+    zoneRadius = zoneRadius,
 
     Rider = ecs.component('tron.Rider', { color = 'integer', lives = 'integer' }, { replicate = true }),
     TrailBuilder = ecs.component('tron.TrailBuilder', {
         pointIndex = { 'integer', 0 },
+        lastBikeX = { 'number', 0.0 },
+        lastBikeY = { 'number', 0.0 },
+        lastBikeZ = { 'number', 0.0 },
         lastPointX = { 'number', 0.0 },
         lastPointY = { 'number', 0.0 },
         lastPointZ = { 'number', 0.0 },
         hasLastPoint = { 'boolean', false },
     }),
-    Protected = ecs.component('tron.Protected', { endsAt = 'time' }),
+    Protected = ecs.component('tron.Protected', { endsAt = 'time' }, { replicate = true }),
     TrailSegment = ecs.component('tron.TrailSegment', {
         ownerPlayer = 'integer',
         pointIndex = 'integer',
@@ -91,12 +108,14 @@ return {
 
     OnBike = ecs.tag('tron.OnBike', { replicate = true }),
     Dying = ecs.tag('tron.Dying'),
+    AwaitingRespawn = ecs.tag('tron.AwaitingRespawn'),
     OutOfLives = ecs.tag('tron.OutOfLives'),
 
     MatchClock = ecs.resource('tron.MatchClock', {
         phase = Phase,
         endsAt = { 'time', 0 },
         suddenDeathStartedAt = { 'time', 0 },
+        startedAt = { 'integer', 0 },
         nextPickupAt = { 'integer', 0 },
     }, { replicate = { 'phase', 'endsAt', 'suddenDeathStartedAt' } }),
 

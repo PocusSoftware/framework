@@ -81,6 +81,14 @@ function replication.server(store, defs, resourceDefs)
             replicator.changed[def.id] = store:tracker('changed', def)
         end
     end
+    -- The final replicated component may have disappeared in an earlier step.
+    store.onDestroy = function(entity)
+        if replicator.known[entity] == nil then return end
+        replicator.known[entity] = nil
+        local batch = replicator.batch or newBatch(0)
+        replicator.batch = batch
+        batch.destroy[#batch.destroy + 1] = entity
+    end
     return replicator
 end
 
@@ -145,7 +153,7 @@ function replication.collect(replicator, resources, dirty, now)
         for i = 1, removed.count do
             local entity = entities[i]
             if isAlive(store, entity) then
-                if replicator.known[entity] and not store:has(entity, def) then
+                if replicator.known[entity] ~= nil and not store:has(entity, def) then
                     local list = batch.remove[entity]
                     if list == nil then
                         list = {}
@@ -153,9 +161,6 @@ function replication.collect(replicator, resources, dirty, now)
                     end
                     list[#list + 1] = def.name
                 end
-            elseif replicator.known[entity] then
-                replicator.known[entity] = nil
-                batch.destroy[#batch.destroy + 1] = entity
             end
         end
         store:clearTracker(removed)
@@ -186,6 +191,8 @@ function replication.snapshot(replicator, resources, now)
             local entity = store.entity[i]
             if not seen[entity] then
                 seen[entity] = true
+                -- Snapshot-only entities still need their first broadcast spawn.
+                if replicator.known[entity] == nil then replicator.known[entity] = false end
                 batch.spawn[#batch.spawn + 1] = entity
             end
             local entry = batch.set[entity]
@@ -245,6 +252,27 @@ function replication.apply(mirror, resources, batch, snapshot, localNow)
         end
     end
 
+    -- A replacement can reuse an indexed value (such as Player.serverId)
+    -- in the same batch. Release the previous owner before applying new rows.
+    for serverId, names in pairs(batch.remove or {}) do
+        local entity = toLocal[serverId]
+        if entity then
+            for _, name in ipairs(names) do
+                local def = schema.get(name)
+                if def then store:remove(entity, def) end
+            end
+        end
+    end
+
+    for _, serverId in ipairs(batch.destroy or {}) do
+        local entity = toLocal[serverId]
+        if entity then
+            store:destroy(entity)
+            toLocal[serverId] = nil
+            toServer[entity] = nil
+        end
+    end
+
     for _, serverId in ipairs(batch.spawn or {}) do
         if toLocal[serverId] == nil or not isAlive(store, toLocal[serverId]) then
             local localId = store:create()
@@ -266,25 +294,6 @@ function replication.apply(mirror, resources, batch, snapshot, localNow)
                     end
                 end
             end
-        end
-    end
-
-    for serverId, names in pairs(batch.remove or {}) do
-        local entity = toLocal[serverId]
-        if entity then
-            for _, name in ipairs(names) do
-                local def = schema.get(name)
-                if def then store:remove(entity, def) end
-            end
-        end
-    end
-
-    for _, serverId in ipairs(batch.destroy or {}) do
-        local entity = toLocal[serverId]
-        if entity then
-            store:destroy(entity)
-            toLocal[serverId] = nil
-            toServer[entity] = nil
         end
     end
 

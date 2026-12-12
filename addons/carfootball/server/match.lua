@@ -234,6 +234,7 @@ local startKickoffs = {
 
         local kickoffId = match.kickoffId + 1
         match.kickoffId = kickoffId
+        match.ballAttempts = 0
         match.ballInPlay = false
         balls.destroyAll(ctx)
         balls.pauseClock(ctx)

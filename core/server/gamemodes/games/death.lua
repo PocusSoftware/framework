@@ -142,7 +142,8 @@ local function reportDeath(victim, killer, weapon)
 
     local pending = game.pendingDeath
     if pending ~= nil and pending.round == game.round then
-        if killer ~= nil then
+        -- The first victim decides the round. Only enrich that same death.
+        if victim == pending.victim and killer ~= nil then
             pending.killer = killer
             pending.weapon = weapon
         end

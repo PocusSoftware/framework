@@ -11,6 +11,7 @@ local NO_PACK <const> = 'none'
 local function noop() end
 
 ---@class UiProvider
+---@field scoreboard? fun(data: ScoreboardData?, countdown?: string) draw this frame, nil releases the board
 ---@field timerBar? fun(index: integer, title: string, value: string, rgb: integer[]?) one timer bar for this frame, index 1 is the lowest
 ---@field shard? fun(title: string, message: string, duration: integer) big centred message
 ---@field wasted? fun(title: string, message: string, duration: integer) the death message
@@ -46,6 +47,7 @@ local function noop() end
 
 ---@type UiProvider
 local FALLBACK <const> = {
+    scoreboard = noop,
     timerBar = noop,
     shard = noop,
     wasted = noop,
@@ -129,6 +131,11 @@ end
 lib.ui = ui
 
 exports('registerUi', ui.register)
+
+---@return boolean
+function ui.hasScoreboard()
+    return ui.scoreboard ~= FALLBACK.scoreboard
+end
 
 local selectedPack <const> = GetConvar('pocus:ui', DEFAULT_PACK)
 

@@ -51,6 +51,7 @@ modes.register({
     maxPlayers = #COLORS,
     joinPolicy = 'lobby',
     lobby = true,
+    spawnOnStart = false,
     countdown = true,
     onDeath = 'none',
     hud = false,

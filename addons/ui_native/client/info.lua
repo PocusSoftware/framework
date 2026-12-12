@@ -1,5 +1,4 @@
 local ClientConfig = require('addons.ui_native.config.client')
-local scoreboard = require('addons.ui_native.client.scoreboard')
 local sounds = require('addons.ui_native.client.sounds')
 
 local RANK_BAR_COMPONENT <const> = 19
@@ -125,10 +124,6 @@ local function openInfo()
         StatSetInt('BANK_BALANCE', balance, true)
         SetMultiplayerBankCash()
     end
-
-    CreateThread(function()
-        scoreboard.refresh()
-    end)
 end
 
 ---@param now integer
@@ -138,7 +133,6 @@ local function closeInfo(now)
     lib.cache.set('hudInfo', false)
     RemoveScaleformScriptHudMovie(RANK_BAR_COMPONENT)
     RemoveMultiplayerBankCash()
-    scoreboard.releaseHeadshots()
 end
 
 ---@param now integer
@@ -157,8 +151,6 @@ local function drawInfo(now)
             RequestScaleformScriptHudMovie(RANK_BAR_COMPONENT)
         end
     end
-
-    scoreboard.draw()
 end
 
 ---@param now integer
@@ -185,23 +177,10 @@ local function infoStopped()
     infoPhase = nil
 end
 
-
-lib.addKeybind({
-    name = 'hud_info',
-    description = lib.locale('keybinds.hud_info'),
-    defaultKey = 'Z',
-    onPressed = function()
-        if infoHeld then return end
-        infoHeld = true
-        lib.cache.set('infoHeld', true)
-        sounds.play('scoreboard')
-        if infoPhase == nil then
-            openInfo()
-            lib.tick.add(runInfo, 0, infoStopped)
-        end
-    end,
-    onReleased = function()
-        infoHeld = false
-        lib.cache.set('infoHeld', false)
-    end,
-})
+lib.onCache('infoHeld', function(held)
+    infoHeld = held
+    if held and infoPhase == nil then
+        openInfo()
+        lib.tick.add(runInfo, 0, infoStopped)
+    end
+end)

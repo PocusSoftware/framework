@@ -64,6 +64,7 @@ modes.register({
     maxPlayers = MAX_TEAM_SIZE * 2,
     joinPolicy = 'lobby',
     lobby = true,
+    spawnOnStart = false,
     countdown = true,
     onDeath = 'none',
     noDamage = true,
@@ -75,8 +76,11 @@ modes.register({
         { id = 'a', label = lib.locale('carfootball.teams.a'), spawnPoints = getKickoffPositions(-1), hudColour = FIELD.teams.a.hudColour },
         { id = 'b', label = lib.locale('carfootball.teams.b'), spawnPoints = getKickoffPositions(1), hudColour = FIELD.teams.b.hudColour },
     },
-    scoreboard = function()
-        return { text = '' }
+    scoreboard = function(gameId, player)
+        local team = core.game.getTeam(player)
+        if not team then return nil end
+        local score = core.game.getTeamScore(gameId, team) or 0
+        return { text = lib.locale('carfootball.teams.' .. team) .. '  ' .. score }
     end,
     playerVehicle = function(gameId)
         local world = lib.ecs.worldOfGame(gameId)

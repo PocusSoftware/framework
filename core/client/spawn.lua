@@ -259,7 +259,8 @@ local function runSpawn(opts)
         FreezeEntityPosition(car, false)
     end
 
-    SetPlayerInvincible(lib.cache.playerId, opts.invincible)
+    lib.cache.set('spawnInvincible', opts.invincible == true)
+    SetPlayerInvincible(lib.cache.playerId, lib.cache.spawnInvincible)
 
     FreezeEntityPosition(playerPed, opts.frozen)
     SetPlayerControl(lib.cache.playerId, not opts.frozen, 0)

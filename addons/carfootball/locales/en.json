@@ -16,6 +16,7 @@
         "overtime": "Time is up and it is a tie. The next goal wins.",
         "match_ended_title": "Match Ended",
         "match_ended": "A team has no players left.",
+        "ball_failed": "The match ended because the ball could not be created.",
         "hud_time": "TIME LEFT",
         "hud_overtime": "OVERTIME",
         "hud_boost": "BOOST",

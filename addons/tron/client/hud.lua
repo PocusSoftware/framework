@@ -13,6 +13,7 @@ local SUDDEN_DEATH_RGB <const> = { 255, 60, 60 }
 local TEXTS <const> = {
     suddenDeath = lib.locale('tron.hud_sudden_death'),
     time = lib.locale('tron.hud_time'),
+    zoned = lib.locale('tron.button_zoned'),
 }
 
 ---@class TronBar
@@ -22,8 +23,11 @@ local TEXTS <const> = {
 
 ---@type TronBar[]
 local bars = {}
----@type InstructionalButton[]?
-local hopButtons
+---@type table<string, InstructionalButton[]>
+local buttons = {}
+for _, kind in ipairs(TRON.powerups.kinds) do
+    buttons[kind] = { { control = INPUT_VEH_HORN, label = lib.locale('tron.button_' .. kind) } }
+end
 local barSource = 0
 
 ---@type EcsSystemSpec
@@ -73,10 +77,12 @@ local drawMatchHud = {
         end
 
         local me = ctx.find(ecsCore.Player, 'serverId', lib.cache.serverId)
-        local riding = me ~= nil and store.slot[me] ~= nil and store.lives[store.slot[me]] > 0
-        if localPlayer.hasHop and riding then
-            hopButtons = hopButtons or { { control = INPUT_VEH_HORN, label = lib.locale('tron.button_hop') } }
-            ui.instructional(hopButtons)
+        if me and store.slot[me] and store.lives[store.slot[me]] > 0 and ctx.has(me, tron.OnBike) then
+            local hint = buttons[localPlayer.heldPowerup]
+            if hint then ui.instructional(hint) end
+            if localPlayer.zonedUntil > ctx.now then
+                ui.timerBar(#bars + 2, TEXTS.zoned, hud.formatTime(localPlayer.zonedUntil - ctx.now))
+            end
         end
     end,
 }

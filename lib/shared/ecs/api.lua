@@ -216,11 +216,7 @@ function ecs.createWorld(modeName, options)
     local leaving = {}
 
     function world:step(now)
-        systems.step(runtime, now)
-        for i = #leaving, 1, -1 do
-            store:destroy(leaving[i])
-            leaving[i] = nil
-        end
+        systems.step(runtime, now, leaving)
     end
 
     function world:dispose()
@@ -256,7 +252,7 @@ function ecs.createWorld(modeName, options)
     end
 
     function handle.setResource(def, field, value)
-        systems.resource(runtime, def)[field] = value
+        systems.setResource(runtime, def, field, value)
     end
 
     function handle.snapshot()

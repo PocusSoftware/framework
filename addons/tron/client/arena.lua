@@ -2,7 +2,6 @@ local Config = require('addons.tron.config.shared')
 local tron = require('addons.tron.shared.components')
 
 local TRON <const> = Config.Tron
-local SUDDEN_DEATH <const> = TRON.suddenDeath
 local MARKER_SPHERE <const> = 28
 local MARKER_PICKUP <const> = 32
 local WHITE <const> = { 255, 255, 255 }
@@ -39,8 +38,7 @@ local drawZone = {
         local startedAt = ctx.resource(tron.MatchClock).suddenDeathStartedAt
         if startedAt == 0 then return end
 
-        local progress = math.min((ctx.now - startedAt) / (SUDDEN_DEATH.shrinkTime * 1000), 1.0)
-        local diameter = (SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress) * 2
+        local diameter = tron.zoneRadius(ctx.now, startedAt) * 2
         local center = TRON.coords
         ---@diagnostic disable-next-line: param-type-mismatch
         DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, diameter, diameter, diameter, 255, 40, 40, 60, false, false, 2, false, nil, nil, false)

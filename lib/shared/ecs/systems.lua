@@ -301,7 +301,7 @@ local function compile(runtime, spec, order)
         phase = phase,
         order = order,
         interval = spec.interval or 0,
-        enabled = spec.enabled ~= false,
+        enabled = true,
         nextAt = 0,
         trackers = {},
         removedTrackers = {},
@@ -317,8 +317,8 @@ local function compile(runtime, spec, order)
         if #with == 0 and not hasTrackers then
             error(('ecs system %s: query needs with, added, removed or changed'):format(name), 3)
         end
-        if #with > 0 then
-            system.query = store:query(with, query.without)
+        if #with > 0 or query.without and #query.without > 0 then
+            system.query = store:query(with, query.without, #with == 0)
         end
         for _, def in ipairs(query.added or EMPTY) do
             system.trackers[#system.trackers + 1] = store:tracker('added', def)
@@ -400,15 +400,7 @@ local function compile(runtime, spec, order)
 
     function ctx.setResource(def, field, value)
         if not resourceWrites[def] then denied('resources.write', def) end
-        local instance = resourceFor(runtime, def)
-        local phases = def.phases
-        if phases and phases[field] then
-            checkPhase(runtime, def, field, instance[field], value)
-        end
-        instance[field] = value
-        if def.replicated[field] then
-            runtime.resourceDirty[def.id] = true
-        end
+        systems.setResource(runtime, def, field, value)
     end
 
     function ctx.received(def)
@@ -591,10 +583,8 @@ function systems.build(store, specs, log, mirror)
     runtime.systems = orderSystems(compiled)
 
     for _, system in ipairs(runtime.systems) do
-        if not system.enabled then
-            for _, reader in ipairs(system.readers) do
-                events.setEnabled(reader, false)
-            end
+        if system.spec.enabled == false then
+            systems.enable(runtime, system.name, false)
         end
     end
 
@@ -620,9 +610,11 @@ function systems.enable(runtime, name, enabled)
         events.setEnabled(reader, enabled)
     end
     for _, tracker in ipairs(system.trackers) do
+        tracker.disabled = not enabled
         runtime.store:clearTracker(tracker)
     end
     for _, tracker in ipairs(system.removedTrackers) do
+        tracker.disabled = not enabled
         runtime.store:clearTracker(tracker)
     end
 end
@@ -656,6 +648,22 @@ function systems.resource(runtime, def)
         error(('ecs: %s is not a resource'):format(tostring(def and def.name or def)), 3)
     end
     return resourceFor(runtime, def)
+end
+
+---@param runtime EcsRuntime
+---@param def EcsDef
+---@param field string
+---@param value any
+function systems.setResource(runtime, def, field, value)
+    local instance = systems.resource(runtime, def)
+    local phases = def.phases
+    if phases and phases[field] then
+        checkPhase(runtime, def, field, instance[field], value)
+    end
+    instance[field] = value
+    if def.replicated[field] then
+        runtime.resourceDirty[def.id] = true
+    end
 end
 
 ---@param runtime EcsRuntime
@@ -797,7 +805,8 @@ end
 
 ---@param runtime EcsRuntime
 ---@param now integer
-function systems.step(runtime, now)
+---@param leaving? EcsEntity[]
+function systems.step(runtime, now, leaving)
     deliverScheduled(runtime, now)
 
     local list = runtime.systems
@@ -813,6 +822,16 @@ function systems.step(runtime, now)
 
     for _, channel in pairs(runtime.channels) do
         events.compact(channel)
+    end
+
+    -- PlayerLeft readers need the entity through the last system, but mirrors
+    -- must see its destruction in this same batch.
+    if leaving then
+        for i = #leaving, 1, -1 do
+            local entity = leaving[i]
+            if isAlive(runtime.store, entity) then runtime.store:destroy(entity) end
+            leaving[i] = nil
+        end
     end
 
     local replicator = runtime.replicator

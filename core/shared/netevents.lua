@@ -113,8 +113,8 @@ return {
         },
         GET_SCOREBOARD = {
             name = 'pocus_framework:server:getScoreboard',
-            args = {},
-            returns = '{ title: string, rows: ScoreboardRow[] }',
+            args = { { 'page', 'integer?' } },
+            returns = 'ScoreboardData',
         },
         GET_GAMEMODES = {
             name = 'pocus_framework:server:getGamemodes',

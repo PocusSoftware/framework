@@ -34,6 +34,7 @@ local OP_DESTROY <const> = 3
 ---@field without integer
 
 ---@class EcsTracker : EcsSet
+---@field disabled? boolean
 ---@field kind 'added' | 'removed' | 'changed'
 ---@field def EcsDef
 
@@ -46,7 +47,8 @@ local OP_DESTROY <const> = 3
 ---@field top integer
 ---@field living integer
 ---@field bitOf table<integer, integer>
----@field bitDefs EcsDef[]
+---@field bitDefs table<integer, EcsDef> keyed by bit value
+---@field bitCount integer
 ---@field stores table<integer, EcsStore>
 ---@field queries table<string, EcsQuery>
 ---@field queryList EcsQuery[]
@@ -54,10 +56,12 @@ local OP_DESTROY <const> = 3
 ---@field childrenOf table<EcsEntity, table<EcsEntity, boolean>>
 ---@field deferring integer
 ---@field pending integer
+---@field reserved? table<table, table<any, EcsEntity>> queued keys by index
 ---@field ops integer[]
 ---@field opEntities EcsEntity[]
 ---@field opDefs (EcsDef | false)[]
 ---@field opValues (table | false)[]
+---@field onDestroy? fun(entity: EcsEntity)
 ---@field onError? fun(message: string)
 local World = {}
 World.__index = World
@@ -113,13 +117,14 @@ local function bitFor(world, def)
     local bit = world.bitOf[def.id]
     if bit then return bit end
 
-    local position = #world.bitDefs
+    local position = world.bitCount
     if position >= MAX_BITS then
         error(('ecs world has no bit left for %s (max %d per world)'):format(def.name, MAX_BITS), 3)
     end
     bit = 1 << position
     world.bitOf[def.id] = bit
-    world.bitDefs[position + 1] = def
+    world.bitDefs[bit] = def
+    world.bitCount = position + 1
     return bit
 end
 
@@ -171,16 +176,12 @@ local function refreshQueries(world, entity, before, after)
     end
 end
 
----@param world EcsWorld
----@param kind 'added' | 'removed' | 'changed'
----@param def EcsDef
+---@param list EcsTracker[]
 ---@param entity EcsEntity
-local function notify(world, kind, def, entity)
-    local list = world.trackers[kind][def.id]
-    if list == nil then return end
+local function notify(list, entity)
     for i = 1, #list do
         local tracker = list[i]
-        if tracker.slot[entity] == nil then
+        if not tracker.disabled and tracker.slot[entity] == nil then
             setInsert(tracker, entity)
         end
     end
@@ -192,6 +193,24 @@ end
 local function isAlive(world, entity)
     local index = entity & INDEX_MASK
     return world.masks[index] ~= nil and world.generations[index] == entity >> INDEX_BITS
+end
+
+---@param world EcsWorld
+---@param child EcsEntity
+---@param parent EcsEntity
+---@return boolean
+local function wouldCycle(world, child, parent)
+    if parent == child then return true end
+    if not world.childrenOf[child] then return false end
+
+    local links = world.stores[CHILD_OF.id]
+    while parent do
+        local slot = links.slot[parent]
+        if not slot then return false end
+        parent = links.parent[slot]
+        if parent == child then return true end
+    end
+    return false
 end
 
 ---@param world EcsWorld
@@ -276,7 +295,8 @@ local function addNow(world, entity, def, values)
                 end
             end
             if def.track then
-                notify(world, 'changed', def, entity)
+                local changed = world.trackers.changed[def.id]
+                if changed then notify(changed, entity) end
             end
         end
         return slot
@@ -290,9 +310,8 @@ local function addNow(world, entity, def, values)
         if value == nil then
             value = defaults[field]
         end
-        if value ~= nil then
-            indexValue(store, field, slot, entity, value)
-        end
+        local index = store.index[field]
+        if index and value ~= nil then index[value] = entity end
         store[field][slot] = value
     end
 
@@ -304,10 +323,12 @@ local function addNow(world, entity, def, values)
     local before = world.masks[index]
     local after = before | world.bitOf[def.id]
     world.masks[index] = after
-    refreshQueries(world, entity, before, after)
-    notify(world, 'added', def, entity)
+    if #world.queryList > 0 then refreshQueries(world, entity, before, after) end
+    local added = world.trackers.added[def.id]
+    if added then notify(added, entity) end
     if def.track then
-        notify(world, 'changed', def, entity)
+        local changed = world.trackers.changed[def.id]
+        if changed then notify(changed, entity) end
     end
 
     local hook = def.onAdd
@@ -326,14 +347,20 @@ local function detach(world, entity, def)
 
     local hook = def.onRemove
     if hook then
+        -- The hook still needs the old row. Apply structural changes after detaching it.
+        world.deferring += 1
         runHook(world, hook, 'onRemove', def, store, slot, entity)
+        world.deferring -= 1
     end
 
     if def == CHILD_OF then
         unlinkChild(world, entity, store.parent[slot])
     end
 
-    for field, index in pairs(store.index) do
+    local indexed = def.indexFields
+    for i = 1, #indexed do
+        local field = indexed[i]
+        local index = store.index[field]
         local value = store[field][slot]
         if value ~= nil and index[value] == entity then
             index[value] = nil
@@ -348,7 +375,8 @@ local function detach(world, entity, def)
         column[last] = nil
     end
 
-    notify(world, 'removed', def, entity)
+    local removed = world.trackers.removed[def.id]
+    if removed then notify(removed, entity) end
 end
 
 ---@param world EcsWorld
@@ -365,7 +393,7 @@ local function removeNow(world, entity, def)
     detach(world, entity, def)
     local after = before & ~bit
     world.masks[index] = after
-    refreshQueries(world, entity, before, after)
+    if #world.queryList > 0 then refreshQueries(world, entity, before, after) end
 end
 
 ---@param world EcsWorld
@@ -376,30 +404,29 @@ local function destroyNow(world, entity)
     local children = world.childrenOf[entity]
     if children then
         world.childrenOf[entity] = nil
-        local list = {}
+        -- Unlinking a child can no longer mutate this detached set.
         for child in pairs(children) do
-            list[#list + 1] = child
-        end
-        for i = 1, #list do
-            destroyNow(world, list[i])
+            destroyNow(world, child)
         end
     end
 
     local index = entity & INDEX_MASK
     local mask = world.masks[index]
     if mask ~= 0 then
-        refreshQueries(world, entity, mask, 0)
+        if #world.queryList > 0 then refreshQueries(world, entity, mask, 0) end
         local bitDefs = world.bitDefs
-        for position = 1, #bitDefs do
-            if mask & (1 << (position - 1)) ~= 0 then
-                detach(world, entity, bitDefs[position])
-            end
+        -- Visit only the attached components, in the same order as registration.
+        while mask ~= 0 do
+            local bit = mask & -mask
+            detach(world, entity, bitDefs[bit])
+            mask = mask & (mask - 1)
         end
     end
 
     world.masks[index] = nil
     world.generations[index] += 1
     world.living -= 1
+    if world.onDestroy then world.onDestroy(entity) end
     local freeCount = world.freeCount + 1
     world.free[freeCount] = index
     world.freeCount = freeCount
@@ -419,6 +446,40 @@ local function enqueue(world, op, entity, def, values)
     world.opValues[n] = values or false
 end
 
+---@param self EcsWorld
+local function drain(self)
+    self.deferring = 1
+    local cycle = false
+    local ops, entities, opDefs, opValues = self.ops, self.opEntities, self.opDefs, self.opValues
+    local i = 1
+    while i <= self.pending do
+        local op, entity, def, values = ops[i], entities[i], opDefs[i], opValues[i]
+        if op == OP_ADD then
+            if def == CHILD_OF and values and wouldCycle(self, entity, values.parent) then
+                cycle = true
+            else
+                addNow(self, entity, def --[[@as EcsDef]], values or nil)
+            end
+        elseif op == OP_REMOVE then
+            removeNow(self, entity, def --[[@as EcsDef]])
+        else
+            destroyNow(self, entity)
+        end
+        ops[i], entities[i], opDefs[i], opValues[i] = nil, nil, nil, nil
+        i += 1
+    end
+    self.pending = 0
+    self.reserved = nil
+    self.deferring = 0
+    if cycle then
+        if self.onError then
+            self.onError('ecs ChildOf cycle')
+        else
+            error('ecs ChildOf cycle', 2)
+        end
+    end
+end
+
 ---@param strict boolean?
 ---@param onError? fun(message: string)
 ---@return EcsWorld
@@ -434,6 +495,7 @@ function storage.new(strict, onError)
         living = 0,
         bitOf = {},
         bitDefs = {},
+        bitCount = 0,
         stores = {},
         queries = {},
         queryList = {},
@@ -500,6 +562,9 @@ function World:add(entity, def, values)
         enqueue(self, OP_ADD, entity, def, values)
         return nil
     end
+    if def == CHILD_OF and values and wouldCycle(self, entity, values.parent) then
+        error('ecs ChildOf cycle', 2)
+    end
     return addNow(self, entity, def, values)
 end
 
@@ -511,6 +576,7 @@ function World:remove(entity, def)
         return
     end
     removeNow(self, entity, def)
+    if self.pending > 0 then drain(self) end
 end
 
 ---@param entity EcsEntity
@@ -520,6 +586,7 @@ function World:destroy(entity)
         return
     end
     destroyNow(self, entity)
+    if self.pending > 0 then drain(self) end
 end
 
 ---@param entity EcsEntity
@@ -553,12 +620,14 @@ function World:set(entity, def, field, value)
 
     indexValue(store, field, slot, entity, value)
     if def == CHILD_OF and field == 'parent' then
+        if wouldCycle(self, entity, value) then error('ecs ChildOf cycle', 2) end
         unlinkChild(self, entity, store.parent[slot])
         linkChild(self, entity, value)
     end
     store[field][slot] = value
     if def.track then
-        notify(self, 'changed', def, entity)
+        local changed = self.trackers.changed[def.id]
+        if changed then notify(changed, entity) end
     end
 end
 
@@ -599,8 +668,9 @@ end
 
 ---@param with EcsDef[]
 ---@param without EcsDef[]?
+---@param trackerOnly? boolean
 ---@return EcsQuery
-function World:query(with, without)
+function World:query(with, without, trackerOnly)
     local withMask, withoutMask = 0, 0
     for i = 1, #with do
         withMask |= bitFor(self, with[i])
@@ -611,7 +681,11 @@ function World:query(with, without)
         end
     end
     if withMask == 0 then
-        error('ecs query needs at least one component in with', 2)
+        -- Tracker-only queries use this mask as a predicate, never as a live set.
+        if not trackerOnly then error('ecs query needs at least one component in with', 2) end
+        local filter = newSet() --[[@as EcsQuery]]
+        filter.with, filter.without = 0, withoutMask
+        return filter
     end
 
     local key = withMask .. ':' .. withoutMask
@@ -670,26 +744,7 @@ end
 
 function World:flush()
     self.deferring -= 1
-    if self.deferring > 0 then return end
-
-    local ops, entities, opDefs, opValues = self.ops, self.opEntities, self.opDefs, self.opValues
-    local i = 1
-    while i <= self.pending do
-        local op, entity, def, values = ops[i], entities[i], opDefs[i], opValues[i]
-        if op == OP_ADD then
-            addNow(self, entity, def --[[@as EcsDef]], values or nil)
-        elseif op == OP_REMOVE then
-            removeNow(self, entity, def --[[@as EcsDef]])
-        else
-            destroyNow(self, entity)
-        end
-        i += 1
-    end
-
-    for n = 1, self.pending do
-        ops[n], entities[n], opDefs[n], opValues[n] = nil, nil, nil, nil
-    end
-    self.pending = 0
+    if self.deferring == 0 and self.pending > 0 then drain(self) end
 end
 
 function World:clear()
@@ -701,6 +756,7 @@ function World:clear()
     for i = 1, #list do
         destroyNow(self, list[i])
     end
+    if self.deferring == 0 and self.pending > 0 then drain(self) end
 end
 
 ---@param world EcsWorld

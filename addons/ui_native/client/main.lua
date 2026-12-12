@@ -29,6 +29,7 @@ local function progress(active, label, duration)
 end
 
 lib.ui.register({
+    scoreboard = require('addons.ui_native.client.scoreboard'),
     timerBar = hud.timerBar,
     shard = hud.shard,
     wasted = hud.wasted,

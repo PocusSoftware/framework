@@ -105,7 +105,7 @@ balls.createBall = {
     phase = 'write',
     receives = { carfootball.KickoffDelayPassed },
     writes = { carfootball.BallPending },
-    resources = { read = { carfootball.Match } },
+    resources = { write = { carfootball.Match } },
     run = function(ctx)
         local passed = ctx.received(carfootball.KickoffDelayPassed)
         if passed.count == 0 then return end
@@ -114,6 +114,7 @@ balls.createBall = {
         for i = 1, passed.count do
             local kickoffId = passed.kickoffId[i]
             if kickoffId == match.kickoffId and carfootball.inPlay(match.phase) then
+                match.ballAttempts += 1
                 local handle = CreateObjectNoOffset(BALL_HASH, DROP_POINT.x, DROP_POINT.y, DROP_POINT.z, true, true, false)
                 ctx.spawn({ [carfootball.BallPending] = { handle = handle, kickoffId = kickoffId, createdAt = ctx.now } })
             end
@@ -126,6 +127,7 @@ balls.resolvePendingBalls = {
     name = 'ResolvePendingBalls',
     phase = 'write',
     after = { 'CreateBall' },
+    schedules = { carfootball.KickoffDelayPassed },
     query = { with = { carfootball.BallPending } },
     writes = { carfootball.BallPending, carfootball.Ball, ecsCore.GameObject },
     resources = { read = { ecsCore.Game }, write = { carfootball.Match } },
@@ -161,6 +163,16 @@ balls.resolvePendingBalls = {
             elseif ctx.now - store.createdAt[slot] >= BALL_CREATE_TIMEOUT then
                 print(('carfootball: failed to create ball %s for game %s'):format(FIELD.ball, ctx.resource(ecsCore.Game).id))
                 store.failed[slot] = true
+                if match.ballAttempts < SETTINGS.ballCreateAttempts then
+                    -- Retry only the ball. Keep the existing kickoff and late-handle cleanup.
+                    ctx.emitAfter(0, carfootball.KickoffDelayPassed, match.kickoffId)
+                else
+                    ctx.setResource(carfootball.Match, 'phase', carfootball.Phase.finished)
+                    games.endGame(ctx.resource(ecsCore.Game).id, {
+                        notify = { title = lib.locale('carfootball.match_ended_title'), description = lib.locale('carfootball.ball_failed'), type = 'error' },
+                    })
+                    return
+                end
             end
         end
     end,

@@ -15,7 +15,7 @@ local function enablePvP(state)
     local protectTeam = game ~= nil and game.teams ~= nil and not game.friendlyFire
     SetCanAttackFriendly(lib.cache.ped, state and not protectTeam, false)
     NetworkSetFriendlyFireOption(state)
-    SetPlayerInvincible(lib.cache.playerId, not state)
+    SetPlayerInvincible(lib.cache.playerId, not state or lib.cache.spawnInvincible == true)
 end
 
 local function deleteCheckpoint()
@@ -92,6 +92,7 @@ lib.onCache('spawned', function(spawned)
         return
     end
 
+    inZone = false
     local safezone = core.gamemode.option('safezone')
     if safezone then
         inZone = #(GetEntityCoords(lib.cache.ped).xy - safezone.coords.xy) <= safezone.radius

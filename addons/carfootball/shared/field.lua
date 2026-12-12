@@ -35,7 +35,7 @@ local function goalAt(x, y, z)
     local offsetX, offsetY = x - CX, y - CY
     local along = offsetX * FX + offsetY * FY
     local side = offsetX * RX + offsetY * RY
-    if math.abs(side) > HALF_GOAL or z - CZ > FIELD.goalHeight or math.abs(along) <= HALF_LENGTH then
+    if math.abs(side) > HALF_GOAL or z < CZ or z - CZ > FIELD.goalHeight or math.abs(along) <= HALF_LENGTH then
         return nil
     end
     return along < 0 and 'a' or 'b'

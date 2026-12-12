@@ -58,6 +58,7 @@ return {
         pausedTimeLeft = { 'integer', 0 },
         ballInPlay = { 'boolean', false },
         kickoffId = { 'integer', 0 },
+        ballAttempts = { 'integer', 0 },
     }, { replicate = { 'phase', 'hasTimeLimit', 'endsAt', 'pausedTimeLeft' } }),
     Score = ecs.resource('carfootball.Score', {
         teamA = { 'integer', 0 },
@@ -76,7 +77,7 @@ return {
     KickoffDue = ecs.event('carfootball.KickoffDue', {}),
     KickoffDelayPassed = ecs.event('carfootball.KickoffDelayPassed', { { 'kickoffId', 'integer' } }),
     GoalDelayPassed = ecs.event('carfootball.GoalDelayPassed', { { 'kickoffId', 'integer' }, { 'team', 'string' } }),
-    RespawnDue = ecs.event('carfootball.RespawnDue', { { 'driver', 'entity' } }),
+    RespawnDue = ecs.event('carfootball.RespawnDue', { { 'driver', 'entity' }, { 'kickoffId', 'integer' } }),
     VehiclePickRequested = ecs.event('carfootball.VehiclePickRequested', { { 'driver', 'entity' }, { 'index', 'integer' } }),
     MatchDecided = ecs.event('carfootball.MatchDecided', { { 'winnerTeam', 'string' } }),
 }

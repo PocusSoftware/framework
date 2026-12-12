@@ -51,24 +51,38 @@ local function gameEntry(gameId, mode, player)
     return entry
 end
 
-lib.callback.register(lib.CALLBACK.GET_SCOREBOARD, function(source)
+---@class ScoreboardData
+---@field title string
+---@field rows ScoreboardRow[]
+---@field total integer
+---@field page integer
+---@field pages integer
+
+lib.callback.register(lib.CALLBACK.GET_SCOREBOARD, function(source, page)
     local viewer = math.tointeger(tonumber(source)) --[[@as integer]]
     local gameId = games.getFromPlayer(viewer)
-    local rows = {}
+    local mode = gameId and games.getMode(gameId)
+    local players = gameId and (games.getPlayers(gameId) or {}) or GetPlayers()
+    local total = #players
+    local pages = math.max(1, math.ceil(total / MAX_ROWS))
 
-    if gameId then
-        local mode = games.getMode(gameId) --[[@as GameMode]]
-        for _, player in ipairs(games.getPlayers(gameId) or {}) do
-            if #rows >= MAX_ROWS then break end
-            rows[#rows + 1] = row(player, viewer, gameEntry(gameId, mode, player))
+    -- Start on the viewer's page, including in large free-for-all matches.
+    if not page then
+        for i = 1, total do
+            if tonumber(players[i]) == viewer then
+                page = (i - 1) // MAX_ROWS + 1
+                break
+            end
         end
-        return { title = mode.label, rows = rows }
     end
 
-    for _, key in ipairs(GetPlayers()) do
-        if #rows >= MAX_ROWS then break end
-        local player = math.tointeger(tonumber(key)) --[[@as integer]]
-        rows[#rows + 1] = row(player, viewer, nil)
+    page = math.max(1, math.min(page or 1, pages))
+    local first = (page - 1) * MAX_ROWS + 1
+    local rows = {}
+    for i = first, math.min(first + MAX_ROWS - 1, total) do
+        local player = math.tointeger(tonumber(players[i])) --[[@as integer]]
+        local entry = gameId and mode and gameEntry(gameId, mode, player) or nil
+        rows[#rows + 1] = row(player, viewer, entry)
     end
-    return { title = lib.locale('scoreboard.lobby'), rows = rows }
+    return { title = mode and mode.label or lib.locale('scoreboard.lobby'), rows = rows, total = total, page = page, pages = pages }
 end)

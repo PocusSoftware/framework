@@ -45,13 +45,7 @@ end)
 lib.addCommand('leave', {
     help = lib.locale('commands.leave.help'),
 }, function(source)
-    local gameId = games.getFromPlayer(source)
-    if gameId == nil then
-        print(('player %s is not in a game'):format(source))
-        return
-    end
-
-    games.leave(source)
+    modes.leave(source)
 end)
 
 lib.addCommand('setteam', {

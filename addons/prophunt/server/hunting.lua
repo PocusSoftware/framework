@@ -60,11 +60,12 @@ local markFoundProps = {
     resources = { read = { prophunt.Round } },
     run = function(ctx)
         local died = ctx.received(ecsCore.PlayerDied)
-        if died.count == 0 or ctx.resource(prophunt.Round).number == 0 then return end
+        local round = ctx.resource(prophunt.Round)
+        if died.count == 0 or round.number == 0 then return end
 
         for i = 1, died.count do
             local entity = died.entity[i]
-            if entity and isHidden(ctx, entity) then
+            if entity and died.at[i] >= round.startedAt and isHidden(ctx, entity) then
                 ctx.add(entity, prophunt.Found)
                 if ctx.has(entity, prophunt.Disguise) then
                     ctx.remove(entity, prophunt.Disguise)

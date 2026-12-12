@@ -3,6 +3,7 @@
         "label": "Duel (1 vs. 1)",
         "opponent_left_title": "Duel Ended",
         "opponent_left": "Your opponent left the match.",
+        "round_wins": "ROUNDS WON  %d",
         "round_won_title": "Round Won",
         "round_won": "You won the round!",
         "round_lost_title": "Round Lost",

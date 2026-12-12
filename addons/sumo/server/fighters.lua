@@ -24,20 +24,26 @@ local detectRingExits = {
         if ctx.count == 0 then return end
 
         local startedAt = ctx.resource(sumo.Match).zoneStartedAt
-        local zoneActive = startedAt ~= 0
-        local radiusSq = 0.0
-        if zoneActive then
-            local progress = math.min((ctx.now - startedAt) / SHRINK_TIME, 1.0)
-            local radius = SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress
-            radiusSq = radius * radius
+        local positions = ctx.view(ecsCore.Position)
+        local slots, heights = positions.slot, positions.z
+        if startedAt == 0 then
+            for i = 1, ctx.count do
+                local fighter = ctx.entities[i]
+                if heights[slots[fighter]] < FALL_HEIGHT then
+                    ctx.emit(sumo.RingLeft, fighter)
+                end
+            end
+            return
         end
 
-        local positions = ctx.view(ecsCore.Position)
+        local progress = math.min((ctx.now - startedAt) / SHRINK_TIME, 1.0)
+        local radius = SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress
+        local radiusSq = radius * radius
         for i = 1, ctx.count do
             local fighter = ctx.entities[i]
-            local p = positions.slot[fighter]
+            local p = slots[fighter]
             local dx, dy = positions.x[p] - CENTER_X, positions.y[p] - CENTER_Y
-            if positions.z[p] < FALL_HEIGHT or zoneActive and dx * dx + dy * dy > radiusSq then
+            if heights[p] < FALL_HEIGHT or dx * dx + dy * dy > radiusSq then
                 ctx.emit(sumo.RingLeft, fighter)
             end
         end

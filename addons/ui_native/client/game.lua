@@ -1,10 +1,8 @@
 
 local shared = core.hud
 local hud = require('addons.ui_native.client.hud')
-local scoreboard = require('addons.ui_native.client.scoreboard')
 local sounds = require('addons.ui_native.client.sounds')
 
-local LOBBY_REFRESH <const> = 2000
 local ROUND_DURATION <const> = 3000
 local WASTED_DURATION <const> = 3000
 local WASTED_EFFECT <const> = 'DeathFailMPIn'
@@ -20,7 +18,6 @@ local lobbyEndsAt
 
 ---@type TickTask?
 local lobbyTask
-local lobbyRefreshAt = 0
 
 ---@param now integer
 ---@return false?
@@ -28,14 +25,6 @@ local function drawLobby(now)
     if not lobbyEndsAt then return false end
 
     local left = lobbyEndsAt - now
-    if now >= lobbyRefreshAt then
-        lobbyRefreshAt = now + LOBBY_REFRESH
-        CreateThread(function()
-            scoreboard.refresh(lib.locale('ui.starting_in', shared.formatTime(left)))
-        end)
-    end
-
-    scoreboard.draw()
     hud.timerBar(1, TEXTS.starting, shared.formatTime(left))
     sounds.timerWarning('lobby', left)
 end
@@ -44,8 +33,7 @@ lib.onClient(lib.CLIENT_EVENT.GAME_LOBBY, function(payload)
     lobbyEndsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
 
     if lobbyEndsAt and not (lobbyTask and not lobbyTask.stopped) then
-        lobbyRefreshAt = 0
-        lobbyTask = lib.tick.add(drawLobby, 0, scoreboard.releaseHeadshots)
+        lobbyTask = lib.tick.add(drawLobby)
     end
 end)
 

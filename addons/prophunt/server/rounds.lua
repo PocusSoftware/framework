@@ -52,6 +52,7 @@ local startRound = {
             local at, number = started.at[i], started.round[i]
             local round = ctx.resource(prophunt.Round) --[[@as ProphuntRound]]
             round.allFound = false
+            round.startedAt = at
             ctx.setResource(prophunt.Round, 'number', number)
             ctx.setResource(prophunt.Round, 'rounds', ROUNDS)
             ctx.setResource(prophunt.Round, 'phase', Phase.hiding)
@@ -153,11 +154,11 @@ local scheduleRespawns = {
         local died = ctx.received(ecsCore.PlayerDied)
         if died.count == 0 then return end
 
-        local number = ctx.resource(prophunt.Round).number
+        local round = ctx.resource(prophunt.Round)
         for i = 1, died.count do
             local entity = died.entity[i]
-            if entity then
-                ctx.emitAfter(died.at[i] + RESPAWN_DELAY - ctx.now, prophunt.RespawnDue, entity, number)
+            if entity and died.at[i] >= round.startedAt then
+                ctx.emitAfter(died.at[i] + RESPAWN_DELAY - ctx.now, prophunt.RespawnDue, entity, round.number)
             end
         end
     end,
@@ -187,6 +188,17 @@ local respawnPlayers = {
     end,
 }
 
+---@param gameId integer
+local function checkTeams(gameId)
+    local hunters = games.getTeamPlayers(gameId, 'hunters') or {}
+    local list = games.getTeamPlayers(gameId, 'props') or {}
+    if #hunters == 0 or #list == 0 then
+        games.endGame(gameId, {
+            notify = { title = lib.locale('prophunt.match_ended_title'), description = lib.locale('prophunt.match_ended'), type = 'error' },
+        })
+    end
+end
+
 ---@type EcsSystemSpec
 local endAbandonedMatch = {
     name = 'EndAbandonedMatch',
@@ -197,13 +209,7 @@ local endAbandonedMatch = {
         if ctx.received(ecsCore.PlayerLeft).count == 0 or ctx.resource(prophunt.Round).number == 0 then return end
 
         local gameId = ctx.resource(ecsCore.Game).id
-        local hunters = games.getTeamPlayers(gameId, 'hunters') or {}
-        local list = games.getTeamPlayers(gameId, 'props') or {}
-        if #hunters == 0 or #list == 0 then
-            games.endGame(gameId, {
-                notify = { title = lib.locale('prophunt.match_ended_title'), description = lib.locale('prophunt.match_ended'), type = 'error' },
-            })
-        end
+        checkTeams(gameId)
     end,
 }
 
@@ -266,5 +272,6 @@ return {
     finishMatch = finishMatch,
     scheduleRespawns = scheduleRespawns,
     respawnPlayers = respawnPlayers,
+    checkTeams = checkTeams,
     endAbandonedMatch = endAbandonedMatch,
 }
