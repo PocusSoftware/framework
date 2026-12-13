@@ -24,7 +24,6 @@ return {
             'prop_elecbox_02a',
             'prop_parknmeter_01',
             'prop_phonebox_04',
-            'prop_atm_01',
             'prop_vend_soda_01',
             'prop_vend_coffe_01',
             'prop_roadcone02a',

@@ -88,12 +88,12 @@ local placeDisguises = {
         if requests.count == 0 then return end
 
         local cooldowns = ctx.view(prophunt.Cooldowns)
-        for i = 1, requests.count do
+        for i = requests.count, 1, -1 do
             local entity, heading = requests.player[i], requests.heading[i]
             local slot = entity and cooldowns.slot[entity]
             local valid = slot and heading == heading and math.abs(heading) <= MAX_HEADING and ctx.has(entity --[[@as EcsEntity]], prophunt.Disguise)
             local placed = requests.placed[i]
-            if valid and (ctx.read(entity --[[@as EcsEntity]], prophunt.Disguise, 'placed') ~= placed
+            if valid and cooldowns.placedAt[slot] ~= ctx.now and (ctx.read(entity --[[@as EcsEntity]], prophunt.Disguise, 'placed') ~= placed
                 or ctx.now - cooldowns.placedAt[slot] >= PLACE_COOLDOWN) and isHidden(ctx, entity --[[@as EcsEntity]]) then
                 cooldowns.placedAt[slot] = ctx.now
                 ctx.set(entity --[[@as EcsEntity]], prophunt.Disguise, 'placed', placed)

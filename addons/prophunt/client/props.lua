@@ -13,6 +13,7 @@ local MODELS <const> = PROPHUNT.models
 local VARIATIONS <const> = PROPHUNT.variations
 local TAUNTS <const> = PROPHUNT.taunts
 local SHAPE_TEST_OBJECTS <const> = 16
+local INPUT_SPRINT <const> = 21
 local INPUT_ATTACK <const> = 24
 local INPUT_CONTEXT <const> = 38
 local INPUT_COVER <const> = 44
@@ -41,7 +42,7 @@ local WEAPON_WHEEL_INPUTS <const> = {
     INPUT_NEXT_WEAPON, 14, INPUT_WEAPON_WHEEL_NEXT, INPUT_WEAPON_WHEEL_PREV, INPUT_SELECT_WEAPON,
     INPUT_WEAPON_WHEEL_UD, INPUT_WEAPON_WHEEL_LR, INPUT_SELECT_NEXT_WEAPON, INPUT_SELECT_PREV_WEAPON,
 }
-local ROTATE_STEP <const> = 15.0
+local ROTATE_STEP <const> = 5.0
 
 ---@type table<integer, integer>
 local modelIndex = {}
@@ -51,14 +52,17 @@ end
 
 ---@type table<integer, InstructionalButton[]>
 local buttonSets = {}
+---@type table<integer, number>
+local buttonHeadings = {}
 
 ---@param placed boolean
 ---@param seeking boolean
 ---@param sound integer
-local function showButtons(placed, seeking, sound)
+---@param heading number
+local function showButtons(placed, seeking, sound, heading)
     local key = sound + (placed and #TAUNTS or 0) + (seeking and #TAUNTS * 2 or 0)
     local buttons = buttonSets[key]
-    if not buttons then
+    if not buttons or (placed and buttonHeadings[key] ~= heading) then
         buttons = {
             { control = INPUT_DETONATE, label = lib.locale(placed and 'prophunt.button_move' or 'prophunt.button_place') },
             { control = INPUT_RELOAD, label = lib.locale('prophunt.button_preview', TAUNTS[sound].label) },
@@ -68,7 +72,9 @@ local function showButtons(placed, seeking, sound)
             buttons[#buttons + 1] = { control = INPUT_VEH_DUCK, label = lib.locale('prophunt.button_decoy') }
         end
         if placed then
-            buttons[#buttons + 1] = { control = INPUT_CURSOR_SCROLL_UP, label = lib.locale('prophunt.button_rotate') }
+            buttonHeadings[key] = heading
+            buttons[#buttons + 1] = { control = INPUT_CURSOR_SCROLL_UP, label = lib.locale('prophunt.button_rotate', heading) }
+            buttons[#buttons + 1] = { control = INPUT_SPRINT, label = lib.locale('prophunt.button_fine') }
         else
             buttons[#buttons + 1] = { control = INPUT_CELLPHONE_UP, label = lib.locale('prophunt.button_variation') }
             buttons[#buttons + 1] = { control = INPUT_CELLPHONE_LEFT, label = lib.locale('prophunt.button_previous') }
@@ -97,11 +103,11 @@ local function setPlaced(locals, slot, place, heading)
     locals.heading[slot] = heading
     lib.emitServer(lib.SERVER_EVENT.PROPHUNT_PLACED, { placed = place, heading = heading })
 
-    if place then
+    if place and not locals.placed[slot] then
         locals.placed[slot] = true
         FreezeEntityPosition(lib.cache.ped, true)
         SetEntityCollision(lib.cache.ped, false, false)
-    else
+    elseif not place then
         unfreezeOwn(locals, slot)
         SetEntityHeading(lib.cache.ped, heading)
     end
@@ -140,10 +146,12 @@ local function controlPlaced(locals, slot)
         return
     end
 
-    local step = IsControlJustPressed(0, INPUT_CURSOR_SCROLL_UP) and ROTATE_STEP or IsControlJustPressed(0, INPUT_CURSOR_SCROLL_DOWN) and -ROTATE_STEP or 0.0
-    if step ~= 0.0 then
-        setPlaced(locals, slot, true, (heading + step) % 360.0)
-    end
+    local up = IsControlJustPressed(0, INPUT_CURSOR_SCROLL_UP)
+    if not up and not IsControlJustPressed(0, INPUT_CURSOR_SCROLL_DOWN) then return end
+
+    local step = IsControlPressed(0, INPUT_SPRINT) and 1.0 or ROTATE_STEP
+    local nextStep = up and math.floor(heading / step) + 1 or math.ceil(heading / step) - 1
+    setPlaced(locals, slot, true, (nextStep * step) % 360.0)
 end
 
 ---@type EcsSystemSpec
@@ -191,7 +199,7 @@ local controlProp = {
             locals.tauntSound[slot] = sound
             audio.preview(sound)
         end
-        showButtons(locals.placed[slot], seeking, sound)
+        showButtons(locals.placed[slot], seeking, sound, locals.heading[slot])
         if seeking then
             if IsDisabledControlJustPressed(0, INPUT_COVER) and ctx.now >= disguises.readyAt[dslot] then
                 lib.emitServer(lib.SERVER_EVENT.PROPHUNT_TAUNT, { sound = sound, round = round.number })
@@ -225,7 +233,9 @@ local controlProp = {
 
         if IsControlJustPressed(0, INPUT_DETONATE) then
             lib.sounds.play('select')
-            setPlaced(locals, slot, true, locals.hasPlacedHeading[slot] and locals.placedHeading[slot] or GetGameplayCamRot(2).z)
+            local heading = locals.hasPlacedHeading[slot] and locals.placedHeading[slot]
+              or math.floor(GetGameplayCamRot(2).z / ROTATE_STEP + 0.5) * ROTATE_STEP
+            setPlaced(locals, slot, true, heading % 360.0)
             return
         end
 
@@ -242,20 +252,6 @@ local controlProp = {
             lib.sounds.play('navUpDown')
             lib.emitServer(lib.SERVER_EVENT.PROPHUNT_PROP_PICKED, { index = model, variation = (variation + variationStep) % VARIATIONS })
         end
-    end,
-}
-
----@type EcsSystemSpec
-local controlVisibility = {
-    name = 'ControlVisibility',
-    query = { with = { client.Local } },
-    run = function(ctx)
-        if ctx.count == 0 then return end
-        local me = ctx.entities[1]
-        local found = ctx.has(me, prophunt.Found)
-        local hiding = lib.cache.gameTeam == 'props' and lib.cache.spawned and (found or ctx.has(me, prophunt.Disguise))
-        client.hidePed(hiding and lib.cache.ped or nil)
-        if hiding and found then DisablePlayerFiring(lib.cache.playerId, true) end
     end,
 }
 
@@ -302,7 +298,6 @@ local resetPlacementOnSpawn = {
 
 return {
     controlProp = controlProp,
-    controlVisibility = controlVisibility,
     releaseOwnPlacement = releaseOwnPlacement,
     resetPlacementOnSpawn = resetPlacementOnSpawn,
 }

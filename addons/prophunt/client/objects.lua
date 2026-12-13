@@ -13,6 +13,9 @@ local MARKER_ARROW <const> = 2
 local OUTSIDE_RGB <const> = { 255, 60, 60 }
 
 local GetEntityCoords = GetEntityCoords
+local GetEntityHeading = GetEntityHeading
+local SetEntityCoordsNoOffset = SetEntityCoordsNoOffset
+local SetEntityHeading = SetEntityHeading
 local DoesEntityExist = DoesEntityExist
 local GetPlayerFromServerId = GetPlayerFromServerId
 local GetPlayerPed = GetPlayerPed
@@ -21,6 +24,8 @@ local isOutside = util.isOutside
 
 ---@type integer[]
 local modelHashes = {}
+---@type table<integer, number>
+local modelOffsets = {}
 for i = 1, #MODELS do
     modelHashes[i] = joaat(MODELS[i]) & 0xFFFFFFFF
 end
@@ -56,25 +61,18 @@ end
 
 ---@param handle integer
 ---@param ped integer
+---@param offset number
 ---@param placed boolean
 ---@param heading number
-local function applyLayout(handle, ped, placed, heading)
+local function applyLayout(handle, ped, offset, placed, heading)
     SetEntityNoCollisionEntity(handle, ped, false)
-    local min = GetModelDimensions(GetEntityModel(handle))
+    FreezeEntityPosition(handle, true)
+    if not placed then return end
 
-    if not placed then
-        FreezeEntityPosition(handle, false)
-        AttachEntityToEntity(handle, ped, 0, 0.0, 0.0, -PED_FEET - min.z, 0.0, 0.0, 0.0, false, false, true, false, 2, true)
-        return
-    end
-
-    DetachEntity(handle, false, false)
-    FixObjectFragment(handle)
-    local feet = GetEntityCoords(ped) - vec3(0.0, 0.0, PED_FEET)
-    SetEntityCoordsNoOffset(handle, feet.x, feet.y, feet.z - min.z, false, false, false)
+    local pos = GetEntityCoords(ped)
+    SetEntityCoordsNoOffset(handle, pos.x, pos.y, pos.z + offset, false, false, false)
     SetEntityHeading(handle, heading)
     PlaceObjectOnGroundProperly(handle)
-    FreezeEntityPosition(handle, true)
 end
 
 ---@param store prophunt.DisguiseObject
@@ -95,9 +93,12 @@ local function refresh(store, gameObjects, object, ped, variation, placed, headi
         applyVariation(handle, variation)
     end
 
-    if store.ped[slot] ~= ped or store.placed[slot] ~= placed or store.heading[slot] ~= heading or (not placed and not IsEntityAttachedToEntity(handle, ped)) then
+    if store.ped[slot] ~= ped or store.placed[slot] ~= placed then
         store.ped[slot], store.placed[slot], store.heading[slot] = ped, placed, heading
-        applyLayout(handle, ped, placed, heading)
+        applyLayout(handle, ped, modelOffsets[store.model[slot]], placed, heading)
+    elseif placed and store.heading[slot] ~= heading then
+        store.heading[slot] = heading
+        SetEntityHeading(handle, heading)
     end
 end
 
@@ -206,8 +207,13 @@ objects.syncDisguiseObjects = {
                         local handle = createProp(hash, position.x, position.y, position.z)
                         if handle then
                             if object then ctx.destroy(object) end
+                            SetEntityVisible(handle, true, false)
                             applyVariation(handle, variation)
-                            applyLayout(handle, ped, placed, heading)
+                            if not modelOffsets[model] then
+                                local min = GetModelDimensions(hash)
+                                modelOffsets[model] = -PED_FEET - min.z
+                            end
+                            applyLayout(handle, ped, modelOffsets[model], placed, heading)
                             ctx.spawn({
                                 [client.DisguiseObject] = { owner = serverId, model = model, variation = variation, ped = ped, placed = placed, heading = heading },
                                 [ecsCore.GameObject] = { handle = handle },
@@ -222,29 +228,43 @@ objects.syncDisguiseObjects = {
 }
 
 ---@type EcsSystemSpec
-objects.hideDisguisedPlayers = {
-    name = 'HideDisguisedPlayers',
+objects.updateDisguises = {
+    name = 'UpdateDisguises',
     phase = 'write',
     after = { 'SyncDisguiseObjects', 'SyncOwnDisguise' },
     query = { with = { client.DisguiseObject, ecsCore.GameObject } },
-    reads = { client.DisguiseObject, ecsCore.GameObject },
+    reads = { client.DisguiseObject, ecsCore.GameObject, client.Local },
     run = function(ctx)
         local store = ctx.view(client.DisguiseObject)
         local gameObjects = ctx.view(ecsCore.GameObject)
+        local ownId = lib.cache.serverId
+        local ownProp = false
         for i = 1, ctx.count do
             local object = ctx.entities[i]
             local slot = store.slot[object]
             local ped = store.ped[slot]
             local handle = gameObjects.handle[gameObjects.slot[object]]
-            if store.owner[slot] == lib.cache.serverId then
-                if DoesEntityExist(handle) then
+            if DoesEntityExist(handle) and DoesEntityExist(ped) then
+                if not store.placed[slot] then
+                    local pos = GetEntityCoords(ped)
+                    SetEntityCoordsNoOffset(handle, pos.x, pos.y, pos.z + modelOffsets[store.model[slot]], false, false, false)
+                    SetEntityHeading(handle, GetEntityHeading(ped))
+                end
+                if store.owner[slot] == ownId then
+                    ownProp = ped == lib.cache.ped
                     DisableCamCollisionForEntity(handle)
                     DisableCamCollisionForObject(handle)
+                else
+                    SetEntityLocallyInvisible(ped)
                 end
-            elseif DoesEntityExist(ped) then
-                SetEntityLocallyInvisible(ped)
             end
         end
+
+        local me = ctx.view(client.Local).entity[1]
+        local found = me and ctx.has(me, prophunt.Found)
+        local hiding = me and lib.cache.gameTeam == 'props' and lib.cache.spawned and (found or (ownProp and ctx.has(me, prophunt.Disguise)))
+        client.hidePed(hiding and lib.cache.ped or nil)
+        if hiding and found then DisablePlayerFiring(lib.cache.playerId, true) end
     end,
 }
 
