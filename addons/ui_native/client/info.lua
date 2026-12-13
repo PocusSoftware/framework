@@ -7,9 +7,6 @@ local RANK_BAR_LOSS_COLOUR <const> = 6
 local LOAD_TIMEOUT <const> = ClientConfig.loadTimeout
 local RANK_BAR_REFRESH <const> = 3000
 local RANK_BAR_RETRY <const> = 250
-local HUD_CASH <const> = 3
-local HUD_MP_CASH <const> = 4
-local HUD_CASH_CHANGE <const> = 13
 local RANK_UP_FIRST_DELAY <const> = 1000
 local RANK_UP_INTERVAL <const> = 1100
 
@@ -102,36 +99,27 @@ end)
 ---@type TickTask?
 local infoTask
 local nextRankBar = 0
-local cashVisible = false
-
-local function hideCash()
-    cashVisible = false
-    DisplayCash(false)
-    RemoveMultiplayerBankCash()
-    RemoveMultiplayerWalletCash()
-    HideHudComponentThisFrame(HUD_CASH)
-    HideHudComponentThisFrame(HUD_MP_CASH)
-    HideHudComponentThisFrame(HUD_CASH_CHANGE)
-end
+---@type string?
+local cashText
+local cashX, cashY = 0.0, 0.0
 
 local function updateCash()
     local wallet = lib.cache.wallet
-    if not wallet?.wallet then
-        hideCash()
-        return
-    end
-
-    cashVisible = true
-    StatSetInt('BANK_BALANCE', math.floor(wallet.money or 0), true)
-    DisplayCash(true)
-    SetMultiplayerBankCash()
+    cashText = wallet and wallet.wallet and ('$' .. math.floor(wallet.money or 0)) or nil
 end
 
 ---@param now integer
 local function drawInfo(now)
-    if cashVisible then
-        ShowHudComponentThisFrame(HUD_CASH)
-        ShowHudComponentThisFrame(HUD_MP_CASH)
+    if cashText then
+        SetTextFont(7)
+        SetTextScale(0.65, 0.65)
+        SetTextColour(114, 204, 114, 255)
+        SetTextOutline()
+        SetTextRightJustify(true)
+        SetTextWrap(0.0, cashX)
+        BeginTextCommandDisplayText('STRING')
+        AddTextComponentSubstringPlayerName(cashText)
+        EndTextCommandDisplayText(cashX, cashY)
     end
 
     if synced and now >= nextRankBar then
@@ -145,7 +133,9 @@ local function drawInfo(now)
     end
 end
 
-hideCash()
+DisplayCash(false)
+RemoveMultiplayerBankCash()
+RemoveMultiplayerWalletCash()
 
 lib.onCache('wallet', function()
     if lib.cache.infoHeld then updateCash() end
@@ -154,19 +144,20 @@ end)
 lib.onCache('infoHeld', function(held)
     lib.cache.set('hudInfo', held)
     if held then
+        local inset = (1.0 - GetSafeZoneSize()) * 0.5
+        cashX, cashY = 0.988 - inset, 0.012 + inset
         nextRankBar = 0
         updateCash()
         infoTask = lib.tick.add(drawInfo)
     else
         if infoTask then infoTask:stop() end
         infoTask = nil
-        hideCash()
+        cashText = nil
         RemoveScaleformScriptHudMovie(RANK_BAR_COMPONENT)
     end
 end)
 
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= lib.cache.resource then return end
-    if cashVisible then RemoveMultiplayerBankCash() end
     DisplayCash(true)
 end)
