@@ -14,7 +14,7 @@ local isServer in lib
 ---@field version? string `major.minor.patch`, required for other addons to pin it
 ---@field repository? string `http(s)://` URL of the addon's source repository
 ---@field type? 'gamemode'|'ui'|'map'|'feature'|'locale' a `locale` addon (translations only) loads after all others, so its strings win
----@field dependencies? table<string, AddonVersionSpec> addons that must load first, e.g. `{ economy = '>=1.0.0' }`; a missing or mismatched one skips this addon
+---@field dependencies? table<string, AddonVersionSpec> addons that must load first, e.g. `{ example = '>=1.0.0' }`; a missing or mismatched one skips this addon
 ---@field optionalDependencies? table<string, AddonVersionSpec> same format, loaded first when present; a missing one never skips this addon, a present one with a mismatched version does
 ---@field netevents? boolean load `netevents.lua` (next to addon.lua) and register its events before the entries
 ---@field shared? string[] module paths relative to the addon folder, loaded on both sides
@@ -170,6 +170,7 @@ end
 local function setState(entry, state, reason)
     entry.state = state
     entry.reason = reason
+    lib.removeLocaleRoot(('addons/%s/locales'):format(entry.definition.name))
     log(('%s %s: %s'):format(entry.definition.name, state, reason))
 end
 
@@ -270,7 +271,8 @@ function addon.boot()
     for i = 1, #definedOrder do
         local name = definedOrder[i]
         if addons[name].definition.type == 'locale' and not disabled[name] then
-            lib.addLocaleRoot(('addons/%s/locales'):format(name))
+            local ok, err = pcall(lib.addLocaleRoot, ('addons/%s/locales'):format(name))
+            if not ok then setState(addons[name], 'failed', tostring(err)) end
         end
     end
 
@@ -288,8 +290,6 @@ function addon.boot()
         local name = definedOrder[i]
         if addons[name].state == 'loaded' then
             loaded += 1
-        else
-            lib.removeLocaleRoot(('addons/%s/locales'):format(name))
         end
     end
     log(('%d of %d loaded'):format(loaded, #definedOrder))

@@ -7,7 +7,7 @@ local function shopWallet(src)
     local gameId = core.game.getFromPlayer(src)
     local mode = gameId and core.game.getMode(gameId)
     if not mode or not mode.options.weaponShop then return nil end
-    return mode.economy
+    return core.economy.walletFor(mode)
 end
 
 local WeaponData = {}

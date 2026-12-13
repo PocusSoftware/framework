@@ -1,5 +1,5 @@
 
-if not lib.ui.isSelected('native') then return end
+if not lib.ui.isSelected('native', true) then return end
 
 local hud = require('addons.ui_native.client.hud')
 local sounds = require('addons.ui_native.client.sounds')

@@ -79,11 +79,10 @@
 ---@field required? integer
 
 ---@class ClientPayload.GameResult
+---@field extensions? table
 ---@field label string
----@field money integer
 ---@field outcome string
 ---@field position? integer
----@field xp integer
 
 ---@class ClientPayload.GameRoleAssigned
 ---@field role? string

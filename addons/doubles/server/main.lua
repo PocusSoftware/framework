@@ -11,7 +11,7 @@ modes.register({
     requiredPlayers = TEAM_SIZE * 2,
     joinPolicy = 'closed',
     loadout = { 'weapon_appistol' },
-    rewards = serverConfig.Rewards.doubles,
+    extensions = { economy = { rewards = serverConfig.Rewards.doubles } },
     teams = {
         { id = 'a', label = lib.locale('doubles.team_a'), spawnPoints = config.Arena.teamA, hudColour = 9 },
         { id = 'b', label = lib.locale('doubles.team_b'), spawnPoints = config.Arena.teamB, hudColour = 15 },

@@ -25,7 +25,7 @@ modes.register({
         local level = playerLevels[gameId]?[player] or 1
         return { WEAPONS[level].hash }
     end,
-    rewards = serverConfig.Rewards.gungame,
+    extensions = { economy = { rewards = serverConfig.Rewards.gungame } },
     onDeath = 'none',
     scoreboard = function(gameId, player)
         local level = playerLevels[gameId]?[player]
@@ -86,6 +86,7 @@ modes.register({
 
                     levels[killer] = level
                     games.setLoadout(killer, { WEAPONS[level].hash })
+                    lib.emitClient(killer, lib.CLIENT_EVENT.GUNGAME_ADVANCED, {})
                     lib.notify(killer, { title = lib.locale('gungame.weapon_upgraded_title'), description = lib.locale('gungame.weapon_upgraded', WEAPONS[level].label), type = 'success' })
                 end
             end

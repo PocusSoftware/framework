@@ -3,7 +3,7 @@ local spawning = require('core.server.gamemodes.games.spawning')
 local lifecycle = require('core.server.gamemodes.games.lifecycle')
 local gameEcs = require('core.server.gamemodes.ecs')
 
-local games, playerToGame, toPlayer, pay, syncState in store
+local games, playerToGame, toPlayer, syncState in store
 local spawnPlayer in spawning
 local endRound, endGame in lifecycle
 
@@ -65,7 +65,6 @@ local function handleDeath(game, victim, killer, weapon)
     game.deaths[victim] = (game.deaths[victim] or 0) + 1
     if killer ~= nil and enemyKill then
         game.kills[killer] = (game.kills[killer] or 0) + 1
-        pay(game, killer, 'kill')
         lib.emitClient(killer, lib.CLIENT_EVENT.KILL_CONFIRMED, { victim = GetPlayerName(tostring(victim)) or tostring(victim) })
     end
 

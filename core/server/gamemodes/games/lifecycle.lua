@@ -7,12 +7,12 @@ local spawning = require('core.server.gamemodes.games.spawning')
 local teamSetup = require('core.server.gamemodes.games.teams')
 local gameEcs = require('core.server.gamemodes.ecs')
 
-local games, playerToGame, toPlayer, pushIndexed, removeIndexed, pay, syncState, emit, after in store
+local games, playerToGame, toPlayer, pushIndexed, removeIndexed, syncState, emit, after in store
 local spawnPlayer, spawnModeVehicles in spawning
 local createTeams, smallestTeam, assignTeam in teamSetup
 
 ---@class GameResult
----@field winners integer[]? Paid the mode's `win` reward. With winners or `draw`, every player gets the end screen.
+---@field winners integer[]? With winners or `draw`, every player gets the end screen.
 ---@field draw boolean? Nobody won, the end screen shows a draw.
 ---@field positions table<integer, integer>? Placement per player for the end screen, see `positionsFrom`.
 ---@field notify (NotifyOptions | fun(player: integer): NotifyOptions?)? Sent to every player still in the game.
@@ -123,6 +123,7 @@ local function destroy(game, result)
         game.zones[i]:remove()
     end
 
+    lib.hook.emit('game:destroyed', id, game.mode)
     game.mode.events.gameEnded(id, result)
     gameEcs.destroy(game)
 end
@@ -191,6 +192,7 @@ local function leave(player)
     end
 
     SetPlayerRoutingBucket(tostring(player), 0)
+    lib.hook.emit('game:playerLeft', game.id, game.mode, player)
     game.mode.events.playerLeft(game.id, player)
     gameEcs.removePlayer(game, player)
     lib.emitClient(player, lib.CLIENT_EVENT.GAME_STATE, {})
@@ -207,13 +209,13 @@ end
 ---@param result GameResult
 ---@param winners table<integer, boolean>
 local function sendResult(game, player, result, winners)
-    local earned = game.earned[player]
+    local extensions = {}
+    lib.hook.emit('game:result', game.id, game.mode, player, extensions)
     local outcome = result.draw and 'draw' or (winners[player] and 'won' or 'lost')
     lib.emitClient(player, lib.CLIENT_EVENT.GAME_RESULT, {
         outcome = outcome,
         label = game.mode.label,
-        xp = earned and earned.xp or 0,
-        money = earned and earned.money or 0,
+        extensions = next(extensions) and extensions or nil,
         position = result.positions and result.positions[player],
     })
 end
@@ -232,9 +234,13 @@ function endGame(id, result)
     syncState(game)
 
     local winners = {}
-    for _, winner in ipairs(result?.winners or {}) do
-        winners[winner] = true
-        pay(game, winner, 'win')
+    if result and not result.draw then
+        for _, winner in ipairs(result.winners or {}) do
+            if not winners[winner] and playerToGame[winner] == game then
+                winners[winner] = true
+                lib.hook.emit('game:won', id, game.mode, winner)
+            end
+        end
     end
 
     local celebrate = result ~= nil and (result.winners ~= nil or result.draw == true)
@@ -345,7 +351,6 @@ local function create(gamemode, players, options)
         deathCredit = {},
         kills = {},
         deaths = {},
-        earned = {},
         data = {},
         zones = {},
         lobbyEndsAt = GetGameTimer() + LOBBY_COUNTDOWN * 1000,

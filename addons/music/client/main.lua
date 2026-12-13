@@ -1,3 +1,5 @@
+---@class GameModeOptions
+---@field music? string|false Playlist event, or false to silence music.
 
 local ui = lib.ui
 local ClientConfig = require('addons.music.config.client')

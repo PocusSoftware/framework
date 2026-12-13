@@ -61,18 +61,6 @@ local events = {
 ---@field type VehicleType?
 ---@field plate string?
 
----@class RewardRange
----@field min integer
----@field max integer
-
----@class Reward
----@field xp RewardRange?
----@field money RewardRange? Paid into the mode's `economy` wallet, ignored without one.
-
----@class GameModeRewards
----@field kill Reward?
----@field win Reward?
-
 ---@class TeamConfig
 ---@field id string
 ---@field label string
@@ -80,7 +68,7 @@ local events = {
 ---@field hudColour integer? HUD colour id of the team's rows on the scoreboard card.
 
 ---@class ScoreboardEntry
----@field text string? shown next to the rank
+---@field text string? shown alongside the player name
 ---@field colour integer? HUD colour id of the row
 
 ---@class SpawnOptions
@@ -97,13 +85,12 @@ local events = {
 
 ---@class GameModeOptions
 ---@field safezone GameModeSafezone? A spawn safezone, added to every game: players in it are ghosted and can not fight.
----@field weaponShop boolean? The weapon shop addon is open, paid from the mode's `economy`.
----@field quickActions boolean? The quick actions addon (medkit, armour hotkeys) works.
 ---@field radio boolean? The radio animation of the settings menu can be played.
 ---@field noMouseSteering boolean? Mouse steering is disabled in vehicles, it is allowed otherwise.
----@field overheadIds boolean? Overhead player ids are shown, true unless set to false.
----@field music? string|false Playlist event to start, or false to silence the music addon for this mode.
 ---@field [string] any
+
+---@class GameModeExtensions
+---@field [string] table
 
 ---@class GameModeData
 ---@field id string
@@ -128,11 +115,10 @@ local events = {
 ---@field scoreLimit integer? With `teams`, the first team to this many kills wins the game.
 ---@field events GameModeEvents?
 ---@field scoreboard (fun(gameId: integer, player: integer): ScoreboardEntry?)? What a player's row shows, kills by default.
----@field economy string? Wallet id from `Economies` in the economy addon's config/server.lua. Modes without one have no money.
----@field group string? Stats and leaderboard group, defaults to the mode id. Related modes share one.
+---@field extensions GameModeExtensions? Server-only settings keyed by add-on name.
+---@field group string? Groups related modes, defaults to the mode id.
 ---@field store string? Data store for `games.getData`, defaults to the mode id. Related modes share one.
 ---@field persistent boolean? One game that starts with the mode and never ends on its own, not even when it empties out. Needs `maxPlayers`, the `open` join policy, no `lobby` and no `rounds`.
----@field rewards GameModeRewards?
 ---@field noCrits boolean? Normalizes headshot damage down to bodyshot damage (no crit bonus).
 ---@field headshotOnly boolean? Ignores non-headshot damage entirely (no health loss, no kills).
 ---@field noWeaponDamage boolean? Weapons deal no damage of their own, the mode deals every hit.
@@ -158,6 +144,7 @@ local events = {
 ---@field store string
 ---@field persistent boolean
 ---@field options GameModeOptions
+---@field extensions GameModeExtensions
 ---@field events GameModeEvents
 ---@field gameIds integer[]
 ---@field queue integer[]
@@ -254,11 +241,10 @@ local function register(data)
         noWeaponDamage = data.noWeaponDamage or data.headshotOnly or data.noDamage or false,
         noDamage = data.noDamage or false,
         damageMultiplier = data.damageMultiplier or 1.0,
-        economy = data.economy,
+        extensions = data.extensions or {},
         group = data.group or id,
         store = data.store or id,
         persistent = data.persistent or false,
-        rewards = data.rewards,
         scoreboard = data.scoreboard,
         options = data.options or {},
         gameIds = {},
@@ -271,6 +257,7 @@ local function register(data)
     })
 
     local gamemode = gamemodes[id]
+    lib.hook.emit('gamemode:registered', gamemode, data)
     local safezone = gamemode.options.safezone
     if safezone then
         local modeCreated = gamemode.events.gameCreated

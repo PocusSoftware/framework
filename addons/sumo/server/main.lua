@@ -56,7 +56,7 @@ modes.register({
     onDeath = 'none',
     hud = false,
     group = 'sumo',
-    rewards = serverConfig.Rewards.sumo,
+    extensions = { economy = { rewards = serverConfig.Rewards.sumo } },
     options = { music = 'PENNED_IN_START_MUSIC' },
     spawnPoints = startPositions(),
     scoreboard = function(_, player)

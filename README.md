@@ -2,6 +2,45 @@
 
 A modular framework for FiveM Enhanced, focused on performance and Developer Experience.
 
+## Add-on integration
+
+Use `options` for public game settings. Core syncs them to players. Put server-only configuration in `extensions` under the name of the add-on that consumes it. For example, a mode using Economy can register these fields.
+
+```lua
+extensions = {
+    economy = {
+        wallet = 'ffa',
+        rewards = { kill = { xp = { min = 10, max = 30 } } },
+    },
+},
+```
+
+This replaces the top-level `economy` and `rewards` fields. Economy also accepts the old fields when loaded before the mode. Declare it as an optional dependency when using its settings.
+
+### Server hooks
+
+Register listeners with `lib.hook.on`. The table lists arguments in call order.
+
+| Hook | Arguments | When it runs |
+| --- | --- | --- |
+| `gamemode:registered` | `mode, data` | Once per registration, with the mode and original registration data |
+| `game:death` | `gameId, mode, victim, killer` | On a death. Only a credited enemy kill supplies a killer |
+| `game:won` | `gameId, mode, winner` | Once per distinct winner still in the game, before results |
+| `game:result` | `gameId, mode, player, extensions` | Once per recipient, before the result is sent |
+| `game:playerLeft` | `gameId, mode, player` | When a player leaves, including a disconnect |
+| `game:destroyed` | `gameId, mode` | At teardown, including games without a results screen |
+
+Migrate listeners from `game:reward` to `game:death` and `game:won`. Write only the recipient's display data into your key in the fresh `game:result` table. Keep server settings private. The client receives `GAME_RESULT` with `outcome`, `label`, optional `position` and optional `extensions`. Custom UIs should read `payload.extensions?.economy` for XP and money and handle missing rewards. Upgrade client and server resources together.
+
+### Locales, UI and assets
+
+- Put feature strings in `addons/<name>/locales/en.json`. Use a unique key prefix. Other languages fall back to English. Locale add-ons can override translations.
+- Choose a UI with `setr pocus:ui "native"` or use `"none"` for the built-in fallbacks. The bundled native provider opts in when the setting is absent.
+- Place map assets in `stream_enhanced/<name>/`. The manifest discovers `.ytyp` files there. Put wave packs in `addons/<name>/audio/<bank>/` and sound metadata in `addons/<name>/audio/`. The manifest includes `.awc` and `.dat54.rel` files.
+- `pocus:addons:disabled` skips add-on startup. To exclude assets from a distribution, omit the corresponding asset folders.
+
+Run `lua tools/gen_audio.lua` from the repository root after adding, renaming or removing an audio bank or sound metadata file. The script uses `find` and updates only the marked block in `fxmanifest.lua`. Each bank directory gets one mount, even when it contains multiple wave packs. The generated manifest ships with the resource, so players and server operators can use the bundle as distributed.
+
 ## License
 
 Pocus Framework is source-available (not open source) under the [Pocus Community License 1.0](https://github.com/PocusSoftware/license) or any later version.

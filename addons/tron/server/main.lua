@@ -58,7 +58,7 @@ modes.register({
     onDeath = 'none',
     hud = false,
     group = 'tron',
-    rewards = serverConfig.Rewards.tron,
+    extensions = { economy = { rewards = serverConfig.Rewards.tron } },
     options = { music = 'BKR_DEADLINE_START_MUSIC' },
     spawnPoints = startPositions(),
     scoreboard = function(_, player)

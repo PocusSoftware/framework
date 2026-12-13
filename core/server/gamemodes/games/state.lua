@@ -27,7 +27,6 @@
 ---@field deathCredit table<integer, integer> victim -> killer for the victim's next death
 ---@field kills table<integer, integer>
 ---@field deaths table<integer, integer>
----@field earned table<integer, { xp: integer, money: integer }> rewards paid in this game, shown at the end
 ---@field lobbyEndsAt integer game timer when the lobby countdown ends
 ---@field roundEndsAt integer? game timer when the current round runs out
 ---@field data table<string, any> mode state synced to every player, see `setState`
@@ -142,18 +141,6 @@ end
 
 ---@param game Game
 ---@param player integer
----@param kind 'kill' | 'win'
-local function pay(game, player, kind)
-    local earned = game.earned[player]
-    if earned == nil then
-        earned = { xp = 0, money = 0 }
-        game.earned[player] = earned
-    end
-    lib.hook.emit('game:reward', game.id, game.mode, player, kind, earned)
-end
-
----@param game Game
----@param player integer
 ---@return table
 local function statePayload(game, player)
     local teams
@@ -210,6 +197,5 @@ return {
     after = after,
     pushIndexed = pushIndexed,
     removeIndexed = removeIndexed,
-    pay = pay,
     syncState = syncState,
 }

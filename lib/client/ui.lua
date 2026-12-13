@@ -5,7 +5,6 @@ local print = print
 
 local lib = _G.lib
 
-local DEFAULT_PACK <const> = 'native'
 local NO_PACK <const> = 'none'
 
 local function noop() end
@@ -135,10 +134,12 @@ function ui.hasScoreboard()
     return ui.scoreboard ~= FALLBACK.scoreboard
 end
 
-local selectedPack <const> = GetConvar('pocus:ui', DEFAULT_PACK)
+local selectedPack <const> = GetConvar('pocus:ui', '')
 
 ---@param name string
+---@param defaultIfUnset? boolean
 ---@return boolean
-function ui.isSelected(name)
+function ui.isSelected(name, defaultIfUnset)
+    if selectedPack == '' then return defaultIfUnset == true end
     return selectedPack ~= NO_PACK and selectedPack == name
 end

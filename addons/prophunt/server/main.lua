@@ -107,7 +107,7 @@ modes.register({
     hud = false,
     noWeaponDamage = true,
     group = 'prophunt',
-    rewards = serverConfig.Rewards.prophunt,
+    extensions = { economy = { rewards = serverConfig.Rewards.prophunt } },
     options = { overheadIds = false, music = false },
     rounds = { count = ROUNDS, duration = SEEK_TIME > 0 and HIDE_TIME + SEEK_TIME or 0 },
     teams = {

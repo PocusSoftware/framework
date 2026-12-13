@@ -80,7 +80,7 @@ end
 ---@return EcsMode
 function ecs.mode(name, setup)
     if type(name) ~= 'string' or not name:find('^%a[%w_]*$') then
-        error(('ecs mode name %s must be a plain addon name like tron'):format(tostring(name)), 2)
+        error(('ecs mode name %s must start with a letter and contain only letters, digits or underscores'):format(tostring(name)), 2)
     end
     if modes[name] then
         error(('ecs mode %s is already registered'):format(name), 2)

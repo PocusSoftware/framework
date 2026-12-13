@@ -18,9 +18,8 @@ local function registerFFA(id, label, options)
         requiredPlayers = 1,
         maxPlayers = 100,
         spawnPoints = config.FFA.coords,
-        economy = 'ffa',
         group = 'ffa',
-        rewards = serverConfig.Rewards.ffa,
+        extensions = { economy = { wallet = 'ffa', rewards = serverConfig.Rewards.ffa } },
         options = {
             safezone = { coords = config.Safezone.coords, radius = config.Safezone.scale },
             weaponShop = true,

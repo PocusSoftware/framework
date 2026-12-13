@@ -347,5 +347,4 @@ end)
 
 lib.onClient(lib.CLIENT_EVENT.LOADOUT_SET, function(payload)
     giveLoadout(lib.cache.ped, payload.loadout)
-    lib.sounds.play('upgrade')
 end)

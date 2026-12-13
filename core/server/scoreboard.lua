@@ -7,7 +7,6 @@ local OTHER_COLOUR <const> = 3
 ---@class ScoreboardRow
 ---@field serverId integer
 ---@field name string
----@field level integer? set by whatever tracks levels (the economy addon), through the `scoreboard:row` hook
 ---@field text string
 ---@field colour integer HUD colour id
 

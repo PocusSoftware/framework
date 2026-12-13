@@ -69,7 +69,7 @@ return {
         },
         GAME_RESULT = {
             name = 'pocus_framework:client:gameResult',
-            payload = { outcome = 'string', label = 'string', xp = 'integer', money = 'integer', position = 'integer?' },
+            payload = { outcome = 'string', label = 'string', position = 'integer?', extensions = 'table?' },
         },
         GAME_LOBBY = {
             name = 'pocus_framework:client:gameLobby',

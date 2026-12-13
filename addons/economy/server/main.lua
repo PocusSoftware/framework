@@ -4,12 +4,6 @@ local dbXP = require('addons.economy.server.database.xp')
 
 local getLicense = core.db.getLicense
 
-lib.hook.on('game:reward', function(_, mode, player, kind, earned)
-    local xp, money = rewards.award(mode, player, kind)
-    earned.xp += xp
-    earned.money += money
-end)
-
 lib.hook.on('game:death', function(_, mode, victim, killer)
     dbStats.AddPlayerDeath(victim, mode.group)
     if killer then
@@ -27,12 +21,16 @@ lib.hook.on('player:dropped', function(src)
     dbStats.OnPlayerDropped(src)
 end)
 
+---@class ScoreboardRow
+---@field level integer? Player level when progression is available.
+
 lib.hook.on('scoreboard:row', function(player, row)
     row.level = dbXP.GetLevel(dbXP.GetPlayerXP(player) or 0).level
 end)
 
 local dbMoney = require('addons.economy.server.database.money')
 
+core.economy.walletFor = rewards.walletFor
 core.economy.isWallet = dbMoney.IsEconomy
 core.economy.getMoney = dbMoney.GetPlayerMoney
 core.economy.addMoney = dbMoney.AddPlayerMoney

@@ -5,7 +5,7 @@
         "id": { "help": "Get your permanent id" },
         "join": {
             "help": "Join a gamemode queue",
-            "gamemode_help": "Gamemode to join (e.g. ffa, duel, doubles, tron, sumo, carfootball, headshot, bodyshot)"
+            "gamemode_help": "Game mode to join"
         },
         "leave": { "help": "Leave your current gamemode" },
         "setteam": {
@@ -53,7 +53,7 @@
     },
 
     "keybinds": {
-        "hud_info": "Hold for scoreboard, rank and money",
+        "hud_info": "Hold to show the scoreboard",
         "radio_animation": "Toggle Radio animation",
         "progress_cancel": "Cancel current action"
     },

@@ -1,3 +1,6 @@
+---@class GameModeOptions
+---@field weaponShop boolean? Allow purchases using the active wallet.
+
 local Config = require('addons.weaponshop.config.shared')
 
 local NONE <const> = -1

@@ -10,7 +10,8 @@ local function getActiveWallet(source)
     local gameId = core.game.getFromPlayer(source)
     if gameId == nil then return nil end
 
-    return core.game.getMode(gameId)?.economy
+    local mode = core.game.getMode(gameId)
+    return mode and core.economy.walletFor(mode)
 end
 
 lib.onServer(lib.SERVER_EVENT.PLAYER_SPAWNED, function(src)

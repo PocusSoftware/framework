@@ -1,3 +1,6 @@
+---@class GameModeOptions
+---@field overheadIds boolean? Show player IDs unless explicitly disabled.
+
 local Config = require('addons.playernames.config.client')
 
 local MP_TAG_GAMER_NAME <const> = 0

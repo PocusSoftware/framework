@@ -16,7 +16,7 @@ core.gamemode.register({
     requiredPlayers = FIGHT_SIZE * 2,
     joinPolicy = 'closed',
     loadout = { 'weapon_appistol' },
-    rewards = serverConfig.Rewards.crewfight,
+    extensions = { economy = { rewards = serverConfig.Rewards.crewfight } },
     teams = {
         { id = 'a', label = lib.locale('crewfight.team_a'), spawnPoints = config.Arena.teamA, hudColour = 9 },
         { id = 'b', label = lib.locale('crewfight.team_b'), spawnPoints = config.Arena.teamB, hudColour = 15 },

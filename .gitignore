@@ -3,8 +3,8 @@
 !*/
 
 !*.lua
-!/addons/prophunt/audio/dlc_pocusph/taunts.awc
-!/addons/prophunt/audio/pocusph_sounds.dat54.rel
+!/addons/*/audio/**/*.awc
+!/addons/*/audio/*.dat54.rel
 !*.json
 !README.md
 !SECURITY.md

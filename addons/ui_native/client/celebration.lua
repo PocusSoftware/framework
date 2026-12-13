@@ -37,17 +37,20 @@ local function fillWall(movies, payload)
         callAll(movies, 'ADD_WINNER_TO_WALL', outcome == 'won' and 'CELEB_WINNER' or 'CELEB_LOSER', GetPlayerName(lib.cache.playerId), '', 0, false, '', false)
     end
 
+    local rewards = payload.extensions?.economy or (payload --[[@as { xp?: integer, money?: integer }]])
+    local xp = rewards.xp or 0
+    local money = rewards.money or 0
     local current = lib.cache.progression
     local progression = core.economy
-    if current and progression and payload.xp > 0 then
-        local startXp = math.max(current.xp - payload.xp, 0)
+    if current and progression and xp > 0 then
+        local startXp = math.max(current.xp - xp, 0)
         local level = progression.levelOf(startXp)
-        callAll(movies, 'ADD_REP_POINTS_AND_RANK_BAR_TO_WALL', payload.xp, math.floor(startXp),
+        callAll(movies, 'ADD_REP_POINTS_AND_RANK_BAR_TO_WALL', xp, math.floor(startXp),
             progression.levelFloor(level), progression.levelFloor(level + 1), level, level + 1, tostring(level), tostring(level + 1))
     end
 
-    if payload.money > 0 then
-        callAll(movies, 'ADD_CASH_TO_WALL', payload.money, 0)
+    if money > 0 then
+        callAll(movies, 'ADD_CASH_TO_WALL', money, 0)
     end
 
     callAll(movies, 'ADD_BACKGROUND_TO_WALL', BACKGROUND_ALPHA, BACKGROUND_SHARD)

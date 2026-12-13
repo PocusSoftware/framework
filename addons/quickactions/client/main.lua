@@ -1,3 +1,6 @@
+---@class GameModeOptions
+---@field quickActions boolean? Enable quick actions.
+
 local Config = require('addons.quickactions.config.shared')
 
 local COOLDOWN_MS <const> = Config.QuickActions.cooldown * 1000

@@ -120,19 +120,26 @@ function lib.setLocale(key)
     TriggerEvent('lib:localeChanged', currentLang)
 end
 
----@param root string folder holding `<key>.json`
-function lib.removeLocaleRoot(root)
+---@param root string
+---@return boolean
+local function detachRoot(root)
     for i = 1, #roots do
         if roots[i] == root then
             table.remove(roots, i)
-            return
+            return true
         end
     end
+    return false
+end
+
+---@param root string folder holding `<key>.json`
+function lib.removeLocaleRoot(root)
+    if detachRoot(root) then lib.setLocale(currentLang) end
 end
 
 ---@param root string folder holding `<key>.json`
 function lib.addLocaleRoot(root)
-    lib.removeLocaleRoot(root)
+    detachRoot(root)
     roots[#roots + 1] = root
     addRoot(root)
 end
