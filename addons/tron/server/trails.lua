@@ -20,9 +20,9 @@ local detectTrailHits = {
     receives = { tron.ZoneLeft },
     emits = { tron.TrailHit },
     run = function(ctx)
-        local store = ctx.view(tron.TrailBuilder) --[[@as TronTrailBuilderStore]]
+        local store = ctx.view(tron.TrailBuilder)
         local players, positions = ctx.view(core.Player), ctx.view(core.Position)
-        local segments = ctx.view(tron.TrailSegment) --[[@as TronTrailSegmentStore]]
+        local segments = ctx.view(tron.TrailSegment)
         local left = ctx.received(tron.ZoneLeft)
 
         for i = 1, ctx.count do
@@ -58,7 +58,7 @@ local extendTrails = {
     writes = { tron.TrailBuilder, tron.TrailSegment, core.ChildOf },
     receives = { tron.ZoneLeft, tron.TrailHit },
     run = function(ctx)
-        local store = ctx.view(tron.TrailBuilder) --[[@as TronTrailBuilderStore]]
+        local store = ctx.view(tron.TrailBuilder)
         local players, positions, headings = ctx.view(core.Player), ctx.view(core.Position), ctx.view(core.Heading)
         local left, hits = ctx.received(tron.ZoneLeft), ctx.received(tron.TrailHit)
 

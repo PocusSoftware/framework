@@ -39,7 +39,7 @@ local trackRiders = {
     run = function(ctx)
         if ctx.count == 0 then return end
 
-        local riders, players = ctx.view(tron.Rider) --[[@as TronRiderStore]], ctx.view(core.Player)
+        local riders, players = ctx.view(tron.Rider), ctx.view(core.Player)
         for i = 1, ctx.count do
             local rider = ctx.entities[i]
             local slot = riders.slot[rider]
@@ -63,8 +63,8 @@ local reactToRiderChanges = {
     run = function(ctx)
         if ctx.count == 0 then return end
 
-        local riders = ctx.view(tron.Rider) --[[@as TronRiderStore]]
-        local seen = ctx.view(client.LastSeen) --[[@as TronLastSeenStore]]
+        local riders = ctx.view(tron.Rider)
+        local seen = ctx.view(client.LastSeen)
         local localPlayer = ctx.resource(client.LocalPlayer)
         local phase = ctx.resource(tron.MatchClock).phase
         local running = tron.inPlay(phase)
@@ -100,8 +100,8 @@ local reactToRiderChanges = {
 ---@param rider EcsEntity
 ---@param rgb integer[]?
 local function releaseTrail(ctx, rider, rgb)
-    local builders = ctx.view(tron.TrailBuilder) --[[@as TronTrailBuilderStore]]
-    local segments = ctx.view(tron.TrailSegment) --[[@as TronTrailSegmentStore]]
+    local builders = ctx.view(tron.TrailBuilder)
+    local segments = ctx.view(tron.TrailSegment)
     local slot = builders.slot[rider]
     if slot == nil then return end
     local oldest = trailMath.oldestPoint(builders.pointIndex[slot])
@@ -139,8 +139,8 @@ local releaseTrails = {
     resources = { read = { tron.MatchClock } },
     run = function(ctx)
         local running = tron.inPlay(ctx.resource(tron.MatchClock).phase)
-        local riders = ctx.view(tron.Rider) --[[@as TronRiderStore]]
-        local builders = ctx.view(tron.TrailBuilder) --[[@as TronTrailBuilderStore]]
+        local riders = ctx.view(tron.Rider)
+        local builders = ctx.view(tron.TrailBuilder)
 
         for i = 1, ctx.count do
             local rider = ctx.entities[i]

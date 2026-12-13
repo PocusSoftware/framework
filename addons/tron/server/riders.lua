@@ -16,7 +16,7 @@ function riders.clearTrail(ctx, rider)
         end
     end
 
-    local store = ctx.view(tron.TrailBuilder) --[[@as TronTrailBuilderStore]]
+    local store = ctx.view(tron.TrailBuilder)
     local slot = store.slot[rider]
     if slot then
         store.pointIndex[slot] = 0
@@ -40,7 +40,7 @@ end
 ---@param ctx EcsContext
 ---@return integer[]
 function riders.alivePlayers(ctx)
-    local store = ctx.view(tron.Rider) --[[@as TronRiderStore]]
+    local store = ctx.view(tron.Rider)
     local players = ctx.view(core.Player)
     local list = {}
     for i = 1, store.count do

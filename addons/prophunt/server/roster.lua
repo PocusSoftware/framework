@@ -59,7 +59,7 @@ local changeDisguises = {
         local picks = ctx.received(prophunt.PropPickRequested)
         if picks.count == 0 then return end
 
-        local cooldowns = ctx.view(prophunt.Cooldowns) --[[@as ProphuntCooldownsStore]]
+        local cooldowns = ctx.view(prophunt.Cooldowns)
         for i = 1, picks.count do
             local entity, index, variation = picks.player[i], picks.index[i], picks.variation[i]
             local slot = entity and cooldowns.slot[entity]
@@ -87,7 +87,7 @@ local placeDisguises = {
         local requests = ctx.received(prophunt.PropPlacementRequested)
         if requests.count == 0 then return end
 
-        local cooldowns = ctx.view(prophunt.Cooldowns) --[[@as ProphuntCooldownsStore]]
+        local cooldowns = ctx.view(prophunt.Cooldowns)
         for i = 1, requests.count do
             local entity, heading = requests.player[i], requests.heading[i]
             local slot = entity and cooldowns.slot[entity]

@@ -1,9 +1,5 @@
 local ecs = lib.ecs
 
----@class TronLastSeenStore : EcsStore
----@field lives integer[]
----@field color integer[]
-
 local KNOCK_OFF_DEFAULT <const> = 0
 
 local PROTECTION_ALPHA <const> = 150

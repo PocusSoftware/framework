@@ -38,7 +38,7 @@ local drawMatchHud = {
     reads = { tron.Rider, ecsCore.Player },
     resources = { read = { tron.MatchClock }, write = { client.LocalPlayer } },
     run = function(ctx)
-        local store = ctx.view(tron.Rider) --[[@as TronRiderStore]]
+        local store = ctx.view(tron.Rider)
         local players = ctx.view(ecsCore.Player)
         local localPlayer = ctx.resource(client.LocalPlayer)
 

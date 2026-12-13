@@ -65,7 +65,7 @@ local addRiders = {
         local joined = ctx.received(ecsCore.PlayerJoined)
         if joined.count == 0 then return end
 
-        local store = ctx.view(tron.Rider) --[[@as TronRiderStore]]
+        local store = ctx.view(tron.Rider)
         local used = {}
         for i = 1, store.count do
             used[store.color[i]] = true
@@ -171,7 +171,7 @@ local putRidersOnBikes = {
         local spawned = ctx.received(ecsCore.PlayerSpawned)
         if spawned.count == 0 or not tron.inPlay(ctx.resource(tron.MatchClock).phase) then return end
 
-        local store = ctx.view(tron.Rider) --[[@as TronRiderStore]]
+        local store = ctx.view(tron.Rider)
         for i = 1, spawned.count do
             local rider = spawned.entity[i]
             local slot = rider and store.slot[rider]
@@ -239,7 +239,7 @@ local loseLives = {
 
         local clock = ctx.resource(tron.MatchClock)
         local gameId = ctx.resource(ecsCore.Game).id
-        local store = ctx.view(tron.Rider) --[[@as TronRiderStore]]
+        local store = ctx.view(tron.Rider)
         local handled = {}
         local lost = false
 
@@ -326,7 +326,7 @@ local handleTimeUp = {
         local clock = ctx.resource(tron.MatchClock)
         if clock.phase ~= tron.Phase.racing then return end
 
-        local store = ctx.view(tron.Rider) --[[@as TronRiderStore]]
+        local store = ctx.view(tron.Rider)
         local players = ctx.view(ecsCore.Player)
         local best, leaders = 0, {}
         for i = 1, ctx.count do
@@ -402,7 +402,7 @@ local finishMatch = {
 
         ctx.setResource(tron.MatchClock, 'phase', tron.Phase.finished)
         local winner = decided.winner[1] ~= 0 and decided.winner[1] or nil
-        local store = ctx.view(tron.Rider) --[[@as TronRiderStore]]
+        local store = ctx.view(tron.Rider)
         local players = ctx.view(ecsCore.Player)
         local scores = {}
         for i = 1, ctx.count do

@@ -22,7 +22,7 @@ local spawnPickups = {
         clock.nextPickupAt = ctx.now + SPAWN_INTERVAL
         local center = TRON.coords
         local radius = tron.zoneRadius(ctx.now, clock.suddenDeathStartedAt)
-        local pickups = ctx.view(tron.Pickup) --[[@as TronPickupStore]]
+        local pickups = ctx.view(tron.Pickup)
         local active = pickups.count
         if radius < POWERUPS.spawnRadius then
             for i = 1, pickups.count do
@@ -60,7 +60,7 @@ local collectPickups = {
     writes = { core.Claimable },
     emits = { tron.PickupCollected },
     run = function(ctx)
-        local positions, pickups = ctx.view(core.Position), ctx.view(tron.Pickup) --[[@as TronPickupStore]]
+        local positions, pickups = ctx.view(core.Position), ctx.view(tron.Pickup)
 
         for i = 1, ctx.count do
             local rider = ctx.entities[i]

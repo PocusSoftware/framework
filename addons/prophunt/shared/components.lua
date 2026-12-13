@@ -8,36 +8,6 @@ local Phase = ecs.phases('prophunt.Phase', { 'waiting', 'hiding', 'seeking', 'in
     intermission = { 'hiding' },
 })
 
----@class ProphuntScoreStore : EcsStore
----@field wins integer[]
-
----@class ProphuntDisguiseStore : EcsStore
----@field model integer[]
----@field variation integer[]
----@field placed boolean[]
----@field heading number[]
----@field nextCallAt integer[]
----@field readyAt integer[]
----@field charges integer[]
-
----@class ProphuntDecoyStore : EcsStore
----@field round integer[]
----@field model integer[]
----@field variation integer[]
----@field heading number[]
----@field x number[]
----@field y number[]
----@field z number[]
----@field sound integer[]
----@field callAt integer[]
----@field expiresAt integer[]
-
----@class ProphuntCooldownsStore : EcsStore
----@field pickedAt integer[]
----@field placedAt integer[]
----@field shotAt integer[]
----@field tauntSound integer[]
-
 ---@class ProphuntRound
 ---@field number integer
 ---@field rounds integer

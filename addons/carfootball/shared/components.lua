@@ -15,17 +15,7 @@ local function inPlay(phase)
     return phase == Phase.playing or phase == Phase.overtime
 end
 
----@class CarFootballBallStore : EcsStore
----@field netId integer[]
-
----@class CarFootballBallPendingStore : EcsStore
----@field handle integer[]
----@field kickoffId integer[]
----@field createdAt integer[]
----@field failed boolean[]
----@field adopted boolean[]
-
----@param store CarFootballBallPendingStore
+---@param store carfootball.BallPending
 ---@param slot integer
 local function deleteUnadoptedBall(store, slot)
     if store.adopted[slot] then return end

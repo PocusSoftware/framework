@@ -33,13 +33,10 @@ end
 local function gameEntry(gameId, mode, player)
     local entry = mode.scoreboard and mode.scoreboard(gameId, player) or {}
 
-    if entry.colour == nil then
+    if entry.colour == nil and mode.teamsById then
         local teamId = games.getTeam(player)
-        for _, team in ipairs(mode.teams or {}) do
-            if team.id == teamId then
-                entry.colour = team.hudColour
-            end
-        end
+        local team = teamId and mode.teamsById[teamId]
+        if team then entry.colour = team.hudColour end
     end
 
     if entry.text == nil then

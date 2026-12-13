@@ -22,50 +22,6 @@ local function inPlay(phase)
     return phase == Phase.racing or phase == Phase.suddenDeath
 end
 
----@class TronRiderStore : EcsStore
----@field color integer[]
----@field lives integer[]
-
----@class TronTrailBuilderStore : EcsStore
----@field pointIndex integer[]
----@field lastBikeX number[]
----@field lastBikeY number[]
----@field lastBikeZ number[]
----@field lastPointX number[]
----@field lastPointY number[]
----@field lastPointZ number[]
----@field hasLastPoint boolean[]
-
----@class TronProtectedStore : EcsStore
----@field endsAt integer[]
-
----@class TronTrailSegmentStore : EcsStore
----@field ownerPlayer integer[]
----@field pointIndex integer[]
----@field ax number[]
----@field ay number[]
----@field az number[]
----@field bx number[]
----@field by number[]
----@field bz number[]
----@field cx number[]
----@field cy number[]
----@field cz number[]
----@field radius number[]
-
----@class TronPickupStore : EcsStore
----@field kind string[]
----@field x number[]
----@field y number[]
----@field z number[]
-
----@class TronVanishingStore : EcsStore
----@field vanishStartedAt integer[]
----@field startOpacity number[]
----@field r integer[]
----@field g integer[]
----@field b integer[]
-
 return {
     Phase = Phase,
     inPlay = inPlay,

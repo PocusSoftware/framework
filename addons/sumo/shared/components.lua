@@ -7,10 +7,6 @@ local Phase = ecs.phases('sumo.Phase', { 'waiting', 'fighting', 'suddenDeath', '
     intermission = { 'fighting', 'finished' },
 })
 
----@class SumoFighterStore : EcsStore
----@field color integer[]
----@field wins integer[]
-
 return {
     Phase = Phase,
 

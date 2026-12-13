@@ -23,10 +23,12 @@ local detectDriverFalls = {
     emits = { carfootball.DriverFell },
     run = function(ctx)
         local positions = ctx.view(ecsCore.Position)
-        for i = 1, ctx.count do
-            local driver = ctx.entities[i]
-            local slot = positions.slot[driver]
-            if slot and positions.z[slot] < FALL_HEIGHT then
+        local entities, count in ctx
+        local slot, z in positions
+        for i = 1, count do
+            local driver = entities[i]
+            local p = slot[driver]
+            if p and z[p] < FALL_HEIGHT then
                 ctx.emit(carfootball.DriverFell, driver)
             end
         end

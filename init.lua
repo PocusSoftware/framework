@@ -2,7 +2,7 @@ local FRAMEWORK <const> = 'pocus_framework'
 local NOTIFY_EVENT <const> = 'pocus_framework:client:notify'
 local GAME_CHANGED_EVENT <const> = 'pocus_framework:gameChanged'
 
-local SHARED <const> = { 'telemetry', 'lib', 'tick', 'cache', 'callback', 'command', 'debug', 'locale', 'require', 'netevent', 'hook' }
+local SHARED <const> = { 'telemetry', 'lib', 'tables', 'cooldown', 'tick', 'cache', 'callback', 'command', 'debug', 'locale', 'require', 'netevent', 'hook' }
 local SERVER <const> = { 'ace', 'colshapes', 'cron', 'state' }
 local CLIENT <const> = { 'keybinds', 'loop', 'points', 'progressbar' }
 

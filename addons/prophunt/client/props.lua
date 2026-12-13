@@ -79,7 +79,7 @@ local function showButtons(placed, seeking, sound)
     ui.instructional(buttons)
 end
 
----@param locals ProphuntLocalStore
+---@param locals prophunt.Local
 ---@param slot integer
 local function unfreezeOwn(locals, slot)
     if not locals.placed[slot] then return end
@@ -89,7 +89,7 @@ local function unfreezeOwn(locals, slot)
     SetEntityCollision(lib.cache.ped, true, true)
 end
 
----@param locals ProphuntLocalStore
+---@param locals prophunt.Local
 ---@param slot integer
 ---@param place boolean
 ---@param heading number
@@ -109,7 +109,7 @@ local function setPlaced(locals, slot, place, heading)
 end
 
 ---@param ctx EcsContext
----@param locals ProphuntLocalStore
+---@param locals prophunt.Local
 ---@param slot integer
 ---@return boolean
 local function findLookedAt(ctx, locals, slot)
@@ -118,7 +118,7 @@ local function findLookedAt(ctx, locals, slot)
         return false
     end
 
-    local store = ctx.view(client.DisguiseObject) --[[@as ProphuntDisguiseObjectStore]]
+    local store = ctx.view(client.DisguiseObject)
     if objects.ownerOf(store, ctx.view(ecsCore.GameObject), entity) then return false end
 
     local index = modelIndex[GetEntityModel(entity) & 0xFFFFFFFF]
@@ -130,7 +130,7 @@ local function findLookedAt(ctx, locals, slot)
     return true
 end
 
----@param locals ProphuntLocalStore
+---@param locals prophunt.Local
 ---@param slot integer
 local function controlPlaced(locals, slot)
     local heading = locals.heading[slot]
@@ -168,11 +168,11 @@ local controlProp = {
         end
         HideHudComponentThisFrame(19)
 
-        local disguises = ctx.view(prophunt.Disguise) --[[@as ProphuntDisguiseStore]]
+        local disguises = ctx.view(prophunt.Disguise)
         local dslot = disguises.slot[me]
         if dslot == nil then return end
 
-        local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
+        local locals = ctx.view(client.Local)
         local slot = locals.slot[me]
 
         if lib.isInputBlocked() then return end
@@ -269,7 +269,7 @@ local releaseOwnPlacement = {
 
         local me = ctx.entities[1]
         if not ctx.has(me, prophunt.Disguise) then
-            local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
+            local locals = ctx.view(client.Local)
             unfreezeOwn(locals, locals.slot[me])
         end
     end,
@@ -287,8 +287,8 @@ local resetPlacementOnSpawn = {
         if changes.count == 0 or ctx.count == 0 then return end
 
         local me = ctx.entities[1]
-        local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
-        local disguises = ctx.view(prophunt.Disguise) --[[@as ProphuntDisguiseStore]]
+        local locals = ctx.view(client.Local)
+        local disguises = ctx.view(prophunt.Disguise)
         local slot, dslot = locals.slot[me], disguises.slot[me]
         for i = 1, changes.count do
             if not changes.spawned[i] then

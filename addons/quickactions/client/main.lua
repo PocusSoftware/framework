@@ -9,7 +9,7 @@ local PROGRESS_MS <const> = Config.QuickActions.progressDuration * 1000
 local SKEL_R_HAND <const> = 0xDEAD
 local HELD_PROP_MODELS <const> = { [`prop_ld_health_pack`] = true, [`prop_bodyarmour_03`] = true }
 
-local lastUse = { health = 0, armour = 0 }
+local cooldown = lib.cooldown(COOLDOWN_MS)
 local actionInProgress = { health = false, armour = false }
 
 ---@param model integer
@@ -58,8 +58,7 @@ local function performAction(opts)
         return
     end
 
-    local currentTime = GetGameTimer()
-    local remaining = COOLDOWN_MS - (currentTime - lastUse[key])
+    local remaining, startedAt = cooldown:remaining(key)
 
     if remaining > 0 then
         lib.notify({
@@ -82,7 +81,7 @@ local function performAction(opts)
     removeHeldProp(prop)
 
     if completed and lib.callback.await(lib.CALLBACK.USE_QUICK_ACTION, key) then
-        lastUse[key] = currentTime
+        cooldown:use(key, nil, startedAt)
         if key == 'health' then
             SetEntityHealth(lib.cache.ped, GetEntityMaxHealth(lib.cache.ped))
         else

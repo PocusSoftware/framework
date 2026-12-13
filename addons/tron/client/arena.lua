@@ -20,7 +20,7 @@ local drawPickups = {
     query = { with = { tron.Pickup } },
     reads = { tron.Pickup },
     run = function(ctx)
-        local pickups = ctx.view(tron.Pickup) --[[@as TronPickupStore]]
+        local pickups = ctx.view(tron.Pickup)
         for i = 1, pickups.count do
             local style = PICKUPS[pickups.kind[i]]
             local rgb = style.rgb

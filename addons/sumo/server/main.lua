@@ -61,7 +61,8 @@ modes.register({
     spawnPoints = startPositions(),
     scoreboard = function(_, player)
         local world = lib.ecs.worldOf(player)
-        local fighter = world and world:find(ecsCore.Player, 'serverId', player)
+        if not world then return nil end
+        local fighter = world:find(ecsCore.Player, 'serverId', player)
         if fighter == nil or not world:has(fighter, sumo.Fighter) then return nil end
 
         local wins, color = world:read(fighter, sumo.Fighter, 'wins'), world:read(fighter, sumo.Fighter, 'color')

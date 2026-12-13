@@ -224,7 +224,7 @@ local decideRound = {
 ---@param ctx EcsContext
 ---@param gameId integer
 local function finishMatch(ctx, gameId)
-    local store = ctx.view(sumo.Fighter) --[[@as SumoFighterStore]]
+    local store = ctx.view(sumo.Fighter)
     local players = ctx.view(ecsCore.Player)
 
     local best, winners, scores = 0, {}, {}
@@ -240,10 +240,7 @@ local function finishMatch(ctx, gameId)
         end
     end
 
-    local isWinner = {}
-    for i = 1, #winners do
-        isWinner[winners[i]] = true
-    end
+    local isWinner = lib.set(winners)
 
     games.endGame(gameId, {
         winners = #winners > 0 and winners or nil,
@@ -289,7 +286,7 @@ local endRound = {
                 ctx.setResource(sumo.Match, 'endsAt', 0)
 
                 if winnerId then
-                    local store = ctx.view(sumo.Fighter) --[[@as SumoFighterStore]]
+                    local store = ctx.view(sumo.Fighter)
                     wins = store.wins[store.slot[winner]] + 1
                     ctx.set(winner, sumo.Fighter, 'wins', wins)
                 end

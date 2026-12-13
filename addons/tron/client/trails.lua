@@ -118,7 +118,7 @@ trails.recordTrailPoints = {
     run = function(ctx)
         if not tron.inPlay(ctx.resource(tron.MatchClock).phase) then return end
 
-        local store = ctx.view(tron.TrailBuilder) --[[@as TronTrailBuilderStore]]
+        local store = ctx.view(tron.TrailBuilder)
         local players, positions, headings = ctx.view(core.Player), ctx.view(core.Position), ctx.view(core.Heading)
         for i = 1, ctx.count do
             local rider = ctx.entities[i]
@@ -139,7 +139,7 @@ trails.removeVanishedSegments = {
     query = { with = { tron.TrailSegment, tron.Vanishing } },
     reads = { tron.Vanishing },
     run = function(ctx)
-        local vanishing = ctx.view(tron.Vanishing) --[[@as TronVanishingStore]]
+        local vanishing = ctx.view(tron.Vanishing)
         for i = 1, ctx.count do
             local segment = ctx.entities[i]
             if ctx.now - vanishing.vanishStartedAt[vanishing.slot[segment]] >= VANISH_TIME then
@@ -160,11 +160,11 @@ trails.drawTrails = {
         drawStamp += 1
         local stamp = drawStamp
 
-        local segments = ctx.view(tron.TrailSegment) --[[@as TronTrailSegmentStore]]
-        local vanishing = ctx.view(tron.Vanishing) --[[@as TronVanishingStore]]
+        local segments = ctx.view(tron.TrailSegment)
+        local vanishing = ctx.view(tron.Vanishing)
         local parents = ctx.view(core.ChildOf)
-        local riders = ctx.view(tron.Rider) --[[@as TronRiderStore]]
-        local store = ctx.view(tron.TrailBuilder) --[[@as TronTrailBuilderStore]]
+        local riders = ctx.view(tron.Rider)
+        local store = ctx.view(tron.TrailBuilder)
         local positions, headings = ctx.view(core.Position), ctx.view(core.Heading)
         local riderSlots, builderEntities, pointIndexes = riders.slot, store.entity, store.pointIndex
 

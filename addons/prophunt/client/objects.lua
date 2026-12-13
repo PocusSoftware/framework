@@ -77,8 +77,8 @@ local function applyLayout(handle, ped, placed, heading)
     FreezeEntityPosition(handle, true)
 end
 
----@param store ProphuntDisguiseObjectStore
----@param gameObjects EcsStore
+---@param store prophunt.DisguiseObject
+---@param gameObjects core.GameObject
 ---@param object EcsEntity
 ---@param ped integer
 ---@param variation integer
@@ -101,8 +101,8 @@ local function refresh(store, gameObjects, object, ped, variation, placed, headi
     end
 end
 
----@param store EcsStore
----@param parents EcsStore
+---@param store EcsSet
+---@param parents core.ChildOf
 ---@param player EcsEntity
 ---@return EcsEntity?
 local function objectOf(store, parents, player)
@@ -115,8 +115,8 @@ local function objectOf(store, parents, player)
     return nil
 end
 
----@param store ProphuntDisguiseObjectStore
----@param gameObjects EcsStore
+---@param store prophunt.DisguiseObject
+---@param gameObjects core.GameObject
 ---@param serverId integer
 ---@return integer? handle
 function objects.handleOf(store, gameObjects, serverId)
@@ -128,8 +128,8 @@ function objects.handleOf(store, gameObjects, serverId)
     return nil
 end
 
----@param store ProphuntDisguiseObjectStore
----@param gameObjects EcsStore
+---@param store prophunt.DisguiseObject
+---@param gameObjects core.GameObject
 ---@param handle integer
 ---@return integer? serverId
 function objects.ownerOf(store, gameObjects, handle)
@@ -150,10 +150,10 @@ objects.syncDisguiseObjects = {
     reads = { prophunt.Disguise, ecsCore.Player, client.Local },
     writes = { client.DisguiseObject, ecsCore.GameObject, ecsCore.ChildOf },
     run = function(ctx)
-        local store = ctx.view(client.DisguiseObject) --[[@as ProphuntDisguiseObjectStore]]
+        local store = ctx.view(client.DisguiseObject)
         local gameObjects, parents = ctx.view(ecsCore.GameObject), ctx.view(ecsCore.ChildOf)
-        local disguises = ctx.view(prophunt.Disguise) --[[@as ProphuntDisguiseStore]]
-        local players, locals = ctx.view(ecsCore.Player), ctx.view(client.Local) --[[@as ProphuntLocalStore]]
+        local disguises = ctx.view(prophunt.Disguise)
+        local players, locals = ctx.view(ecsCore.Player), ctx.view(client.Local)
         local ownId = lib.cache.serverId
         local me = ctx.find(ecsCore.Player, 'serverId', ownId)
         local localSlot = me and locals.slot[me]
@@ -225,7 +225,7 @@ objects.hideDisguisedPlayers = {
     query = { with = { client.DisguiseObject, ecsCore.GameObject } },
     reads = { client.DisguiseObject, ecsCore.GameObject },
     run = function(ctx)
-        local store = ctx.view(client.DisguiseObject) --[[@as ProphuntDisguiseObjectStore]]
+        local store = ctx.view(client.DisguiseObject)
         local gameObjects = ctx.view(ecsCore.GameObject)
         for i = 1, ctx.count do
             local object = ctx.entities[i]
@@ -254,13 +254,13 @@ objects.syncDecoys = {
 
         local round = ctx.resource(prophunt.Round)
         local seeking = round.phase == prophunt.Phase.seeking
-        local decoys = ctx.view(prophunt.Decoy) --[[@as ProphuntDecoyStore]]
+        local decoys = ctx.view(prophunt.Decoy)
         local parents = ctx.view(ecsCore.ChildOf)
         for i = 1, store.count do
             local object = store.entity[i]
             local parent = parents.parent[parents.slot[object]]
-            local slot = parent and decoys.slot[parent]
-            if not seeking or not slot or decoys.round[slot] ~= round.number or not ctx.has(parent, prophunt.Disguise) or ctx.has(parent, prophunt.Found)
+            local slot = decoys.slot[parent]
+            if not seeking or not parent or not slot or decoys.round[slot] ~= round.number or not ctx.has(parent, prophunt.Disguise) or ctx.has(parent, prophunt.Found)
             or store.expiresAt[i] ~= decoys.expiresAt[slot] or ctx.now >= store.expiresAt[i] then
                 ctx.destroy(object)
             end
@@ -307,12 +307,12 @@ objects.syncOwnDisguise = {
     run = function(ctx)
         if ctx.count == 0 then return end
 
-        local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
+        local locals = ctx.view(client.Local)
         local slot = locals.slot[ctx.entities[1]]
         if not locals.syncOwn[slot] then return end
         locals.syncOwn[slot] = false
 
-        local store = ctx.view(client.DisguiseObject) --[[@as ProphuntDisguiseObjectStore]]
+        local store = ctx.view(client.DisguiseObject)
         local gameObjects = ctx.view(ecsCore.GameObject)
         local ownId = lib.cache.serverId
         for i = 1, store.count do

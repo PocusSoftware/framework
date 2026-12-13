@@ -38,7 +38,7 @@ local announceRoundChanges = {
         if ctx.count == 0 then return end
 
         local me = ctx.entities[1]
-        local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
+        local locals = ctx.view(client.Local)
         local slot = locals.slot[me]
         local round = ctx.resource(prophunt.Round) --[[@as ProphuntRound]]
 

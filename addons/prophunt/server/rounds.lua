@@ -85,12 +85,12 @@ local releaseHunters = {
 
         round.autoReadyAt = ctx.now
         ctx.setResource(prophunt.Round, 'phase', Phase.seeking)
-        local cooldowns = ctx.view(prophunt.Cooldowns) --[[@as ProphuntCooldownsStore]]
+        local cooldowns = ctx.view(prophunt.Cooldowns)
         for i = 1, cooldowns.count do
             cooldowns.tauntSound[i] = 0
         end
 
-        local disguises = ctx.view(prophunt.Disguise) --[[@as ProphuntDisguiseStore]]
+        local disguises = ctx.view(prophunt.Disguise)
         local interval = SETTINGS.autoTauntInterval * 1000
         local spacing = math.min(1500, interval // math.max(1, disguises.count --[[@as integer]]))
         for i = 1, disguises.count do
@@ -249,10 +249,7 @@ local finishMatch = {
         end
 
         local draw = #winners ~= 1
-        local isMatchWinner = {}
-        for i = 1, #winners do
-            isMatchWinner[winners[i]] = true
-        end
+        local isMatchWinner = lib.set(winners)
 
         games.endGame(gameId, {
             winners = not draw and winners or nil,

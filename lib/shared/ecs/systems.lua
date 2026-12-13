@@ -44,7 +44,7 @@ local EMPTY <const> = {}
 ---@field dt integer
 ---@field entities EcsEntity[]
 ---@field count integer
----@field view fun(def: EcsDef): EcsStore
+---@field view fun<T>(def: EcsComponent<T>): T
 ---@field resource fun(def: EcsDef): table
 ---@field setResource fun(def: EcsDef, field: string, value: any)
 ---@field received fun(def: EcsDef): EcsReader
@@ -172,64 +172,39 @@ local function checkPhase(runtime, def, field, from, to)
     runtime.log('ecs warning: ' .. message)
 end
 
----@param message string
----@return fun()
-local function refuse(message)
-    return function()
-        error(message, 2)
-    end
-end
-
----@param column table
----@param message string
----@return table
-local function readOnlyColumn(column, message)
-    return setmetatable({}, {
-        __index = column,
-        __newindex = refuse(message),
-        __len = function() return #column end,
-    })
-end
-
 ---@param store EcsStore
 ---@param protected table<string, boolean> | true
 ---@param message string
 ---@return table
 local function guardedView(store, protected, message)
     local columns = {
-        entity = readOnlyColumn(store.entity, message),
-        slot = readOnlyColumn(store.slot, message),
+        entity = lib.readonly(store.entity, message .. ' (entity)'),
+        slot = lib.readonly(store.slot, message .. ' (slot)'),
     }
     for _, field in ipairs(store.def.fields) do
         if protected == true or protected[field] then
-            columns[field] = readOnlyColumn(store[field], message)
+            columns[field] = lib.readonly(store[field], message .. ' (' .. field .. ')')
         else
             columns[field] = store[field]
         end
     end
-    return setmetatable({}, {
-        __index = function(_, key)
-            local column = columns[key]
-            if column ~= nil then return column end
-            return store[key]
-        end,
-        __newindex = refuse(message),
-    })
+    return lib.readonly(setmetatable(columns, { __index = store }), message)
 end
 
 ---@param instance table
----@param protected table<string, boolean> | true
+---@param protected table<string, boolean>
 ---@param message string
 ---@return table
 local function guardedResource(instance, protected, message)
     return setmetatable({}, {
         __index = instance,
         __newindex = function(_, key, value)
-            if protected == true or protected[key] then
-                error(message, 2)
+            if protected[key] then
+                error(('%s (field %s)'):format(message, tostring(key)), 2)
             end
             instance[key] = value
         end,
+        __metatable = false,
     })
 end
 
@@ -362,7 +337,7 @@ local function compile(runtime, spec, order)
     local resourceViews = {}
     for def in pairs(resourceReads) do
         local instance = resourceFor(runtime, def)
-        resourceViews[def] = strict and guardedResource(instance, true, ('ecs system %s only reads %s'):format(name, def.name)) or instance
+        resourceViews[def] = strict and lib.readonly(instance, ('ecs system %s only reads %s'):format(name, def.name)) or instance
     end
     for def in pairs(resourceWrites) do
         local instance = resourceFor(runtime, def)
@@ -377,7 +352,8 @@ local function compile(runtime, spec, order)
     end
 
     local function denied(what, def)
-        error(('ecs system %s did not declare %s %s'):format(name, what, def and def.name or tostring(def)), 3)
+        local target = type(def) == 'table' and def.name or tostring(def)
+        error(('ecs system %s: declare %s in %s'):format(name, target, what), 3)
     end
 
     local function canRead(def)
@@ -394,7 +370,7 @@ local function compile(runtime, spec, order)
 
     function ctx.resource(def)
         local instance = resourceViews[def]
-        if instance == nil then denied('resources', def) end
+        if instance == nil then denied('resources.read or resources.write', def) end
         return instance
     end
 
@@ -447,7 +423,7 @@ local function compile(runtime, spec, order)
     end
 
     function ctx.read(entity, def, field)
-        if not canRead(def) then denied('reads', def) end
+        if not canRead(def) then denied('reads or writes', def) end
         return store:read(entity, def, field)
     end
 
@@ -469,7 +445,7 @@ local function compile(runtime, spec, order)
     end
 
     function ctx.find(def, field, value)
-        if not canRead(def) then denied('reads', def) end
+        if not canRead(def) then denied('reads or writes', def) end
         return store:find(def, field, value)
     end
 

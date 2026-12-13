@@ -127,6 +127,7 @@ local events = {
 ---@field options GameModeOptions? Settings that addons read, synced to the mode's players (client: `core.gamemode.option`).
 
 ---@class GameMode : GameModeData
+---@field teamsById table<string, TeamConfig>?
 ---@field hud boolean
 ---@field firstPerson boolean
 ---@field maxPlayers integer
@@ -258,6 +259,7 @@ local function register(data)
 
     local gamemode = gamemodes[id]
     lib.hook.emit('gamemode:registered', gamemode, data)
+    if gamemode.teams then gamemode.teamsById = lib.indexBy(gamemode.teams, 'id') end
     local safezone = gamemode.options.safezone
     if safezone then
         local modeCreated = gamemode.events.gameCreated

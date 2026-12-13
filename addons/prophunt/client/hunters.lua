@@ -12,8 +12,8 @@ local SCAN_BUTTONS <const> = { { control = INPUT_CONTEXT, label = lib.locale('pr
 local SCAN_DURATION <const> = 2500
 local SCAN_COOLDOWN <const> = PROPHUNT.scanCooldown * 1000
 
----@param objects EcsStore
----@param handles EcsStore
+---@param objects EcsSet
+---@param handles core.GameObject
 ---@param position vector3
 local function nearby(objects, handles, position)
     for i = 1, objects.count do
@@ -34,7 +34,7 @@ local SHAPE_TEST_SHOT <const> = 1 | 2 | 8 | 16
 local function propHit(ctx, entity)
     if entity == 0 then return nil end
 
-    local owner = objects.ownerOf(ctx.view(client.DisguiseObject) --[[@as ProphuntDisguiseObjectStore]], ctx.view(ecsCore.GameObject), entity)
+    local owner = objects.ownerOf(ctx.view(client.DisguiseObject), ctx.view(ecsCore.GameObject), entity)
     if owner then return owner end
 
     local disguises, players = ctx.view(prophunt.Disguise), ctx.view(ecsCore.Player)
@@ -61,7 +61,7 @@ local controlHunter = {
     run = function(ctx)
         if ctx.count == 0 or lib.cache.gameTeam ~= 'hunters' then return end
 
-        local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
+        local locals = ctx.view(client.Local)
         local slot = locals.slot[ctx.entities[1]]
         local round = ctx.resource(prophunt.Round)
 

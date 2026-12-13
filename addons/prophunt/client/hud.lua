@@ -109,7 +109,7 @@ local drawRoundHud = {
         if not seeking or ctx.count == 0 then return end
 
         local me = ctx.entities[1]
-        local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
+        local locals = ctx.view(client.Local)
         local slot = locals.slot[me]
         if lib.cache.gameTeam == 'hunters' then
             if locals.scanUntil[slot] > ctx.now then
@@ -123,7 +123,7 @@ local drawRoundHud = {
                 ui.timerBar(5, TEXTS.clue, locals.clue[slot], URGENT)
             end
         elseif ctx.has(me, prophunt.Disguise) then
-            local disguises = ctx.view(prophunt.Disguise) --[[@as ProphuntDisguiseStore]]
+            local disguises = ctx.view(prophunt.Disguise)
             local d = disguises.slot[me]
             local nextAt = disguises.nextCallAt[d]
             if nextAt ~= 0 and (round.endsAt == 0 or nextAt < round.endsAt) then
@@ -132,7 +132,7 @@ local drawRoundHud = {
             end
             local wait = disguises.readyAt[d] - ctx.now
             ui.timerBar(5, TEXTS.call, wait > 0 and hud.formatTime(wait) or TEXTS.ready)
-            local decoys = ctx.view(prophunt.Decoy) --[[@as ProphuntDecoyStore]]
+            local decoys = ctx.view(prophunt.Decoy)
             local active = decoys.slot[me]
             if active then
                 local delay = decoys.callAt[active]

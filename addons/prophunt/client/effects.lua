@@ -56,7 +56,7 @@ local playTaunts = {
             local yaw = math.rad(GetGameplayCamRot(2).z)
             local right = dx * math.cos(yaw) + dy * math.sin(yaw)
             local front = dy * math.cos(yaw) - dx * math.sin(yaw)
-            local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
+            local locals = ctx.view(client.Local)
             local slot = locals.slot[ctx.entities[1]]
             local direction
             if distance < 4.0 then
@@ -84,10 +84,10 @@ local showHitEffects = {
     run = function(ctx)
         local seen = ctx.received(client.PropShotSeen)
         if seen.count == 0 or ctx.count == 0 or ctx.resource(prophunt.Round).phase ~= prophunt.Phase.seeking then return end
-        local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
+        local locals = ctx.view(client.Local)
         local slot = locals.slot[ctx.entities[1]]
 
-        local store = ctx.view(client.DisguiseObject) --[[@as ProphuntDisguiseObjectStore]]
+        local store = ctx.view(client.DisguiseObject)
         local gameObjects = ctx.view(ecsCore.GameObject)
         for i = 1, seen.count do
             local target = seen.target[i]

@@ -3,8 +3,7 @@ local config = require('addons.quickactions.config.shared')
 local QUICK_ACTIONS <const> = config.QuickActions
 local COOLDOWN_MS <const> = QUICK_ACTIONS.cooldown * 1000
 
----@type table<integer, table<string, integer>>
-local lastUse = {}
+local cooldown = lib.cooldown(COOLDOWN_MS)
 
 ---@param src integer
 ---@return boolean
@@ -21,18 +20,9 @@ lib.callback.register(lib.CALLBACK.USE_QUICK_ACTION, function(source, action)
     local ped = GetPlayerPed(source)
     if ped == 0 or GetEntityHealth(ped) <= 0 then return false end
 
-    local now = GetGameTimer()
-    local uses = lastUse[source]
-    if uses == nil then
-        uses = {}
-        lastUse[source] = uses
-    end
-    if uses[action] and now - uses[action] < COOLDOWN_MS then return false end
-    uses[action] = now
-
-    return true
+    return cooldown:use(source, action)
 end)
 
-AddEventHandler('playerDropped', function()
-    lastUse[source] = nil
+lib.hook.on('player:dropped', function(src)
+    cooldown:clear(src)
 end)

@@ -46,6 +46,9 @@ local type = type
 ---@field snapshot fun(): EcsSyncBatch?
 ---@field applySync fun(batch: EcsSyncBatch, snapshot: boolean?)
 
+---@class EcsApi
+---@field worldOf fun(player?: unknown): EcsPublicWorld?
+---@field worldOfGame fun(gameId: integer): EcsPublicWorld?
 local ecs = {
     component = schema.component,
     tag = schema.tag,

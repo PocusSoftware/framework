@@ -23,7 +23,7 @@ function trails.backPoint(x, y, heading)
     return x + sin(angle) * TRAIL_OFFSET, y - cos(angle) * TRAIL_OFFSET
 end
 
----@param store TronTrailBuilderStore
+---@param store tron.TrailBuilder
 ---@param slot integer
 ---@param x number
 ---@param y number
@@ -51,7 +51,7 @@ end
 
 ---@param ctx EcsContext
 ---@param rider EcsEntity
----@param store TronTrailBuilderStore
+---@param store tron.TrailBuilder
 ---@param slot integer
 ---@param ownerPlayer integer
 ---@param backX number
@@ -91,14 +91,19 @@ trails.removeOldSegments = {
     query = { with = { tron.TrailSegment, core.ChildOf } },
     reads = { tron.TrailSegment, core.ChildOf, tron.TrailBuilder },
     run = function(ctx)
-        local segments = ctx.view(tron.TrailSegment) --[[@as TronTrailSegmentStore]]
+        local segments = ctx.view(tron.TrailSegment)
         local parents = ctx.view(core.ChildOf)
-        local store = ctx.view(tron.TrailBuilder) --[[@as TronTrailBuilderStore]]
+        local builders = ctx.view(tron.TrailBuilder)
+        local entities, count in ctx
+        local pointIndex, slot in segments
+        local parent, parentSlot = parents.parent, parents.slot
+        local latest, riderSlot = builders.pointIndex, builders.slot
 
-        for i = 1, ctx.count do
-            local segment = ctx.entities[i]
-            local riderSlot = store.slot[parents.parent[parents.slot[segment]]]
-            if riderSlot and segments.pointIndex[segments.slot[segment]] <= store.pointIndex[riderSlot] - MAX_SEGMENTS then
+        for i = 1, count do
+            local segment = entities[i]
+            local rider = parent[parentSlot[segment]]
+            local owner = riderSlot[rider]
+            if owner and pointIndex[slot[segment]] <= latest[owner] - MAX_SEGMENTS then
                 ctx.destroy(segment)
             end
         end
@@ -111,7 +116,7 @@ trails.endProtection = {
     query = { with = { tron.Protected } },
     writes = { tron.Protected },
     run = function(ctx)
-        local store = ctx.view(tron.Protected) --[[@as TronProtectedStore]]
+        local store = ctx.view(tron.Protected)
         for i = 1, ctx.count do
             local rider = ctx.entities[i]
             if ctx.now >= store.endsAt[store.slot[rider]] then

@@ -146,11 +146,9 @@ local function statePayload(game, player)
     local teams
     if game.teams then
         teams = {}
+        local configs = game.mode.teamsById
         for id, team in pairs(game.teams) do
-            local teamConfig
-            for _, candidate in ipairs(game.mode.teams or {}) do
-                if candidate.id == id then teamConfig = candidate end
-            end
+            local teamConfig = configs and configs[id]
             teams[id] = { label = team.label, score = team.score, colour = teamConfig and teamConfig.hudColour, players = team.players }
         end
     end

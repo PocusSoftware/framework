@@ -16,7 +16,7 @@ local controlBall = {
     run = function(ctx)
         if not carfootball.inPlay(ctx.resource(carfootball.Match).phase) then return end
 
-        local balls = ctx.view(carfootball.Ball) --[[@as CarFootballBallStore]]
+        local balls = ctx.view(carfootball.Ball)
         updateOwnership(ctx.count > 0 and balls.netId[balls.slot[ctx.entities[1]]] or nil)
     end,
 }

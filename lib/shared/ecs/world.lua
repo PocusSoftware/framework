@@ -24,9 +24,11 @@ local OP_DESTROY <const> = 3
 ---@field count integer
 ---@field version integer
 
----@class EcsStore : EcsSet
+---@class EcsColumns : EcsSet
 ---@field def EcsDef
 ---@field index table<string, table<any, EcsEntity>>
+
+---@class EcsStore : EcsColumns
 ---@field [string] any[]
 
 ---@class EcsQuery : EcsSet

@@ -11,6 +11,8 @@ description 'A modular framework for FiveM Enhanced, focused on performance and 
 shared_scripts {
     'lib/shared/telemetry.lua',
     'lib/shared/lib.lua',
+    'lib/shared/tables.lua',
+    'lib/shared/cooldown.lua',
     'lib/shared/tick.lua',
     'lib/shared/cache.lua',
     'lib/shared/callback.lua',

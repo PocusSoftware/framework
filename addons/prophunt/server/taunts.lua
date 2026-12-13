@@ -61,8 +61,8 @@ local acceptTaunts = {
         local round = ctx.resource(prophunt.Round) --[[@as ProphuntRound]]
         if not seeking(round, ctx.now) then return end
 
-        local cooldowns = ctx.view(prophunt.Cooldowns) --[[@as ProphuntCooldownsStore]]
-        local disguises = ctx.view(prophunt.Disguise) --[[@as ProphuntDisguiseStore]]
+        local cooldowns = ctx.view(prophunt.Cooldowns)
+        local disguises = ctx.view(prophunt.Disguise)
         for i = 1, requests.count do
             local entity, sound = requests.player[i], requests.sound[i]
             local slot = entity and disguises.slot[entity]
@@ -93,7 +93,7 @@ local dropDecoys = {
         local round = ctx.resource(prophunt.Round) --[[@as ProphuntRound]]
         if not seeking(round, ctx.now) then return end
 
-        local disguises = ctx.view(prophunt.Disguise) --[[@as ProphuntDisguiseStore]]
+        local disguises = ctx.view(prophunt.Disguise)
         local dropped = {}
         for i = 1, requests.count do
             local entity, sound = requests.player[i], requests.sound[i]
@@ -137,7 +137,7 @@ local tauntAutomatically = {
         local round = ctx.resource(prophunt.Round) --[[@as ProphuntRound]]
         if not seeking(round, ctx.now) then return end
 
-        local decoys = ctx.view(prophunt.Decoy) --[[@as ProphuntDecoyStore]]
+        local decoys = ctx.view(prophunt.Decoy)
         for i = 1, decoys.count do
             local entity = decoys.entity[i]
             if ctx.now >= decoys.expiresAt[i] then
@@ -149,11 +149,13 @@ local tauntAutomatically = {
             end
         end
 
-        local disguises = ctx.view(prophunt.Disguise) --[[@as ProphuntDisguiseStore]]
+        local disguises = ctx.view(prophunt.Disguise)
+        local entities, count in ctx
+        local nextCallAt, slot in disguises
         local oldest, due = nil, ctx.now + 1
-        for i = 1, ctx.count do
-            local entity = ctx.entities[i]
-            local at = disguises.nextCallAt[disguises.slot[entity]]
+        for i = 1, count do
+            local entity = entities[i]
+            local at = nextCallAt[slot[entity]]
             if at == 0 then
                 ctx.set(entity, prophunt.Disguise, 'nextCallAt', nextCall(round, ctx.now))
             elseif at < due and pedOf(ctx, entity) ~= 0 then

@@ -26,11 +26,7 @@ end
 ---@param crew { name: string, public: boolean, members: integer[] }?
 local function applyCrewUpdate(crew)
     if crew then
-        local members = {}
-        for i = 1, #crew.members do
-            members[crew.members[i]] = true
-        end
-        myCrew = { name = crew.name, public = crew.public, members = members }
+        myCrew = { name = crew.name, public = crew.public, members = lib.set(crew.members) }
     else
         myCrew = nil
     end

@@ -31,7 +31,7 @@ local validateShots = {
         local round = ctx.resource(prophunt.Round) --[[@as ProphuntRound]]
         if round.phase == prophunt.Phase.waiting or round.phase == prophunt.Phase.hiding or round.allFound then return end
 
-        local cooldowns = ctx.view(prophunt.Cooldowns) --[[@as ProphuntCooldownsStore]]
+        local cooldowns = ctx.view(prophunt.Cooldowns)
         for i = 1, shots.count do
             local hunter, targetId = shots.hunter[i], shots.target[i]
             local slot = hunter and cooldowns.slot[hunter]

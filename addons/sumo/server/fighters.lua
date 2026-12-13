@@ -21,15 +21,16 @@ local detectRingExits = {
     resources = { read = { sumo.Match } },
     emits = { sumo.RingLeft },
     run = function(ctx)
-        if ctx.count == 0 then return end
+        local entities, count in ctx
+        if count == 0 then return end
 
         local startedAt = ctx.resource(sumo.Match).zoneStartedAt
         local positions = ctx.view(ecsCore.Position)
-        local slots, heights = positions.slot, positions.z
+        local slot, z in positions
         if startedAt == 0 then
-            for i = 1, ctx.count do
-                local fighter = ctx.entities[i]
-                if heights[slots[fighter]] < FALL_HEIGHT then
+            for i = 1, count do
+                local fighter = entities[i]
+                if z[slot[fighter]] < FALL_HEIGHT then
                     ctx.emit(sumo.RingLeft, fighter)
                 end
             end
@@ -39,11 +40,12 @@ local detectRingExits = {
         local progress = math.min((ctx.now - startedAt) / SHRINK_TIME, 1.0)
         local radius = SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress
         local radiusSq = radius * radius
-        for i = 1, ctx.count do
-            local fighter = ctx.entities[i]
-            local p = slots[fighter]
-            local dx, dy = positions.x[p] - CENTER_X, positions.y[p] - CENTER_Y
-            if heights[p] < FALL_HEIGHT or dx * dx + dy * dy > radiusSq then
+        local x, y in positions
+        for i = 1, count do
+            local fighter = entities[i]
+            local p = slot[fighter]
+            local dx, dy = x[p] - CENTER_X, y[p] - CENTER_Y
+            if z[p] < FALL_HEIGHT or dx * dx + dy * dy > radiusSq then
                 ctx.emit(sumo.RingLeft, fighter)
             end
         end
@@ -60,24 +62,27 @@ local addFighters = {
         local joined = ctx.received(ecsCore.PlayerJoined)
         if joined.count == 0 then return end
 
-        local store = ctx.view(sumo.Fighter) --[[@as SumoFighterStore]]
+        local fighters = ctx.view(sumo.Fighter)
+        local entities, count in ctx
+        local color, slot in fighters
         local used = {}
-        for i = 1, ctx.count do
-            used[store.color[store.slot[ctx.entities[i]]]] = true
+        for i = 1, count do
+            local fighter = entities[i]
+            used[color[slot[fighter]]] = true
         end
 
         for i = 1, joined.count do
             local entity = joined.entity[i]
             if entity and not ctx.has(entity, sumo.Fighter) then
-                local color = 1
+                local chosen = 1
                 for candidate = 1, #COLORS do
                     if not used[candidate] then
-                        color = candidate
+                        chosen = candidate
                         break
                     end
                 end
-                used[color] = true
-                ctx.add(entity, sumo.Fighter, { color = color })
+                used[chosen] = true
+                ctx.add(entity, sumo.Fighter, { color = chosen })
                 ctx.add(entity, sumo.Alive)
             end
         end

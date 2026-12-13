@@ -123,15 +123,18 @@ modes.register({
         end
 
         local world = lib.ecs.worldOf(player)
-        local entity = world and world:find(ecsCore.Player, 'serverId', player)
-        if entity and world:has(entity, prophunt.Found) then
-            return { invincible = true }
+        if world then
+            local entity = world:find(ecsCore.Player, 'serverId', player)
+            if entity and world:has(entity, prophunt.Found) then
+                return { invincible = true }
+            end
         end
         return { health = PROPHUNT.propHealth }
     end,
     scoreboard = function(_, player)
         local world = lib.ecs.worldOf(player)
-        local entity = world and world:find(ecsCore.Player, 'serverId', player)
+        if not world then return nil end
+        local entity = world:find(ecsCore.Player, 'serverId', player)
         if entity == nil or not world:has(entity, prophunt.Score) then return nil end
 
         local team = PROPHUNT.teams[games.getTeam(player) or 'props']

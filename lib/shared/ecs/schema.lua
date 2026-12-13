@@ -246,10 +246,13 @@ local function define(kind, name, spec, options)
     return def
 end
 
----@param name string
+---@class EcsComponent<T> : EcsDef
+
+---@generic T
+---@param name `T`
 ---@param spec table<string, any>
 ---@param options EcsDefOptions?
----@return EcsDef
+---@return EcsComponent<T>
 function schema.component(name, spec, options)
     return define('component', name, spec, options)
 end

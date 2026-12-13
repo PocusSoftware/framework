@@ -55,7 +55,7 @@ local drawMatchHud = {
             view.hudDirty = false
             barSource = ctx.count
 
-            local store = ctx.view(sumo.Fighter) --[[@as SumoFighterStore]]
+            local store = ctx.view(sumo.Fighter)
             local players = ctx.view(ecsCore.Player)
             local list = {}
             for i = 1, ctx.count do

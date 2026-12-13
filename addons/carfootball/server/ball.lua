@@ -133,7 +133,7 @@ balls.resolvePendingBalls = {
     resources = { read = { ecsCore.Game }, write = { carfootball.Match } },
     run = function(ctx)
         local match = ctx.resource(carfootball.Match)
-        local store = ctx.view(carfootball.BallPending) --[[@as CarFootballBallPendingStore]]
+        local store = ctx.view(carfootball.BallPending)
 
         for i = 1, ctx.count do
             local pending = ctx.entities[i]

@@ -48,7 +48,7 @@ local function hitsWall(fx, fy, fz, tx, ty, tz, ax, ay, az, bx, by, bz)
     return dx * dx + dy * dy < CRASH_RADIUS_SQ and dz >= -1.0 and dz <= TRAIL_HEIGHT
 end
 
----@param store TronTrailSegmentStore
+---@param store tron.TrailSegment
 ---@param player integer
 ---@param pointIndex integer
 ---@param fx number

@@ -56,8 +56,8 @@ end
 ---@param ctx EcsContext
 ---@param entity EcsEntity
 ---@param handle integer
----@param positions EcsStore
----@param headings EcsStore
+---@param positions core.Position
+---@param headings core.Heading
 local function writeTransform(ctx, entity, handle, positions, headings)
     local coords = GetEntityCoords(handle)
     local vehicle = GetVehiclePedIsIn(handle, false)
