@@ -10,19 +10,8 @@ local RANK_BAR_RETRY <const> = 250
 local HUD_CASH <const> = 3
 local HUD_MP_CASH <const> = 4
 local HUD_CASH_CHANGE <const> = 13
-local CASH_FADE_TIME <const> = 1000
 local RANK_UP_FIRST_DELAY <const> = 1000
 local RANK_UP_INTERVAL <const> = 1100
-
----@type string?
-local activeWallet
----@type integer
-local balance = 0
-
-lib.onCache('wallet', function(wallet)
-    activeWallet = wallet?.wallet
-    balance = math.floor(wallet?.money or 0)
-end)
 
 ---@param level integer
 ---@return integer
@@ -110,34 +99,37 @@ lib.onCache('progression', function(payload, previous)
     end
 end)
 
-local infoHeld = false
----@type 'showing'|'fading'|nil
-local infoPhase
+---@type TickTask?
+local infoTask
 local nextRankBar = 0
-local fadeEndsAt = 0
+local cashVisible = false
 
-local function openInfo()
-    infoPhase = 'showing'
-    nextRankBar = 0
-    lib.cache.set('hudInfo', true)
-    if activeWallet then
-        StatSetInt('BANK_BALANCE', balance, true)
-        SetMultiplayerBankCash()
-    end
+local function hideCash()
+    cashVisible = false
+    DisplayCash(false)
+    RemoveMultiplayerBankCash()
+    RemoveMultiplayerWalletCash()
+    HideHudComponentThisFrame(HUD_CASH)
+    HideHudComponentThisFrame(HUD_MP_CASH)
+    HideHudComponentThisFrame(HUD_CASH_CHANGE)
 end
 
----@param now integer
-local function closeInfo(now)
-    infoPhase = 'fading'
-    fadeEndsAt = now + CASH_FADE_TIME
-    lib.cache.set('hudInfo', false)
-    RemoveScaleformScriptHudMovie(RANK_BAR_COMPONENT)
-    RemoveMultiplayerBankCash()
+local function updateCash()
+    local wallet = lib.cache.wallet
+    if not wallet?.wallet then
+        hideCash()
+        return
+    end
+
+    cashVisible = true
+    StatSetInt('BANK_BALANCE', math.floor(wallet.money or 0), true)
+    DisplayCash(true)
+    SetMultiplayerBankCash()
 end
 
 ---@param now integer
 local function drawInfo(now)
-    if activeWallet then
+    if cashVisible then
         ShowHudComponentThisFrame(HUD_CASH)
         ShowHudComponentThisFrame(HUD_MP_CASH)
     end
@@ -153,34 +145,28 @@ local function drawInfo(now)
     end
 end
 
----@param now integer
----@return false?
-local function runInfo(now)
-    if infoPhase == 'showing' and not infoHeld then
-        closeInfo(now)
-    elseif infoPhase == 'fading' and infoHeld then
-        openInfo()
-    end
+hideCash()
 
-    if infoPhase == 'showing' then
-        drawInfo(now)
-        return
-    end
-
-    if now >= fadeEndsAt then return false end
-    HideHudComponentThisFrame(HUD_CASH)
-    HideHudComponentThisFrame(HUD_MP_CASH)
-    HideHudComponentThisFrame(HUD_CASH_CHANGE)
-end
-
-local function infoStopped()
-    infoPhase = nil
-end
+lib.onCache('wallet', function()
+    if lib.cache.infoHeld then updateCash() end
+end)
 
 lib.onCache('infoHeld', function(held)
-    infoHeld = held
-    if held and infoPhase == nil then
-        openInfo()
-        lib.tick.add(runInfo, 0, infoStopped)
+    lib.cache.set('hudInfo', held)
+    if held then
+        nextRankBar = 0
+        updateCash()
+        infoTask = lib.tick.add(drawInfo)
+    else
+        if infoTask then infoTask:stop() end
+        infoTask = nil
+        hideCash()
+        RemoveScaleformScriptHudMovie(RANK_BAR_COMPONENT)
     end
+end)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= lib.cache.resource then return end
+    if cashVisible then RemoveMultiplayerBankCash() end
+    DisplayCash(true)
 end)
