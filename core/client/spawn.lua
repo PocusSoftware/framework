@@ -112,8 +112,11 @@ local function hasPendingSpawn()
     return pendingSpawn ~= nil
 end
 
-local function playRoundCountdown()
-    ui.countdown(3, COUNTDOWN_STEP, hasPendingSpawn)
+local function blockInput()
+    DisableControlAction(0, 1, true)
+    DisableControlAction(0, 2, true)
+    DisableControlAction(0, 25, true)
+    DisablePlayerFiring(lib.cache.playerId, true)
 end
 
 ---@param playerPed integer
@@ -164,6 +167,8 @@ end
 
 local deathTime = nil
 local isSpawning = false
+---@type TickTask?
+local countdownInput
 
 ---@type integer
 ---@diagnostic disable-next-line: assign-type-mismatch
@@ -240,19 +245,20 @@ local function runSpawn(opts)
     end
 
     RemoveAllPedWeapons(playerPed, false)
+    if showCountdown then
+        countdownInput = lib.tick.add(blockInput)
+        SetGameplayCamRelativeHeading(0.0)
+        SetGameplayCamRelativePitch(0.0, 1.0)
+        awaitFadeIn()
+        ui.countdown(3, COUNTDOWN_STEP, hasPendingSpawn)
+        if pendingSpawn then return end
+    end
+
     if loadout then
         giveLoadout(playerPed, loadout)
     end
-
-    if showCountdown then
-        awaitFadeIn()
-        playRoundCountdown()
-        if pendingSpawn then return end
-        toggleFreeze(playerPed, false)
-    else
-        toggleFreeze(playerPed, false)
-        awaitFadeIn()
-    end
+    toggleFreeze(playerPed, false)
+    if not showCountdown then awaitFadeIn() end
 
     if car ~= 0 then
         FreezeEntityPosition(car, false)
@@ -274,6 +280,10 @@ function spawn(opts)
 
     isSpawning = true
     local ok, err = xpcall(runSpawn, debug.traceback, opts)
+    if countdownInput then
+        countdownInput:stop()
+        countdownInput = nil
+    end
     isSpawning = false
 
     if not ok then

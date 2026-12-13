@@ -27,6 +27,27 @@ end
 
 local objects = {}
 
+---@param hash integer
+---@param x number
+---@param y number
+---@param z number
+---@return integer?
+local function createProp(hash, x, y, z)
+    local handle = CreateObjectNoOffset(hash, x, y, z, false, true, false)
+    SetModelAsNoLongerNeeded(hash)
+    if handle == 0 or not DoesEntityExist(handle) then return nil end
+
+    SetEntityInvincible(handle, true)
+    SetEntityCanBeDamaged(handle, false)
+    return handle
+end
+
+---@param handle integer
+---@return boolean
+local function intact(handle)
+    return DoesEntityExist(handle) and not HasObjectBeenBroken(handle)
+end
+
 ---@param handle integer
 ---@param variation integer
 local function applyVariation(handle, variation)
@@ -48,6 +69,7 @@ local function applyLayout(handle, ped, placed, heading)
     end
 
     DetachEntity(handle, false, false)
+    FixObjectFragment(handle)
     local feet = GetEntityCoords(ped) - vec3(0.0, 0.0, PED_FEET)
     SetEntityCoordsNoOffset(handle, feet.x, feet.y, feet.z - min.z, false, false, false)
     SetEntityHeading(handle, heading)
@@ -66,12 +88,14 @@ local function refresh(store, gameObjects, object, ped, variation, placed, headi
     local slot = store.slot[object]
     local handle = gameObjects.handle[gameObjects.slot[object]]
 
+    if not intact(handle) then return end
+
     if store.variation[slot] ~= variation then
         store.variation[slot] = variation
         applyVariation(handle, variation)
     end
 
-    if store.ped[slot] ~= ped or store.placed[slot] ~= placed or store.heading[slot] ~= heading then
+    if store.ped[slot] ~= ped or store.placed[slot] ~= placed or store.heading[slot] ~= heading or (not placed and not IsEntityAttachedToEntity(handle, ped)) then
         store.ped[slot], store.placed[slot], store.heading[slot] = ped, placed, heading
         applyLayout(handle, ped, placed, heading)
     end
@@ -152,9 +176,12 @@ objects.syncDisguiseObjects = {
             local ped = playerId ~= -1 and GetPlayerPed(playerId) or 0
             local object = objectOf(store, parents, player)
 
-            if object and (ped == 0 or store.model[store.slot[object]] ~= model) then
-                ctx.destroy(object)
-                object = nil
+            if object then
+                local handle = gameObjects.handle[gameObjects.slot[object]]
+                if ped == 0 or store.model[store.slot[object]] ~= model or not intact(handle) then
+                    ctx.destroy(object)
+                    object = nil
+                end
             end
 
             if ped ~= 0 then
@@ -173,17 +200,40 @@ objects.syncDisguiseObjects = {
                         RequestModel(hash)
                     else
                         local position = GetEntityCoords(ped)
-                        local handle = CreateObjectNoOffset(hash, position.x, position.y, position.z, false, false, false)
-                        SetModelAsNoLongerNeeded(hash)
-                        applyVariation(handle, variation)
-                        applyLayout(handle, ped, placed, heading)
-                        ctx.spawn({
-                            [client.DisguiseObject] = { owner = serverId, model = model, variation = variation, ped = ped, placed = placed, heading = heading },
-                            [ecsCore.GameObject] = { handle = handle },
-                            [ecsCore.ChildOf] = { parent = player },
-                        })
+                        local handle = createProp(hash, position.x, position.y, position.z)
+                        if handle then
+                            applyVariation(handle, variation)
+                            applyLayout(handle, ped, placed, heading)
+                            ctx.spawn({
+                                [client.DisguiseObject] = { owner = serverId, model = model, variation = variation, ped = ped, placed = placed, heading = heading },
+                                [ecsCore.GameObject] = { handle = handle },
+                                [ecsCore.ChildOf] = { parent = player },
+                            })
+                        end
                     end
                 end
+            end
+        end
+    end,
+}
+
+---@type EcsSystemSpec
+objects.hideDisguisedPlayers = {
+    name = 'HideDisguisedPlayers',
+    phase = 'write',
+    after = { 'SyncDisguiseObjects', 'SyncOwnDisguise' },
+    query = { with = { client.DisguiseObject, ecsCore.GameObject } },
+    reads = { client.DisguiseObject, ecsCore.GameObject },
+    run = function(ctx)
+        local store = ctx.view(client.DisguiseObject) --[[@as ProphuntDisguiseObjectStore]]
+        local gameObjects = ctx.view(ecsCore.GameObject)
+        for i = 1, ctx.count do
+            local object = ctx.entities[i]
+            local slot = store.slot[object]
+            local ped = store.ped[slot]
+            local handle = gameObjects.handle[gameObjects.slot[object]]
+            if DoesEntityExist(ped) and intact(handle) and (store.placed[slot] or IsEntityAttachedToEntity(handle, ped)) then
+                SetEntityLocallyInvisible(ped)
             end
         end
     end,
@@ -194,43 +244,46 @@ objects.syncDecoys = {
     name = 'SyncDecoys',
     phase = 'write',
     interval = SYNC_INTERVAL,
-    query = { with = { prophunt.Decoy, ecsCore.Player } },
-    reads = { prophunt.Decoy, ecsCore.Player },
+    resources = { read = { prophunt.Round } },
+    query = { with = { prophunt.Decoy, prophunt.Disguise, ecsCore.Player }, without = { prophunt.Found } },
+    reads = { prophunt.Decoy, prophunt.Disguise, ecsCore.Player },
     writes = { client.DecoyObject, ecsCore.GameObject, ecsCore.ChildOf },
     run = function(ctx)
         local store = ctx.view(client.DecoyObject)
         if ctx.count == 0 and store.count == 0 then return end
 
+        local round = ctx.resource(prophunt.Round)
+        local seeking = round.phase == prophunt.Phase.seeking
         local decoys = ctx.view(prophunt.Decoy) --[[@as ProphuntDecoyStore]]
         local parents = ctx.view(ecsCore.ChildOf)
         for i = 1, store.count do
             local object = store.entity[i]
             local parent = parents.parent[parents.slot[object]]
             local slot = parent and decoys.slot[parent]
-            if not slot or store.expiresAt[i] ~= decoys.expiresAt[slot] or ctx.now >= store.expiresAt[i] then
+            if not seeking or not slot or decoys.round[slot] ~= round.number or not ctx.has(parent, prophunt.Disguise) or ctx.has(parent, prophunt.Found)
+            or store.expiresAt[i] ~= decoys.expiresAt[slot] or ctx.now >= store.expiresAt[i] then
                 ctx.destroy(object)
             end
         end
 
+        if not seeking then return end
         for i = 1, ctx.count do
             local player = ctx.entities[i]
             local slot = decoys.slot[player]
-            if ctx.now < decoys.expiresAt[slot] and not objectOf(store, parents, player) then
+            if decoys.round[slot] == round.number and ctx.now < decoys.expiresAt[slot] and not objectOf(store, parents, player) then
                 local hash = modelHashes[decoys.model[slot]]
                 if IsModelInCdimage(hash) then
                     if not HasModelLoaded(hash) then
                         RequestModel(hash)
                     else
                         local min = GetModelDimensions(hash)
-                        local handle = CreateObjectNoOffset(hash, decoys.x[slot], decoys.y[slot], decoys.z[slot] - PED_FEET - min.z, false, false, false)
-                        SetModelAsNoLongerNeeded(hash)
-                        if handle ~= 0 then
+                        local handle = createProp(hash, decoys.x[slot], decoys.y[slot], decoys.z[slot] - PED_FEET - min.z)
+                        if handle then
                             applyVariation(handle, decoys.variation[slot])
                             SetEntityHeading(handle, decoys.heading[slot])
                             PlaceObjectOnGroundProperly(handle)
                             FreezeEntityPosition(handle, true)
-                            local owner = GetPlayerFromServerId(ctx.read(player, ecsCore.Player, 'serverId'))
-                            if owner ~= -1 then SetEntityNoCollisionEntity(handle, GetPlayerPed(owner), false) end
+                            SetEntityCollision(handle, false, false)
                             ctx.spawn({
                                 [client.DecoyObject] = { expiresAt = decoys.expiresAt[slot] },
                                 [ecsCore.GameObject] = { handle = handle },

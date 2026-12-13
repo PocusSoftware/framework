@@ -30,6 +30,12 @@ lib.ecs.mode('tron', function(mode)
     mode:system(control.showSpawnProtection)
 end)
 
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= lib.cache.resource then return end
+    local world = lib.ecs.worldOf()
+    if world and world.mode == 'tron' then world:dispose() end
+end)
+
 lib.onClient(lib.CLIENT_EVENT.TRON_KILL_RIDER, function()
     local vehicle = lib.cache.vehicle
     if vehicle then

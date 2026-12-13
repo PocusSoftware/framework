@@ -109,6 +109,7 @@ local dropDecoys = {
                         dropped[entity] = true
                         ctx.set(entity, prophunt.Disguise, 'charges', disguises.charges[slot] - 1)
                         ctx.add(entity, prophunt.Decoy, {
+                            round = round.number,
                             model = disguises.model[slot], variation = disguises.variation[slot],
                             heading = disguises.placed[slot] and disguises.heading[slot] or GetEntityHeading(ped),
                             x = pos.x, y = pos.y, z = pos.z, sound = sound,

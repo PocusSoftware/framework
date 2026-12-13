@@ -1,28 +1,54 @@
+local PROPHUNT <const> = require('addons.prophunt.config.shared').Prophunt
+local RANGE <const> = math.ceil(PROPHUNT.tauntRange)
+local BANK <const> = 'dlc_pocusph/taunts'
+local SOUND_SET <const> = 'DLC_POCUSPH_SET'
 local audio = {}
----@type integer?
-local browser
+local previewId = -1
+local loaded = false
+local loading
+
+local function ready()
+    if not loaded then loaded = RequestScriptAudioBank(BANK, false) end
+    return loaded
+end
 
 function audio.open()
-    if browser then return end
-    local url = ('https://cfx-nui-%s/addons/prophunt/client/audio.html'):format(lib.cache.resource)
-    browser = CreateDui(url, 1, 1)
+    if ready() or loading then return end
+    local timeout = GetGameTimer() + 3000
+    loading = lib.tick.add(function(now)
+        if ready() or now >= timeout then return false end
+    end, 50, function()
+        loading = nil
+    end)
+end
+
+function audio.stopPreview()
+    if previewId == -1 then return end
+    StopSound(previewId)
+    ReleaseSoundId(previewId)
+    previewId = -1
 end
 
 function audio.close()
-    if not browser then return end
-    DestroyDui(browser)
-    browser = nil
+    audio.stopPreview()
+    if loading then loading:stop() end
+    ReleaseNamedScriptAudioBank(BANK)
+    loaded = false
 end
 
----@param voice string
----@param pan number
----@param gain number
-function audio.play(voice, pan, gain)
-    if browser and IsDuiAvailable(browser) then
-        SendDuiMessage(browser, json.encode({ voice = voice, pan = pan, gain = gain }))
-    else
-        lib.sounds.play('pickup')
-    end
+function audio.preview(index)
+    if not ready() then return end
+    audio.stopPreview()
+    local sound = PROPHUNT.taunts[index]
+    previewId = GetSoundId()
+    if previewId == -1 then return end
+    PlaySoundFrontend(previewId, 'preview_' .. sound.voice, SOUND_SET, true)
+end
+
+function audio.play(index, x, y, z)
+    if not ready() then return end
+    local sound = PROPHUNT.taunts[index]
+    PlaySoundFromCoord(-1, sound.voice, x, y, z, SOUND_SET, false, RANGE, false)
 end
 
 return audio

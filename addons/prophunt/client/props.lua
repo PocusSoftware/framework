@@ -159,10 +159,6 @@ local controlProp = {
         local me = ctx.entities[1]
         if lib.cache.gameTeam ~= 'props' or not lib.cache.spawned or ctx.has(me, prophunt.Found) then return end
 
-        if IsEntityVisible(lib.cache.ped) then
-            SetEntityVisible(lib.cache.ped, false, false)
-        end
-
         DisableControlAction(0, INPUT_ATTACK, true)
         DisableControlAction(0, INPUT_MELEE_ATTACK_LIGHT, true)
         DisableControlAction(0, INPUT_MELEE_ATTACK_HEAVY, true)
@@ -193,7 +189,7 @@ local controlProp = {
         if IsDisabledControlJustPressed(0, INPUT_RELOAD) then
             sound = sound % #TAUNTS + 1
             locals.tauntSound[slot] = sound
-            audio.play(TAUNTS[sound].voice, 0, 0.12)
+            audio.preview(sound)
         end
         showButtons(locals.placed[slot], seeking, sound)
         if seeking then

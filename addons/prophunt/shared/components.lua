@@ -21,6 +21,7 @@ local Phase = ecs.phases('prophunt.Phase', { 'waiting', 'hiding', 'seeking', 'in
 ---@field charges integer[]
 
 ---@class ProphuntDecoyStore : EcsStore
+---@field round integer[]
 ---@field model integer[]
 ---@field variation integer[]
 ---@field heading number[]
@@ -61,6 +62,7 @@ return {
         charges = { 'integer', config.Prophunt.decoyLimit },
     }, { replicate = true }),
     Decoy = ecs.component('prophunt.Decoy', {
+        round = 'integer',
         model = 'integer',
         variation = 'integer',
         heading = 'number',

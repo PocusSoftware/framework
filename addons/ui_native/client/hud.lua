@@ -21,6 +21,31 @@ local SHARD_OUT_TIME <const> = 750
 local MOVIE_LOAD_TIMEOUT <const> = 2000
 local BUTTON_PAD <const> = 2
 
+local TEXT_CONTROLS <const> = {
+    CONTEXT = 38,
+    COVER = 44,
+    DETONATE = 47,
+    VEH_DUCK = 73,
+    VEH_HORN = 86,
+}
+
+---@param name string
+---@return string?
+local function keyLabel(name)
+    local control = TEXT_CONTROLS[name]
+    if not control then return nil end
+    local button = GetControlInstructionalButton(0, control, true)
+    local key = button and button:match('^t_+(.+)$')
+    if key then return '[' .. key .. ']' end
+    return nil
+end
+
+---@param text string
+---@return string
+local function withKeys(text)
+    return (text:gsub('~INPUT_([A-Z_]+)~', keyLabel))
+end
+
 local buttonsFrame = -2
 local timerBarsLoaded = false
 local barsFrame = -2
@@ -162,7 +187,7 @@ end
 ---@param duration integer
 local function midsized(title, message, colour, duration)
     playMessage(MIDSIZED_MOVIE, duration, function(movie)
-        scaleform.call(movie, 'SHOW_SHARD_MIDSIZED_MESSAGE', title, message, colour, false, false)
+        scaleform.call(movie, 'SHOW_SHARD_MIDSIZED_MESSAGE', title, withKeys(message), colour, false, false)
         sounds.play('banner')
     end, function(movie)
         scaleform.call(movie, 'SHARD_ANIM_OUT', colour, SHARD_OUT_TIME)
@@ -224,14 +249,14 @@ end
 ---@param text string
 local function helpText(text)
     BeginTextCommandDisplayHelp('STRING')
-    AddTextComponentSubstringPlayerName(text)
+    AddTextComponentSubstringPlayerName(withKeys(text))
     EndTextCommandDisplayHelp(0, false, false, -1)
 end
 
 ---@param text string
 local function feed(text)
     BeginTextCommandThefeedPost('STRING')
-    AddTextComponentSubstringPlayerName(text)
+    AddTextComponentSubstringPlayerName(withKeys(text))
     EndTextCommandThefeedPostTicker(false, false)
 end
 

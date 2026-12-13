@@ -3,12 +3,12 @@ local tron = require('addons.tron.shared.components')
 
 local TRON <const> = Config.Tron
 local MARKER_SPHERE <const> = 28
-local MARKER_PICKUP <const> = 32
-local WHITE <const> = { 255, 255, 255 }
-local PICKUP_COLORS <const> = {
-    boost = { 255, 200, 0 },
-    zoned = { 0, 200, 255 },
-    hop = { 120, 255, 80 },
+local MARKER_RING <const> = 25
+local PICKUP_DIAMETER <const> = TRON.powerups.pickupRadius * 2
+local PICKUPS <const> = {
+    boost = { icon = 22, rgb = { 255, 200, 0 } },
+    zoned = { icon = 24, rgb = { 0, 200, 255 } },
+    hop = { icon = 20, rgb = { 120, 255, 80 } },
 }
 
 local DrawMarker = DrawMarker
@@ -22,9 +22,13 @@ local drawPickups = {
     run = function(ctx)
         local pickups = ctx.view(tron.Pickup) --[[@as TronPickupStore]]
         for i = 1, pickups.count do
-            local rgb = PICKUP_COLORS[pickups.kind[i]] or WHITE
+            local style = PICKUPS[pickups.kind[i]]
+            local rgb = style.rgb
+            local x, y, z = pickups.x[i], pickups.y[i], pickups.z[i]
             ---@diagnostic disable-next-line: param-type-mismatch
-            DrawMarker(MARKER_PICKUP, pickups.x[i], pickups.y[i], pickups.z[i], 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 1.5, 1.5, rgb[1], rgb[2], rgb[3], 200, true, true, 2, true, nil, nil, false)
+            DrawMarker(MARKER_RING, x, y, z - 0.45, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, PICKUP_DIAMETER, PICKUP_DIAMETER, 1.0, rgb[1], rgb[2], rgb[3], 190, false, false, 2, false, nil, nil, false)
+            ---@diagnostic disable-next-line: param-type-mismatch
+            DrawMarker(style.icon, x, y, z + 0.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 1.5, 1.5, rgb[1], rgb[2], rgb[3], 240, true, true, 2, false, nil, nil, false)
         end
     end,
 }

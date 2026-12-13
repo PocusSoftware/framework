@@ -51,6 +51,9 @@ local announceRoundChanges = {
 
         local colours = hud.HUD_COLOURS
         local hunting = lib.cache.gameTeam == 'hunters'
+        if roundStarted or round.phase == prophunt.Phase.intermission or justFound then
+            audio.stopPreview()
+        end
         if roundStarted then
             lib.sounds.play('roundStart')
             locals.hasPlacedHeading[slot] = false

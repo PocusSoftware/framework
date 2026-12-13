@@ -37,6 +37,8 @@ files {
     'core/config/shared.lua',
     'locales/*.json',
     'addons/*/client/**/*',
+    'addons/prophunt/audio/dlc_pocusph/taunts.awc',
+    'addons/prophunt/audio/pocusph_sounds.dat54.rel',
     'addons/*/shared/**/*',
     'addons/*/netevents.lua',
     'addons/*/config/client.lua',
@@ -44,6 +46,8 @@ files {
     'addons/*/locales/*.json',
 }
 data_file 'WEAPONINFO_FILE_PATCH' 'core/client/weapons.meta'
+data_file 'AUDIO_WAVEPACK' 'addons/prophunt/audio/dlc_pocusph'
+data_file 'AUDIO_SOUNDDATA' 'addons/prophunt/audio/pocusph_sounds.dat'
 data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/carfootball/pocus_carfootball.ytyp'
 
 server_scripts { 'lib/server/**/*.lua', 'core/server/main.lua' }

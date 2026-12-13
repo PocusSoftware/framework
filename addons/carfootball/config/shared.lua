@@ -55,7 +55,7 @@ return {
         },
         beamTime = 0.6,
         ball = 'stt_prop_stunt_soccer_ball',
-        ballMass = nil,
+        ballMass = 180.0,
         jumpVelocity = 5.0,
         doubleJumpWindow = 1.5,
         dodgeVelocity = 9.0,

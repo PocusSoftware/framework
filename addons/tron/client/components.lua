@@ -34,8 +34,18 @@ end
 
 local function resetLocalPlayer()
     protect(false)
-    SetPedCanBeKnockedOffVehicle(lib.cache.ped, KNOCK_OFF_DEFAULT)
     SetTimeScale(1.0)
+
+    local ped = PlayerPedId()
+    if DoesEntityExist(ped) then
+        SetPedCanBeKnockedOffVehicle(ped, KNOCK_OFF_DEFAULT)
+        if IsPedWearingHelmet(ped) then RemovePedHelmet(ped, true) end
+
+        local helmet = lib.cache.outfit?.props?[0]
+        if helmet and GetPedPropIndex(ped, 0) >= 0 and GetPedPropCollectionName(ped, 0) == helmet.collection and GetPedPropCollectionLocalIndex(ped, 0) == helmet.drawable then
+            ClearPedProp(ped, 0)
+        end
+    end
     lib.cache.set('outfit', nil)
 end
 

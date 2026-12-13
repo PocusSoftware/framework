@@ -40,9 +40,20 @@ local function applyVehicleTuning(vehicle, vehicleIndex)
     SetVehicleTyresCanBurst(vehicle, false)
     SetVehicleStrong(vehicle, true)
 
-    for name, value in pairs(VEHICLES[vehicleIndex].handling or {}) do
-        SetVehicleHandlingFloat(vehicle, 'CHandlingData', name, value + 0.0)
+    local handling = VEHICLES[vehicleIndex].handling
+    if not handling then return end
+
+    local last
+    if handling.fTractionCurveMin and handling.fTractionCurveMax then
+        local stockMin = GetVehicleHandlingFloat(vehicle, 'CHandlingData', 'fTractionCurveMin')
+        last = handling.fTractionCurveMax > stockMin and 'fTractionCurveMin' or 'fTractionCurveMax'
     end
+    for name, value in pairs(handling) do
+        if name ~= last then
+            SetVehicleHandlingFloat(vehicle, 'CHandlingData', name, value + 0.0)
+        end
+    end
+    if last then SetVehicleHandlingFloat(vehicle, 'CHandlingData', last, handling[last] + 0.0) end
 end
 
 ---@param vehicle integer
@@ -156,10 +167,13 @@ function vehicleControls.update(driver, vehicleIndex)
     DisableControlAction(0, INPUT_VEH_ROCKET_BOOST, true)
     DisableControlAction(0, INPUT_SPRINT, true)
 
-    local vehicle = lib.cache.vehicle
-    if not vehicle or IsEntityDead(lib.cache.ped) then
+    local ped = PlayerPedId()
+    local vehicle = GetVehiclePedIsIn(ped, false)
+    if vehicle == 0 or not DoesEntityExist(vehicle) or not IsEntityAVehicle(vehicle) or IsEntityDead(ped) then
+        vehicleControls.reset()
         effects.stopAll()
         aerial.stop()
+        aerial.clearDoubleJump()
         return
     end
 

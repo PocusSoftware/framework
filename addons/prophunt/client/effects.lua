@@ -48,14 +48,14 @@ local playTaunts = {
         end
         if not nearest then return end
 
-        local dx, dy = heard.x[nearest] - pos.x, heard.y[nearest] - pos.y
-        local yaw = math.rad(GetGameplayCamRot(2).z)
-        local right = dx * math.cos(yaw) + dy * math.sin(yaw)
-        local front = dy * math.cos(yaw) - dx * math.sin(yaw)
-        local pan = right / math.max(1.0, math.sqrt(dx * dx + dy * dy))
-        audio.play(TAUNTS[heard.sound[nearest]].voice, pan, 0.24 - 0.20 * distance / PROPHUNT.tauntRange)
+        local x, y, z = heard.x[nearest], heard.y[nearest], heard.z[nearest]
+        audio.play(heard.sound[nearest], x, y, z)
 
         if lib.cache.gameTeam == 'hunters' then
+            local dx, dy = x - pos.x, y - pos.y
+            local yaw = math.rad(GetGameplayCamRot(2).z)
+            local right = dx * math.cos(yaw) + dy * math.sin(yaw)
+            local front = dy * math.cos(yaw) - dx * math.sin(yaw)
             local locals = ctx.view(client.Local) --[[@as ProphuntLocalStore]]
             local slot = locals.slot[ctx.entities[1]]
             local direction
