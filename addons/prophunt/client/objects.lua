@@ -178,7 +178,7 @@ objects.syncDisguiseObjects = {
 
             if object then
                 local handle = gameObjects.handle[gameObjects.slot[object]]
-                if ped == 0 or store.model[store.slot[object]] ~= model or not intact(handle) then
+                if ped == 0 or not intact(handle) then
                     ctx.destroy(object)
                     object = nil
                 end
@@ -190,9 +190,12 @@ objects.syncDisguiseObjects = {
                     placed, heading = locals.placed[localSlot], locals.heading[localSlot]
                 end
 
-                if object then
-                    refresh(store, gameObjects, object, ped, variation, placed, heading)
-                else
+                local slot = object and store.slot[object]
+                local matching = slot and store.model[slot] == model
+                if object and slot then
+                    refresh(store, gameObjects, object, ped, matching and variation or store.variation[slot], placed, heading)
+                end
+                if not matching then
                     local hash = modelHashes[model]
                     if not IsModelInCdimage(hash) then
                         print(('prophunt: disguise model %s does not exist'):format(MODELS[model]))
@@ -202,6 +205,7 @@ objects.syncDisguiseObjects = {
                         local position = GetEntityCoords(ped)
                         local handle = createProp(hash, position.x, position.y, position.z)
                         if handle then
+                            if object then ctx.destroy(object) end
                             applyVariation(handle, variation)
                             applyLayout(handle, ped, placed, heading)
                             ctx.spawn({
@@ -232,7 +236,12 @@ objects.hideDisguisedPlayers = {
             local slot = store.slot[object]
             local ped = store.ped[slot]
             local handle = gameObjects.handle[gameObjects.slot[object]]
-            if DoesEntityExist(ped) and intact(handle) and (store.placed[slot] or IsEntityAttachedToEntity(handle, ped)) then
+            if store.owner[slot] == lib.cache.serverId then
+                if DoesEntityExist(handle) then
+                    DisableCamCollisionForEntity(handle)
+                    DisableCamCollisionForObject(handle)
+                end
+            elseif DoesEntityExist(ped) then
                 SetEntityLocallyInvisible(ped)
             end
         end
@@ -256,13 +265,16 @@ objects.syncDecoys = {
         local seeking = round.phase == prophunt.Phase.seeking
         local decoys = ctx.view(prophunt.Decoy)
         local parents = ctx.view(ecsCore.ChildOf)
+        local gameObjects = ctx.view(ecsCore.GameObject)
         for i = 1, store.count do
             local object = store.entity[i]
             local parent = parents.parent[parents.slot[object]]
             local slot = decoys.slot[parent]
             if not seeking or not parent or not slot or decoys.round[slot] ~= round.number or not ctx.has(parent, prophunt.Disguise) or ctx.has(parent, prophunt.Found)
-            or store.expiresAt[i] ~= decoys.expiresAt[slot] or ctx.now >= store.expiresAt[i] then
+            or ctx.now >= store.expiresAt[i] or ctx.now >= decoys.expiresAt[slot] or not intact(gameObjects.handle[gameObjects.slot[object]]) then
                 ctx.destroy(object)
+            else
+                store.expiresAt[i] = decoys.expiresAt[slot]
             end
         end
 

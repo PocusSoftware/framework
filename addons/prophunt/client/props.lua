@@ -246,16 +246,16 @@ local controlProp = {
 }
 
 ---@type EcsSystemSpec
-local controlGhost = {
-    name = 'ControlGhost',
+local controlVisibility = {
+    name = 'ControlVisibility',
     query = { with = { client.Local } },
     run = function(ctx)
-        if ctx.count == 0 or lib.cache.gameTeam ~= 'props' or not lib.cache.spawned or not ctx.has(ctx.entities[1], prophunt.Found) then return end
-
-        if IsEntityVisible(lib.cache.ped) then
-            SetEntityVisible(lib.cache.ped, false, false)
-        end
-        DisablePlayerFiring(lib.cache.playerId, true)
+        if ctx.count == 0 then return end
+        local me = ctx.entities[1]
+        local found = ctx.has(me, prophunt.Found)
+        local hiding = lib.cache.gameTeam == 'props' and lib.cache.spawned and (found or ctx.has(me, prophunt.Disguise))
+        client.hidePed(hiding and lib.cache.ped or nil)
+        if hiding and found then DisablePlayerFiring(lib.cache.playerId, true) end
     end,
 }
 
@@ -302,7 +302,7 @@ local resetPlacementOnSpawn = {
 
 return {
     controlProp = controlProp,
-    controlGhost = controlGhost,
+    controlVisibility = controlVisibility,
     releaseOwnPlacement = releaseOwnPlacement,
     resetPlacementOnSpawn = resetPlacementOnSpawn,
 }

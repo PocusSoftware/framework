@@ -4,9 +4,27 @@ local audio = require('addons.prophunt.client.audio')
 local FreezeEntityPosition = FreezeEntityPosition
 local SetEntityCollision = SetEntityCollision
 
+---@type integer?
+local hiddenPed
+
+---@param ped integer?
+local function hidePed(ped)
+    if hiddenPed and hiddenPed ~= ped then
+        if DoesEntityExist(hiddenPed) and (hiddenPed ~= lib.cache.ped or lib.cache.spawned) then
+            SetEntityVisible(hiddenPed, true, false)
+        end
+        hiddenPed = nil
+    end
+    if ped and IsEntityVisible(ped) then
+        SetEntityVisible(ped, false, false)
+        hiddenPed = ped
+    end
+end
+
 ---@param store prophunt.Local
 ---@param slot integer
 local function releaseLocalPlayer(store, slot)
+    hidePed(nil)
     audio.close()
     if store.placed[slot] then
         FreezeEntityPosition(lib.cache.ped, false)
@@ -17,6 +35,7 @@ local function releaseLocalPlayer(store, slot)
 end
 
 return {
+    hidePed = hidePed,
     Local = ecs.component('prophunt.Local', {
         placed = { 'boolean', false },
         heading = { 'number', 0.0 },
