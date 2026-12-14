@@ -1,3 +1,4 @@
+local safezone = require('core.server.gamemodes.games.safezone')
 local games = require('core.server.gamemodes.games')
 local gameState = require('core.server.gamemodes.games.state')
 local gameEcs = require('core.server.gamemodes.ecs')
@@ -44,11 +45,31 @@ end
 AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
     if not games.hasPlayersInGames() then return end
 
-    local hitGlobalIds = data.hitGlobalIds
-    if not hitGlobalIds or #hitGlobalIds == 0 then return end
+    attackerSrc = gameState.toPlayer(attackerSrc)
+    local attackerGame = gameState.playerToGame[attackerSrc]
+    if attackerGame and attackerGame.safezone and safezone.protected(attackerGame.safezone, attackerSrc) then
+        CancelEvent()
+        return
+    end
 
-    local victimPed <const> = NetworkGetEntityFromNetworkId(hitGlobalIds[1])
-    local victimSrc <const> = getPlayerSrc(victimPed)
+    local hitGlobalIds = data.hitGlobalIds
+    if not hitGlobalIds or #hitGlobalIds == 0 then
+        if not data.hitGlobalId or data.hitGlobalId == 0 then return end
+        hitGlobalIds = { data.hitGlobalId }
+    end
+
+    -- Check every target before the headshot path can award a kill.
+    local victimPed, victimSrc
+    for i = 1, #hitGlobalIds do
+        local ped = NetworkGetEntityFromNetworkId(hitGlobalIds[i])
+        local target = getPlayerSrc(ped)
+        local game = target and gameState.playerToGame[target]
+        if target and game and game.safezone and (game ~= attackerGame or safezone.protected(game.safezone, target)) then
+            CancelEvent()
+            return
+        end
+        if i == 1 then victimPed, victimSrc = ped, target end
+    end
     if not victimSrc then return end
 
     local gameId <const> = games.getFromPlayer(victimSrc)

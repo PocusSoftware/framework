@@ -12,7 +12,7 @@ end
 
 ---@param weaponHash string
 ---@param attachmentType string
----@param choices AttachmentChoice[] the empty slot first
+---@param choices AttachmentChoice[]
 ---@return MenuRow
 local function attachmentRow(weaponHash, attachmentType, choices)
     ---@return integer|string
@@ -21,48 +21,57 @@ local function attachmentRow(weaponHash, attachmentType, choices)
         return weaponData and weaponData.attachments and weaponData.attachments[attachmentType] or NONE
     end
 
-    local shown = 1
-    local current <const> = equipped()
-    for i = 1, #choices do
-        if choices[i].hash == current then shown = i end
+    local label = lib.locale('weapon_attachments.types.' .. attachmentType)
+
+    ---@param choice AttachmentChoice
+    local function selectChoice(choice)
+        local weaponData = shop.owned(weaponHash)
+        if not weaponData or choice.hash == equipped() then return end
+
+        if choice.hash == NONE or shop.ownsAttachment(weaponData, attachmentType, choice.hash) then
+            shop.equipAttachment(weaponHash, attachmentType, choice.hash, function(success)
+                ui.feed(lib.locale(success and 'weapon_attachments.updated' or 'weapon_attachments.update_failed'))
+            end)
+        else
+            shop.purchaseAttachment(weaponHash, attachmentType, choice.hash, function(success)
+                ui.feed(success and lib.locale('weapon_shop.purchased', choice.label, choice.price)
+                    or lib.locale('weapon_attachments.purchase_failed'))
+            end)
+        end
+    end
+
+    local function openChoices()
+        local rows = {}
+        for i = 1, #choices do
+            local choice = choices[i]
+            rows[i] = {
+                label = choice.label,
+                value = function()
+                    if choice.hash == equipped() then return lib.locale('weapon_attachments.equipped') end
+                    if choice.hash == NONE then return '' end
+                    local data = shop.owned(weaponHash)
+                    if data and shop.ownsAttachment(data, attachmentType, choice.hash) then
+                        return lib.locale('weapon_shop.owned')
+                    end
+                    return priceText(choice.price)
+                end,
+                select = function() selectChoice(choice) end,
+            }
+        end
+        rows[#rows + 1] = { label = lib.locale('weapon_shop.back'), select = ui.menuBack }
+        ui.openMenu({ title = label, rows = rows })
     end
 
     return {
-        label = lib.locale('weapon_attachments.types.' .. attachmentType),
+        label = label,
         value = function()
-            local choice = choices[shown]
-            local weaponData = shop.owned(weaponHash)
-            local status
-            if choice.hash == equipped() then
-                status = lib.locale('weapon_attachments.equipped')
-            elseif choice.hash == NONE then
-                return choice.label
-            elseif weaponData and shop.ownsAttachment(weaponData, attachmentType, choice.hash) then
-                status = lib.locale('weapon_shop.owned')
-            else
-                status = priceText(choice.price)
+            local current = equipped()
+            for i = 1, #choices do
+                if choices[i].hash == current then return choices[i].label .. '  >' end
             end
-            return lib.locale('weapon_attachments.value', choice.label, status)
+            return lib.locale('weapon_attachments.none') .. '  >'
         end,
-        change = function(step)
-            shown = (shown - 1 + step) % #choices + 1
-        end,
-        select = function()
-            local choice = choices[shown]
-            local weaponData = shop.owned(weaponHash)
-            if not weaponData or choice.hash == equipped() then return end
-
-            if choice.hash == NONE or shop.ownsAttachment(weaponData, attachmentType, choice.hash) then
-                shop.equipAttachment(weaponHash, attachmentType, choice.hash, function(success)
-                    ui.feed(lib.locale(success and 'weapon_attachments.updated' or 'weapon_attachments.update_failed'))
-                end)
-            else
-                shop.purchaseAttachment(weaponHash, attachmentType, choice.hash, function(success)
-                    ui.feed(success and lib.locale('weapon_shop.purchased', choice.label, choice.price)
-                        or lib.locale('weapon_attachments.purchase_failed'))
-                end)
-            end
-        end,
+        select = openChoices,
     }
 end
 
@@ -78,10 +87,11 @@ local function openAttachments(weapon)
     local rows = {}
     for i = 1, #types do
         local attachmentType = types[i]
-        local choices = { { label = lib.locale('weapon_attachments.none'), hash = NONE, price = 0 } }
+        local choices = {}
         for _, attachment in ipairs(groups[attachmentType]) do
             choices[#choices + 1] = { label = attachment.label, hash = attachment.hash, price = attachment.price }
         end
+        choices[#choices + 1] = { label = lib.locale('weapon_attachments.none'), hash = NONE, price = 0 }
         rows[i] = attachmentRow(weapon.hash, attachmentType, choices)
     end
     rows[#rows + 1] = { label = lib.locale('weapon_shop.back'), select = ui.menuBack }

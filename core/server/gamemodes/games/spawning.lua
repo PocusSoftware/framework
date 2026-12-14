@@ -1,3 +1,4 @@
+local safezone = require('core.server.gamemodes.games.safezone')
 local spawns = require('core.server.gamemodes.spawns')
 local vehicles = require('core.server.gamemodes.vehicles')
 local store = require('core.server.gamemodes.games.state')
@@ -107,6 +108,7 @@ local function spawnPlayer(game, player)
         game.spawnedOnStart[player] = true
     end
 
+    safezone.spawn(game, player, coords)
     local options = game.mode.spawnOptions and game.mode.spawnOptions(game.id, player) or {}
     local vehicle = spawnPlayerVehicle(game, player, coords)
     lib.emitClient(player, lib.CLIENT_EVENT.SPAWN, {

@@ -12,6 +12,7 @@
 ---@field id integer
 ---@field mode GameMode
 ---@field bucket integer
+---@field safezone GameSafezone?
 ---@field state GameState
 ---@field players integer[]
 ---@field playerIndex table<integer, integer>

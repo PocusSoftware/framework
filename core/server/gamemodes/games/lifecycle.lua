@@ -1,3 +1,4 @@
+local safezone = require('core.server.gamemodes.games.safezone')
 local config = require('core.config.shared')
 local serverConfig = require('core.config.server')
 local buckets = require('core.server.gamemodes.buckets')
@@ -86,6 +87,7 @@ function endRound(id)
     gameEcs.emitNow(game, lib.ecs.core.RoundEnded, game.round, GetGameTimer())
     vehicles.deleteAll(id)
     sweepBucketObjects(game.bucket)
+    if game.safezone then sweepBucketObjects(game.safezone.bucket) end
 
     if game.round >= game.mode.rounds.count then
         game.mode.events.matchEnded(id)
@@ -119,6 +121,7 @@ local function destroy(game, result)
 
     vehicles.deleteAll(id)
     sweepBucketObjects(game.bucket)
+    if game.safezone then sweepBucketObjects(game.safezone.bucket) end
     for i = 1, #game.zones do
         game.zones[i]:remove()
     end
@@ -143,7 +146,7 @@ local function addPlayer(game, player, teamId)
         assignTeam(game, player, teamId and teams[teamId] and teamId or smallestTeam(game))
     end
 
-    SetPlayerRoutingBucket(tostring(player), game.bucket)
+    SetPlayerRoutingBucket(tostring(player), game.safezone and game.safezone.bucket or game.bucket)
     if teams == nil then
         syncState(game)
     end
@@ -174,6 +177,7 @@ local function leave(player)
 
     playerToGame[player] = nil
     game.spawnIndex[player] = nil
+    if game.safezone then game.safezone.pending[player] = nil end
     vehicles.deleteOwned(game.id, player)
     removeIndexed(game.players, game.playerIndex, player)
 
@@ -208,8 +212,9 @@ end
 ---@param player integer
 ---@param result GameResult
 ---@param winners table<integer, boolean>
-local function sendResult(game, player, result, winners)
-    local extensions = {}
+---@param winnerIds integer[]
+local function sendResult(game, player, result, winners, winnerIds)
+    local extensions = { winners = #winnerIds > 0 and winnerIds or nil }
     lib.hook.emit('game:result', game.id, game.mode, player, extensions)
     local outcome = result.draw and 'draw' or (winners[player] and 'won' or 'lost')
     lib.emitClient(player, lib.CLIENT_EVENT.GAME_RESULT, {
@@ -233,11 +238,12 @@ function endGame(id, result)
     game.roundEndsAt = nil
     syncState(game)
 
-    local winners = {}
+    local winners, winnerIds = {}, {}
     if result and not result.draw then
         for _, winner in ipairs(result.winners or {}) do
             if not winners[winner] and playerToGame[winner] == game then
                 winners[winner] = true
+                winnerIds[#winnerIds + 1] = winner
                 lib.hook.emit('game:won', id, game.mode, winner)
             end
         end
@@ -254,7 +260,7 @@ function endGame(id, result)
             lib.notify(player, options --[[@as NotifyOptions]])
         end
         if celebrate then
-            sendResult(game, player, result --[[@as GameResult]], winners)
+            sendResult(game, player, result --[[@as GameResult]], winners, winnerIds)
         end
     end
 
@@ -356,6 +362,7 @@ local function create(gamemode, players, options)
         lobbyEndsAt = GetGameTimer() + LOBBY_COUNTDOWN * 1000,
     }
     games[id] = game
+    if gamemode.options.safezone then safezone.create(game, gamemode.options.safezone) end
     gamemode.gameIds[#gamemode.gameIds + 1] = id
 
     gameEcs.create(game)

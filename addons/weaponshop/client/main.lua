@@ -64,19 +64,6 @@ local function applyWeaponAttachments(weaponHash, attachments)
     end
 end
 
----@param weaponHash string
-local function handleAttachmentUpdate(weaponHash)
-    local weaponHashNum = math.floor(joaat(weaponHash))
-    if lib.cache.weapon == weaponHashNum then
-        ---@type WeaponData|false
-        local weaponData = getWeaponByHash(weaponHash)
-        if weaponData?.attachments then
-            SetTimeout(50,
-                function() applyWeaponAttachments(weaponHash, weaponData?.attachments) end)
-        end
-    end
-end
-
 ---@class AttachmentChoice
 ---@field label string
 ---@field hash integer `NONE` for the empty slot
@@ -155,7 +142,7 @@ lib.onClient(lib.CLIENT_EVENT.WEAPON_ATTACHMENTS_UPDATED, function(payload)
         if payload.ownedAttachments then
             weaponData.ownedAttachments = payload.ownedAttachments
         end
-        handleAttachmentUpdate(hash)
+        applyWeaponAttachments(hash, payload.attachments)
     end
 end)
 

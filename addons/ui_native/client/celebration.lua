@@ -61,6 +61,21 @@ local function show(payload)
     if showing then return end
     showing = true
 
+    local game = lib.cache.game
+    local winners = payload.extensions?.winners
+    -- Sumo already celebrates each round in the fighter's colour.
+    if game and game.group ~= 'ffa' and game.group ~= 'sumo' and winners and payload.outcome ~= 'draw' then
+        for i = 1, #winners do
+            local player = GetPlayerFromServerId(winners[i])
+            if player ~= -1 then
+                local ped = GetPlayerPed(player)
+                if ped ~= 0 then
+                    effects.burst('confetti', GetEntityCoords(ped) + vec3(0.0, 0.0, 1.5))
+                end
+            end
+        end
+    end
+
     local won = payload.outcome == 'won'
     local effect = won and 'MP_Celeb_Win' or 'MP_Celeb_Lose'
     AnimpostfxPlay(effect, 0, true)

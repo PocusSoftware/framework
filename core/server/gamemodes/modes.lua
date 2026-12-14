@@ -2,20 +2,6 @@ local games = require('core.server.gamemodes.games')
 
 local NOOP <const> = function() end
 
----@type GameZoneOptions
-local SAFEZONE_EVENTS <const> = {
-    onEnter = function(player, entity)
-        if player and entity == GetPlayerPed(tostring(player)) then
-            lib.emitClient(player, lib.CLIENT_EVENT.ZONE_ENTERED, {})
-        end
-    end,
-    onExit = function(player, entity)
-        if player and entity == GetPlayerPed(tostring(player)) then
-            lib.emitClient(player, lib.CLIENT_EVENT.ZONE_EXITED, {})
-        end
-    end,
-}
-
 ---@class GameModeEvents
 local events = {
     ---@type fun(gameId: integer)
@@ -260,15 +246,6 @@ local function register(data)
     local gamemode = gamemodes[id]
     lib.hook.emit('gamemode:registered', gamemode, data)
     if gamemode.teams then gamemode.teamsById = lib.indexBy(gamemode.teams, 'id') end
-    local safezone = gamemode.options.safezone
-    if safezone then
-        local modeCreated = gamemode.events.gameCreated
-        gamemode.events.gameCreated = function(gameId)
-            games.addZone(gameId, 'sphere', { coords = safezone.coords, radius = safezone.radius }, SAFEZONE_EVENTS)
-            modeCreated(gameId)
-        end
-    end
-
     local resource = GetInvokingResource()
     if resource ~= nil then
         local resourceGamemodes = resourceToGamemodes[resource] or {}
