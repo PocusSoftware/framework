@@ -1,3 +1,4 @@
+local rules = require('addons.sumo.shared.rules')
 local Config = require('addons.sumo.config.shared')
 local sumo = require('addons.sumo.shared.components')
 local client = require('addons.sumo.client.components')
@@ -8,8 +9,6 @@ local ecsCore = lib.ecs.core
 
 local SUMO <const> = Config.Sumo
 local COLORS <const> = SUMO.colors
-local SUDDEN_DEATH <const> = SUMO.suddenDeath
-local SHRINK_TIME <const> = SUDDEN_DEATH.shrinkTime * 1000
 local MARKER_SPHERE <const> = 28
 local SUDDEN_DEATH_RGB <const> = { 255, 60, 60 }
 local TEXTS <const> = {
@@ -70,7 +69,18 @@ local drawMatchHud = {
             bars = list
         end
 
-        if match.phase == sumo.Phase.suddenDeath then
+        if match.phase == sumo.Phase.fighting and match.checkpoint > 0 then
+            local left = match.checkpointAt - ctx.now
+            local title = lib.locale('sumo.checkpoint', match.checkpoint, #SUMO.checkpoints)
+            local me = ctx.find(ecsCore.Player, 'serverId', lib.cache.serverId)
+            if me and ctx.has(me, sumo.Alive) then
+                local pos = GetEntityCoords(lib.cache.ped)
+                local inside = rules.inside(SUMO.checkpoints[match.checkpoint], pos.x, pos.y)
+                title = lib.locale(inside and 'sumo.inside' or 'sumo.outside', match.checkpoint, #SUMO.checkpoints)
+            end
+            ui.timerBar(1, title, hud.formatTime(left), left <= 5000 and SUDDEN_DEATH_RGB or nil)
+            ui.timerWarning('sumo_checkpoint', left)
+        elseif match.phase == sumo.Phase.suddenDeath then
             local left = match.endsAt - ctx.now
             ui.timerBar(1, TEXTS.suddenDeath, hud.formatTime(left), SUDDEN_DEATH_RGB)
             ui.timerWarning('sumo_overtime', left)
@@ -97,11 +107,22 @@ local drawZone = {
     phase = 'write',
     resources = { read = { sumo.Match } },
     run = function(ctx)
-        local startedAt = ctx.resource(sumo.Match).zoneStartedAt
+        local match = ctx.resource(sumo.Match)
+        if match.phase == sumo.Phase.fighting and match.checkpoint > 0 then
+            local zone = SUMO.checkpoints[match.checkpoint]
+            local x, y = SUMO.center.x + zone.x, SUMO.center.y + zone.y
+            local z = SUMO.center.z - SUMO.arena.floorDepth
+            local urgent = match.checkpointAt - ctx.now <= 5000
+            local r, g, b = urgent and 255 or 40, urgent and 90 or 210, urgent and 40 or 255
+            DrawMarker(1, x, y, z - 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, zone.radius * 2, zone.radius * 2, 3.0, r, g, b, 105, false, false, 2, false, nil, nil, false)
+            DrawMarker(0, x, y, z + 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 1.5, 1.5, r, g, b, 220, true, false, 2, false, nil, nil, false)
+            if match.checkpoint == 1 then ui.helpText(lib.locale('sumo.zone_hint')) end
+            return
+        end
+        local startedAt = match.zoneStartedAt
         if startedAt == 0 then return end
 
-        local progress = math.min((ctx.now - startedAt) / SHRINK_TIME, 1.0)
-        local diameter = (SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress) * 2
+        local diameter = rules.domeRadius(match, ctx.now) * 2
         local center = SUMO.center
         ---@diagnostic disable-next-line: param-type-mismatch
         DrawMarker(MARKER_SPHERE, center.x, center.y, center.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 1.5, 1.5, 255, 215, 80, 175, false, false, 2, false, nil, nil, false)

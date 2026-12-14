@@ -1,3 +1,4 @@
+local rules = require('addons.sumo.shared.rules')
 local Config = require('addons.sumo.config.shared')
 
 local SUMO <const> = Config.Sumo
@@ -51,3 +52,68 @@ AddEventHandler('onResourceStop', function(resource)
         end
     end
 end)
+
+local sumo = require('addons.sumo.shared.components')
+local CONTAINER <const> = joaat('prop_container_01a') & 0xFFFFFFFF
+local barriers = {}
+local current
+
+local function clear()
+    for i = #barriers, 1, -1 do
+        if DoesEntityExist(barriers[i]) then DeleteEntity(barriers[i]) end
+        barriers[i] = nil
+    end
+    current = nil
+    SetModelAsNoLongerNeeded(CONTAINER)
+end
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource == lib.cache.resource then clear() end
+end)
+
+local function placeBarriers(layout)
+    local min, max = GetModelDimensions(CONTAINER)
+    local center = SUMO.center
+    for _, point in ipairs(layout.barriers) do
+        local heading = point[3] + (max.y - min.y > max.x - min.x and 90 or 0)
+        local angle = math.rad(heading)
+        local ox, oy = (min.x + max.x) / 2, (min.y + max.y) / 2
+        local x = center.x + point[1] - ox * math.cos(angle) + oy * math.sin(angle)
+        local y = center.y + point[2] - ox * math.sin(angle) - oy * math.cos(angle)
+        local object = CreateObjectNoOffset(CONTAINER, x, y, center.z - ARENA.floorDepth - min.z, false, false, false)
+        if object == 0 then
+            clear()
+            return
+        end
+        SetEntityHeading(object, heading)
+        FreezeEntityPosition(object, true)
+        barriers[#barriers + 1] = object
+    end
+    current = layout
+    SetModelAsNoLongerNeeded(CONTAINER)
+end
+
+---@type EcsSystemSpec
+local update = {
+    name = 'UpdateArena',
+    resources = { read = { sumo.Match } },
+    run = function(ctx)
+        local match = ctx.resource(sumo.Match)
+        if match.phase == sumo.Phase.finished then
+            if current then clear() end
+            return
+        end
+        local layout = rules.layout(match)
+        if current == layout then return end
+        if current then clear() end
+        if #layout.barriers == 0 then
+            current = layout
+        elseif HasModelLoaded(CONTAINER) then
+            placeBarriers(layout)
+        else
+            RequestModel(CONTAINER)
+        end
+    end,
+}
+
+return { update = update, clear = clear }

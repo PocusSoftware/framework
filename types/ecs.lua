@@ -97,6 +97,7 @@
 ---@class sumo.Fighter : EcsColumns
 ---@field color integer[]
 ---@field wins integer[]
+---@field vehicle integer[]
 
 ---@class tron.LastSeen : EcsColumns
 ---@field lives integer[]

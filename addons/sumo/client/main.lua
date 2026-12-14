@@ -2,13 +2,15 @@ local client = require('addons.sumo.client.components')
 local reactions = require('addons.sumo.client.reactions')
 local hud = require('addons.sumo.client.hud')
 local control = require('addons.sumo.client.control')
-require('addons.sumo.client.arena')
+local arena = require('addons.sumo.client.arena')
 
 lib.sounds.register({
     vehicleOut = { name = 'Vehicle_Destroyed', set = 'DLC_LOW2_Sumo_Soundset' },
 })
 
-lib.ecs.mode('sumo', function(mode)
+local function setup(mode)
+    mode:system(arena.update)
+    mode:system(control.pickVehicle)
     mode:system(reactions.trackMyFighter)
     mode:system(reactions.markHudDirty)
     mode:system(reactions.lockSeatbelt)
@@ -19,11 +21,14 @@ lib.ecs.mode('sumo', function(mode)
     mode:system(reactions.showRoundResult)
     mode:system(hud.drawZone)
     mode:system(hud.drawMatchHud)
-end)
+end
+
+lib.ecs.mode('sumo', setup)
+lib.ecs.mode('sumo_remix', setup)
 
 local function announcePedChange()
     local world = lib.ecs.worldOf()
-    if world then
+    if world and (world.mode == 'sumo' or world.mode == 'sumo_remix') then
         world:emit(client.PedChanged)
     end
 end

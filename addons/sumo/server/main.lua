@@ -32,41 +32,72 @@ local function startPositions()
     return positions
 end
 
-lib.ecs.mode('sumo', function(mode)
-    mode:tickInterval(SETTINGS.tickInterval)
-
-    mode:system(fighters.detectRingExits)
-    mode:system(fighters.addFighters)
-    mode:system(fighters.markFightersReady)
-    for _, system in ipairs(rounds.systems) do
-        mode:system(system)
-    end
-    mode:system(fighters.paintVehicles)
+lib.onServer(lib.SERVER_EVENT.SUMO_PICK_VEHICLE, function(src, payload)
+    if payload.step ~= 1 and payload.step ~= -1 then return end
+    local world = lib.ecs.worldOf(src)
+    if not world or (world.mode ~= 'sumo' and world.mode ~= 'sumo_remix') then return end
+    local fighter = world:find(ecsCore.Player, 'serverId', src)
+    if fighter then world:emit(sumo.VehiclePicked, fighter, payload.step) end
 end)
 
-modes.register({
-    id = 'sumo',
-    label = lib.locale('sumo.label'),
-    requiredPlayers = 2,
-    maxPlayers = #COLORS,
-    joinPolicy = 'lobby',
-    lobby = true,
-    spawnOnStart = false,
-    countdown = true,
-    onDeath = 'none',
-    hud = false,
-    group = 'sumo',
-    extensions = { economy = { rewards = serverConfig.Rewards.sumo } },
-    options = { music = 'PENNED_IN_START_MUSIC' },
-    spawnPoints = startPositions(),
-    scoreboard = function(_, player)
-        local world = lib.ecs.worldOf(player)
-        if not world then return nil end
-        local fighter = world:find(ecsCore.Player, 'serverId', player)
-        if fighter == nil or not world:has(fighter, sumo.Fighter) then return nil end
+local function playerVehicle(gameId, player)
+    local world = lib.ecs.worldOfGame(gameId)
+    local fighter = world and world:find(ecsCore.Player, 'serverId', player)
+    local index = fighter and world:has(fighter, sumo.Fighter) and world:read(fighter, sumo.Fighter, 'vehicle')
+    return { model = SUMO.vehicles[index or 1].model }
+end
 
-        local wins, color = world:read(fighter, sumo.Fighter, 'wins'), world:read(fighter, sumo.Fighter, 'color')
-        return { text = lib.locale('sumo.hud_wins', wins), colour = COLORS[color].hudColour }
-    end,
-    playerVehicle = { model = SUMO.vehicle },
-})
+local function register(id, remix)
+    lib.ecs.mode(id, function(mode)
+        mode:tickInterval(SETTINGS.tickInterval)
+
+        mode:system({
+            name = 'ConfigureSumo',
+            receives = { ecsCore.PlayerJoined },
+            resources = { read = { ecsCore.Game }, write = { sumo.Match } },
+            run = function(ctx)
+                if ctx.received(ecsCore.PlayerJoined).count == 0 then return end
+                ctx.setResource(sumo.Match, 'remix', remix)
+                ctx.setResource(sumo.Match, 'firstLayout', (ctx.resource(ecsCore.Game).id - 1) % #SUMO.layouts + 1)
+            end,
+        })
+        mode:system(fighters.pickVehicle)
+        mode:system(fighters.detectRingExits)
+        mode:system(fighters.addFighters)
+        mode:system(fighters.markFightersReady)
+        for _, system in ipairs(rounds.systems) do
+            mode:system(system)
+        end
+        mode:system(fighters.paintVehicles)
+    end)
+
+    modes.register({
+        id = id,
+        label = lib.locale(remix and 'sumo.remix' or 'sumo.label'),
+        requiredPlayers = 2,
+        maxPlayers = #COLORS,
+        joinPolicy = 'lobby',
+        lobby = true,
+        spawnOnStart = false,
+        countdown = true,
+        onDeath = 'none',
+        hud = false,
+        group = 'sumo',
+        extensions = { economy = { rewards = serverConfig.Rewards.sumo } },
+        options = { music = 'PENNED_IN_START_MUSIC' },
+        spawnPoints = startPositions(),
+        scoreboard = function(_, player)
+            local world = lib.ecs.worldOf(player)
+            if not world then return nil end
+            local fighter = world:find(ecsCore.Player, 'serverId', player)
+            if fighter == nil or not world:has(fighter, sumo.Fighter) then return nil end
+
+            local wins, color = world:read(fighter, sumo.Fighter, 'wins'), world:read(fighter, sumo.Fighter, 'color')
+            return { text = lib.locale('sumo.hud_wins', wins), colour = COLORS[color].hudColour }
+        end,
+        playerVehicle = playerVehicle,
+    })
+end
+
+register('sumo', false)
+register('sumo_remix', true)

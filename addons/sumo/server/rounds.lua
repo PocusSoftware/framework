@@ -12,6 +12,8 @@ local CENTER <const> = config.Sumo.center
 local ROUNDS <const> = SETTINGS.rounds
 local WINS_NEEDED <const> = ROUNDS // 2 + 1
 local ROUND_DURATION <const> = SETTINGS.roundDuration * 1000
+local CHECKPOINT_MS <const> = config.Sumo.checkpointSeconds * 1000
+local REMIX_DURATION <const> = #config.Sumo.checkpoints * CHECKPOINT_MS
 local ROUND_END_DELAY <const> = SETTINGS.roundEndDelay * 1000
 local ZONE_DURATION <const> = (SUDDEN_DEATH.shrinkTime + SETTINGS.overtime) * 1000
 
@@ -40,11 +42,14 @@ local beginRounds = {
         if match.phase ~= Phase.waiting and match.phase ~= Phase.intermission then return end
 
         local round = match.round + 1
+        local duration = match.remix and REMIX_DURATION or ROUND_DURATION
+        ctx.setResource(sumo.Match, 'checkpoint', match.remix and 1 or 0)
+        ctx.setResource(sumo.Match, 'checkpointAt', match.remix and at + CHECKPOINT_MS or 0)
         ctx.setResource(sumo.Match, 'phase', Phase.fighting)
         ctx.setResource(sumo.Match, 'round', round)
         ctx.setResource(sumo.Match, 'rounds', ROUNDS)
         ctx.setResource(sumo.Match, 'zoneStartedAt', 0)
-        ctx.setResource(sumo.Match, 'endsAt', ROUND_DURATION > 0 and at + ROUND_DURATION or 0)
+        ctx.setResource(sumo.Match, 'endsAt', duration > 0 and at + duration or 0)
 
         for i = 1, ctx.count do
             local fighter = ctx.entities[i]
@@ -55,8 +60,8 @@ local beginRounds = {
         end
 
         ctx.emit(sumo.RoundBegan, round)
-        if ROUND_DURATION > 0 then
-            ctx.emitAfter(at + ROUND_DURATION - ctx.now, sumo.RoundTimeUp, round)
+        if duration > 0 then
+            ctx.emitAfter(at + duration - ctx.now, sumo.RoundTimeUp, round)
         end
     end,
 }
@@ -64,7 +69,7 @@ local beginRounds = {
 ---@type EcsSystemSpec
 local startSuddenDeath = {
     name = 'StartSuddenDeath',
-    after = { 'BeginRounds' },
+    after = { 'BeginRounds', 'DetectRingExits' },
     receives = { sumo.RoundTimeUp },
     resources = { write = { sumo.Match } },
     run = function(ctx)
@@ -130,6 +135,9 @@ local applyEliminations = {
                 if not ctx.has(fighter, sumo.Alive) then return end
 
                 handled[fighter] = true
+                local ped = GetPlayerPed(tostring(player))
+                local vehicle = ped ~= 0 and GetVehiclePedIsIn(ped, false) or 0
+                if vehicle ~= 0 then games.deleteVehicle(gameId, vehicle) end
                 ctx.remove(fighter, sumo.Alive)
                 if ctx.has(fighter, sumo.Ready) then
                     ctx.remove(fighter, sumo.Ready)

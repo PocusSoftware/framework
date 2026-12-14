@@ -8,7 +8,7 @@ return {
     Sumo = {
         rounds = 3,
         roundDuration = 180,
-        roundEndDelay = 4,
+        roundEndDelay = 8,
         overtime = 15,
         tickInterval = 100,
     },

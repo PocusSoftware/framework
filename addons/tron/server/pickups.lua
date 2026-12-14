@@ -44,7 +44,7 @@ local spawnPickups = {
                 kind = kinds[math.random(#kinds)],
                 x = center.x + math.cos(angle) * distance,
                 y = center.y + math.sin(angle) * distance,
-                z = center.z + 0.5,
+                z = center.z - 1.0,
             },
             [core.Claimable] = {},
         })

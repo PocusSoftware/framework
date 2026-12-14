@@ -1,3 +1,4 @@
+local rules = require('addons.sumo.shared.rules')
 local config = require('addons.sumo.config.shared')
 local sumo = require('addons.sumo.shared.components')
 
@@ -5,47 +6,62 @@ local ecsCore = lib.ecs.core
 
 local SUMO <const> = config.Sumo
 local COLORS <const> = SUMO.colors
-local SUDDEN_DEATH <const> = SUMO.suddenDeath
-local SHRINK_TIME <const> = SUDDEN_DEATH.shrinkTime * 1000
 local FALL_HEIGHT <const> = SUMO.center.z - SUMO.fallDepth
-local CENTER_X <const>, CENTER_Y <const> = SUMO.center.x, SUMO.center.y
 
 local SetVehicleCustomPrimaryColour = SetVehicleCustomPrimaryColour
 local SetVehicleCustomSecondaryColour = SetVehicleCustomSecondaryColour
+
+---@type EcsSystemSpec
+local pickVehicle = {
+    name = 'PickVehicle',
+    receives = { sumo.VehiclePicked },
+    resources = { read = { sumo.Match } },
+    writes = { sumo.Fighter },
+    run = function(ctx)
+        local phase = ctx.resource(sumo.Match).phase
+        if not rules.canPick(phase) then return end
+        local picks = ctx.received(sumo.VehiclePicked)
+        for i = 1, picks.count do
+            local fighter = picks.fighter[i]
+            if fighter and ctx.has(fighter, sumo.Fighter) then
+                local index = ctx.read(fighter, sumo.Fighter, 'vehicle')
+                ctx.set(fighter, sumo.Fighter, 'vehicle', (index - 1 + picks.step[i]) % #SUMO.vehicles + 1)
+            end
+        end
+    end,
+}
 
 ---@type EcsSystemSpec
 local detectRingExits = {
     name = 'DetectRingExits',
     query = { with = { sumo.Fighter, sumo.Ready, ecsCore.Player, ecsCore.HasPed } },
     reads = { ecsCore.Position },
-    resources = { read = { sumo.Match } },
+    resources = { write = { sumo.Match } },
     emits = { sumo.RingLeft },
     run = function(ctx)
         local entities, count in ctx
-        if count == 0 then return end
+        local match = ctx.resource(sumo.Match)
+        if match.phase == sumo.Phase.intermission or match.phase == sumo.Phase.finished then return end
 
-        local startedAt = ctx.resource(sumo.Match).zoneStartedAt
-        local positions = ctx.view(ecsCore.Position)
-        local slot, z in positions
-        if startedAt == 0 then
-            for i = 1, count do
-                local fighter = entities[i]
-                if z[slot[fighter]] < FALL_HEIGHT then
-                    ctx.emit(sumo.RingLeft, fighter)
-                end
-            end
-            return
+        local zone
+        if match.phase == sumo.Phase.suddenDeath then
+            zone = { x = 0, y = 0, radius = rules.domeRadius(match, ctx.now) }
+        elseif match.checkpoint > 0 and ctx.now >= match.checkpointAt then
+            -- Sample everyone against the same expiring circle, then allow free travel again.
+            local index = match.checkpoint
+            zone = SUMO.checkpoints[index]
+            local more = index < #SUMO.checkpoints
+            ctx.setResource(sumo.Match, 'checkpoint', more and index + 1 or 0)
+            ctx.setResource(sumo.Match, 'checkpointAt', more and match.checkpointAt + SUMO.checkpointSeconds * 1000 or 0)
         end
 
-        local progress = math.min((ctx.now - startedAt) / SHRINK_TIME, 1.0)
-        local radius = SUDDEN_DEATH.startRadius + (SUDDEN_DEATH.endRadius - SUDDEN_DEATH.startRadius) * progress
-        local radiusSq = radius * radius
+        local positions = ctx.view(ecsCore.Position)
+        local slot, z in positions
         local x, y in positions
         for i = 1, count do
             local fighter = entities[i]
             local p = slot[fighter]
-            local dx, dy = x[p] - CENTER_X, y[p] - CENTER_Y
-            if z[p] < FALL_HEIGHT or dx * dx + dy * dy > radiusSq then
+            if z[p] < FALL_HEIGHT or (zone and not rules.inside(zone, x[p], y[p])) then
                 ctx.emit(sumo.RingLeft, fighter)
             end
         end
@@ -127,6 +143,7 @@ local paintVehicles = {
 }
 
 return {
+    pickVehicle = pickVehicle,
     detectRingExits = detectRingExits,
     addFighters = addFighters,
     markFightersReady = markFightersReady,

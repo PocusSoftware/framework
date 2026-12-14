@@ -3,6 +3,7 @@ local ecs = lib.ecs
 local FLAG_FLY_THROUGH_WINDSCREEN <const> = 32
 
 local function unlockSeatbelt()
+    require('addons.sumo.client.arena').clear()
     SetPedConfigFlag(lib.cache.ped, FLAG_FLY_THROUGH_WINDSCREEN, true)
 end
 

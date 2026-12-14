@@ -2,7 +2,30 @@ return {
     Sumo = {
         center = vec4(-2200.0, -1600.0, 250.0, 0.0),
         startRadius = 12.0,
-        vehicle = 'sultan',
+        vehicles = {
+            { model = 'sultan', label = 'Sultan', style = 'balanced' },
+            { model = 'bifta', label = 'Bifta', style = 'agile' },
+            { model = 'dominator', label = 'Dominator', style = 'power' },
+            { model = 'baller', label = 'Baller', style = 'heavy' },
+        },
+        -- Container centres relative to the deck, heading along the long axis.
+        layouts = {
+            { name = 'open', barriers = {} },
+            { name = 'lanes', barriers = { { 0, 8, 0 }, { 0, -8, 0 } } },
+            { name = 'banks', barriers = {
+                { 12, 12, 135 }, { -12, -12, 135 }, { -12, 12, 45 }, { 12, -12, 45 },
+            } },
+        },
+        -- Each checkpoint is tested only at the buzzer. Finish at the dome centre.
+        checkpointSeconds = 25,
+        checkpoints = {
+            { x = 10, y = 0, radius = 13 },
+            { x = -8, y = 6, radius = 11 },
+            { x = 0, y = -10, radius = 10 },
+            { x = 8, y = 5, radius = 9 },
+            { x = -10, y = 0, radius = 8 },
+            { x = 0, y = 0, radius = 7 },
+        },
         arena = {
             model = 'stt_prop_stunt_bblock_huge_01',
             radius = 25.0,
@@ -13,6 +36,7 @@ return {
         suddenDeath = {
             startRadius = 25.0,
             endRadius = 6.0,
+            remixEndRadius = 2.0,
             shrinkTime = 45,
         },
         colors = {
