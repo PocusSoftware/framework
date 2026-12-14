@@ -1,6 +1,6 @@
 {
     "example": {
         "label": "Example",
-        "welcome": "Welcome to the example mode."
+        "welcome": "First kill wins. A timeout ends in a draw."
     }
 }
