@@ -42,9 +42,15 @@ end)
 
 local function playerVehicle(gameId, player)
     local world = lib.ecs.worldOfGame(gameId)
-    local fighter = world and world:find(ecsCore.Player, 'serverId', player)
-    local index = fighter and world:has(fighter, sumo.Fighter) and world:read(fighter, sumo.Fighter, 'vehicle')
-    return { model = SUMO.vehicles[index or 1].model }
+    local vehicle = SUMO.vehicles[1]
+    if world then
+        local fighter = world:find(ecsCore.Player, 'serverId', player)
+        if fighter and world:has(fighter, sumo.Fighter) then
+            local index = world:read(fighter, sumo.Fighter, 'vehicle')
+            vehicle = SUMO.vehicles[index] or vehicle
+        end
+    end
+    return { model = vehicle.model }
 end
 
 local function register(id, remix)

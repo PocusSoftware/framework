@@ -114,7 +114,9 @@ local drawZone = {
             local z = SUMO.center.z - SUMO.arena.floorDepth
             local urgent = match.checkpointAt - ctx.now <= 5000
             local r, g, b = urgent and 255 or 40, urgent and 90 or 210, urgent and 40 or 255
+            ---@diagnostic disable-next-line: param-type-mismatch
             DrawMarker(1, x, y, z - 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, zone.radius * 2, zone.radius * 2, 3.0, r, g, b, 105, false, false, 2, false, nil, nil, false)
+            ---@diagnostic disable-next-line: param-type-mismatch
             DrawMarker(0, x, y, z + 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 1.5, 1.5, r, g, b, 220, true, false, 2, false, nil, nil, false)
             if match.checkpoint == 1 then ui.helpText(lib.locale('sumo.zone_hint')) end
             return

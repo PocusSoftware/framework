@@ -26,7 +26,7 @@ local drawPickups = {
             local rgb = style.rgb
             local x, y, z = pickups.x[i], pickups.y[i], pickups.z[i]
             ---@diagnostic disable-next-line: param-type-mismatch
-            DrawMarker(MARKER_RING, x, y, z,0.0, 0.0, 0.0, 0.0, 0.0, 0.0, PICKUP_DIAMETER, PICKUP_DIAMETER, 1.0, rgb[1], rgb[2], rgb[3], 190, false, false, 2, false, nil, nil, false)
+            DrawMarker(MARKER_RING, x, y, z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, PICKUP_DIAMETER, PICKUP_DIAMETER, 1.0, rgb[1], rgb[2], rgb[3], 190, false, false, 2, false, nil, nil, false)
             ---@diagnostic disable-next-line: param-type-mismatch
             DrawMarker(style.icon, x, y, z + 0.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 1.5, 1.5, rgb[1], rgb[2], rgb[3], 240, true, true, 2, false, nil, nil, false)
         end
