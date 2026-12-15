@@ -55,17 +55,18 @@ local startRadioLoop = lib.activeLoop(function() return radioAnimation.isPlaying
     return RADIO_CHECK
 end)
 
+---@return boolean
+local function inRadioMode()
+    return lib.cache.game ~= nil and core.gamemode.isFeatureAllowed('radioAnimation')
+end
+
 local function playRadioAnimation()
     RequestAnimDict(radioAnimation.animDict)
     while not HasAnimDictLoaded(radioAnimation.animDict) do Wait(0) end
+    if not inRadioMode() then return end
     radioAnimation.isPlaying = true
     TaskPlayAnim(lib.cache.ped, radioAnimation.animDict, radioAnimation.animName, 8.0, -8.0, -1, 49, 0, false, false, false)
     startRadioLoop()
-end
-
----@return boolean
-local function inRadioMode()
-    return core.gamemode.option('radio') == true
 end
 
 local function toggleRadioAnimation()

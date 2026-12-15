@@ -90,7 +90,10 @@ local function register(id, remix)
         hud = false,
         group = 'sumo',
         extensions = { economy = { rewards = serverConfig.Rewards.sumo } },
-        options = { music = 'PENNED_IN_START_MUSIC' },
+        options = {
+            radioAnimation = false,
+            musicEvent = 'PENNED_IN_START_MUSIC',
+        },
         spawnPoints = startPositions(),
         scoreboard = function(_, player)
             local world = lib.ecs.worldOf(player)

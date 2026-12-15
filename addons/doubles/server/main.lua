@@ -7,6 +7,7 @@ local TEAM_SIZE <const> = serverConfig.Doubles.teamSize
 
 modes.register({
     id = 'doubles',
+    options = { radioAnimation = false },
     label = lib.locale('doubles.label', TEAM_SIZE, TEAM_SIZE),
     requiredPlayers = TEAM_SIZE * 2,
     joinPolicy = 'closed',

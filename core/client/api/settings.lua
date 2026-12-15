@@ -1,6 +1,7 @@
 local type = type
 
 ---@class SettingDefinition
+---@field feature? string Gamemode option shared by related settings. Defaults to the setting key.
 ---@field label string shown by settings UIs
 ---@field kind 'toggle'|'choice' a toggle's value is a boolean, a choice's the index into `choices`
 ---@field choices? string[] labels of a choice setting
@@ -30,30 +31,39 @@ function settings.define(key, definition)
     byKey[key] = listing
 end
 
+---@param listing SettingListing
+local function allowed(listing)
+    return core.gamemode.isFeatureAllowed(listing.feature or listing.key)
+end
+
 ---@return SettingListing[]
 function settings.list()
-    return ordered
+    local rows = {}
+    for _, listing in ipairs(ordered) do
+        if allowed(listing) then rows[#rows + 1] = listing end
+    end
+    return rows
 end
 
 ---@param key string
 ---@return boolean|integer?
 function settings.get(key)
     local listing = byKey[key]
-    return listing and listing.get()
+    if listing and allowed(listing) then return listing.get() end
 end
 
 ---@param key string
 ---@param value boolean|integer
 function settings.set(key, value)
     local listing = byKey[key]
-    if listing then listing.set(value) end
+    if listing and allowed(listing) then listing.set(value) end
 end
 
 ---@param key string
 ---@param step? integer defaults to 1
 function settings.step(key, step)
     local listing = byKey[key]
-    if not listing then return end
+    if not listing or not allowed(listing) then return end
 
     if listing.kind == 'toggle' then
         listing.set(not listing.get())
@@ -67,8 +77,7 @@ end
 
 exports('listSettings', function()
     local rows = {}
-    for i = 1, #ordered do
-        local listing = ordered[i]
+    for i, listing in ipairs(settings.list()) do
         rows[i] = { key = listing.key, label = listing.label, kind = listing.kind, choices = listing.choices, value = listing.get() }
     end
     return rows

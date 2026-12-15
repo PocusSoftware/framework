@@ -30,6 +30,12 @@ function gamemode.option(key)
     return options and options[key]
 end
 
+---@param feature string
+---@return boolean
+function gamemode.isFeatureAllowed(feature)
+    return gamemode.option(feature) ~= false
+end
+
 ---@return { modes: GameModeListing[], current: string? }?
 function gamemode.fetch()
     return lib.callback.await(lib.CALLBACK.GET_GAMEMODES)
@@ -67,6 +73,7 @@ end)
 
 exports('registerClientGamemode', gamemode.registerClient)
 exports('getGamemodeOption', gamemode.option)
+exports('isFeatureAllowed', gamemode.isFeatureAllowed)
 exports('fetchGamemodes', gamemode.fetch)
 exports('pickGamemode', gamemode.pick)
 exports('leaveCurrentGamemode', gamemode.leaveCurrent)

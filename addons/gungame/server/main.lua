@@ -17,6 +17,7 @@ local playerLevels = {}
 
 modes.register({
     id = 'gungame',
+    options = { radioAnimation = false },
     label = lib.locale('gungame.label'),
     requiredPlayers = 1,
     maxPlayers = 16,

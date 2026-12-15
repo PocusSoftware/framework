@@ -1,4 +1,5 @@
 local ui = lib.ui
+local settingsOpen = false
 
 ---@param setting SettingListing
 ---@return string
@@ -24,13 +25,29 @@ local function buildMenu()
     end
     rows[#rows + 1] = { label = lib.locale('settings.close'), select = function() ui.closeMenu() end }
 
-    return { title = lib.locale('settings.title'), rows = rows }
+    return {
+        title = lib.locale('settings.title'),
+        rows = rows,
+        onClose = function() settingsOpen = false end,
+    }
 end
 
+local function menuAllowed()
+    return core.gamemode.option('settings') ~= false
+end
+
+lib.onCache('game', function(game, previous)
+    if settingsOpen and (not menuAllowed() or game?.mode ~= previous?.mode) then
+        ui.closeMenu()
+    end
+end)
+
 local function toggleMenu()
+    if not menuAllowed() then return end
     if ui.isMenuOpen() then
         ui.closeMenu()
     else
+        settingsOpen = true
         ui.openMenu(buildMenu())
     end
 end

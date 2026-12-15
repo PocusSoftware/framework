@@ -1,5 +1,6 @@
 ---@class GameModeOptions
----@field music? string|false Playlist event, or false to silence music.
+---@field music boolean? Allow music (default true).
+---@field musicEvent string? Initial playlist event. A random track is used when omitted.
 
 local ui = lib.ui
 local ClientConfig = require('addons.music.config.client')
@@ -35,9 +36,13 @@ local function play()
     end)
 end
 
+local function musicAllowed()
+    return core.gamemode.isFeatureAllowed('music')
+end
+
 local function update()
     local game = lib.cache.game
-    if not enabled or game == nil or game.state ~= 'running' or game.options?.music == false then
+    if not enabled or game == nil or game.state ~= 'running' or not musicAllowed() then
         stop()
         return
     end
@@ -61,8 +66,8 @@ local function songOf(event)
 end
 
 lib.onCache('game', function(game, previous)
-    if game and previous == nil and game.options?.music ~= false then
-        lib.cache.set('musicSong', songOf(game.options?.music) or math.random(#PLAYLIST))
+    if game and previous == nil and musicAllowed() then
+        lib.cache.set('musicSong', songOf(game.options?.musicEvent) or math.random(#PLAYLIST))
     end
     update()
 end)
@@ -77,13 +82,14 @@ lib.onCache('music', function(on)
 end)
 
 RegisterCommand('music', function()
-    if lib.isInputBlocked() then return end
+    if not musicAllowed() or lib.isInputBlocked() then return end
     lib.cache.set('music', not enabled)
 end, false)
 
 RegisterKeyMapping('music', lib.locale('keybinds.music'), 'keyboard', '')
 
 RegisterCommand('musictest', function(_, args)
+    if not musicAllowed() then return end
     TriggerMusicEvent(MUSIC.stopEvent)
     if args[1] then
         print(('musictest: %s %s'):format(args[1], TriggerMusicEvent(args[1]) and 'started' or 'failed'))
@@ -109,6 +115,7 @@ core.settings.define('music', {
 })
 
 core.settings.define('musicSong', {
+    feature = 'music',
     label = lib.locale('settings.song.label'),
     kind = 'choice',
     choices = SONG_LABELS,

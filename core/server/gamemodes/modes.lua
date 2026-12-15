@@ -71,7 +71,10 @@ local events = {
 
 ---@class GameModeOptions
 ---@field safezone GameModeSafezone? A spawn safezone, added to every game: players in it are ghosted and can not fight.
----@field radio boolean? The radio animation of the settings menu can be played.
+---@field settings boolean? Allow opening the settings menu (default true).
+---@field recoil boolean? Allow changing recoil (default true).
+---@field time boolean? Allow changing the time (default true).
+---@field radioAnimation boolean? Allow the radio animation (default true).
 ---@field noMouseSteering boolean? Mouse steering is disabled in vehicles, it is allowed otherwise.
 ---@field [string] any
 

@@ -1,5 +1,5 @@
 ---@class GameModeOptions
----@field overheadIds boolean? Show player IDs unless explicitly disabled.
+---@field playerNames boolean? Show player IDs unless explicitly disabled.
 
 local Config = require('addons.playernames.config.client')
 
@@ -93,7 +93,7 @@ end
 
 ---@return boolean
 local function tagsHidden()
-    return core.gamemode.option('overheadIds') == false
+    return not core.gamemode.isFeatureAllowed('playerNames')
 end
 
 local TALK_INTERVAL <const> = 250

@@ -8,6 +8,7 @@ local duelWins = {}
 
 modes.register({
     id = 'duel',
+    options = { radioAnimation = false },
     label = lib.locale('duel.label'),
     requiredPlayers = 2,
     joinPolicy = 'closed',

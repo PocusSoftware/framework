@@ -59,7 +59,10 @@ modes.register({
     hud = false,
     group = 'tron',
     extensions = { economy = { rewards = serverConfig.Rewards.tron } },
-    options = { music = 'BKR_DEADLINE_START_MUSIC' },
+    options = {
+        radioAnimation = false,
+        musicEvent = 'BKR_DEADLINE_START_MUSIC',
+    },
     spawnPoints = startPositions(),
     scoreboard = function(_, player)
         local world = lib.ecs.worldOf(player)

@@ -12,6 +12,7 @@ local pendingChallenges = {}
 
 core.gamemode.register({
     id = 'crewfight',
+    options = { radioAnimation = false },
     label = lib.locale('crewfight.label', FIGHT_SIZE, FIGHT_SIZE),
     requiredPlayers = FIGHT_SIZE * 2,
     joinPolicy = 'closed',

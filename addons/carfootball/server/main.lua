@@ -71,7 +71,11 @@ modes.register({
     hud = false,
     group = 'carfootball',
     extensions = { economy = { rewards = serverConfig.Rewards.carfootball } },
-    options = { music = 'AW_LOBBY_MUSIC_START', noMouseSteering = true },
+    options = {
+        radioAnimation = false,
+        musicEvent = 'AW_LOBBY_MUSIC_START',
+        noMouseSteering = true,
+    },
     teams = {
         { id = 'a', label = lib.locale('carfootball.teams.a'), spawnPoints = getKickoffPositions(-1), hudColour = FIELD.teams.a.hudColour },
         { id = 'b', label = lib.locale('carfootball.teams.b'), spawnPoints = getKickoffPositions(1), hudColour = FIELD.teams.b.hudColour },

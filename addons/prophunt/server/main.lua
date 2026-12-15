@@ -108,7 +108,7 @@ modes.register({
     noWeaponDamage = true,
     group = 'prophunt',
     extensions = { economy = { rewards = serverConfig.Rewards.prophunt } },
-    options = { overheadIds = false, music = false },
+    options = { music = false, playerNames = false, radioAnimation = false },
     rounds = { count = ROUNDS, duration = SEEK_TIME > 0 and HIDE_TIME + SEEK_TIME or 0 },
     teams = {
         { id = 'hunters', label = lib.locale('prophunt.teams.hunters'), hudColour = PROPHUNT.teams.hunters.hudColour, spawnPoints = { PROPHUNT.hunterSpawn } },
