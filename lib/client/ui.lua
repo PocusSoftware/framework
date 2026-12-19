@@ -139,7 +139,7 @@ function ui.hasScoreboard()
     return ui.scoreboard ~= FALLBACK.scoreboard
 end
 
-local selectedPack <const> = GetConvar('pocus:ui', '')
+local selectedPack <const> = GetConvar('pocus:ui', 'modern')
 
 ---@param name string
 ---@param defaultIfUnset? boolean

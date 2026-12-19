@@ -70,6 +70,7 @@ local events = {
 ---@field radius number
 
 ---@class GameModeOptions
+---@field infiniteAmmo? boolean
 ---@field safezone GameModeSafezone? A spawn safezone, added to every game: players in it are ghosted and can not fight.
 ---@field settings boolean? Allow opening the settings menu (default true).
 ---@field recoil boolean? Allow changing recoil (default true).

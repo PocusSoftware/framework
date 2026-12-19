@@ -101,7 +101,9 @@ local function giveLoadout(playerPed, loadout)
     lib.cache.set('loadout', loadout)
     RemoveAllPedWeapons(playerPed, false)
     for i = 1, #loadout do
-        GiveWeaponToPed(playerPed, math.floor(joaat(loadout[i])), 255, false, i == 1)
+        local hash = math.floor(joaat(loadout[i]))
+        GiveWeaponToPed(playerPed, hash, 255, false, i == 1)
+        SetPedInfiniteAmmo(playerPed, core.gamemode.option('infiniteAmmo') ~= false, hash)
     end
 end
 
