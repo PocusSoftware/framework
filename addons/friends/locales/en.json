@@ -1,0 +1,24 @@
+{
+    "friends": {
+        "title": "Friends",
+        "add": "Add a friend",
+        "accept": "Accept request",
+        "decline": "Decline request",
+        "remove": "Remove friend",
+        "id": "Permanent player ID",
+        "invalid": "Choose another online player by permanent ID.",
+        "already": "You and #%d are already friends.",
+        "received": "Player #%d sent a friend request. Open /friends within two minutes to respond.",
+        "pending": "You already sent a request to #%d.",
+        "sent": "Friend request sent to #%d.",
+        "missing": "No matching friendship or active request.",
+        "declined": "Declined the request from #%d.",
+        "added": "You and #%d are now friends.",
+        "removed": "Removed #%d from your friends.",
+        "empty": "No other players available to add",
+        "waiting": "Sent",
+        "request": "Request",
+        "online": "Online",
+        "offline": "Offline"
+    }
+}
