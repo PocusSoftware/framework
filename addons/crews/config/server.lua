@@ -1,5 +1,5 @@
 return {
     Crews = {
-        maxMembers = 5,
+        maxMembers = 25,
     },
 }

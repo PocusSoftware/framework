@@ -18,7 +18,7 @@ lib.callback.register(lib.CALLBACK.GET_MY_CREW, function(source)
     return { name = crew.name, public = crew.public, members = crew.members }
 end)
 
-lib.addCommand('crewcreate', {
+lib.addCommand({ 'factioncreate', 'crewcreate' }, {
     help = lib.locale('commands.crewcreate.help'),
     params = {
         { name = 'name', type = 'string', help = lib.locale('commands.crewcreate.name_help') },
@@ -59,6 +59,7 @@ lib.addCommand('crewcreate', {
     }
 
     crews[crew.id] = crew
+    pendingInvites[pid] = nil
     crewOfPid[pid] = crew.id
     saveCrew(crew)
     pushCrewToMembers(crew)
@@ -66,7 +67,7 @@ lib.addCommand('crewcreate', {
     lib.notify(source, { title = lib.locale('crew.created_title'), description = lib.locale('crew.created', crew.name), type = 'success' })
 end)
 
-lib.addCommand('crewinvite', {
+lib.addCommand({ 'factioninvite', 'crewinvite' }, {
     help = lib.locale('commands.crewinvite.help'),
     params = {
         { name = 'target', type = 'playerId', help = lib.locale('commands.crewinvite.target_help') },
@@ -97,15 +98,22 @@ lib.addCommand('crewinvite', {
         return
     end
 
-    pendingInvites[targetPid] = crew.id
+    if pendingInvites[targetPid] and crews[pendingInvites[targetPid].id] then
+        return lib.notify(source, { title = lib.locale('crew.pending'), type = 'error' })
+    end
+    local invite = { id = crew.id }
+    pendingInvites[targetPid] = invite
+    SetTimeout(120000, function()
+        if pendingInvites[targetPid] == invite then pendingInvites[targetPid] = nil end
+    end)
 
-    lib.notify(source, { title = lib.locale('crew.invited_title'), description = lib.locale('crew.invited', args.target), type = 'success' })
+    lib.notify(source, { title = lib.locale('crew.invited_title'), description = lib.locale('crew.invited', targetPid), type = 'success' })
     lib.notify(args.target, { title = lib.locale('crew.invite_received_title'), description = lib.locale('crew.invite_received', crew.name), type = 'info' })
 end)
 
-lib.addCommand('crewacceptinvite', {
+lib.addCommand({ 'factionacceptinvite', 'crewacceptinvite' }, {
     help = lib.locale('commands.crewacceptinvite.help'),
-}, function(source)
+}, function(source, args)
     local pid = db.getPermanentId(source)
     if not pid then return end
 
@@ -114,14 +122,13 @@ lib.addCommand('crewacceptinvite', {
         return
     end
 
-    local crewId = pendingInvites[pid]
-    local crew = crewId and crews[crewId]
-    if not crew then
+    ---@type { id: integer }?
+    local invite = pendingInvites[pid]
+    local crew = invite and crews[invite.id]
+    if not crew or (args[1] and args[1] ~= crew.name) then
         lib.notify(source, { title = lib.locale('crew.no_invite_title'), description = lib.locale('crew.no_invite'), type = 'error' })
         return
     end
-
-    pendingInvites[pid] = nil
 
     if #crew.members >= MAX_MEMBERS then
         lib.notify(source, { title = lib.locale('crew.crew_full_title'), description = lib.locale('crew.crew_full', MAX_MEMBERS), type = 'error' })
@@ -129,6 +136,7 @@ lib.addCommand('crewacceptinvite', {
     end
 
     crew.members[#crew.members + 1] = pid
+    pendingInvites[pid] = nil
     crewOfPid[pid] = crew.id
     saveCrew(crew)
     pushCrewToMembers(crew)
@@ -136,7 +144,7 @@ lib.addCommand('crewacceptinvite', {
     lib.notify(source, { title = lib.locale('crew.joined_title'), description = lib.locale('crew.joined', crew.name), type = 'success' })
 end)
 
-lib.addCommand('crewjoin', {
+lib.addCommand({ 'factionjoin', 'crewjoin' }, {
     help = lib.locale('commands.crewjoin.help'),
     params = {
         { name = 'name', type = 'string', help = lib.locale('commands.crewjoin.name_help') },
@@ -150,6 +158,7 @@ lib.addCommand('crewjoin', {
         return
     end
 
+    ---@type Crew?
     local crew = crews[findCrewByName(args.name)]
     if not crew then
         lib.notify(source, { title = lib.locale('crew.crew_not_found_title'), description = lib.locale('crew.crew_not_found'), type = 'error' })
@@ -167,6 +176,7 @@ lib.addCommand('crewjoin', {
     end
 
     crew.members[#crew.members + 1] = pid
+    pendingInvites[pid] = nil
     crewOfPid[pid] = crew.id
     saveCrew(crew)
     pushCrewToMembers(crew)
@@ -174,7 +184,7 @@ lib.addCommand('crewjoin', {
     lib.notify(source, { title = lib.locale('crew.joined_title'), description = lib.locale('crew.joined', crew.name), type = 'success' })
 end)
 
-lib.addCommand('crewkick', {
+lib.addCommand({ 'factionkick', 'crewkick' }, {
     help = lib.locale('commands.crewkick.help'),
     params = {
         { name = 'target', type = 'playerId', help = lib.locale('commands.crewkick.target_help') },
@@ -213,15 +223,16 @@ lib.addCommand('crewkick', {
     end
 
     crewOfPid[targetPid] = nil
+    lib.hook.emit('crew:memberLeft', targetPid)
     saveCrew(crew)
     pushCrewToPid(targetPid, nil)
     pushCrewToMembers(crew)
 
-    lib.notify(source, { title = lib.locale('crew.kicked_title'), description = lib.locale('crew.kicked', args.target), type = 'success' })
+    lib.notify(source, { title = lib.locale('crew.kicked_title'), description = lib.locale('crew.kicked', targetPid), type = 'success' })
     lib.notify(args.target, { title = lib.locale('crew.kicked_target_title'), description = lib.locale('crew.kicked_target', crew.name), type = 'error' })
 end)
 
-lib.addCommand('crewleave', {
+lib.addCommand({ 'factionleave', 'crewleave' }, {
     help = lib.locale('commands.crewleave.help'),
 }, function(source)
     local pid = db.getPermanentId(source)
@@ -239,6 +250,7 @@ lib.addCommand('crewleave', {
     end
 
     crewOfPid[pid] = nil
+    lib.hook.emit('crew:memberLeft', pid)
     pushCrewToPid(pid, nil)
     lib.notify(source, { title = lib.locale('crew.left_title'), description = lib.locale('crew.left', crew.name), type = 'success' })
 
@@ -259,7 +271,7 @@ lib.addCommand('crewleave', {
     pushCrewToMembers(crew)
 end)
 
-lib.addCommand('crewinfo', {
+lib.addCommand({ 'factioninfo', 'crewinfo' }, {
     help = lib.locale('commands.crewinfo.help'),
 }, function(source)
     local pid = db.getPermanentId(source)
@@ -276,15 +288,16 @@ lib.addCommand('crewinfo', {
     })
 end)
 
-lib.addCommand('crewlist', {
+lib.addCommand({ 'factionlist', 'crewlist' }, {
     help = lib.locale('commands.crewlist.help'),
 }, function(source)
+    ---@type string[]
     local entries = {}
     local count = 0
 
     for _, crew in pairs(crews) do
         if crew.public then
-            count += 1
+            count = count + 1
             entries[count] = lib.locale('crew.list_entry', crew.name, #crew.members, MAX_MEMBERS)
         end
     end
@@ -294,4 +307,43 @@ lib.addCommand('crewlist', {
         description = #entries > 0 and table.concat(entries, '\n') or lib.locale('crew.list_empty'),
         type = 'info',
     })
+end)
+
+lib.addCommand('factiondeclineinvite', function(source, args)
+    local pid = db.getPermanentId(source)
+    if not pid then return end
+    ---@type { id: integer }?
+    local invite = pendingInvites[pid]
+    local crew = invite and crews[invite.id]
+    if crew and (not args[1] or args[1] == crew.name) then pendingInvites[pid] = nil end
+end)
+
+lib.callback.register(lib.CALLBACK.GET_FACTION_MENU, function(source)
+    local pid = db.getPermanentId(source)
+    if not pid then return nil end
+    local crew = crews[crewOfPid[pid]]
+    ---@type FactionMenu
+    local data = { limit = MAX_MEMBERS, public = {} }
+    if not crew then
+        ---@type Crew?
+        local invite = pendingInvites[pid] and crews[pendingInvites[pid].id]
+        data.invite = invite and invite.name
+        for _, entry in pairs(crews) do
+            if entry.public and #entry.members < MAX_MEMBERS then
+                table.insert(data.public, { name = entry.name, count = #entry.members })
+            end
+        end
+        table.sort(data.public, function(a, b) return a.name < b.name end)
+        return data
+    end
+
+    data.name = crew.name
+    data.leader = crew.owner == pid
+    data.members = {}
+    for _, id in ipairs(crew.members) do
+        local src = lib.resolvePlayerId(id)
+        table.insert(data.members, { id = id, name = src and GetPlayerName(src) or nil, leader = id == crew.owner })
+    end
+    if core.crews.fightStatus then data.fight = core.crews.fightStatus(crew, source) end
+    return data
 end)

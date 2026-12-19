@@ -7,6 +7,11 @@ return {
     },
 
     callbacks = {
+        GET_FACTION_MENU = {
+            name = 'pocus_framework:server:GetFactionMenu',
+            args = {},
+            returns = 'table?',
+        },
         GET_MY_CREW = {
             name = 'pocus_framework:server:GetMyCrew',
             args = {},

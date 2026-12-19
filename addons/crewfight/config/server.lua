@@ -7,7 +7,7 @@ return {
     },
 
     Fight = {
-        size = 1,
+        size = 5,
         scoreLimit = 20,
         challengeTimeout = 60,
     },

@@ -16,14 +16,15 @@ local json = json
 local crews = {}
 ---@type table<integer, integer>
 local crewOfPid = {}
----@type table<integer, integer>
+---@type table<integer, { id: integer }>
 local pendingInvites = {}
 
+---@type integer
 local nextCrewId = 0
 
 ---@return integer id for a new crew
 local function nextId()
-    nextCrewId += 1
+    nextCrewId = nextCrewId + 1
     return nextCrewId
 end
 
@@ -43,6 +44,7 @@ end
 
 local function loadCrews()
     db.iterateKvp('crew:', function(_, crew)
+        ---@cast crew Crew
         crews[crew.id] = crew
 
         for i = 1, #crew.members do
@@ -65,7 +67,7 @@ local function findCrewByName(name)
     end
 end
 
----@param name unknown
+---@param name string?
 ---@return boolean
 local function isValidName(name)
     return type(name) == 'string' and #name >= 3 and #name <= 20 and name:match('^%w+$') ~= nil
@@ -98,6 +100,7 @@ end
 ---@param count integer
 ---@return integer[]
 local function onlineSources(crew, count)
+    ---@type integer[]
     local sources = {}
     local size = 0
 
@@ -108,7 +111,7 @@ local function onlineSources(crew, count)
 
         local src = db.getSourceFromPermanentId(crew.members[i])
         if src then
-            size += 1
+            size = size + 1
             sources[size] = src
         end
     end
