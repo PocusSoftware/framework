@@ -3,6 +3,8 @@
 !*/
 
 !*.lua
+/tools/test_*.lua
+!/tools/test_lib.lua
 !/addons/*/audio/**/*.awc
 !/addons/*/audio/*.dat54.rel
 !*.json

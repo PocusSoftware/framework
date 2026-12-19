@@ -31,7 +31,11 @@
       "newfield-call": "Warning"
     },
     "neededFileStatus": {
-      "codestyle-check": "Any"
+      "codestyle-check": "Any",
+      "no-unknown": "Any",
+      "missing-local-export-doc": "Any",
+      "await-in-sync": "Any",
+      "not-yieldable": "Any"
     }
   },
   "format": {
@@ -63,6 +67,8 @@
   "workspace": {
     "useGitIgnore": false,
     "ignoreDir": [
+      "tools/test_*.lua",
+      "!tools/test_lib.lua",
       "node_modules",
       ".git",
       ".github",
