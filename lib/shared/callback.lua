@@ -34,6 +34,7 @@ end
 
 if lib.isServer then
     RegisterNetEvent(RESPONSE_EVENT, function(nonce, ...)
+        if type(nonce) ~= 'string' or type((...)) ~= 'boolean' then return end
         local current = pending[nonce]
 
         if current == nil or tostring(current.target) ~= tostring(source) then
@@ -50,7 +51,7 @@ if lib.isServer then
 
         for nonce, current in pairs(pending) do
             if tostring(current.target) == dropped then
-                count += 1
+                count = count + 1
                 nonces[count] = nonce
             end
         end
@@ -109,9 +110,15 @@ if lib.isServer then
     function callback.register(name, cb)
         local errorHandler = createErrorHandler(name)
         local validateArgs = lib.callbackValidator(name)
+        local accept = lib.requestBudget(24)
         RegisterNetEvent(getRequestEvent(name), function(nonce, ...)
             local source = source
 
+            if GetInvokingResource() or type(nonce) ~= 'string' or #nonce == 0 or #nonce > #name + 64 then return end
+            if not accept(source) then
+                TriggerClientEvent(RESPONSE_EVENT, source, nonce, false, 'rate limited')
+                return
+            end
             local ok, reason = validateArgs(...)
             if not ok then
                 Citizen.Trace(('^3[callback] rejected %s from %s: %s^7\n'):format(name, source, reason))

@@ -93,3 +93,27 @@ function Cooldown:clear(key)
     self.times[key] = nil
     self.groups[key] = nil
 end
+
+if lib.isServer then
+    ---@param limit integer
+    ---@return fun(src: integer):boolean
+    function lib.requestBudget(limit)
+        ---@type table<integer, {since:integer,count:integer}>
+        local windows = {}
+        AddEventHandler('playerDropped', function()
+            windows[source] = nil
+        end)
+        return function(src)
+            if math.type(src) ~= 'integer' or src <= 0 then return false end
+            local now = GetGameTimer()
+            local window = windows[src]
+            if not window or ((now - window.since) & 0xffffffff) >= 1000 then
+                windows[src] = { since = now, count = 1 }
+                return true
+            end
+            if window.count >= limit then return false end
+            window.count = window.count + 1
+            return true
+        end
+    end
+end

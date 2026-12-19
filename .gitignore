@@ -35,3 +35,5 @@
 !/tools/test_zombies.lua
 !/tools/test_updates.lua
 !/tools/test_client_performance.lua
+!/tools/test_server_guards.lua
+!RELEASE_NOTES.md

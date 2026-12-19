@@ -27,6 +27,7 @@
 ---@field isInputBlocked fun(): boolean
 ---@field addKeybind fun(options: KeybindOptions): KeybindOptions
 ---@field cooldown fun(duration: integer): Cooldown
+---@field requestBudget fun(limit: integer): fun(src: integer): boolean
 ---@field activeLoop fun(active: (fun(): any), tick: (fun(): integer?)|(fun()), onStop?: fun()): fun()
 ---@field cache PocusCache
 ---@field tick { add: fun(run: TickRun|(fun(now: integer)), interval?: integer, onStop?: fun(), delay?: integer): TickTask }

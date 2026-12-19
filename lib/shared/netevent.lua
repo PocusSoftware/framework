@@ -9,7 +9,7 @@ local lib = _G.lib
 
 local CHECKS <const> = {
     integer = function(value) return math_type(value) == 'integer' end,
-    number = function(value) return type(value) == 'number' end,
+    number = function(value) return type(value) == 'number' and value > -math.huge and value < math.huge end,
     string = function(value) return type(value) == 'string' end,
     boolean = function(value) return type(value) == 'boolean' end,
     vector3 = function(value) return type(value) == 'vector3' end,
@@ -70,7 +70,7 @@ function lib.validate(value, schema, path)
 
     ---@cast value table<string, any>
     for field in pairs(value) do
-        if schema[field] == nil then return false, ('unexpected field %s.%s'):format(path, tostring(field)) end
+        if schema[field] == nil then return false, ('unexpected field in %s'):format(path) end
     end
 
     return true
@@ -159,9 +159,11 @@ if lib.isServer then
     function lib.onServer(name, handler)
         local entry <const> = entryFor('server', name)
 
-        RegisterNetEvent(name, function(payload)
+        local accept = lib.requestBudget(32)
+        RegisterNetEvent(name, function(payload, ...)
             if GetInvokingResource() then return end
             local src <const> = source
+            if not accept(src) or select('#', ...) > 0 then return end
 
             local ok <const>, reason <const> = lib.validate(payload, entry.payload, 'payload')
             if not ok then

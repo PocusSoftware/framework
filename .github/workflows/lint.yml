@@ -38,8 +38,36 @@ jobs:
           sudo apt-get install -y lua5.4
           lua5.4 tools/test_lib.lua
           lua5.4 tools/test_updates.lua
+          lua5.4 tools/test_client_performance.lua
+          lua5.4 tools/test_server_guards.lua
           LUA=lua5.4 sh tools/test_workspace.sh
           lua5.4 tools/gen_types.lua
           lua5.4 tools/gen_ecs.lua
           lua5.4 tools/gen_audio.lua
           git diff --exit-code
+
+  integration:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned addon fixtures
+        env:
+          GH_TOKEN: ${{ secrets.PAT || github.token }}
+        run: |
+          set -euo pipefail
+          while read -r name sha; do
+            [[ "$name" =~ ^[a-z_]+$ && "$sha" =~ ^[0-9a-f]{40}$ ]]
+            mkdir -p "addons/$name"
+            gh api "repos/PocusSoftware/addon-${name//_/-}/tarball/$sha" | tar -xz --strip-components=1 -C "addons/$name"
+          done < <(jq -r 'to_entries[] | [.key, .value] | @tsv' tools/test_addons.json)
+      - name: Test server guards, client performance and Zombies
+        run: |
+          sudo apt-get install -y lua5.4
+          lua5.4 tools/test_server_guards.lua full
+          lua5.4 tools/test_client_performance.lua full
+          lua5.4 tools/test_zombies.lua full
