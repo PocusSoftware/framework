@@ -56,7 +56,7 @@
       "|=",
       "^="
     ],
-    "version": "Lua 5.4",
+    "version": "Lua 5.5",
     "plugin": "${env:CFX_LUALS_PLUGIN}/plugin.lua"
   },
   "type": {
@@ -68,7 +68,7 @@
     "useGitIgnore": false,
     "ignoreDir": [
       "tools/test_*.lua",
-      "!tools/test_lib.lua",
+      "tools/tests_*.lua",
       "node_modules",
       ".git",
       ".github",

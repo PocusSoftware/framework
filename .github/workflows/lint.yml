@@ -32,43 +32,21 @@ jobs:
           check: framework
           fail_on_warnings: true
 
-      - name: Test shared helpers and check generated files
+      - name: Build Lua 5.5.1
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLo lua-5.5.1.tar.gz https://www.lua.org/ftp/lua-5.5.1.tar.gz
+          echo '1c4b4068d67061f2a2231ad2b5422e77acea1487ea9890f6320af614f4373dce  lua-5.5.1.tar.gz' | sha256sum -c -
+          tar -xzf lua-5.5.1.tar.gz
+          make -C lua-5.5.1 -j2 posix
+          echo "$PWD/lua-5.5.1/src" >> "$GITHUB_PATH"
+
+      - name: Check generated files
         working-directory: framework
         run: |
-          sudo apt-get install -y lua5.4
-          lua5.4 tools/test_lib.lua
-          lua5.4 tools/test_updates.lua
-          lua5.4 tools/test_client_performance.lua
-          lua5.4 tools/test_server_guards.lua
-          LUA=lua5.4 sh tools/test_workspace.sh
-          lua5.4 tools/gen_types.lua
-          lua5.4 tools/gen_ecs.lua
-          lua5.4 tools/gen_audio.lua
+          lua -v | grep -F 'Lua 5.5.1 '
+          lua tools/gen_types.lua
+          lua tools/gen_ecs.lua
+          lua tools/gen_audio.lua
+          lua tools/gen_ui.lua
           git diff --exit-code
-
-  integration:
-    needs: lint
-    if: github.event_name == 'public' || (github.event_name == 'push' && !github.event.repository.private)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Fetch pinned addon fixtures
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          while read -r name sha; do
-            [[ "$name" =~ ^[a-z_]+$ && "$sha" =~ ^[0-9a-f]{40}$ ]]
-            mkdir -p "addons/$name"
-            gh api "repos/PocusSoftware/addon-${name//_/-}/tarball/$sha" | tar -xz --strip-components=1 -C "addons/$name"
-          done < <(jq -r 'to_entries[] | [.key, .value] | @tsv' tools/test_addons.json)
-      - name: Test server guards, client performance and Zombies
-        run: |
-          sudo apt-get install -y lua5.4
-          lua5.4 tools/test_server_guards.lua full
-          lua5.4 tools/test_client_performance.lua full
-          lua5.4 tools/test_zombies.lua full

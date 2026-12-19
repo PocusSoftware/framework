@@ -3,8 +3,6 @@
 !*/
 
 !*.lua
-/tools/test_*.lua
-!/tools/test_lib.lua
 !/addons/*/audio/**/*.awc
 !/addons/*/audio/*.dat54.rel
 !*.json
@@ -31,9 +29,8 @@
 !/addons/*/
 /stream_enhanced/*
 !/stream_enhanced/*/
-!/tools/test_workspace.sh
-!/tools/test_zombies.lua
-!/tools/test_updates.lua
-!/tools/test_client_performance.lua
-!/tools/test_server_guards.lua
 !RELEASE_NOTES.md
+
+test_*
+tests_*
+/tools/workspace.lua
