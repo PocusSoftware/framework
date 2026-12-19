@@ -33,3 +33,4 @@
 !/stream_enhanced/*/
 !/tools/test_workspace.sh
 !/tools/test_zombies.lua
+!/tools/test_updates.lua

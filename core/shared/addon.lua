@@ -2,7 +2,6 @@ local GetConvar = GetConvar
 local pairs = pairs
 local pcall = pcall
 local table_sort = table.sort
-local tonumber = tonumber
 local tostring = tostring
 local type = type
 
@@ -64,23 +63,8 @@ local function assertList(list, field, name)
     end
 end
 
----@param version string
----@return number[]?
-local function parseVersion(version)
-    local major, minor, patch = version:match('^(%d+)%.(%d+)%.(%d+)$')
-    if not major then return end
-    return { tonumber(major), tonumber(minor), tonumber(patch) }
-end
-
----@param a number[]
----@param b number[]
----@return integer -1, 0 or 1
-local function compareVersions(a, b)
-    for i = 1, 3 do
-        if a[i] ~= b[i] then return a[i] < b[i] and -1 or 1 end
-    end
-    return 0
-end
+local versions = require('core.shared.version')
+local parseVersion, compareVersions = versions.parse, versions.compare
 
 ---@param a AddonDependency
 ---@param b AddonDependency

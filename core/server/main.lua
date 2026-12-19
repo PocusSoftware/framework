@@ -22,3 +22,4 @@ require('core.server.telemetry')
 require('core.server.voice')
 
 core.addon.boot()
+require('core.server.updates')
