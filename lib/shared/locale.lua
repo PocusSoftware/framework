@@ -11,24 +11,6 @@ local resourceName = lib.resourceName
 ---@type table<string, string>
 local dict = {}
 
----@param source table<string, any>
----@param target table<string, string>
----@param prefix? string
----@return table<string, string>
-local function flattenDict(source, target, prefix)
-    for key, value in pairs(source) do
-        local fullKey = prefix and (prefix .. '.' .. key) or key
-
-        if type(value) == 'table' then
-            flattenDict(value, target, fullKey)
-        else
-            target[fullKey] = value
-        end
-    end
-
-    return target
-end
-
 ---@param str string
 ---@param ... string | number
 ---@return string
@@ -60,21 +42,20 @@ local function loadLocaleFile(root, key)
 end
 
 ---@param locales table<string, string>
----@param isTranslation boolean strings of `currentLang` (not English)
-local function addToDict(locales, isTranslation)
-    for k, v in pairs(flattenDict(locales, {})) do
-        if isTranslation or not translated[k] then
-            if type(v) == 'string' then
-                for var in v:gmatch('${[%w%s%p]-}') do
-                    local ref = locales[var:sub(3, -2)]
-
-                    if ref then
-                        v = v:gsub(var, (ref:gsub('%%', '%%%%')))
-                    end
-                end
+---@param isTranslation boolean
+---@param source? table<string, string|table>
+---@param prefix? string
+local function addToDict(locales, isTranslation, source, prefix)
+    for key, v in pairs(source or locales) do
+        local k = prefix and (prefix .. '.' .. key) or key
+        if type(v) == 'table' then
+            addToDict(locales, isTranslation, v, k)
+        elseif type(v) == 'string' and (isTranslation or not translated[k]) then
+            if v:find('${', 1, true) then
+                dict[k] = v:gsub('%${([^}]+)}', locales)
+            else
+                dict[k] = v
             end
-
-            dict[k] = v
             if isTranslation then translated[k] = true end
         end
     end

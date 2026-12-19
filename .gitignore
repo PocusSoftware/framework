@@ -34,3 +34,4 @@
 !/tools/test_workspace.sh
 !/tools/test_zombies.lua
 !/tools/test_updates.lua
+!/tools/test_client_performance.lua

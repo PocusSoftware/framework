@@ -242,7 +242,10 @@ visit = function(name, disabled, visiting)
     end
     visiting[name] = nil
 
+    local recording = not isServer and ProfilerIsRecording()
+    if recording then ProfilerEnterScope('pocus:addon:' .. name) end
     local ok, err = pcall(loadAddon, entry)
+    if recording then ProfilerExitScope() end
     if not ok then
         return setState(entry, 'failed', tostring(err))
     end
