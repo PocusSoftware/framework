@@ -9,6 +9,10 @@ local NO_PACK <const> = 'none'
 
 local function noop() end
 
+---@class InstructionalButton
+---@field control integer
+---@field label string
+
 ---@class UiProvider
 ---@field [string] function
 ---@field scoreboard? fun(data: ScoreboardData?, countdown?: string) draw this frame, nil releases the board
@@ -16,7 +20,7 @@ local function noop() end
 ---@field shard? fun(title: string, message: string, duration: integer) big centred message
 ---@field wasted? fun(title: string, message: string, duration: integer) the death message
 ---@field midsized? fun(title: string, message: string, colour: integer, duration: integer) coloured band, colour is a HUD colour id
----@field instructional? fun(buttons: { control: integer, label: string }[]) control hints for this frame
+---@field instructional? fun(buttons: InstructionalButton[]) control hints for this frame
 ---@field helpText? fun(text: string) help text for this frame
 ---@field feed? fun(text: string) a ticker message
 ---@field sound? fun(key: string) a named UI sound
