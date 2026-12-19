@@ -10,6 +10,7 @@ local function shopWallet(src)
     return core.economy.walletFor(mode)
 end
 
+---@type table<string, {hash:string, name:string, price:integer, label:string}>
 local WeaponData = {}
 for i = 1, #Config.WeaponShop.weapons do
     local weapon = Config.WeaponShop.weapons[i]
@@ -88,7 +89,7 @@ end
 
 ---@param source integer
 ---@param weaponHash string
----@param attachments table
+---@param attachments WeaponAttachments
 ---@return boolean
 local function UpdateWeaponAttachments(source, weaponHash, attachments)
     local src = source
@@ -99,6 +100,7 @@ local function UpdateWeaponAttachments(source, weaponHash, attachments)
     local weaponEntry = playerWeapons[weaponHash]
     if not weaponEntry then return false end
 
+    ---@type table<string, table<string, boolean>>
     local ownedAttachments = weaponEntry.ownedAttachments or {}
     for attachmentType, attachmentHash in pairs(attachments) do
         if attachmentHash ~= -1 then
@@ -141,6 +143,7 @@ local function PurchaseAttachment(source, weaponHash, attachmentType, attachment
     local attachmentConfig = Config.WeaponAttachments[weaponHash] and Config.WeaponAttachments[weaponHash][attachmentType]
     if not attachmentConfig then return false end
 
+    ---@type integer?
     local price
     for i = 1, #attachmentConfig do
         if attachmentConfig[i].hash == attachmentHash then
@@ -238,6 +241,7 @@ lib.addCommand('giveweapon', {
     },
     restricted = true,
 }, function(_, args)
+    ---@cast args {target: integer, weapon: string}
     local target, weapon in args
     if not target or not weapon then return end
 

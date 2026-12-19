@@ -18,6 +18,7 @@ local MAX_TEAM_SIZE <const> = 4
 ---@return vector4[]
 local function getKickoffPositions(sign)
     local heading = FIELD.center.w + (sign > 0 and 180.0 or 0.0)
+    ---@type vector4[]
     local positions = {}
     for i = 1, MAX_TEAM_SIZE do
         local step = i // 2

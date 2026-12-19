@@ -79,6 +79,7 @@ lib.addCommand('givemoney', {
         },
     },
 }, function(source, args)
+    ---@type integer
     local target = args.target
     local amount = args.amount or 10000
     local wallet = args.wallet or DEFAULT_WALLET

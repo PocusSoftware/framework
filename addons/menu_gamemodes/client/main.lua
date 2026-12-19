@@ -3,6 +3,7 @@ local ui = lib.ui
 ---@param data { modes: GameModeListing[], current: string? }
 ---@return MenuOptions
 local function buildMenu(data)
+    ---@type MenuRow[]
     local rows = {}
     for _, mode in ipairs(data.modes) do
         rows[#rows + 1] = {

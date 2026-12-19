@@ -59,7 +59,7 @@ local function isClosestToBall(entity)
     local ballCoords = GetEntityCoords(entity)
     local own = #(GetEntityCoords(lib.cache.ped) - ballCoords)
 
-    for _, player in ipairs(GetActivePlayers()) do
+    for _, player in ipairs(GetActivePlayers() --[[@as integer[] ]]) do
         if player ~= lib.cache.playerId and #(GetEntityCoords(GetPlayerPed(player)) - ballCoords) < own + CONTROL_MARGIN then
             return false
         end

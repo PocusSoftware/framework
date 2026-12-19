@@ -21,6 +21,7 @@ local dbXP = require('addons.economy.server.database.xp')
 local earned = {}
 
 lib.hook.on('gamemode:registered', function(mode, data)
+    ---@cast data {economy?: string, rewards?: {kill?: Reward, win?: Reward}}
     if not mode.extensions.economy and (data.economy or data.rewards) then
         mode.extensions.economy = { wallet = data.economy, rewards = data.rewards }
     end

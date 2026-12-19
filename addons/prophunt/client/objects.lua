@@ -289,7 +289,7 @@ objects.syncDecoys = {
         for i = 1, store.count do
             local object = store.entity[i]
             local parent = parents.parent[parents.slot[object]]
-            local slot = decoys.slot[parent]
+            local slot = parent and decoys.slot[parent]
             if not seeking or not parent or not slot or decoys.round[slot] ~= round.number or not ctx.has(parent, prophunt.Disguise) or ctx.has(parent, prophunt.Found)
             or ctx.now >= store.expiresAt[i] or ctx.now >= decoys.expiresAt[slot] or not intact(gameObjects.handle[gameObjects.slot[object]]) then
                 ctx.destroy(object)

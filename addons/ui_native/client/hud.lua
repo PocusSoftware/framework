@@ -136,6 +136,7 @@ local function playMessage(movieName, duration, setup, animateOut)
 
     local movie = RequestScaleformMovie(movieName)
     local giveUpAt = GetGameTimer() + MOVIE_LOAD_TIMEOUT
+    ---@type integer?, integer?
     local endsAt, outAt
 
     messageTask = lib.tick.add(function(now)
@@ -211,13 +212,14 @@ local function instructional(buttons)
     if buttonsMovie == nil then
         buttonsRequest = buttonsRequest or RequestScaleformMovie(BUTTONS_MOVIE)
         if not HasScaleformMovieLoaded(buttonsRequest) then return end
-        buttonsMovie = buttonsRequest
+        buttonsMovie = buttonsRequest --[[@as integer]]
     end
 
     local movie = buttonsMovie
     local key = buttonsKey
     if buttons ~= lastButtons then
         lastButtons = buttons
+        ---@type string[]
         local parts = {}
         for i = 1, #buttons do
             parts[i] = ('%d:%s'):format(buttons[i].control, buttons[i].label)

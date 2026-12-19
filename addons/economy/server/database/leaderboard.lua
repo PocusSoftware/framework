@@ -36,17 +36,22 @@ local cached = {}
 local function byKills(a, b) return a.kills > b.kills end
 local function byDeaths(a, b) return a.deaths > b.deaths end
 
----@param entries table[]
+---@param entries {name:string, kills?:integer, deaths?:integer}[]
 ---@param count integer
 ---@param field 'kills'|'deaths'
 ---@return table[]
 local function topEntries(entries, count, field)
     table_sort(entries, field == 'kills' and byKills or byDeaths)
 
+    ---@type {rank:integer, name:string, kills?:integer, deaths?:integer}[]
     local top = {}
     for i = 1, math_min(TOP_COUNT, count) do
         local e = entries[i]
-        top[i] = { rank = i, name = e.name, [field] = e[field] }
+        if field == 'kills' then
+            top[i] = { rank = i, name = e.name, kills = e.kills }
+        else
+            top[i] = { rank = i, name = e.name, deaths = e.deaths }
+        end
     end
     return top
 end

@@ -94,6 +94,7 @@ local dropDecoys = {
         if not seeking(round, ctx.now) then return end
 
         local disguises = ctx.view(prophunt.Disguise)
+        ---@type table<EcsEntity, boolean>
         local dropped = {}
         for i = 1, requests.count do
             local entity, sound = requests.player[i], requests.sound[i]

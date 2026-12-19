@@ -102,6 +102,7 @@ AddEventHandler('onResourceStop', function(resource)
     end
 end)
 
+---@type string[]
 local SONG_LABELS <const> = {}
 for i = 1, #PLAYLIST do
     SONG_LABELS[i] = PLAYLIST[i].label

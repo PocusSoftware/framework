@@ -13,6 +13,7 @@ end
 
 ---@return MenuOptions
 local function buildMenu()
+    ---@type MenuRow[]
     local rows = {}
     for _, setting in ipairs(core.settings.list()) do
         local key = setting.key

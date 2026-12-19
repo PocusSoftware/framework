@@ -102,7 +102,7 @@ trails.removeOldSegments = {
         for i = 1, count do
             local segment = entities[i]
             local rider = parent[parentSlot[segment]]
-            local owner = riderSlot[rider]
+            local owner = rider and riderSlot[rider]
             if owner and pointIndex[slot[segment]] <= latest[owner] - MAX_SEGMENTS then
                 ctx.destroy(segment)
             end

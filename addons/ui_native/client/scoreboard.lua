@@ -12,9 +12,11 @@ local portraits = {}
 ---@type ScoreboardData?
 local current
 local countText, pageText, countdownText = '', '', ''
+---@type string?
 local lastCountdown
 local nextPortraitCheck = 0
 local left, top, width, portraitWidth = 0.0, 0.0, 0.0, 0.0
+---@type {name:string, level:string, r:integer, g:integer, b:integer}[]
 local lines = {}
 
 local function release()
@@ -42,6 +44,7 @@ local function prepare(data)
     width, portraitWidth = 0.51 / aspect, PORTRAIT_HEIGHT / aspect
     countText = lib.locale('ui.players', data.total)
     pageText = data.pages > 1 and lib.locale('ui.score_page', data.page, data.pages) or ''
+    ---@type table<integer, integer>
     local peds = {}
     lines = {}
     for i = 1, #data.rows do
@@ -119,6 +122,7 @@ local function draw(data, countdown)
     text(data.title, left + 0.006, top)
     text(countdown and countdownText or countText, right, top, true)
 
+    ---@type number
     local y = top + (HEADER_HEIGHT - ROW_HEIGHT) * 0.5
     for i = 1, #data.rows do
         local row, line = data.rows[i], lines[i]
@@ -140,10 +144,11 @@ local function draw(data, countdown)
         text(row.text, right, y, true)
     end
     if data.pages > 1 then
-        y = y + ROW_HEIGHT
-        DrawRect(center, y, width, ROW_HEIGHT, 23, 45, 70, 235)
-        text(countText, left + 0.006, y)
-        text(pageText, right, y, true)
+        ---@type number
+        local footerY = y + ROW_HEIGHT
+        DrawRect(center, footerY, width, ROW_HEIGHT, 23, 45, 70, 235)
+        text(countText, left + 0.006, footerY)
+        text(pageText, right, footerY, true)
     end
 end
 

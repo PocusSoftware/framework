@@ -1,12 +1,20 @@
 local SUMO = require('addons.sumo.config.shared').Sumo
 local sumo = require('addons.sumo.shared.components')
 
+---@class SumoLayout
+---@field name string
+---@field barriers number[][]
+
+---@alias SumoZone {x: number, y: number, radius: number}
+
 local rules = {}
 
 function rules.canPick(phase)
     return phase == sumo.Phase.waiting or phase == sumo.Phase.intermission
 end
 
+---@param match sumo.Match
+---@return SumoLayout
 function rules.layout(match)
     local round = match.round + (rules.canPick(match.phase) and 1 or 0)
     return SUMO.layouts[(match.firstLayout + round - 2) % #SUMO.layouts + 1]
@@ -20,6 +28,9 @@ function rules.domeRadius(match, now)
     return start + (finish - start) * progress
 end
 
+---@param zone SumoZone
+---@param x number
+---@param y number
 function rules.inside(zone, x, y)
     local dx = x - (SUMO.center.x + zone.x)
     local dy = y - (SUMO.center.y + zone.y)

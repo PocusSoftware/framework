@@ -5,10 +5,10 @@ local Config = require('addons.weaponshop.config.shared')
 
 local NONE <const> = -1
 
+---@type PlayerWeapons
 local playerWeapons = {}
 
----@class WeaponAttachments
----@field [string] integer|string
+---@alias WeaponAttachments table<string, integer|string>
 
 ---@class OwnedAttachments
 ---@field [string] { [string]: boolean }
@@ -147,7 +147,7 @@ lib.onClient(lib.CLIENT_EVENT.WEAPON_ATTACHMENTS_UPDATED, function(payload)
 end)
 
 lib.onClient(lib.CLIENT_EVENT.WEAPONS_RECEIVED, function(payload)
-    playerWeapons = payload.weapons
+    playerWeapons = payload.weapons --[[@as PlayerWeapons]]
 
     for weaponHash, weapon in pairs(playerWeapons) do
         if not weapon.ownedAttachments then

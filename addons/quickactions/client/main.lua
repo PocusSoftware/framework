@@ -71,6 +71,7 @@ local function performAction(opts)
 
     actionInProgress[key] = true
 
+    ---@type integer?
     local prop
     if opts.prop then
         prop = attachHeldProp(opts.prop.model, opts.prop.pos, opts.prop.rot)
@@ -143,7 +144,7 @@ AddEventHandler('onResourceStop', function(resource)
     if resource ~= lib.cache.resource then return end
 
     local ped = lib.cache.ped
-    for _, obj in ipairs(GetGamePool('CObject')) do
+    for _, obj in ipairs(GetGamePool('CObject') --[[@as integer[] ]]) do
         if HELD_PROP_MODELS[GetEntityModel(obj)] and GetEntityAttachedTo(obj) == ped then
             DeleteEntity(obj)
         end

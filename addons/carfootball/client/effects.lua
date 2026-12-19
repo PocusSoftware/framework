@@ -64,6 +64,7 @@ function effects.setBoostFlames(vehicle, active, burst)
     end
 
     CreateThread(function()
+        ---@type integer[]
         local started = {}
         if burst then
             started[1] = ui.attachEffect('steam', vehicle, burst.offset, burst.rotation)
@@ -102,6 +103,7 @@ function effects.setJumpBeams(vehicle, active)
     end
 
     CreateThread(function()
+        ---@type integer[]
         local started = {}
         for i = 1, #WHEEL_BONES do
             local bone = GetEntityBoneIndexByName(vehicle, WHEEL_BONES[i])

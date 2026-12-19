@@ -66,6 +66,7 @@ local addRiders = {
         if joined.count == 0 then return end
 
         local store = ctx.view(tron.Rider)
+        ---@type table<integer, boolean>
         local used = {}
         for i = 1, store.count do
             used[store.color[i]] = true
@@ -178,7 +179,7 @@ local putRidersOnBikes = {
             if slot and store.lives[slot] > 0 then
                 setTag(ctx, rider, tron.AwaitingRespawn, false)
                 setTag(ctx, rider, tron.OnBike, true)
-                ctx.add(rider, tron.Protected, { endsAt = spawned.at[i] + RESPAWN_GRACE })
+                ctx.add(rider, tron.Protected, { endsAt = (spawned.at[i] --[[@as integer]]) + RESPAWN_GRACE })
                 clearTrail(ctx, rider)
             end
         end
@@ -198,6 +199,7 @@ local applyHits = {
         local left, hits = ctx.received(tron.ZoneLeft), ctx.received(tron.TrailHit)
         if left.count + hits.count == 0 then return end
 
+        ---@type table<EcsEntity, boolean>
         local handled = {}
         local function hit(rider, owner)
             if not rider or handled[rider] or ctx.has(rider, tron.Dying) then return end
@@ -240,6 +242,7 @@ local loseLives = {
         local clock = ctx.resource(tron.MatchClock)
         local gameId = ctx.resource(ecsCore.Game).id
         local store = ctx.view(tron.Rider)
+        ---@type table<EcsEntity, boolean>
         local handled = {}
         local lost = false
 
@@ -328,6 +331,7 @@ local handleTimeUp = {
 
         local store = ctx.view(tron.Rider)
         local players = ctx.view(ecsCore.Player)
+        ---@type integer, integer[]
         local best, leaders = 0, {}
         for i = 1, ctx.count do
             local rider = ctx.entities[i]
@@ -404,6 +408,7 @@ local finishMatch = {
         local winner = decided.winner[1] ~= 0 and decided.winner[1] or nil
         local store = ctx.view(tron.Rider)
         local players = ctx.view(ecsCore.Player)
+        ---@type table<integer, number>
         local scores = {}
         for i = 1, ctx.count do
             local rider = ctx.entities[i]

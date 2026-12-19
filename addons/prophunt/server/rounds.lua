@@ -233,12 +233,14 @@ local finishMatch = {
         if ctx.received(ecsCore.MatchEnded).count == 0 then return end
 
         local gameId = ctx.resource(ecsCore.Game).id
+        ---@type table<integer, integer>
         local scores = {}
         for _, player in ipairs(games.getPlayers(gameId) or {}) do
             local entity = ctx.find(ecsCore.Player, 'serverId', player)
             scores[player] = entity and ctx.read(entity, prophunt.Score, 'wins') or 0
         end
 
+        ---@type integer, integer[]
         local best, winners = 0, {}
         for player, wins in pairs(scores) do
             if wins > best then

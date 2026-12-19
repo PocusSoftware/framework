@@ -16,6 +16,7 @@ local FIELD <const> = config.CarFootball
 local SETTINGS <const> = serverConfig.CarFootball
 local BALL_CREATE_TIMEOUT <const> = SETTINGS.ballCreateTimeout * 1000
 local LATE_BALL_GRACE <const> = 15000 ---@type integer
+---@type integer
 local BALL_HASH <const> = joaat(FIELD.ball) & 0xFFFFFFFF
 local BALL_DROP_HEIGHT <const> = 2.0
 local ORPHAN_KEEP_ENTITY <const> = 2

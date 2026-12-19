@@ -15,6 +15,7 @@ local ecsCore = lib.ecs.core
 local function startPositions()
     local count = #COLORS
     local center = SUMO.center
+    ---@type vector4[]
     local positions = {}
 
     for i = 1, count do

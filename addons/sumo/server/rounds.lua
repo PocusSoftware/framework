@@ -29,6 +29,7 @@ local beginRounds = {
     schedules = { sumo.RoundTimeUp },
     run = function(ctx)
         local started, due = ctx.received(ecsCore.GameStarted), ctx.received(sumo.NextRoundDue)
+        ---@type integer
         local at
         if started.count > 0 then
             at = started.at[1]
@@ -126,6 +127,7 @@ local applyEliminations = {
         if not fighting and phase ~= Phase.waiting then return end
 
         local gameId = ctx.resource(ecsCore.Game).id
+        ---@type table<EcsEntity, boolean>
         local handled = {}
 
         local function handle(fighter, player, leftRing)
@@ -235,6 +237,7 @@ local function finishMatch(ctx, gameId)
     local store = ctx.view(sumo.Fighter)
     local players = ctx.view(ecsCore.Player)
 
+    ---@type integer, integer[], table<integer, integer>
     local best, winners, scores = 0, {}, {}
     for i = 1, ctx.count do
         local fighter = ctx.entities[i]

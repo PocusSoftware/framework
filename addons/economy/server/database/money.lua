@@ -20,7 +20,7 @@ end
 
 ---@param source integer
 ---@param wallet string
----@return table? wallets, string? license
+---@return table<string, number>? wallets, string? license
 local function getWallets(source, wallet)
     if not isEconomy(wallet) then return end
 

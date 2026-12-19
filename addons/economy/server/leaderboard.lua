@@ -13,6 +13,7 @@ local function updateLeaderboards()
     local groups = core.gamemode.getGroups()
     groups[#groups + 1] = GLOBAL_GROUP
 
+    ---@type string[]
     local stale = {}
     for i = 1, #groups do
         local group = groups[i]

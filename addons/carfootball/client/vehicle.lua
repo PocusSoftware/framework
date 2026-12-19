@@ -43,6 +43,7 @@ local function applyVehicleTuning(vehicle, vehicleIndex)
     local handling = VEHICLES[vehicleIndex].handling
     if not handling then return end
 
+    ---@type string?
     local last
     if handling.fTractionCurveMin and handling.fTractionCurveMax then
         local stockMin = GetVehicleHandlingFloat(vehicle, 'CHandlingData', 'fTractionCurveMin')
@@ -107,7 +108,7 @@ local hasRocket = false
 ---@param forward vector3
 ---@param frameTime number
 ---@param now integer
----@param driver table
+---@param driver carfootball.LocalDriver
 ---@param spec table
 ---@return number vx, number vy, number vz
 local function applyBoost(vehicle, vx, vy, vz, forward, frameTime, now, driver, spec)
@@ -156,7 +157,7 @@ local function applyBoost(vehicle, vx, vy, vz, forward, frameTime, now, driver, 
     return vx, vy, vz
 end
 
----@param driver table
+---@param driver carfootball.LocalDriver
 ---@param vehicleIndex integer
 function vehicleControls.update(driver, vehicleIndex)
     DisableControlAction(0, INPUT_VEH_EXIT, true)

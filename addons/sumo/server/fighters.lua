@@ -43,6 +43,7 @@ local detectRingExits = {
         local match = ctx.resource(sumo.Match)
         if match.phase == sumo.Phase.intermission or match.phase == sumo.Phase.finished then return end
 
+        ---@type SumoZone?
         local zone
         if match.phase == sumo.Phase.suddenDeath then
             zone = { x = 0, y = 0, radius = rules.domeRadius(match, ctx.now) }
@@ -81,6 +82,7 @@ local addFighters = {
         local fighters = ctx.view(sumo.Fighter)
         local entities, count in ctx
         local color, slot in fighters
+        ---@type table<integer, boolean>
         local used = {}
         for i = 1, count do
             local fighter = entities[i]

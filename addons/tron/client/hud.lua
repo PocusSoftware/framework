@@ -45,6 +45,7 @@ local drawMatchHud = {
         if localPlayer.hudDirty or ctx.count ~= barSource then
             localPlayer.hudDirty = false
             barSource = ctx.count
+            ---@type TronBar[]
             local list = {}
             for i = 1, ctx.count do
                 local rider = ctx.entities[i]

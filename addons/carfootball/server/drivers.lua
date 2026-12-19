@@ -67,6 +67,7 @@ local scheduleRespawns = {
         if fell.count + died.count == 0 then return end
         local match = ctx.resource(carfootball.Match)
         if match.phase == carfootball.Phase.finished then return end
+        ---@type table<EcsEntity, boolean>
         local scheduled = {}
         local function schedule(driver)
             if not driver or scheduled[driver] or not ctx.has(driver, carfootball.OnField) then return end

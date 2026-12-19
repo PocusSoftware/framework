@@ -7,7 +7,16 @@ local SetTimeout = SetTimeout
 local json_encode = json.encode
 local json_decode = json.decode
 
----@type table<string, table>
+---@class EconomyStats
+---@field name string
+---@field kills integer
+---@field deaths integer
+---@field xp integer
+---@field money? number
+---@field wallets table<string, number>
+---@field groups table<string, {kills: integer, deaths: integer}>
+
+---@type table<string, EconomyStats>
 local cache = {}
 
 ---@type table<string, true>
@@ -23,7 +32,7 @@ local changedGroups = {}
 local pendingGroups = {}
 
 ---@param license string
----@param data table
+---@param data EconomyStats
 local function writeRecord(license, data)
     SetResourceKvpNoSync('stats:' .. license, json_encode(data))
 end
@@ -58,7 +67,7 @@ local function saveStats(license)
 end
 
 ---@param playerName? string
----@return table
+---@return EconomyStats
 local function newRecord(playerName)
     return {
         name = playerName or 'Unknown',
@@ -71,7 +80,7 @@ local function newRecord(playerName)
 end
 
 ---@param license string
----@param data table
+---@param data EconomyStats
 local function migrateRecord(license, data)
     if data.wallets == nil then
         data.wallets = { ffa = data.money }
@@ -84,7 +93,7 @@ end
 
 ---@param license string
 ---@param playerName? string
----@return table
+---@return EconomyStats
 local function getStats(license, playerName)
     if not cache[license] then
         local raw = GetResourceKvpString('stats:' .. license)
@@ -137,7 +146,7 @@ end
 ---@field AddPlayerDeath fun(source: string|integer, group: string?)
 ---@field AddPlayerKill fun(source: string|integer, group: string?)
 ---@field GetPlayerStats fun(source: string|integer, group: string?): PlayerStats
----@field getStats fun(license: string, playerName?: string): table
+---@field getStats fun(license: string, playerName?: string): EconomyStats
 ---@field createStats fun(license: string, playerName: string)
 ---@field saveStats fun(license: string)
 ---@field forEach fun(callback: fun(key: string, data: table))
@@ -164,7 +173,11 @@ local function increment(source, group, field)
     if not license then return end
     local data = cache[license] or getStats(license, GetPlayerName(source))
 
-    data[field] = (data[field] or 0) + 1
+    if field == 'kills' then
+        data.kills = (data.kills or 0) + 1
+    else
+        data.deaths = (data.deaths or 0) + 1
+    end
     pendingGroups[GLOBAL_GROUP] = true
 
     if group then

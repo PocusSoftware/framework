@@ -98,9 +98,11 @@ local roundText
 ---@param state ClientPayload.GameState
 ---@return TeamBar[]
 local function buildTeamBars(state)
+    ---@type table<string, ClientTeam>?
     local teams = state.teams
     if teams == nil then return {} end
 
+    ---@type string[]
     local order = {}
     for id in pairs(teams) do
         order[#order + 1] = id
@@ -110,6 +112,7 @@ local function buildTeamBars(state)
         return a < b
     end)
 
+    ---@type TeamBar[]
     local bars = {}
     for i = 1, #order do
         local team = teams[order[i]]
@@ -136,6 +139,7 @@ lib.onCache('game', function(payload, previous)
     roundText = payload.round and payload.rounds and ('%d/%d'):format(payload.round, payload.rounds) or nil
     startHud()
 
+    ---@type ClientTeam?
     local team = payload.team and payload.teams?[payload.team]
     if team and payload.team ~= previous?.team then
         sounds.play('team')

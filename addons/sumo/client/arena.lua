@@ -9,6 +9,7 @@ local MAX_ARENA_BLOCKS <const> = 400
 local arenaBlocks = {}
 
 local function buildArena()
+    ---@type integer
     local model = joaat(ARENA.model) & 0xFFFFFFFF
     if not IsModelInCdimage(model) then
         print(('sumo arena model %s does not exist'):format(ARENA.model))
@@ -54,8 +55,11 @@ AddEventHandler('onResourceStop', function(resource)
 end)
 
 local sumo = require('addons.sumo.shared.components')
+---@type integer
 local CONTAINER <const> = joaat('prop_container_01a') & 0xFFFFFFFF
+---@type integer[]
 local barriers = {}
+---@type SumoLayout?
 local current
 
 local function clear()
@@ -71,6 +75,7 @@ AddEventHandler('onResourceStop', function(resource)
     if resource == lib.cache.resource then clear() end
 end)
 
+---@param layout SumoLayout
 local function placeBarriers(layout)
     local min, max = GetModelDimensions(CONTAINER)
     local center = SUMO.center

@@ -1,7 +1,7 @@
 local Config = require('addons.prophunt.config.shared')
 local prophunt = require('addons.prophunt.shared.components')
 local client = require('addons.prophunt.client.components')
-local objects = require('addons.prophunt.client.objects')
+local propObjects = require('addons.prophunt.client.objects')
 local util = require('addons.prophunt.client.util')
 
 local ecsCore = lib.ecs.core
@@ -34,7 +34,7 @@ local SHAPE_TEST_SHOT <const> = 1 | 2 | 8 | 16
 local function propHit(ctx, entity)
     if entity == 0 then return nil end
 
-    local owner = objects.ownerOf(ctx.view(client.DisguiseObject), ctx.view(ecsCore.GameObject), entity)
+    local owner = propObjects.ownerOf(ctx.view(client.DisguiseObject), ctx.view(ecsCore.GameObject), entity)
     if owner then return owner end
 
     local disguises, players = ctx.view(prophunt.Disguise), ctx.view(ecsCore.Player)

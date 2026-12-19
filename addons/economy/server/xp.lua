@@ -28,6 +28,7 @@ lib.addCommand('givexp', {
         },
     },
 }, function(source, args)
+    ---@type integer
     local target = args.target
     local amount = args.amount or 250
 

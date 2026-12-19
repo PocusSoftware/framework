@@ -41,6 +41,7 @@ local function attachmentRow(weaponHash, attachmentType, choices)
     end
 
     local function openChoices()
+        ---@type MenuRow[]
         local rows = {}
         for i = 1, #choices do
             local choice = choices[i]
@@ -78,15 +79,18 @@ end
 ---@param weapon { hash: string, label: string }
 local function openAttachments(weapon)
     local groups = shop.attachmentsOf(weapon.hash)
+    ---@type string[]
     local types = {}
     for attachmentType in pairs(groups) do
         types[#types + 1] = attachmentType
     end
     table.sort(types)
 
+    ---@type MenuRow[]
     local rows = {}
     for i = 1, #types do
         local attachmentType = types[i]
+        ---@type AttachmentChoice[]
         local choices = {}
         for _, attachment in ipairs(groups[attachmentType]) do
             choices[#choices + 1] = { label = attachment.label, hash = attachment.hash, price = attachment.price }
@@ -102,6 +106,7 @@ end
 local shopOpen = false
 
 local function openShop()
+    ---@type MenuRow[]
     local rows = {}
     local weapons = shop.weapons()
     for i = 1, #weapons do

@@ -32,6 +32,7 @@ local playTaunts = {
     writes = { client.Local },
     resources = { read = { prophunt.Round } },
     run = function(ctx)
+        ---@type {count: integer, x: number[], y: number[], z: number[], sound: integer[], round: integer[]}
         local heard = ctx.received(client.TauntHeard)
         if heard.count == 0 or ctx.count == 0 or not lib.cache.spawned then return end
         local round = ctx.resource(prophunt.Round)
@@ -58,6 +59,7 @@ local playTaunts = {
             local front = dy * math.cos(yaw) - dx * math.sin(yaw)
             local locals = ctx.view(client.Local)
             local slot = locals.slot[ctx.entities[1]]
+            ---@type string
             local direction
             if distance < 4.0 then
                 direction = 'close'

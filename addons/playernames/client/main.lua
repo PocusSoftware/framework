@@ -7,6 +7,7 @@ local MP_TAG_GAMER_NAME <const> = 0
 local MP_TAG_CREW_TAG <const> = 1
 local MP_TAG_AUDIO_ICON <const> = 4
 
+---@type table<integer, {tag: integer, ped: integer, talking: boolean, crewmate: boolean}>
 local tags = {}
 local MAX_TAG_DISTANCE <const> = Config.PlayerNames.maxTagDistance
 

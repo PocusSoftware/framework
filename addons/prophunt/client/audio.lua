@@ -5,6 +5,7 @@ local SOUND_SET <const> = 'DLC_POCUSPH_SET'
 local audio = {}
 local previewId = -1
 local loaded = false
+---@type TickTask?
 local loading
 
 local function ready()

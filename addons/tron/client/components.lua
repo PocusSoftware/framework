@@ -3,6 +3,7 @@ local ecs = lib.ecs
 local KNOCK_OFF_DEFAULT <const> = 0
 
 local PROTECTION_ALPHA <const> = 150
+---@type integer?, integer?
 local protectedPed, protectedBike
 
 ---@param previous integer?
@@ -37,6 +38,7 @@ local function resetLocalPlayer()
         SetPedCanBeKnockedOffVehicle(ped, KNOCK_OFF_DEFAULT)
         if IsPedWearingHelmet(ped) then RemovePedHelmet(ped, true) end
 
+        ---@type ClothingPropVariation?
         local helmet = lib.cache.outfit?.props?[0]
         if helmet and GetPedPropIndex(ped, 0) >= 0 and GetPedPropCollectionName(ped, 0) == helmet.collection and GetPedPropCollectionLocalIndex(ped, 0) == helmet.drawable then
             ClearPedProp(ped, 0)

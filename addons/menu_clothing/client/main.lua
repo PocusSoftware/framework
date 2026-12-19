@@ -27,6 +27,7 @@ local function open(options)
     if ui.isMenuOpen() then return end
     options = options or {}
 
+    ---@type MenuRow[]
     local rows = {}
     for i, slot in ipairs(core.clothing.slots) do
         rows[i] = menuRow(slot)

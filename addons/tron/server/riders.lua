@@ -42,6 +42,7 @@ end
 function riders.alivePlayers(ctx)
     local store = ctx.view(tron.Rider)
     local players = ctx.view(core.Player)
+    ---@type integer[]
     local list = {}
     for i = 1, store.count do
         local entity = store.entity[i]

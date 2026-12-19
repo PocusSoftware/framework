@@ -56,6 +56,7 @@ local drawMatchHud = {
 
             local store = ctx.view(sumo.Fighter)
             local players = ctx.view(ecsCore.Player)
+            ---@type SumoBar[]
             local list = {}
             for i = 1, ctx.count do
                 local fighter = ctx.entities[i]

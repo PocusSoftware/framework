@@ -19,6 +19,7 @@ local function startPositions()
     local heading = math.rad(center.w)
     local right = vec3(math.cos(heading), math.sin(heading), 0.0)
 
+    ---@type vector4[]
     local positions = {}
     for i = 1, #COLORS do
         local step = i // 2
