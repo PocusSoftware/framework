@@ -70,7 +70,7 @@ local function addTick(id, interval, handler)
 end
 
 ---@param id integer
----@param player unknown
+---@param player integer|string
 ---@return table?
 local function getData(id, player)
     local game = games[id]
@@ -82,7 +82,7 @@ local function getData(id, player)
 end
 
 ---@param id integer
----@param player unknown
+---@param player integer|string
 local function saveData(id, player)
     local game = games[id]
     local license = identity.getLicense(tostring(toPlayer(player)))

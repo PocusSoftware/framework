@@ -12,6 +12,7 @@ local lobbyEndsAt
 local held = false
 local requestId = 0
 local refreshAt = 0
+---@type string?
 local mode
 
 local function reset()
@@ -28,6 +29,7 @@ local function request(now, page)
     local id = requestId
     refreshAt = now + REQUEST_TIMEOUT
     lib.callback.pcall(lib.CALLBACK.GET_SCOREBOARD, function(ok, data)
+        ---@cast data ScoreboardData?
         if id ~= requestId then return end
         refreshAt = GetGameTimer() + REFRESH_MS
         if ok and type(data) == 'table' then
@@ -67,6 +69,7 @@ local function update()
 end
 
 lib.onCache('game', function(game)
+    ---@type string?
     local nextMode = game and game.mode
     if mode == nextMode then return end
     mode = nextMode

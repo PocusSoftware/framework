@@ -8,7 +8,7 @@ local games, toPlayer in store
 
 ---@param id integer
 ---@param data VehicleSpawn
----@param owner unknown?
+---@param owner integer|string?
 ---@return integer?
 local function spawnVehicle(id, data, owner)
     local game = games[id]
@@ -56,9 +56,13 @@ end
 ---@param coords vector4
 ---@return integer? netId
 local function spawnPlayerVehicle(game, player, coords)
-    local vehicleConfig = game.mode.playerVehicle
-    if type(vehicleConfig) == 'function' then
-        vehicleConfig = vehicleConfig(game.id, player)
+    local configured = game.mode.playerVehicle
+    ---@type PlayerVehicleConfig?
+    local vehicleConfig
+    if type(configured) == 'function' then
+        vehicleConfig = configured(game.id, player)
+    else
+        vehicleConfig = configured
     end
     if vehicleConfig == nil then
         return nil
@@ -93,6 +97,7 @@ local function spawnPlayer(game, player)
     local teamId = game.playerTeam[player]
     local team = teamId and game.teams?[teamId]
 
+    ---@type vector4?
     local coords
     if team then
         coords = spawns.resolve(team.spawnPoints or game.mode.spawnPoints, team.playerIndex[player] or 1)
@@ -126,7 +131,7 @@ local function spawnPlayer(game, player)
 end
 
 ---@param id integer
----@param player unknown
+---@param player integer|string
 local function respawn(id, player)
     local game = games[id]
     if game == nil then
@@ -137,7 +142,7 @@ local function respawn(id, player)
 end
 
 ---@param id integer
----@param player unknown
+---@param player integer|string
 local function replaceVehicle(id, player)
     local game = games[id]
     if game == nil then
@@ -157,7 +162,7 @@ local function replaceVehicle(id, player)
     end
 end
 
----@param player unknown
+---@param player integer|string
 ---@param loadout string[]
 local function setLoadout(player, loadout)
     lib.emitClient(toPlayer(player), lib.CLIENT_EVENT.LOADOUT_SET, { loadout = loadout })

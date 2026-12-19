@@ -36,6 +36,7 @@ lib.addCommand('mute', {
         { name = 'target', type = 'playerId', help = lib.locale('commands.mute.target_help') },
     },
 }, function(source, args)
+    ---@type integer
     local target = args.target
     local muted = not lib.voice.isMuted(target)
 

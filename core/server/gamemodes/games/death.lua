@@ -110,8 +110,8 @@ local function resolveDeath(id)
     handleDeath(game, pending.victim, pending.killer, pending.weapon)
 end
 
----@param victim unknown
----@param killer unknown
+---@param victim integer|string
+---@param killer integer|string|nil
 ---@param weapon number?
 local function reportDeath(victim, killer, weapon)
     victim = toPlayer(victim)
@@ -165,7 +165,7 @@ local function addTeamScore(id, teamId, amount)
     end
 end
 
----@param player unknown
+---@param player integer|string
 ---@return integer? kills, integer? deaths
 local function getStats(player)
     player = toPlayer(player)
@@ -176,8 +176,8 @@ local function getStats(player)
     return game.kills[player] or 0, game.deaths[player] or 0
 end
 
----@param victim unknown
----@param killer unknown
+---@param victim integer|string
+---@param killer integer|string
 local function creditDeath(victim, killer)
     victim = toPlayer(victim)
     local game = playerToGame[victim]

@@ -52,6 +52,7 @@ AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
         return
     end
 
+    ---@type integer[]?
     local hitGlobalIds = data.hitGlobalIds
     if not hitGlobalIds or #hitGlobalIds == 0 then
         if not data.hitGlobalId or data.hitGlobalId == 0 then return end
@@ -59,6 +60,7 @@ AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
     end
 
     -- Check every target before the headshot path can award a kill.
+    ---@type integer?, integer?
     local victimPed, victimSrc
     for i = 1, #hitGlobalIds do
         local ped = NetworkGetEntityFromNetworkId(hitGlobalIds[i])
@@ -70,7 +72,7 @@ AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
         end
         if i == 1 then victimPed, victimSrc = ped, target end
     end
-    if not victimSrc then return end
+    if not victimPed or not victimSrc then return end
 
     local gameId <const> = games.getFromPlayer(victimSrc)
     if not gameId then return end
@@ -109,7 +111,9 @@ AddEventHandler('weaponDamageEvent', function(attackerSrc, data)
 end)
 
 AddEventHandler('onPedHealthChanged', function(ped, oldHealth, health, oldArmour, armour, attacker)
+    ---@type number
     local armourLost <const> = oldArmour - armour
+    ---@type number
     local damage <const> = armourLost + oldHealth - health
     if damage <= 0 then return end
 

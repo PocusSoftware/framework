@@ -53,7 +53,7 @@ local function log(message)
     lib.log(('[addon] %s'):format(message))
 end
 
----@param list unknown
+---@param list string[]?
 ---@param field string
 ---@param name string
 local function assertList(list, field, name)
@@ -93,6 +93,7 @@ end
 ---@param name string
 ---@return AddonDependency[] sorted by name, so load order and log lines stay stable
 local function parseDependencies(map, field, name)
+    ---@type AddonDependency[]
     local parsed = {}
     if map == nil then return parsed end
     assert(type(map) == 'table', ('addon %s: %s must be a table of name = version'):format(name, field))
@@ -100,6 +101,7 @@ local function parseDependencies(map, field, name)
         assert(type(depName) == 'string' and depName:match('^[%w_]+$'), ('addon %s: %s keys must be addon names'):format(name, field))
         local dependency = { name = depName, spec = depName }
         if spec ~= true then
+            ---@type string?, string?
             local op, version
             if type(spec) == 'string' then op, version = spec:match('^(>?=)(%d+%.%d+%.%d+)$') end
             assert(op, ('addon %s: %s.%s must be true, \'=x.y.z\' or \'>=x.y.z\''):format(name, field, depName))
@@ -157,6 +159,7 @@ end
 
 ---@return table<string, true>
 local function disabledSet()
+    ---@type table<string, true>
     local set = {}
     for name in GetConvar('pocus:addons:disabled', ''):gmatch('[^,%s]+') do
         set[name] = true
@@ -198,6 +201,7 @@ local function loadAddon(entry)
     requireAll(name, isServer and (definition.server or {}) or definition.client)
 end
 
+---@type fun(name: string, disabled: table<string, true>, visiting: table<string, true>)
 local visit
 
 ---@param name string
@@ -305,6 +309,7 @@ end
 
 ---@return { name: string, version?: string, repository?: string, state: AddonState, reason?: string }[]
 function addon.list()
+    ---@type { name: string, version?: string, repository?: string, state: AddonState, reason?: string }[]
     local list = {}
     for i = 1, #definedOrder do
         local entry = addons[definedOrder[i]]

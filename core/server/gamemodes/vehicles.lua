@@ -113,6 +113,7 @@ end
 ---@param gameId integer
 ---@return integer[]
 local function getAll(gameId)
+    ---@type integer[]
     local list = {}
 
     local registry = gameVehicles[gameId]

@@ -23,6 +23,7 @@ end
 ---@param game Game
 ---@param boundary GameModeSafezone
 local function create(game, boundary)
+    ---@type GameSafezone
     local zone = { bucket = buckets.getAvailable(), boundary = boundary, pending = {} }
     game.safezone = zone
 

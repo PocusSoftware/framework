@@ -51,7 +51,9 @@ function gamemode.leaveCurrent()
 end
 
 lib.onCache('game', function(game, previous)
+    ---@type string?
     local mode = game?.mode
+    ---@type string?
     local previousMode = previous?.mode
 
     if previousMode and previousMode ~= mode then

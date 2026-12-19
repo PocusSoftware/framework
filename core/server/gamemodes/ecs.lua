@@ -111,7 +111,7 @@ function ecs.worldOfGame(gameId)
     return attached and attached.world
 end
 
----@param player unknown
+---@param player integer|string
 ---@return EcsPublicWorld?
 function ecs.worldOf(player)
     local game = playerToGame[toPlayer(player)]

@@ -6,9 +6,10 @@ local function isFreemodeModel(model)
     return model == `mp_m_freemode_01` or model == `mp_f_freemode_01`
 end
 
+---@type PlayerAppearance|AppearanceData|false|nil
 local savedAppearance
 
----@return table|false
+---@return PlayerAppearance|AppearanceData|false
 function Clothing.FetchSavedAppearance()
     if savedAppearance == nil then
         savedAppearance = lib.callback.await(lib.CALLBACK.GET_APPEARANCE)

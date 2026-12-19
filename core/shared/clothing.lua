@@ -1,5 +1,7 @@
 local Clothing = {}
 
+---@alias ClothingInput string|number|boolean|table|nil
+
 ---@class ClothingComponentVariation
 ---@field collection string
 ---@field drawable integer
@@ -16,6 +18,7 @@ local Clothing = {}
 ---@alias ClothingPropInput integer|ClothingPropVariation
 
 ---@class FaceBlend
+---@field [string] number
 ---@field shapeFirst integer mother's face, 0-45
 ---@field shapeSecond integer father's face, 0-45
 ---@field skinFirst integer mother's skin, 0-45
@@ -35,6 +38,7 @@ local Clothing = {}
 ---@field highlights integer
 
 ---@class BodyAppearance
+---@field [string] ClothingComponentVariation
 ---@field torso ClothingComponentVariation
 ---@field legs ClothingComponentVariation
 ---@field bags ClothingComponentVariation
@@ -46,6 +50,7 @@ local Clothing = {}
 ---@field tops ClothingComponentVariation
 
 ---@class PropAppearance
+---@field [string] ClothingPropVariation
 ---@field hats ClothingPropVariation
 ---@field glasses ClothingPropVariation
 ---@field ears ClothingPropVariation
@@ -69,11 +74,11 @@ local Clothing = {}
 
 Clothing.Models = { 'mp_m_freemode_01', 'mp_f_freemode_01' }
 
----@param raw unknown
+---@param raw ClothingInput
 ---@return string?
 local function validModel(raw)
     for i = 1, #Clothing.Models do
-        if raw == Clothing.Models[i] then return raw end
+        if raw == Clothing.Models[i] then return Clothing.Models[i] end
     end
 end
 
@@ -142,7 +147,7 @@ local function isFreemodeModel(model)
     return model == `mp_m_freemode_01` or model == `mp_f_freemode_01`
 end
 
----@param value unknown
+---@param value ClothingInput
 ---@param fallback integer
 ---@return integer
 local function normalizeInteger(value, fallback)
@@ -154,7 +159,7 @@ local function normalizeInteger(value, fallback)
     return math.floor(numeric)
 end
 
----@param value unknown
+---@param value ClothingInput
 ---@return string
 local function normalizeCollectionName(value)
     if type(value) == 'string' then
@@ -252,7 +257,7 @@ function Clothing.GetCurrentProp(propId, ped)
 end
 
 ---@param componentId integer
----@param raw unknown
+---@param raw ClothingInput
 ---@param ped integer|nil
 ---@param fallback ClothingComponentVariation|nil
 ---@return ClothingComponentVariation
@@ -288,7 +293,7 @@ function Clothing.NormalizeComponent(componentId, raw, ped, fallback)
 end
 
 ---@param propId integer
----@param raw unknown
+---@param raw ClothingInput
 ---@param ped integer|nil
 ---@param fallback ClothingPropVariation|nil
 ---@return ClothingPropVariation
@@ -320,9 +325,10 @@ function Clothing.NormalizeProp(propId, raw, ped, fallback)
     }
 end
 
----@param raw unknown
+---@param raw ClothingInput
 ---@return FaceBlend
 function Clothing.SanitizeFaceBlend(raw)
+    ---@type table<string, number>
     local blend = defaultFaceBlend()
     if type(raw) ~= 'table' then
         return blend
@@ -386,7 +392,7 @@ function Clothing.CaptureAppearance(ped)
     return appearance
 end
 
----@param raw unknown
+---@param raw ClothingInput
 ---@param ped integer|nil
 ---@return PlayerAppearance
 function Clothing.NormalizeAppearance(raw, ped)
@@ -475,7 +481,7 @@ function Clothing.ApplyProp(ped, propId, variation)
     )
 end
 
----@param raw unknown
+---@param raw ClothingInput
 ---@return ClothingComponentVariation
 function Clothing.SanitizeComponent(raw)
     if type(raw) ~= 'table' then
@@ -490,7 +496,7 @@ function Clothing.SanitizeComponent(raw)
     }
 end
 
----@param raw unknown
+---@param raw ClothingInput
 ---@return ClothingPropVariation
 function Clothing.SanitizeProp(raw)
     if type(raw) ~= 'table' then
@@ -509,7 +515,7 @@ function Clothing.SanitizeProp(raw)
     }
 end
 
----@param raw unknown
+---@param raw ClothingInput
 ---@return PlayerAppearance?
 function Clothing.SanitizeAppearance(raw)
     if type(raw) ~= 'table' then

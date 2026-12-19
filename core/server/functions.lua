@@ -12,6 +12,7 @@ lib.addCommand('setgroup', {
 end)
 
 lib.callback.register(lib.CALLBACK.GET_PLAYERS, function()
+    ---@type table<string, integer?>
     local players = {}
     local allPlayers = GetPlayers()
     for i = 1, #allPlayers do

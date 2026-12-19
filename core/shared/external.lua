@@ -18,6 +18,7 @@ local keysByPath = {}
 local function getRoots()
     if roots then return roots end
 
+    ---@type table<string, function|table>
     local shared = {}
     for i = 1, #LIB_KEYS do
         shared[LIB_KEYS[i]] = lib[LIB_KEYS[i]]
@@ -41,9 +42,9 @@ local function splitPath(path)
 end
 
 ---@param path string
----@return unknown
+---@return function|table|string|number|boolean|nil
 local function resolve(path)
-    local node = getRoots()
+    local node = getRoots() --[[@as table<string, any>]]
     local keys <const> = splitPath(path)
     for i = 1, #keys do
         if type(node) ~= 'table' then return nil end
@@ -52,12 +53,13 @@ local function resolve(path)
     return node
 end
 
----@param node table
+---@param node table<string|integer, any>
 ---@param prefix string
 ---@param depth integer
 ---@param functions string[]
 ---@return table values
 local function describe(node, prefix, depth, functions)
+    ---@type table<string|integer, any>
     local values = {}
     for key, value in pairs(node) do
         local kind <const> = type(value)
@@ -84,6 +86,7 @@ end)
 
 exports('describeApi', function()
     local functions = {}
+    ---@type table<string|integer, any>
     local values <const> = describe(getRoots(), '', 1, functions)
     return { functions = functions, values = values }
 end)

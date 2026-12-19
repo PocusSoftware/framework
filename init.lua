@@ -33,6 +33,12 @@ end
 include('shared', SHARED)
 include(isServer and 'server' or 'client', isServer and SERVER or CLIENT)
 
+---@class FrameworkExports
+---@field describeApi fun(self: FrameworkExports): {values: table<string, table<string, any>>, functions: string[]}
+---@field call fun(self: FrameworkExports, path: string, ...): ...
+---@field getCurrentGame fun(self: FrameworkExports): ClientPayload.GameState?
+
+---@type FrameworkExports
 local framework <const> = exports[FRAMEWORK]
 local api <const> = framework:describeApi()
 local roots <const> = api.values
@@ -40,6 +46,7 @@ local functions <const> = api.functions
 
 for i = 1, #functions do
     local path <const> = functions[i]
+    ---@type table<string, any>, string?
     local node, last = roots, nil
     for key in path:gmatch('[^.]+') do
         if last then
@@ -57,6 +64,7 @@ for i = 1, #functions do
     end
 end
 
+---@type table<string, any>
 local lib <const> = rawget(_G, 'lib')
 
 for key, value in pairs(roots.lib or {}) do

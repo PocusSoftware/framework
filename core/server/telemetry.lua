@@ -71,9 +71,11 @@ local function flush()
 end
 
 RegisterConsoleListener(function(channel, message)
+    ---@type string?
     local resource <const> = channel:match(SCRIPT_CHANNEL)
     if not resource then return end
 
+    ---@type string
     local text <const> = message:gsub('%^%d', '')
     if text:find(CLIENT_TAG, 1, true) then return end
 

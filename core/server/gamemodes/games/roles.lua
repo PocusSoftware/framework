@@ -2,7 +2,7 @@ local store = require('core.server.gamemodes.games.state')
 
 local games, playerToGame, toPlayer in store
 
----@param player unknown
+---@param player integer|string
 ---@param role string? nil clears it
 ---@param revealTo integer[]?
 ---@return boolean
@@ -28,7 +28,7 @@ local function setRole(player, role, revealTo)
     return true
 end
 
----@param player unknown
+---@param player integer|string
 ---@return string?
 local function getRole(player)
     player = toPlayer(player)
@@ -40,6 +40,7 @@ end
 ---@param role string
 ---@return integer[]
 local function getPlayersWithRole(id, role)
+    ---@type integer[]
     local list = {}
     local game = games[id]
     if game == nil then

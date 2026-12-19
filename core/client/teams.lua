@@ -59,7 +59,7 @@ end
 
 ---@param game ClientPayload.GameState
 local function applyTeamGroups(game)
-    for teamId, team in pairs(game.teams --[[@as table]]) do
+    for teamId, team in pairs(game.teams --[[@as table<string, ClientTeam>]]) do
         local group = teamGroup(teamId)
         for _, serverId in ipairs(team.players or {}) do
             local player = GetPlayerFromServerId(serverId)
@@ -71,7 +71,7 @@ local function applyTeamGroups(game)
 end
 
 local function resetGroups()
-    for _, player in ipairs(GetActivePlayers()) do
+    for _, player in ipairs(GetActivePlayers() --[[@as integer[] ]]) do
         setGroup(GetPlayerPed(player), PLAYER_GROUP)
     end
 end

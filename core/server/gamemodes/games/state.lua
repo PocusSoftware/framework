@@ -1,5 +1,11 @@
 ---@alias GameState 'lobby' | 'running' | 'ended'
 
+---@class ClientTeam
+---@field players integer[]
+---@field label string
+---@field score integer
+---@field colour? integer
+
 ---@class GameTeam
 ---@field id string
 ---@field label string
@@ -41,13 +47,13 @@ local games = {}
 ---@type table<integer, Game>
 local playerToGame = {}
 
----@param player unknown
+---@param player integer|string
 ---@return integer
 local function toPlayer(player)
     return math.tointeger(tonumber(player)) --[[@as integer]]
 end
 
----@param player unknown
+---@param player integer|string
 ---@return integer?
 local function getFromPlayer(player)
     local game = playerToGame[toPlayer(player)]
@@ -144,6 +150,7 @@ end
 ---@param player integer
 ---@return table
 local function statePayload(game, player)
+    ---@type table<string, ClientTeam>?
     local teams
     if game.teams then
         teams = {}

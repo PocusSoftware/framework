@@ -277,6 +277,7 @@ end
 
 ---@type ClothingSlot[]
 local SLOT_ROWS <const> = {}
+---@param ... ClothingSlot
 local function addRows(...)
     for _, row in ipairs({ ... }) do
         SLOT_ROWS[#SLOT_ROWS + 1] = row

@@ -68,6 +68,7 @@ lib.onCache('game', function(game)
         return
     end
 
+    ---@type GameModeSafezone?
     local safezone = game.options?.safezone
     if safezone?.coords ~= shownSafezone?.coords or safezone?.radius ~= shownSafezone?.radius then
         shownSafezone = safezone
@@ -93,6 +94,7 @@ lib.onCache('spawned', function(spawned)
     end
 
     inZone = false
+    ---@type GameModeSafezone?
     local safezone = core.gamemode.option('safezone')
     if safezone then
         inZone = #(GetEntityCoords(lib.cache.ped).xy - safezone.coords.xy) <= safezone.radius

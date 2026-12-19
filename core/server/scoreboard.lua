@@ -73,6 +73,7 @@ lib.callback.register(lib.CALLBACK.GET_SCOREBOARD, function(source, page)
 
     page = math.max(1, math.min(page or 1, pages))
     local first = (page - 1) * MAX_ROWS + 1
+    ---@type ScoreboardRow[]
     local rows = {}
     for i = first, math.min(first + MAX_ROWS - 1, total) do
         local player = math.tointeger(tonumber(players[i])) --[[@as integer]]
