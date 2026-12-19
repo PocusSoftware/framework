@@ -34,8 +34,8 @@ if lib.isServer then
                 end
             elseif param.type == 'number' then
                 local n = tonumber(raw)
-                if not n then
-                    return false, ('argument "%s" must be a number'):format(param.name)
+                if not n or not (n > -math.huge and n < math.huge) then
+                    return false, ('argument "%s" must be a finite number'):format(param.name)
                 end
                 args[param.name] = n
             elseif param.type == 'playerId' then
@@ -94,12 +94,14 @@ if lib.isServer then
             type(commandName) == 'string' and commandName or commandName[1]
         ))
 
-        local restricted, params in properties
+        local restricted, params = properties.restricted, properties.params
+
+        local label = type(commandName) == 'string' and commandName or commandName[1]
 
         local function run(source, args, raw)
             local ok, err = xpcall(cb, debug.traceback, source, args, raw)
             if not ok then
-                Citizen.Trace(('^1[commands] "%s" failed: %s^7'):format(raw, err) .. '\n')
+                Citizen.Trace(('^1[commands] "%s" failed: %s^7'):format(label, err) .. '\n')
             end
         end
 
@@ -110,7 +112,7 @@ if lib.isServer then
                     if source == 0 then
                         Citizen.Trace(('^1[commands] %s^7'):format(parsed) .. '\n')
                     else
-                        lib.notify(source, { title = raw, description = parsed --[[@as string]], type = 'error' })
+                        lib.notify(source, { title = label, description = parsed --[[@as string]], type = 'error' })
                     end
                     return
                 end
