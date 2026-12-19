@@ -20,7 +20,7 @@ lua tools/test_server_guards.lua
 sh tools/test_workspace.sh
 ```
 
-The integration job uses the add-on revisions in [tools/test_addons.json](tools/test_addons.json). Keep these pins in sync with the Full recipe when changing a tested add-on. In a Full workspace, run the following additional checks.
+The integration job uses the add-on revisions in [tools/test_addons.json](tools/test_addons.json). Run the Full tests locally while the repositories are private. Publish the add-ons before making the framework public. The integration job starts automatically on framework publication and subsequent public pushes using the workflow token. Keep these pins in sync with the Full recipe when changing a tested add-on. In a Full workspace, run the following additional checks.
 
 ```sh
 lua tools/test_server_guards.lua full

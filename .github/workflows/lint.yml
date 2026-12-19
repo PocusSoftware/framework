@@ -1,5 +1,5 @@
 name: Lint
-on: [push, pull_request]
+on: [push, pull_request, public]
 jobs:
   lint:
     name: Lint Resource
@@ -47,7 +47,8 @@ jobs:
           git diff --exit-code
 
   integration:
-    if: github.event_name == 'push'
+    needs: lint
+    if: github.event_name == 'public' || (github.event_name == 'push' && !github.event.repository.private)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -57,7 +58,7 @@ jobs:
           persist-credentials: false
       - name: Fetch pinned addon fixtures
         env:
-          GH_TOKEN: ${{ secrets.PAT || github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           while read -r name sha; do
