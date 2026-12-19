@@ -106,7 +106,7 @@ end
 
 scan('lib/shared/ecs/schema.lua')
 scan('lib/shared/ecs/core.lua')
-local paths = assert(io.popen("find addons -type f -name '*.lua'"))
+local paths = assert(io.popen("find -L addons -name .git -prune -o -type f -name '*.lua' -print"))
 for path in paths:lines() do scan(path) end
 assert(paths:close())
 

@@ -37,6 +37,7 @@ jobs:
         run: |
           sudo apt-get install -y lua5.4
           lua5.4 tools/test_lib.lua
+          LUA=lua5.4 sh tools/test_workspace.sh
           lua5.4 tools/gen_types.lua
           lua5.4 tools/gen_ecs.lua
           lua5.4 tools/gen_audio.lua

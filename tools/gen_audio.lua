@@ -4,7 +4,7 @@ local END_MARKER <const> = '-- END generated audio mounts'
 
 ---@type table<string, boolean>, table<string, boolean>
 local banks, sounds = {}, {}
-local files = assert(io.popen([[find addons -type f -path 'addons/*/audio/*']]))
+local files = assert(io.popen([[find -L addons -name .git -prune -o -type f -path 'addons/*/audio/*' -print]]))
 for path in files:lines() do
     ---@cast path string
     local bank = path:match('^(addons/[^/]+/audio/.+)/[^/]+%.awc$')

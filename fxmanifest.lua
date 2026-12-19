@@ -49,8 +49,6 @@ files {
 }
 data_file 'WEAPONINFO_FILE_PATCH' 'core/client/weapons.meta'
 -- BEGIN generated audio mounts (tools/gen_audio.lua)
-data_file 'AUDIO_WAVEPACK' 'addons/prophunt/audio/dlc_pocusph'
-data_file 'AUDIO_SOUNDDATA' 'addons/prophunt/audio/pocusph_sounds.dat'
 -- END generated audio mounts
 data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/**/*.ytyp'
 

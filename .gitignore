@@ -27,3 +27,8 @@
 !.editorconfig
 !.gitignore
 
+/addons/*
+!/addons/*/
+/stream_enhanced/*
+!/stream_enhanced/*/
+!/tools/test_workspace.sh
