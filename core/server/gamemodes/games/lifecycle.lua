@@ -3,6 +3,7 @@ local config = require('core.config.shared')
 local serverConfig = require('core.config.server')
 local buckets = require('core.server.gamemodes.buckets')
 local vehicles = require('core.server.gamemodes.vehicles')
+local peds = require('core.server.gamemodes.peds')
 local store = require('core.server.gamemodes.games.state')
 local spawning = require('core.server.gamemodes.games.spawning')
 local teamSetup = require('core.server.gamemodes.games.teams')
@@ -19,6 +20,7 @@ local createTeams, smallestTeam, assignTeam in teamSetup
 ---@field notify (NotifyOptions | fun(player: integer): NotifyOptions?)? Sent to every player still in the game.
 
 ---@class CreateOptions
+---@field teamLabels table<string, string>? Display names for this match only.
 ---@field teams table<integer, string>? Team id per player, the rest are balanced.
 
 local LOBBY_COUNTDOWN <const> = serverConfig.Gamemodes.lobbyCountdown
@@ -28,6 +30,7 @@ local nextGameId = 0
 
 ---@param bucket integer
 local function sweepBucketObjects(bucket)
+    ---@type integer[]
     local objects = GetAllObjects()
     for i = 1, #objects do
         local obj = objects[i]
@@ -37,6 +40,7 @@ local function sweepBucketObjects(bucket)
     end
 end
 
+---@type fun(id: integer)
 local startRound
 local endRound
 local endGame
@@ -86,6 +90,7 @@ function endRound(id)
     game.mode.events.roundEnded(id, game.round)
     gameEcs.emitNow(game, lib.ecs.core.RoundEnded, game.round, GetGameTimer())
     vehicles.deleteAll(id)
+    peds.deleteAll(id)
     sweepBucketObjects(game.bucket)
     if game.safezone then sweepBucketObjects(game.safezone.bucket) end
 
@@ -120,6 +125,7 @@ local function destroy(game, result)
     end
 
     vehicles.deleteAll(id)
+    peds.deleteAll(id)
     sweepBucketObjects(game.bucket)
     if game.safezone then sweepBucketObjects(game.safezone.bucket) end
     for i = 1, #game.zones do
@@ -166,7 +172,7 @@ local function addPlayer(game, player, teamId)
     end
 end
 
----@param player unknown
+---@param player integer|string
 local function leave(player)
     player = toPlayer(player)
 
@@ -238,6 +244,7 @@ function endGame(id, result)
     game.roundEndsAt = nil
     syncState(game)
 
+    ---@type table<integer, boolean>, integer[]
     local winners, winnerIds = {}, {}
     if result and not result.draw then
         for _, winner in ipairs(result.winners or {}) do
@@ -251,6 +258,7 @@ function endGame(id, result)
 
     local celebrate = result ~= nil and (result.winners ~= nil or result.draw == true)
     local notify = result?.notify
+    ---@type integer[]
     local players = table.move(game.players, 1, #game.players, 1, {})
 
     for i = 1, #players do
@@ -284,12 +292,14 @@ end
 ---@param scores table<integer, number>
 ---@return table<integer, integer>
 local function positionsFrom(scores)
+    ---@type integer[]
     local order = {}
     for player in pairs(scores) do
         order[#order + 1] = player
     end
     table.sort(order, function(a, b) return scores[a] > scores[b] end)
 
+    ---@type table<integer, integer>
     local positions = {}
     for i = 1, #order do
         local player = order[i]
@@ -361,6 +371,11 @@ local function create(gamemode, players, options)
         zones = {},
         lobbyEndsAt = GetGameTimer() + LOBBY_COUNTDOWN * 1000,
     }
+    if game.teams and options and options.teamLabels then
+        for teamId, label in pairs(options.teamLabels) do
+            if game.teams[teamId] then game.teams[teamId].label = label end
+        end
+    end
     games[id] = game
     if gamemode.options.safezone then safezone.create(game, gamemode.options.safezone) end
     gamemode.gameIds[#gamemode.gameIds + 1] = id
@@ -410,7 +425,7 @@ local function canJoin(game)
 end
 
 ---@param id integer
----@param player unknown
+---@param player integer|string
 ---@return boolean
 local function join(id, player)
     player = toPlayer(player)

@@ -2,10 +2,11 @@ local modes = require('core.server.gamemodes.modes')
 local games = require('core.server.gamemodes.games')
 
 ---@param id string
----@param player unknown
+---@param player integer|string
 ---@return boolean joined false for an unknown gamemode, the player stays where they are
 local function switchMode(id, player)
-    if not modes.getMode(id) then
+    local mode = modes.getMode(id)
+    if not mode or mode.manualOnly then
         return false
     end
 
@@ -133,6 +134,12 @@ exports('registerGamemode', modes.register)
 exports('joinGamemode', switchMode)
 exports('leaveGamemode', modes.leave)
 exports('endGame', games.endGame)
+exports('spawnGamePed', games.spawnPed)
+exports('setGamePedTask', games.setPedTask)
+exports('clearGamePedTask', games.clearPedTask)
+exports('getGamePeds', games.getPeds)
+exports('getGamePedOwner', games.getPedOwner)
+exports('deleteGamePed', games.deletePed)
 exports('spawnGameVehicle', games.spawnVehicle)
 exports('getGameVehicles', games.getVehicles)
 exports('deleteGameVehicle', games.deleteVehicle)

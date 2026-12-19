@@ -1,3 +1,4 @@
+local peds = require('core.server.gamemodes.peds')
 local store = require('core.server.gamemodes.games.state')
 local spawning = require('core.server.gamemodes.games.spawning')
 local teams = require('core.server.gamemodes.games.teams')
@@ -21,11 +22,18 @@ return {
     getTeam = teams.getTeam,
     setTeam = teams.setTeam,
     getTeamPlayers = teams.getTeamPlayers,
+    getTeamLabel = teams.getTeamLabel,
     getTeamScore = teams.getTeamScore,
     addTeamScore = death.addTeamScore,
     setRole = roles.setRole,
     getRole = roles.getRole,
     getPlayersWithRole = roles.getPlayersWithRole,
+    spawnPed = peds.spawn,
+    setPedTask = peds.setTask,
+    clearPedTask = peds.clearTask,
+    getPeds = peds.getAll,
+    getPedOwner = peds.getOwner,
+    deletePed = peds.delete,
     spawnVehicle = spawning.spawnVehicle,
     getVehicles = spawning.getVehicles,
     deleteVehicle = spawning.deleteVehicle,

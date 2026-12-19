@@ -73,7 +73,8 @@ local events = {
 ---@field safezone GameModeSafezone? A spawn safezone, added to every game: players in it are ghosted and can not fight.
 ---@field settings boolean? Allow opening the settings menu (default true).
 ---@field recoil boolean? Allow changing recoil (default true).
----@field time boolean? Allow changing the time (default true).
+---@field time boolean|integer|{hour: integer, minute?: integer}? Force an hour (0–23) or a clock time. False locks the player preference, true or omitted allows changes.
+---@field weather string|false|nil Locks weather even with settings enabled. Use 'RAIN' etc. or false for clear skies. Omit to allow player choice.
 ---@field radioAnimation boolean? Allow the radio animation (default true).
 ---@field noMouseSteering boolean? Mouse steering is disabled in vehicles, it is allowed otherwise.
 ---@field [string] any
@@ -86,6 +87,7 @@ local events = {
 ---@field label string
 ---@field requiredPlayers integer
 ---@field maxPlayers integer?
+---@field manualOnly boolean? Created by an addon without public matchmaking.
 ---@field joinPolicy JoinPolicy? Defaults to `open`.
 ---@field spawnOnStart? boolean Set false when the mode handles its own initial spawns outside core rounds.
 ---@field lobby boolean? Waits `Gamemodes.lobbyCountdown` seconds before the game starts.
@@ -120,6 +122,7 @@ local events = {
 ---@field hud boolean
 ---@field firstPerson boolean
 ---@field maxPlayers integer
+---@field manualOnly boolean
 ---@field joinPolicy JoinPolicy
 ---@field lobby boolean
 ---@field countdown boolean
@@ -210,6 +213,7 @@ local function register(data)
         label = data.label,
         requiredPlayers = data.requiredPlayers,
         maxPlayers = data.maxPlayers or data.requiredPlayers,
+        manualOnly = data.manualOnly or false,
         joinPolicy = data.joinPolicy or 'open',
         lobby = data.lobby or false,
         spawnOnStart = data.spawnOnStart ~= false,
@@ -268,7 +272,7 @@ local function register(data)
 end
 
 ---@param id string
----@param player unknown
+---@param player integer|string
 local function join(id, player)
     player = math.tointeger(tonumber(player)) --[[@as integer]]
 
@@ -277,6 +281,8 @@ local function join(id, player)
         print(('player %s tried to join unknown gamemode %s'):format(player, id))
         return
     end
+
+    if gamemode.manualOnly then return end
 
     for i = 1, #gamemode.gameIds do
         if games.join(gamemode.gameIds[i], player) then
@@ -315,6 +321,7 @@ end
 
 ---@return string[]
 local function getGroups()
+    ---@type string[], table<string, boolean>
     local groups, seen = {}, {}
     for _, gamemode in pairs(gamemodes) do
         local group = gamemode.group
@@ -332,19 +339,22 @@ end
 ---@field players integer playing or queued
 ---@field maxPlayers integer
 
----@param player unknown
+---@param player integer|string
 ---@return GameModeListing[] listings
 ---@return string? current
 local function list(player)
     player = math.tointeger(tonumber(player)) --[[@as integer]]
 
+    ---@type GameModeListing[]
     local listings = {}
     for id, gamemode in pairs(gamemodes) do
-        local players = #gamemode.queue
-        for i = 1, #gamemode.gameIds do
-            players += #(games.getPlayers(gamemode.gameIds[i]) or {})
+        if not gamemode.manualOnly then
+            local players = #gamemode.queue
+            for i = 1, #gamemode.gameIds do
+                players += #(games.getPlayers(gamemode.gameIds[i]) or {})
+            end
+            listings[#listings + 1] = { id = id, label = gamemode.label, players = players, maxPlayers = gamemode.maxPlayers }
         end
-        listings[#listings + 1] = { id = id, label = gamemode.label, players = players, maxPlayers = gamemode.maxPlayers }
     end
     table.sort(listings, function(a, b) return a.label < b.label end)
 
@@ -353,7 +363,7 @@ local function list(player)
     return listings, playerToQueue[player] or (mode and mode.id)
 end
 
----@param player unknown
+---@param player integer|string
 local function leave(player)
     player = math.tointeger(tonumber(player)) --[[@as integer]]
 

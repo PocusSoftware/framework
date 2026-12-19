@@ -58,6 +58,7 @@ end
 ---@return integer
 local function awaitPlayerPed(model)
     local timeout = GetGameTimer() + LOAD_TIMEOUT
+    ---@type integer
     local ped
 
     repeat
@@ -179,6 +180,7 @@ local MALE_MODEL = `mp_m_freemode_01`
 
 ---@return integer
 local function savedModel()
+    ---@type PlayerAppearance|AppearanceData|false
     local saved = Clothing.FetchSavedAppearance()
     if saved and saved.model == 'mp_f_freemode_01' then
         return FEMALE_MODEL
@@ -201,6 +203,7 @@ local function resolveModel(name)
     return model
 end
 
+---@type fun(opts: ClientPayload.Spawn)
 local spawn
 
 ---@param opts ClientPayload.Spawn
@@ -312,6 +315,7 @@ end, false)
 ---@param event string
 ---@param data table
 AddEventHandler('gameEventTriggered', function(event, data)
+    ---@cast data integer[]
     if event ~= 'CEventNetworkEntityDamage' then return end
 
     local victim = data[1]
@@ -323,6 +327,7 @@ AddEventHandler('gameEventTriggered', function(event, data)
 
     deathTime = GetGameTimer()
     lib.cache.set('spawned', false)
+    if not core.gamemode.isFeatureAllowed('fallbackRespawn') then return end
 
     SetTimeout(DEATH_RESPAWN_DELAY, function()
         if not deathTime then return end

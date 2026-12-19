@@ -10,6 +10,7 @@ local function createTeams(mode)
         return nil
     end
 
+    ---@type table<string, GameTeam>
     local teams = {}
     for i = 1, #configs do
         local teamConfig = configs[i]
@@ -30,7 +31,9 @@ end
 local function smallestTeam(game)
     local configs = game.mode.teams --[[@as TeamConfig[] ]]
     local teams = game.teams --[[@as table<string, GameTeam>]]
+    ---@type string[]
     local tied = {}
+    ---@type integer?
     local fewest
     for i = 1, #configs do
         local id = configs[i].id
@@ -67,7 +70,7 @@ local function assignTeam(game, player, teamId)
     syncState(game)
 end
 
----@param player unknown
+---@param player integer|string
 ---@return string? teamId
 local function getTeam(player)
     player = toPlayer(player)
@@ -75,7 +78,7 @@ local function getTeam(player)
     return game and game.playerTeam[player]
 end
 
----@param player unknown
+---@param player integer|string
 ---@param teamId string
 ---@return boolean
 local function setTeam(player, teamId)
@@ -105,7 +108,16 @@ local function getTeamScore(id, teamId)
     return team?.score
 end
 
+---@param id integer
+---@param teamId string
+---@return string?
+local function getTeamLabel(id, teamId)
+    local team = games[id]?.teams?[teamId]
+    return team?.label
+end
+
 return {
+    getTeamLabel = getTeamLabel,
     createTeams = createTeams,
     smallestTeam = smallestTeam,
     assignTeam = assignTeam,
