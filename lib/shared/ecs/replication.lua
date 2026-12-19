@@ -12,7 +12,7 @@ local isAlive = storage.isAlive
 ---@field destroy EcsEntity[]
 ---@field set table<EcsEntity, table<string, table | boolean>>
 ---@field remove table<EcsEntity, string[]>
----@field resources table<string, table>
+---@field resources table<string, EcsValues>
 
 ---@class EcsReplicator
 ---@field store EcsWorld
@@ -49,6 +49,7 @@ end
 ---@return table | boolean
 local function valuesOf(store, def, slot)
     if def.kind == 'tag' then return true end
+    ---@type EcsValues
     local values = {}
     for field in pairs(def.replicated) do
         values[field] = store[field][slot]
@@ -60,6 +61,7 @@ end
 ---@param def EcsDef
 ---@return table
 local function resourceValues(instance, def)
+    ---@type EcsValues
     local values = {}
     for field in pairs(def.replicated) do
         values[field] = instance[field]
@@ -72,6 +74,7 @@ end
 ---@param resourceDefs EcsDef[]
 ---@return EcsReplicator
 function replication.server(store, defs, resourceDefs)
+    ---@type EcsReplicator
     local replicator = { store = store, defs = defs, resourceDefs = resourceDefs, added = {}, removed = {}, changed = {}, known = {} }
     for i = 1, #defs do
         local def = defs[i]
@@ -129,7 +132,7 @@ local function drain(replicator, batch, tracker, def)
 end
 
 ---@param replicator EcsReplicator
----@param resources table<integer, table>
+---@param resources table<integer, EcsValues>
 ---@param dirty table<integer, boolean>
 ---@param now integer
 ---@return EcsSyncBatch?
@@ -178,11 +181,12 @@ function replication.collect(replicator, resources, dirty, now)
 end
 
 ---@param replicator EcsReplicator
----@param resources table<integer, table>
+---@param resources table<integer, EcsValues>
 ---@param now integer
 ---@return EcsSyncBatch
 function replication.snapshot(replicator, resources, now)
     local batch = newBatch(now)
+    ---@type table<EcsEntity, boolean>
     local seen = {}
     for _, def in ipairs(replicator.defs) do
         local store = replicator.store:store(def)
@@ -215,17 +219,19 @@ end
 
 ---@param mirror EcsMirror
 ---@param def EcsDef
----@param values table
+---@param values EcsValues
 ---@param serverNow integer
 ---@param localNow integer
----@return table
+---@return EcsValues
 local function convert(mirror, def, values, serverNow, localNow)
+    ---@type EcsValues
     local converted = {}
     for field, value in pairs(values) do
         local fieldType = def.types[field]
         if fieldType == 'entity' and value then
             value = mirror.toLocal[value] or false
         elseif fieldType == 'time' and value ~= 0 then
+            ---@cast value integer
             value = value - serverNow + localNow
         end
         converted[field] = value
@@ -234,7 +240,7 @@ local function convert(mirror, def, values, serverNow, localNow)
 end
 
 ---@param mirror EcsMirror
----@param resources table<integer, table>
+---@param resources table<integer, EcsValues>
 ---@param batch EcsSyncBatch
 ---@param snapshot boolean
 ---@param localNow integer

@@ -21,6 +21,8 @@ local matchesEntity = storage.matchesEntity
 local PHASES <const> = { 'read', 'update', 'apply', 'write', 'replicate' }
 local PHASE_ORDER <const> = { read = 1, update = 2, apply = 3, write = 4, replicate = 5 }
 local CLAIMABLE <const> = schema.Claimable
+---@type string[]
+local EMPTY_ORDER <const> = {}
 local EMPTY <const> = {}
 
 ---@class EcsSystemSpec
@@ -45,7 +47,7 @@ local EMPTY <const> = {}
 ---@field entities EcsEntity[]
 ---@field count integer
 ---@field view fun<T>(def: EcsComponent<T>): T
----@field resource fun(def: EcsDef): table
+---@field resource fun<T>(def: EcsResource<T>): T
 ---@field setResource fun(def: EcsDef, field: string, value: any)
 ---@field received fun(def: EcsDef): EcsReader
 ---@field emit fun(def: EcsDef, ...: any)
@@ -95,7 +97,7 @@ local EMPTY <const> = {}
 ---@field systems EcsCompiledSystem[]
 ---@field byName table<string, EcsCompiledSystem>
 ---@field channels table<integer, EcsChannel>
----@field resources table<integer, table>
+---@field resources table<integer, EcsValues>
 ---@field resourceDirty table<integer, boolean>
 ---@field scheduled EcsScheduled[]
 ---@field scheduleSeq integer
@@ -114,6 +116,7 @@ local systems = {}
 ---@param label string
 ---@return table<EcsDef, boolean>
 local function toSet(list, kinds, owner, label)
+    ---@type table<EcsDef, boolean>
     local set = {}
     for _, def in ipairs(list or EMPTY) do
         if type(def) ~= 'table' or not kinds[def.kind] then
@@ -138,7 +141,7 @@ end
 
 ---@param runtime EcsRuntime
 ---@param def EcsDef
----@return table
+---@return EcsValues
 local function resourceFor(runtime, def)
     local instance = runtime.resources[def.id]
     if instance == nil then
@@ -191,7 +194,7 @@ local function guardedView(store, protected, message)
     return lib.readonly(setmetatable(columns, { __index = store }), message)
 end
 
----@param instance table
+---@param instance EcsValues
 ---@param protected table<string, boolean>
 ---@param message string
 ---@return table
@@ -270,7 +273,12 @@ local function compile(runtime, spec, order)
         end
     end
 
+    local ctx = { name = name, now = 0, dt = 0, entities = EMPTY, count = 0 }
+    ---@type EcsCompiledSystem
     local system = {
+        ctx = ctx,
+        emits = emits,
+        receivesSet = receives,
         spec = spec,
         name = name,
         phase = phase,
@@ -311,6 +319,7 @@ local function compile(runtime, spec, order)
         end
     end
 
+    ---@type table<EcsDef, table>
     local views = {}
     for def in pairs(reads) do
         if def.kind == 'component' and not writes[def] then
@@ -322,6 +331,7 @@ local function compile(runtime, spec, order)
         if def.kind == 'component' then
             local view = store:store(def)
             if strict then
+                ---@type table<string, boolean>
                 local protected = {}
                 for _, field in ipairs(def.fields) do
                     if def.track or def.indexed[field] or def == schema.ChildOf then
@@ -334,6 +344,7 @@ local function compile(runtime, spec, order)
         end
     end
 
+    ---@type table<EcsDef, EcsValues>
     local resourceViews = {}
     for def in pairs(resourceReads) do
         local instance = resourceFor(runtime, def)
@@ -344,6 +355,7 @@ local function compile(runtime, spec, order)
         resourceViews[def] = strict and guardedResource(instance, def.replicated, ('ecs system %s: write replicated fields of %s through ctx.setResource'):format(name, def.name)) or instance
     end
 
+    ---@type table<EcsDef, EcsReader>
     local readerOf = {}
     for def in pairs(receives) do
         local reader = events.reader(channelFor(runtime, def))
@@ -360,7 +372,6 @@ local function compile(runtime, spec, order)
         return reads[def] or writes[def]
     end
 
-    local ctx = { name = name, now = 0, dt = 0, entities = EMPTY, count = 0 }
 
     function ctx.view(def)
         local view = views[def]
@@ -457,15 +468,13 @@ local function compile(runtime, spec, order)
         systems.enable(runtime, target, enabled)
     end
 
-    system.ctx = ctx
-    system.emits = emits
-    system.receivesSet = receives
     return system
 end
 
 ---@param list EcsCompiledSystem[]
 ---@return EcsCompiledSystem[]
 local function orderSystems(list)
+    ---@type table<string, EcsCompiledSystem>
     local byName = {}
     for _, system in ipairs(list) do
         byName[system.name] = system
@@ -476,6 +485,7 @@ local function orderSystems(list)
         return a.order < b.order
     end)
 
+    ---@type EcsCompiledSystem[], table<EcsCompiledSystem, boolean>, table<EcsCompiledSystem, boolean>
     local ordered, placed, visiting = {}, {}, {}
     local function place(system)
         if placed[system] then return end
@@ -483,7 +493,7 @@ local function orderSystems(list)
             error(('ecs system %s is part of an after cycle'):format(system.name), 4)
         end
         visiting[system] = true
-        for _, dependency in ipairs(system.spec.after or EMPTY) do
+        for _, dependency in ipairs(system.spec.after or EMPTY_ORDER) do
             local target = byName[dependency]
             if target == nil then
                 error(('ecs system %s runs after unknown system %s'):format(system.name, dependency), 4)
@@ -531,6 +541,7 @@ end
 ---@param mirror boolean?
 ---@return EcsRuntime
 function systems.build(store, specs, log, mirror)
+    ---@type EcsRuntime
     local runtime = {
         store = store,
         strict = store.strict,
@@ -544,9 +555,10 @@ function systems.build(store, specs, log, mirror)
         logged = {},
         log = log,
         mirror = mirror == true,
+        alive = function(entity) return isAlive(store, entity) end,
     }
-    runtime.alive = function(entity) return isAlive(store, entity) end
 
+    ---@type EcsCompiledSystem[]
     local compiled = {}
     for i, spec in ipairs(specs) do
         if runtime.byName[spec.name] then
@@ -618,7 +630,7 @@ end
 
 ---@param runtime EcsRuntime
 ---@param def EcsDef
----@return table
+---@return EcsValues
 function systems.resource(runtime, def)
     if type(def) ~= 'table' or def.kind ~= 'resource' then
         error(('ecs: %s is not a resource'):format(tostring(def and def.name or def)), 3)
@@ -724,6 +736,7 @@ end
 ---@param err any
 local function report(runtime, system, err)
     local text = tostring(err)
+    ---@type string
     local key = system.name .. ':' .. text:match('^[^\n]*')
     if runtime.logged[key] then return end
     runtime.logged[key] = true

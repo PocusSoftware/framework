@@ -6,6 +6,7 @@ local type = type
 local mathType = math.type
 
 ---@alias EcsFieldType 'integer' | 'number' | 'boolean' | 'string' | 'entity' | 'time' | 'vector3' | 'table'
+---@alias EcsValues table<string, any>
 ---@alias EcsKind 'component' | 'tag' | 'resource' | 'event'
 
 ---@class EcsDefOptions
@@ -78,7 +79,7 @@ local schema = {}
 local defs = {}
 local nextId = 0
 
----@type table<string, table<EcsDef, table>>
+---@type table<string, table<EcsDef, EcsValues>>
 local prefabs = {}
 
 ---@type table<EcsPhases, true>
@@ -108,10 +109,12 @@ local function parseField(name, spec)
         return 'integer', 1, false, spec
     end
 
+    ---@type EcsFieldType, any, boolean
     local fieldType, default, required
     if type(spec) == 'string' then
         fieldType, required = spec, true
     elseif type(spec) == 'table' then
+        ---@cast spec {[1]: EcsFieldType, [2]: any}
         fieldType, default, required = spec[1], spec[2], spec[2] == nil
     end
 
@@ -137,10 +140,12 @@ local function define(kind, name, spec, options)
         error(('ecs %s name %s must look like addon.Name'):format(kind, tostring(name)), 3)
     end
 
+    ---@type string[], table<string, EcsFieldType>, EcsValues, table<string, boolean>
     local fields, types, defaults, required = {}, {}, {}, {}
     ---@type table<string, EcsPhases>?
     local phases
     if kind == 'event' then
+        ---@type {[1]:string, [2]: EcsFieldType}[]
         local list = spec or {}
         for i = 1, #list do
             local entry = list[i]
@@ -157,6 +162,7 @@ local function define(kind, name, spec, options)
                 error(('ecs %s %s uses reserved field %s (reserved: count, entity, slot, def, version, index, set)'):format(kind, name, field), 3)
             end
             fields[#fields + 1] = field
+            ---@type EcsPhases?
             local phaseSet
             types[field], defaults[field], required[field], phaseSet = parseField(field, fieldSpec)
             if phaseSet then
@@ -172,6 +178,7 @@ local function define(kind, name, spec, options)
     local parts = { tostring(kind) }
     for i = 1, #fields do
         local field = fields[i]
+        ---@type EcsPhases?
         local phaseSet = phases and phases[field]
         parts[#parts + 1] = ('%s:%s:%s%s'):format(field, types[field], tostring(defaults[field]), phaseSet and ':' .. phaseSet.name or '')
     end
@@ -179,6 +186,7 @@ local function define(kind, name, spec, options)
     if replicateSpec == true then
         parts[#parts + 1] = 'replicate:all'
     elseif type(replicateSpec) == 'table' then
+        ---@type string[]
         local listed = {}
         for i = 1, #replicateSpec do listed[i] = replicateSpec[i] end
         sort(listed)
@@ -194,6 +202,7 @@ local function define(kind, name, spec, options)
         return existing
     end
 
+    ---@type table<string, boolean>
     local replicated = {}
     if options.replicate == true then
         for i = 1, #fields do replicated[fields[i]] = true end
@@ -206,6 +215,7 @@ local function define(kind, name, spec, options)
         end
     end
 
+    ---@type table<string, boolean>
     local indexed = {}
     for _, field in pairs(options.index or {}) do
         if not types[field] then
@@ -214,6 +224,7 @@ local function define(kind, name, spec, options)
         indexed[field] = true
     end
 
+    ---@type string[], string[]
     local indexFields, requiredFields = {}, {}
     for i = 1, #fields do
         local field = fields[i]
@@ -264,10 +275,13 @@ function schema.tag(name, options)
     return define('tag', name, nil, options)
 end
 
----@param name string
+---@class EcsResource<T> : EcsDef
+
+---@generic T
+---@param name `T`
 ---@param spec table<string, any>
 ---@param options EcsDefOptions?
----@return EcsDef
+---@return EcsResource<T>
 function schema.resource(name, spec, options)
     return define('resource', name, spec, options)
 end
@@ -288,7 +302,7 @@ function schema.phases(name, order, transitions)
         error(('ecs phases name %s must look like addon.Name'):format(tostring(name)), 2)
     end
 
-    ---@type table<string, any>
+    ---@type EcsPhases
     local set = { name = name, names = {}, allowed = {} }
     for i = 1, #order do
         local phase = order[i]
@@ -310,6 +324,8 @@ function schema.phases(name, order, transitions)
             if mathType(toId) ~= 'integer' then
                 error(('ecs phases %s moves to unknown phase %s'):format(name, tostring(targets[i])), 2)
             end
+            ---@cast fromId integer
+            ---@cast toId integer
             set.allowed[fromId][toId] = true
         end
     end
@@ -325,7 +341,7 @@ function schema.get(nameOrId)
 end
 
 ---@param name string
----@param components table<EcsDef, table>
+---@param components table<EcsDef, EcsValues>
 function schema.prefab(name, components)
     for def in pairs(components) do
         if def.kind ~= 'component' and def.kind ~= 'tag' then
@@ -336,18 +352,21 @@ function schema.prefab(name, components)
 end
 
 ---@param name string
----@param overrides table<EcsDef, table>?
----@return table<EcsDef, table>
+---@param overrides table<EcsDef, EcsValues>?
+---@return table<EcsDef, EcsValues>
 function schema.resolvePrefab(name, overrides)
     local base = prefabs[name]
     if not base then
         error(('ecs prefab %s is not defined'):format(tostring(name)), 3)
     end
 
+    ---@type table<EcsDef, EcsValues>
     local merged = {}
     for def, values in pairs(base) do
+        ---@type EcsValues
         local copy = {}
         for field, value in pairs(values) do copy[field] = value end
+        ---@type EcsValues?
         local extra = overrides and overrides[def]
         if extra then
             for field, value in pairs(extra) do copy[field] = value end

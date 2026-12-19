@@ -169,6 +169,7 @@ function core.systemsFor(specs)
         needsObjects = needsObjects or touches(spec, OBJECTS)
     end
 
+    ---@type EcsSystemSpec[]
     local added = {}
     if needsTransform then
         added[#added + 1] = readPlayerPositions

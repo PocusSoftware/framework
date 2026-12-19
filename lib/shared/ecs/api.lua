@@ -89,6 +89,7 @@ function ecs.mode(name, setup)
         error(('ecs mode %s is already registered'):format(name), 2)
     end
 
+    ---@type EcsMode
     local mode = { name = name, systems = {}, tickInterval = 100 }
     local builder = {}
     function builder:system(spec)
@@ -110,6 +111,7 @@ end
 ---@return EcsDef[] defs
 ---@return EcsDef[] resourceDefs
 local function replicatedDefs(specs)
+    ---@type EcsDef[], EcsDef[], table<EcsDef, boolean>
     local defs, resourceDefs, seen = { core.Player }, {}, { [core.Player] = true }
     local function consider(def)
         if def and def.replicates and not seen[def] then
@@ -164,6 +166,7 @@ function ecs.createWorld(modeName, options)
     end
 
     local log = options.log or defaultLog
+    ---@type table<string, boolean>
     local hookErrors = {}
     local store = storage.new(strict, function(message)
         local key = message:match('^[^\n]*')
@@ -173,6 +176,7 @@ function ecs.createWorld(modeName, options)
     end)
     local runtime = systems.build(store, specs, log, options.mirror)
 
+    ---@type EcsReplicator?, EcsMirror?
     local replicator, mirror
     if options.replicate or options.mirror then
         local defs, resourceDefs = replicatedDefs(specs)
@@ -216,6 +220,7 @@ function ecs.createWorld(modeName, options)
         return systems.resource(runtime, def)[field]
     end
 
+    ---@type EcsEntity[]
     local leaving = {}
 
     function world:step(now)

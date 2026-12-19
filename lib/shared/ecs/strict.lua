@@ -66,7 +66,7 @@ end
 
 ---@param world EcsWorld
 ---@param def EcsDef
----@param values table?
+---@param values EcsValues?
 ---@param entity EcsEntity
 ---@param existing boolean
 local function checkFields(world, def, values, entity, existing)
@@ -91,13 +91,14 @@ end
 ---@param world EcsWorld
 ---@param entity EcsEntity
 ---@param def EcsDef
----@param values table?
+---@param values EcsValues?
 ---@param existing boolean
 ---@return table
 local function reserve(world, entity, def, values, existing)
     local reserved = world.reserved or {}
     world.reserved = reserved
     local indexes = world:store(def).index
+    ---@type EcsValues
     local copy = {}
     local fields = def.fields
     for i = 1, #fields do
@@ -170,6 +171,7 @@ function strict.install(world)
         return World.read(self, entity, def, field)
     end
 
+    ---@param components table<EcsDef, EcsValues>
     function world:spawn(components)
         for def, values in pairs(components) do
             checkDef(def, 'spawn')

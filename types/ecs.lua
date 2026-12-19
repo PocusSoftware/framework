@@ -11,11 +11,37 @@
 ---@field failed boolean[]
 ---@field adopted boolean[]
 
+---@class carfootball.LocalDriver
+---@field boost number
+---@field boostCooldownUntil integer
+---@field beamsUntil integer
+---@field sawOvertime boolean
+
+---@class carfootball.Match
+---@field phase integer
+---@field hasTimeLimit boolean
+---@field endsAt integer
+---@field pausedTimeLeft integer
+---@field ballInPlay boolean
+---@field kickoffId integer
+---@field ballAttempts integer
+
+---@class carfootball.Score
+---@field teamA integer
+---@field teamB integer
+
+---@class carfootball.VehicleChoice
+---@field vehicleIndex integer
+---@field pickedAt integer
+
 ---@class core.ChildOf : EcsColumns
 ---@field parent (EcsEntity|false)[]
 
 ---@class core.Claimable : EcsColumns
 ---@field claimedBy (EcsEntity|false)[]
+
+---@class core.Game
+---@field id integer
 
 ---@class core.GameObject : EcsColumns
 ---@field handle integer[]
@@ -91,6 +117,16 @@
 ---@field clue string[]
 ---@field nextHitAt integer[]
 
+---@class prophunt.Round
+---@field number integer
+---@field rounds integer
+---@field phase integer
+---@field hideEndsAt integer
+---@field endsAt integer
+---@field allFound boolean
+---@field startedAt integer
+---@field autoReadyAt integer
+
 ---@class prophunt.Score : EcsColumns
 ---@field wins integer[]
 
@@ -99,9 +135,40 @@
 ---@field wins integer[]
 ---@field vehicle integer[]
 
+---@class sumo.LocalView
+---@field seenRound integer
+---@field wasFighting boolean
+---@field sawSuddenDeath boolean
+---@field hudDirty boolean
+
+---@class sumo.Match
+---@field phase integer
+---@field firstLayout integer
+---@field remix boolean
+---@field checkpoint integer
+---@field checkpointAt integer
+---@field round integer
+---@field rounds integer
+---@field endsAt integer
+---@field zoneStartedAt integer
+
 ---@class tron.LastSeen : EcsColumns
 ---@field lives integer[]
 ---@field color integer[]
+
+---@class tron.LocalPlayer
+---@field heldPowerup string
+---@field zonedUntil integer
+---@field outfitColor integer
+---@field sawSuddenDeath boolean
+---@field hudDirty boolean
+
+---@class tron.MatchClock
+---@field phase integer
+---@field endsAt integer
+---@field suddenDeathStartedAt integer
+---@field startedAt integer
+---@field nextPickupAt integer
 
 ---@class tron.Pickup : EcsColumns
 ---@field kind string[]

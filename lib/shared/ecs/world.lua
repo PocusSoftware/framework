@@ -273,7 +273,7 @@ end
 ---@param world EcsWorld
 ---@param entity EcsEntity
 ---@param def EcsDef
----@param values table?
+---@param values EcsValues?
 ---@return integer?
 local function addNow(world, entity, def, values)
     if not isAlive(world, entity) then return nil end
@@ -435,7 +435,7 @@ end
 ---@param op integer
 ---@param entity EcsEntity
 ---@param def EcsDef?
----@param values table?
+---@param values EcsValues?
 local function enqueue(world, op, entity, def, values)
     local n = world.pending + 1
     world.pending = n
@@ -516,6 +516,7 @@ end
 
 ---@return EcsEntity
 function World:create()
+    ---@type integer
     local index
     local freeCount = self.freeCount
     if freeCount > 0 then
@@ -554,7 +555,7 @@ end
 
 ---@param entity EcsEntity
 ---@param def EcsDef
----@param values table?
+---@param values EcsValues?
 ---@return integer?
 function World:add(entity, def, values)
     if self.deferring > 0 then
@@ -649,6 +650,7 @@ end
 ---@param entity EcsEntity
 ---@return EcsEntity[]
 function World:children(entity)
+    ---@type EcsEntity[]
     local list = {}
     local children = self.childrenOf[entity]
     if children then
@@ -747,6 +749,7 @@ end
 
 function World:clear()
     local generations, masks = self.generations, self.masks
+    ---@type EcsEntity[]
     local list = {}
     for index in pairs(masks) do
         list[#list + 1] = index | (generations[index] << INDEX_BITS)
