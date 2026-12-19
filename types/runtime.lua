@@ -33,6 +33,9 @@ function shared_scripts(paths) end
 ---@param paths string[]
 function files(paths) end
 
+---@param path string
+function ui_page(path) end
+
 ---@param paths string[]
 function server_scripts(paths) end
 
