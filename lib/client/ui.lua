@@ -20,7 +20,7 @@ local function noop() end
 ---@field y integer
 
 ---@class UiProvider
----@field modeHud? fun(title?:string, status?:string, hint?:string)
+---@field modeHud? fun(title?:string, status?:string, hint?:string, balance?:string)
 ---@field worldHints? fun(items:WorldHint[])
 ---@field [string] function
 ---@field scoreboard? fun(data: ScoreboardData?, countdown?: string) draw this frame, nil releases the board
