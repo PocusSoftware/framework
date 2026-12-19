@@ -34,3 +34,4 @@
 test_*
 tests_*
 /tools/workspace.lua
+/tests/

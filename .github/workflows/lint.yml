@@ -1,5 +1,7 @@
 name: Lint
 on: [push, pull_request, public]
+permissions:
+  contents: read
 jobs:
   lint:
     name: Lint Resource
@@ -8,27 +10,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           path: framework
 
       - name: Checkout fivem-lls-addon
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           repository: overextended/fivem-lls-addon
           path: fivem-lls-addon
-
-      - name: Checkout cfxlua-luals-plugin
-        uses: actions/checkout@v7
-        with:
-          repository: PocusSoftware/cfxlua-luals-plugin
-          path: cfxlua-luals-plugin
-          token: ${{ secrets.PAT }}
 
       - name: Lint
         uses: PocusSoftware/lint-luals@v1
         env:
           CFX_LUALS_ADDON: ${{ github.workspace }}/fivem-lls-addon
-          CFX_LUALS_PLUGIN: ${{ github.workspace }}/cfxlua-luals-plugin
+          CFX_LUALS_PLUGIN: ${{ github.workspace }}/framework/.github/luals
         with:
+          version: "3.19.4"
           check: framework
           fail_on_warnings: true
 

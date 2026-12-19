@@ -5,6 +5,7 @@ on:
 
 jobs:
   discord:
+    if: github.event.forced == false && github.event.deleted == false
     name: Discord Webhook
     runs-on: ubuntu-latest
     steps:

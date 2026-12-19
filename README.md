@@ -20,4 +20,6 @@ lua tools/gen_ui.lua
 git diff --exit-code
 ```
 
-LuaLS uses the Lua 5.5 language profile with the FiveM definitions and CfxLua plugin. Installing add-ons locally can change the generated manifest and ECS types. Keep those changes with the deployment. Verify streaming, collision, UI timing and multiplayer behavior in FiveM Enhanced before release.
+LuaLS uses the Lua 5.5 profile. Set `CFX_LUALS_ADDON` to a checkout of [fivem-lls-addon](https://github.com/overextended/fivem-lls-addon) and `CFX_LUALS_PLUGIN` to the absolute path of this checkout’s `.github/luals` directory. Run `lua-language-server --check=. --checklevel=Warning` from the framework root.
+
+Installing add-ons locally can change the generated manifest and ECS types. Keep those changes with the deployment. Verify streaming, collision, UI timing and multiplayer behavior in FiveM Enhanced before release.
