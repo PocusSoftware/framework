@@ -41,11 +41,11 @@ end
 ---@param now number
 ---@return integer|false|nil
 local function draw(now)
-    if not held and not lobbyEndsAt then return false end
+    if not held then return false end
     if not lib.ui.hasScoreboard() then return 500 end
 
     local page = board and board.page
-    if held and board and board.pages > 1 and not lib.isInputBlocked() then
+    if board and board.pages > 1 and not lib.isInputBlocked() then
         if IsControlJustPressed(0, INPUT_FRONTEND_UP) then
             request(now, (board.page - 2) % board.pages + 1)
         elseif IsControlJustPressed(0, INPUT_FRONTEND_DOWN) then
@@ -59,7 +59,7 @@ local function draw(now)
 end
 
 local function update()
-    if not held and not lobbyEndsAt then
+    if not held then
         if task then task:stop() end
         task = nil
         reset()
@@ -80,8 +80,6 @@ end)
 
 lib.onClient(lib.CLIENT_EVENT.GAME_LOBBY, function(payload)
     lobbyEndsAt = payload.timeLeft and GetGameTimer() + payload.timeLeft or nil
-    reset()
-    update()
 end)
 
 lib.addKeybind({

@@ -23,6 +23,7 @@
 ---@field GAME_STATE 'pocus_framework:client:gameState'
 ---@field KILL_CONFIRMED 'pocus_framework:client:killConfirmed'
 ---@field LOADOUT_SET 'pocus_framework:client:loadoutSet'
+---@field PICKUP_COLLECTED 'pocus_framework:client:pickupCollected'
 ---@field PLAYER_IDENTIFIED 'pocus_framework:client:playerIdentified'
 ---@field PLAYER_REMOVED 'pocus_framework:client:playerRemoved'
 ---@field SPAWN 'pocus_framework:client:spawn'
@@ -120,6 +121,11 @@
 ---@class ClientPayload.LoadoutSet
 ---@field loadout table
 
+---@class ClientPayload.PickupCollected
+---@field id integer
+---@field kind string
+---@field weapon? string
+
 ---@class ClientPayload.PlayerIdentified
 ---@field permanentId integer
 ---@field serverId integer
@@ -180,6 +186,7 @@ function lib.emitServer(name, payload) end
 ---@overload fun(name: 'pocus_framework:client:gameState', handler: fun(payload: ClientPayload.GameState))
 ---@overload fun(name: 'pocus_framework:client:killConfirmed', handler: fun(payload: ClientPayload.KillConfirmed))
 ---@overload fun(name: 'pocus_framework:client:loadoutSet', handler: fun(payload: ClientPayload.LoadoutSet))
+---@overload fun(name: 'pocus_framework:client:pickupCollected', handler: fun(payload: ClientPayload.PickupCollected))
 ---@overload fun(name: 'pocus_framework:client:playerIdentified', handler: fun(payload: ClientPayload.PlayerIdentified))
 ---@overload fun(name: 'pocus_framework:client:playerRemoved', handler: fun(payload: ClientPayload.PlayerRemoved))
 ---@overload fun(name: 'pocus_framework:client:spawn', handler: fun(payload: ClientPayload.Spawn))
@@ -202,6 +209,7 @@ function lib.onClient(name, handler) end
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:gameState', payload: ClientPayload.GameState)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:killConfirmed', payload: ClientPayload.KillConfirmed)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:loadoutSet', payload: ClientPayload.LoadoutSet)
+---@overload fun(target: integer|string, name: 'pocus_framework:client:pickupCollected', payload: ClientPayload.PickupCollected)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerIdentified', payload: ClientPayload.PlayerIdentified)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:playerRemoved', payload: ClientPayload.PlayerRemoved)
 ---@overload fun(target: integer|string, name: 'pocus_framework:client:spawn', payload: ClientPayload.Spawn)

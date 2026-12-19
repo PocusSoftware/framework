@@ -1,6 +1,12 @@
 {
     "language": "English",
 
+    "pickups": {
+        "medkit": "Health restored",
+        "armor": "Armor restored",
+        "ammo": "+90 rounds"
+    },
+
     "commands": {
         "id": { "help": "Get your permanent id" },
         "join": {

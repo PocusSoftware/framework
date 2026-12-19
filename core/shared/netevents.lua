@@ -55,6 +55,10 @@ return {
             name = 'pocus_framework:client:gameState',
             payload = { mode = 'string?', label = 'string?', state = 'string?', round = 'integer?', rounds = 'integer?', timeLeft = 'number?', team = 'string?', teams = 'table?', scoreLimit = 'integer?', hud = 'boolean?', firstPerson = 'boolean?', data = 'table?', group = 'string?', noWeaponDamage = 'boolean?', damageMultiplier = 'number?', friendlyFire = 'boolean?', options = 'table?' },
         },
+        PICKUP_COLLECTED = {
+            name = 'pocus_framework:client:pickupCollected',
+            payload = { id = 'integer', kind = 'string', weapon = 'string?' },
+        },
         LOADOUT_SET = {
             name = 'pocus_framework:client:loadoutSet',
             payload = { loadout = 'table' },

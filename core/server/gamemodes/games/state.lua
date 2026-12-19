@@ -37,6 +37,7 @@
 ---@field lobbyEndsAt integer game timer when the lobby countdown ends
 ---@field roundEndsAt integer? game timer when the current round runs out
 ---@field data table<string, any> mode state synced to every player, see `setState`
+---@field pickupState? PickupState
 ---@field zones CColshape[] removed with the game
 ---@field spawnedOnStart table<integer, boolean>? players `gameStarted` spawned itself, only while it runs
 ---@field ecs GameEcs?

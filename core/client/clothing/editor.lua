@@ -2,140 +2,70 @@
 local Config = require('core.config.client')
 local Clothing = require('core.shared.clothing')
 
-local isInClothingMenu = false
-local originalPosition = nil
-local clothingCamera = nil
-
----@param heightOffset number|nil
-local function createClothingCamera(heightOffset)
-    local playerPed = lib.cache.ped
-    local coords = GetEntityCoords(playerPed)
-
-    heightOffset = heightOffset or 0.5
-
-    local camCoords = GetOffsetFromEntityInWorldCoords(playerPed, 0.0, 2.0,
-        heightOffset)
-
-    clothingCamera = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
-    SetCamCoord(clothingCamera, camCoords.x, camCoords.y, camCoords.z)
-    PointCamAtCoord(clothingCamera, coords.x, coords.y, coords.z + heightOffset)
-    SetCamActive(clothingCamera, true)
-    RenderScriptCams(true, false, 0, true, false)
-end
-
-local function destroyClothingCamera()
-    if clothingCamera then
-        SetCamActive(clothingCamera, false)
-        RenderScriptCams(false, false, 0, true, false)
-        DestroyCam(clothingCamera, false)
-        clothingCamera = nil
-    end
-end
-
-local IK_PART_HEAD <const> = 1
-local IK_HEAD_LOOK_BONE <const> = 12844
-
-local function holdPedStill()
-    if not isInClothingMenu then return false end
-
-    local playerPed = lib.cache.ped
-    SetIkTarget(playerPed, IK_PART_HEAD, playerPed, IK_HEAD_LOOK_BONE, 0.0, 0.0, 0.0, 0, -1, -1)
-    ForcePedMotionState(playerPed, `MotionState_None`, false, 1, true)
-end
-
----@type TickTask?
-local stillTask
-
-local function suppressPedIdleMovement()
-    if stillTask and not stillTask.stopped then return end
-    stillTask = lib.tick.add(holdPedStill)
-end
+---@type PlayerAppearance?
+local baseline
+local dirty = false
+local isSwappingModel = false
 
 local function enterClothingMode()
-    local playerPed = lib.cache.ped
-    originalPosition = GetEntityCoords(playerPed)
-
-    lib.emitServer(lib.SERVER_EVENT.SET_CUSTOM_BUCKET, { bucket = lib.cache.serverId + 10 })
-    SetEntityCoords(playerPed, Config.ClothingMenu.coords.x, Config.ClothingMenu.coords.y, Config.ClothingMenu.coords.z, false, false, false, true)
-    SetEntityHeading(playerPed, Config.ClothingMenu.coords.w)
-
-    SetEntityAlpha(playerPed, 255, false)
-    FreezeEntityPosition(playerPed, true)
-    SetPlayerControl(lib.cache.playerId, false, 0)
-
-    createClothingCamera(0.5)
-    isInClothingMenu = true
-    suppressPedIdleMovement()
-end
-
-local function exitClothingMode()
-    local playerPed = lib.cache.ped
-    destroyClothingCamera()
-    SetEntityAlpha(playerPed, 255, false)
-    FreezeEntityPosition(playerPed, false)
-    SetPlayerControl(lib.cache.playerId, true, 0)
-    SetIkTarget(playerPed, IK_PART_HEAD, 0, -1, 0.0, 0.0, 0.0, 0, -1, -1)
-
-    if originalPosition then
-        SetEntityCoords(playerPed, originalPosition.x, originalPosition.y,
-            originalPosition.z, false, false, false, true)
-    end
-
-    lib.emitServer(lib.SERVER_EVENT.SET_CUSTOM_BUCKET, { bucket = 0 })
-    isInClothingMenu = false
-    originalPosition = nil
+    baseline = Clothing.CaptureAppearance(lib.cache.ped)
+    dirty = false
 end
 
 local function saveAppearance()
-    if lib.cache.outfit then return end
+    if not baseline or isSwappingModel or lib.cache.outfit or lib.cache.game then return end
 
     local playerPed = lib.cache.ped
     local appearance = Clothing.CaptureAppearance(playerPed)
 
+    baseline = appearance
+    dirty = false
     Clothing.CacheSavedAppearance(appearance)
     lib.emitServer(lib.SERVER_EVENT.SAVE_APPEARANCE, { appearance = appearance })
 end
 
 local LOAD_TIMEOUT <const> = Config.Spawn.loadTimeout
-local isSwappingModel = false
 
 ---@param modelName string
-local function swapModel(modelName)
-    if isSwappingModel then return end
-    local model <const> = math.floor(joaat(modelName))
-    if GetEntityModel(lib.cache.ped) == model then return end
-    isSwappingModel = true
+---@param restore? PlayerAppearance
+local function swapModel(modelName, restore)
+    local model = math.floor(joaat(modelName))
+    if GetEntityModel(PlayerPedId()) == model then
+        if restore then Clothing.ApplyAppearance(restore, PlayerPedId()) end
+        return
+    end
 
+    local session = baseline
+    isSwappingModel = true
     CreateThread(function()
         RequestModel(model)
         local timeout = GetGameTimer() + LOAD_TIMEOUT
-        while not HasModelLoaded(model) and GetGameTimer() < timeout do
+        while session == baseline and not HasModelLoaded(model) and GetGameTimer() < timeout do
             Wait(50)
         end
 
-        if HasModelLoaded(model) then
+        if session == baseline and HasModelLoaded(model) and not lib.cache.game and not lib.cache.outfit then
             SetPlayerModel(lib.cache.playerId, model)
-            SetModelAsNoLongerNeeded(model)
-
             local ped = PlayerPedId()
-            while GetEntityModel(ped) ~= model and GetGameTimer() < timeout do
-                Wait(50)
-                ped = PlayerPedId()
-            end
             lib.cache.set('ped', ped)
-
-            local at = Config.ClothingMenu.coords
             SetPedDefaultComponentVariation(ped)
-            Clothing.SetFaceBlend(ped, Clothing.SanitizeFaceBlend(nil))
-            SetEntityCoords(ped, at.x, at.y, at.z, false, false, false, true)
-            SetEntityHeading(ped, at.w)
-            SetEntityAlpha(ped, 255, false)
-            FreezeEntityPosition(ped, true)
-            SetPlayerControl(lib.cache.playerId, false, 0)
+            if restore then
+                Clothing.ApplyAppearance(restore, ped)
+            else
+                Clothing.SetFaceBlend(ped, Clothing.SanitizeFaceBlend(nil))
+            end
         end
-
+        SetModelAsNoLongerNeeded(model)
         isSwappingModel = false
     end)
+end
+
+local function exitClothingMode()
+    local restore = baseline
+    baseline = nil
+    if not restore or not dirty or lib.cache.game or lib.cache.outfit then return end
+    dirty = false
+    swapModel(restore.model or Clothing.Models[1], restore)
 end
 
 ---@class ClothingSlot
@@ -312,6 +242,8 @@ addRows(propRows(lib.locale('clothing.slots.glasses'), Clothing.Props.GLASSES))
 ---@param row ClothingSlot
 ---@param steps integer
 local function changeRow(row, steps)
+    if isSwappingModel then return end
+    dirty = baseline ~= nil
     local value, min, max = row.read()
     local step = row.step or 1
     if step == 1 then
@@ -325,7 +257,7 @@ end
 core.clothing = {
     ---@return boolean
     canEdit = function()
-        return lib.cache.game == nil and not isInClothingMenu
+        return lib.cache.game == nil and not lib.cache.outfit and not baseline and not isSwappingModel
     end,
     startEditing = enterClothingMode,
     stopEditing = exitClothingMode,

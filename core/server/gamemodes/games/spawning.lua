@@ -93,16 +93,16 @@ end
 
 ---@param game Game
 ---@param player integer
-local function spawnPlayer(game, player)
-    local teamId = game.playerTeam[player]
-    local team = teamId and game.teams?[teamId]
-
-    ---@type vector4?
-    local coords
-    if team then
-        coords = spawns.resolve(team.spawnPoints or game.mode.spawnPoints, team.playerIndex[player] or 1)
-    else
-        coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
+---@param coords? vector4
+local function spawnPlayer(game, player, coords)
+    if not coords then
+        local teamId = game.playerTeam[player]
+        local team = teamId and game.teams?[teamId]
+        if team then
+            coords = spawns.resolve(team.spawnPoints or game.mode.spawnPoints, team.playerIndex[player] or 1)
+        else
+            coords = spawns.resolve(game.mode.spawnPoints, game.spawnIndex[player])
+        end
     end
 
     if coords == nil then
@@ -132,13 +132,14 @@ end
 
 ---@param id integer
 ---@param player integer|string
-local function respawn(id, player)
+---@param coords? vector4
+local function respawn(id, player, coords)
     local game = games[id]
     if game == nil then
         return
     end
 
-    spawnPlayer(game, toPlayer(player))
+    spawnPlayer(game, toPlayer(player), coords)
 end
 
 ---@param id integer

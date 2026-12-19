@@ -44,11 +44,13 @@ end
 ---@param path string
 ---@return function|table|string|number|boolean|nil
 local function resolve(path)
-    local node = getRoots() --[[@as table<string, any>]]
+    ---@type function|table|string|number|boolean|nil
+    local node = getRoots()
     local keys <const> = splitPath(path)
     for i = 1, #keys do
         if type(node) ~= 'table' then return nil end
-        node = node[keys[i]]
+        local values = node --[[@as table<string, any>]]
+        node = values[keys[i]] --[[@as function|table|string|number|boolean|nil]]
     end
     return node
 end

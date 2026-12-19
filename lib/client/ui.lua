@@ -13,7 +13,15 @@ local function noop() end
 ---@field control integer
 ---@field label string
 
+---@class WorldHint
+---@field id string
+---@field kind string
+---@field x integer
+---@field y integer
+
 ---@class UiProvider
+---@field modeHud? fun(title?:string, status?:string, hint?:string)
+---@field worldHints? fun(items:WorldHint[])
 ---@field [string] function
 ---@field scoreboard? fun(data: ScoreboardData?, countdown?: string) draw this frame, nil releases the board
 ---@field timerBar? fun(index: integer, title: string, value: string, rgb: integer[]?) one timer bar for this frame, index 1 is the lowest
@@ -42,6 +50,7 @@ local function noop() end
 ---@field value (fun(): string)? shown on the right
 ---@field change fun(step: integer)? Left/Right, step is -1 or 1 (or +-fastStep)
 ---@field fastStep integer? Left/Right repeat while held, with Shift they step by this many
+---@field submenu boolean|(fun(): boolean)?
 ---@field select fun()? Enter
 
 ---@class MenuOptions
@@ -52,6 +61,8 @@ local function noop() end
 ---@type UiProvider
 local FALLBACK <const> = {
     scoreboard = noop,
+    modeHud = noop,
+    worldHints = noop,
     timerBar = noop,
     shard = noop,
     wasted = noop,

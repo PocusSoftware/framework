@@ -8,6 +8,7 @@ local roles = require('core.server.gamemodes.games.roles')
 local runtime = require('core.server.gamemodes.games.runtime')
 
 return {
+    setPickups = require('core.server.gamemodes.pickups'),
     addZone = runtime.addZone,
     addTick = runtime.addTick,
     after = store.after,
