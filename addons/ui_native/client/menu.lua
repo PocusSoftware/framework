@@ -49,9 +49,11 @@ local function draw(options, selected)
     DrawRect(MENU_X, MENU_Y - ROW_HEIGHT, MENU_WIDTH, ROW_HEIGHT, 20, 20, 20, 230)
     drawText(options.title, left + 0.005, MENU_Y - ROW_HEIGHT * 1.45)
 
-    for i = 1, #options.rows do
+    local visible = 20
+    local first = math.max(1, math.min(selected - visible // 2, #options.rows - visible + 1))
+    for i = first, math.min(first + visible - 1, #options.rows) do
         local row = options.rows[i]
-        local y = MENU_Y + (i - 1) * ROW_HEIGHT
+        local y = MENU_Y + (i - first) * ROW_HEIGHT
         local shade = i == selected and 90 or 0
         DrawRect(MENU_X, y, MENU_WIDTH, ROW_HEIGHT, shade, shade, shade, 200)
         drawText(row.label, left + 0.005, y - ROW_HEIGHT * 0.45)
