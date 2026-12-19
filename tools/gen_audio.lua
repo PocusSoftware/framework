@@ -2,9 +2,11 @@ local MANIFEST <const> = 'fxmanifest.lua'
 local BEGIN <const> = '-- BEGIN generated audio mounts (tools/gen_audio.lua)'
 local END_MARKER <const> = '-- END generated audio mounts'
 
+---@type table<string, boolean>, table<string, boolean>
 local banks, sounds = {}, {}
 local files = assert(io.popen([[find addons -type f -path 'addons/*/audio/*']]))
 for path in files:lines() do
+    ---@cast path string
     local bank = path:match('^(addons/[^/]+/audio/.+)/[^/]+%.awc$')
     local sound = path:match('^(addons/[^/]+/audio/[^/]+%.dat)54%.rel$')
     if bank then
@@ -18,7 +20,10 @@ end
 assert(files:close(), 'failed to enumerate add-on audio')
 
 local lines = { BEGIN }
+---@param kind string
+---@param paths table<string, boolean>
 local function appendMounts(kind, paths)
+    ---@type string[]
     local sorted = {}
     for path in pairs(paths) do
         assert(not path:find("[*'\\%c]"), 'unsupported audio path: ' .. path)
@@ -35,6 +40,7 @@ appendMounts('AUDIO_SOUNDDATA', sounds)
 lines[#lines + 1] = END_MARKER
 
 local source = assert(io.open(MANIFEST, 'rb'))
+---@type string
 local manifest = assert(source:read('a'))
 source:close()
 local first, beginEnd = assert(manifest:find(BEGIN, 1, true))

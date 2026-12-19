@@ -14,7 +14,7 @@ core.gamemode.register({
     extensions = {
         economy = { rewards = { win = { xp = { min = 100, max = 150 } } } },
     },
-    options = { music = 'MP_LTS' },
+    options = { musicEvent = 'MP_LTS' },
     events = {
         gameStarted = function(gameId)
             games.emit(gameId, lib.CLIENT_EVENT.EXAMPLE_STATE, { running = true })

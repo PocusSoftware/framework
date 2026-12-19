@@ -1,25 +1,31 @@
 local SCHEMA_PATH <const> = 'core/shared/netevents.lua'
 local TYPES_PATH <const> = 'types/netevents.lua'
 
+---@param t table<string, any>
 local function sortedKeys(t)
+    ---@type string[]
     local keys = {}
     for key in pairs(t) do keys[#keys + 1] = key end
     table.sort(keys)
     return keys
 end
 
+---@param key string
 local function pascal(key)
     return (key:lower():gsub('_(%l)', string.upper):gsub('^%l', string.upper))
 end
 
+---@param spec string
 local function luaType(spec)
     local isOptional = spec:sub(-1) == '?'
     return isOptional and spec:sub(1, -2) or spec, isOptional
 end
 
+---@param schema string|table<string, string|table>
 local function inlineType(schema)
     if type(schema) == 'string' then return (luaType(schema)) end
 
+    ---@type string[]
     local fields = {}
     for _, field in ipairs(sortedKeys(schema)) do
         local fieldSchema = schema[field]
@@ -29,7 +35,9 @@ local function inlineType(schema)
     return '{ ' .. table.concat(fields, ', ') .. ' }'
 end
 
+---@param args string[][]
 local function params(args)
+    ---@type string[]
     local out = {}
     for i = 1, #args do
         local kind, isOptional = luaType(args[i][2])
@@ -53,7 +61,7 @@ local ENUMS <const> = {
     { section = 'callbacks', class = 'CallbackNames' },
 }
 
----@param schemas table
+---@param schemas NetDefinitions
 ---@param add fun(line: string)
 local function addEnums(schemas, add)
     for _, enum in ipairs(ENUMS) do
@@ -66,10 +74,13 @@ local function addEnums(schemas, add)
     end
 end
 
+---@param add fun(line: string)
+---@param section table<string, NetDefinition>
+---@param prefix string
 local function addPayloadClasses(add, section, prefix)
     for _, key in ipairs(sortedKeys(section)) do
         add(('---@class %s.%s'):format(prefix, pascal(key)))
-        local payload = section[key].payload
+        local payload = assert(section[key].payload)
         for _, field in ipairs(sortedKeys(payload)) do
             local fieldSchema = payload[field]
             local isOptional = type(fieldSchema) == 'string' and select(2, luaType(fieldSchema))
@@ -79,21 +90,28 @@ local function addPayloadClasses(add, section, prefix)
     end
 end
 
+---@param add fun(line: string)
+---@param section table<string, NetDefinition>
+---@param prefix string
+---@param signature fun(name: string, class: string): string
+---@param declaration string
 local function addOverloads(add, section, prefix, signature, declaration)
     for _, key in ipairs(sortedKeys(section)) do
         add(('---@overload fun(%s)'):format(signature(section[key].name, ('%s.%s'):format(prefix, pascal(key)))))
     end
-    for param in declaration:match('%((.-)%)'):gmatch('[%w_]+') do
+    local parameters = declaration:match('%((.-)%)') --[[@as string]]
+    for param in parameters:gmatch('[%w_]+') do
         add(('---@param %s never'):format(param))
     end
     add(declaration)
     add('')
 end
 
----@param schemas table
----@param isCore boolean core also declares the lib.callback class
+---@param schemas NetDefinitions
+---@param isCore boolean
 ---@return string[]
 local function buildTypes(schemas, isCore)
+    ---@type string[]
     local out = {
         '---@meta',
         '---@diagnostic disable: undefined-doc-name',
@@ -163,6 +181,7 @@ local function buildTypes(schemas, isCore)
     return out
 end
 
+---@type NetDefinitions
 local coreSchemas = dofile(SCHEMA_PATH)
 
 writeFile(TYPES_PATH, buildTypes(coreSchemas, true))
