@@ -33,6 +33,7 @@ local pointId = 0
 local closestPoint
 
 local nearbyRunning = false
+---@type CPoint[]
 local nearbyList = {}
 local nearbyCount = 0
 
@@ -57,6 +58,7 @@ local function startNearby()
     lib.tick.add(runNearby, 0, stopNearby)
 end
 
+---@param self CPoint
 local function removePoint(self)
     if closestPoint?.id == self.id then
         closestPoint = nil
@@ -96,6 +98,7 @@ local function scanPoints()
             if closestPoint then closestPoint.isClosest = nil end
             closestPoint = nil
             local nextCount = 0
+            ---@type CPoint?
             local newClosest
 
             for _, point in pairs(points) do
@@ -155,13 +158,16 @@ local function scanStopped()
     scanRunning = false
 end
 
+---@class PocusPoints
 lib.points = {}
 
 ---@overload fun(data: PointProperties): CPoint
 ---@overload fun(coords: vector3, distance: number, data?: PointProperties): CPoint
 ---@return CPoint
 function lib.points.new(...)
+    ---@type any[]
     local args = { ... }
+    ---@type PointProperties
     local self
 
     if type(args[1]) == 'table' then

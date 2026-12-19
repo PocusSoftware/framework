@@ -10,6 +10,7 @@ local NO_PACK <const> = 'none'
 local function noop() end
 
 ---@class UiProvider
+---@field [string] function
 ---@field scoreboard? fun(data: ScoreboardData?, countdown?: string) draw this frame, nil releases the board
 ---@field timerBar? fun(index: integer, title: string, value: string, rgb: integer[]?) one timer bar for this frame, index 1 is the lowest
 ---@field shard? fun(title: string, message: string, duration: integer) big centred message
@@ -115,7 +116,7 @@ end
 
 ---@param provider UiProvider
 function ui.register(provider)
-    for hook, handler in pairs(provider) do
+    for hook, handler in pairs(provider --[[@as table<string, function>]]) do
         if FALLBACK[hook] == nil then
             print(('[ui] unknown hook "%s" ignored'):format(hook))
         else

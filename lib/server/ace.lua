@@ -4,6 +4,7 @@ local ExecuteCommand = ExecuteCommand
 local tostring = tostring
 
 local lib = _G.lib
+---@class PocusAce
 local ace = {}
 
 ---@param source integer

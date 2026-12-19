@@ -5,6 +5,7 @@ local lib = _G.lib
 ---@param values T[]
 ---@return table<T, true>
 function lib.set(values)
+    ---@type table<any, true>
     local result = {}
     for i = 1, #values do
         result[values[i]] = true
@@ -18,9 +19,11 @@ end
 ---@param field string
 ---@return table<any, T>
 function lib.indexBy(rows, field)
+    ---@type table<any, table>
     local result = {}
     for i = 1, #rows do
         local row = rows[i]
+        ---@type string|integer|boolean
         local key = row[field]
         if key == nil then error(('indexBy: row %d has no field %s'):format(i, field), 2) end
         result[key] = row

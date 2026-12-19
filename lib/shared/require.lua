@@ -1,7 +1,9 @@
 local LoadResourceFile = LoadResourceFile
 local lib = _G.lib
 local resourceName = lib.resourceName
+---@type table<string, any>
 local moduleCache = {}
+---@type table<string, 'loaded'|'loading'>
 local moduleState = {}
 
 local function normalizeModulePath(modulePath)

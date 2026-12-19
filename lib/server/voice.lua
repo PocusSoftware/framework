@@ -7,6 +7,7 @@ local SetPlayerMutedInVoiceChannel = SetPlayerMutedInVoiceChannel
 
 local lib = _G.lib
 
+---@class PocusVoice
 lib.voice = {}
 
 local SPATIAL <const> = 1

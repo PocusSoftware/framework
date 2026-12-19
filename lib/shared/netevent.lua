@@ -21,6 +21,7 @@ local CHECKS <const> = {
 ---@return string[] kinds, boolean isOptional
 local function parseSpec(spec)
     local isOptional <const> = spec:sub(-1) == '?'
+    ---@type string[]
     local kinds = {}
     for kind in (isOptional and spec:sub(1, -2) or spec):gmatch('[^|]+') do
         kinds[#kinds + 1] = kind
@@ -28,7 +29,7 @@ local function parseSpec(spec)
     return kinds, isOptional
 end
 
----@param schema string|table
+---@param schema string|table<string, string|table>
 ---@param path string
 local function assertSchema(schema, path)
     if type(schema) == 'table' then
@@ -41,14 +42,15 @@ local function assertSchema(schema, path)
     end
 end
 
----@param value unknown
----@param schema string|table
+---@param value any
+---@param schema string|table<string, string|table>
 ---@param path? string name of the value in the error message, default 'value'
 ---@return boolean ok, string? reason
 function lib.validate(value, schema, path)
     path = path or 'value'
 
     if type(schema) == 'string' then
+        ---@type string[]
         local kinds <const>, isOptional <const> = parseSpec(schema)
         if value == nil then
             return isOptional, not isOptional and ('missing %s'):format(path) or nil
@@ -66,6 +68,7 @@ function lib.validate(value, schema, path)
         if not ok then return false, reason end
     end
 
+    ---@cast value table<string, any>
     for field in pairs(value) do
         if schema[field] == nil then return false, ('unexpected field %s.%s'):format(path, tostring(field)) end
     end
@@ -76,6 +79,7 @@ end
 ---@type table<string, table<string, table>>
 local byName = { server = {}, client = {}, callbacks = {} }
 
+---@type table<string, string>
 local ENUMS <const> = { server = 'SERVER_EVENT', client = 'CLIENT_EVENT', callbacks = 'CALLBACK' }
 
 ---@diagnostic disable-next-line: missing-fields
@@ -85,11 +89,18 @@ _G.lib.CLIENT_EVENT = {} --[[@as ClientEventNames]]
 ---@diagnostic disable-next-line: missing-fields
 _G.lib.CALLBACK = {} --[[@as CallbackNames]]
 
----@param defs { server?: table, client?: table, callbacks?: table }
+---@class NetDefinition
+---@field name string
+---@field payload? table<string, string|table>
+---@field args? string[][]
+---@field returns? string
+
+---@alias NetDefinitions table<string, table<string, NetDefinition>>
+---@param defs NetDefinitions
 function lib.defineNetEvents(defs)
     for sectionName, section in pairs(defs) do
         local index = assert(byName[sectionName], ('unknown net event section %s'):format(sectionName))
-        local enum = lib[ENUMS[sectionName]]
+        local enum = lib[ENUMS[sectionName]] --[[@as table<string, string>]]
         for key, entry in pairs(section) do
             assertSchema(entry.payload or {}, key)
             assert(not index[entry.name], ('net event %s is defined twice'):format(entry.name))
@@ -97,11 +108,13 @@ function lib.defineNetEvents(defs)
         end
     end
 
+    local enums = lib --[[@as table<string, table<string, string>>]]
     for sectionName, section in pairs(defs) do
         local index = byName[sectionName]
         local enumName = ENUMS[sectionName]
-        local enum = lib[enumName] or {}
-        lib[enumName] = enum
+        ---@type table<string, string>
+        local enum = enums[enumName] or {}
+        enums[enumName] = enum
         for key, entry in pairs(section) do
             index[entry.name] = entry
             enum[key] = entry.name
@@ -111,7 +124,7 @@ end
 
 ---@param section 'server'|'client'|'callbacks'
 ---@param name string
----@return table
+---@return NetDefinition
 local function entryFor(section, name)
     local entry <const> = byName[section][name]
     if not entry then error(('no schema for %s (%s)'):format(name, section), 3) end
@@ -122,6 +135,7 @@ end
 ---@return fun(...): boolean, string?
 function lib.callbackValidator(name)
     local entry <const> = entryFor('callbacks', name)
+    ---@type table<string, string>
     local argSchema = {}
     for i = 1, #entry.args do argSchema[entry.args[i][1]] = entry.args[i][2] end
     assertSchema(argSchema, name)
@@ -129,6 +143,7 @@ function lib.callbackValidator(name)
     return function(...)
         if select('#', ...) > #entry.args then return false, 'too many arguments' end
 
+        ---@type table<string, any>
         local args = {}
         for i = 1, #entry.args do args[entry.args[i][1]] = (select(i, ...)) end
         return lib.validate(args, argSchema, 'args')

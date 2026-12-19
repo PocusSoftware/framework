@@ -21,6 +21,7 @@ if lib.isServer then
     ---@param rawArgs string[]
     ---@return boolean, table|string
     local function parseParams(params, rawArgs)
+        ---@type table<string, string|number>
         local args = {}
 
         for i = 1, #params do

@@ -10,6 +10,7 @@ local IsPedDeadOrDying = IsPedDeadOrDying
 
 local lib = _G.lib
 
+---@type table<string, integer[]>
 local DISABLE_CONTROLS <const> = {
     move = { 30, 31, 36 },
     sprint = { 21, 22 },
@@ -19,6 +20,7 @@ local DISABLE_CONTROLS <const> = {
 }
 
 local active = false
+---@type string?
 local currentAnimDict
 local cancelKeybind
 
@@ -29,7 +31,9 @@ local function loadAnimDict(dict)
     end
 end
 
+---@param disable table<string, boolean>
 local function flattenDisabledControls(disable)
+    ---@type integer[]
     local flat = {}
     local count = 0
 

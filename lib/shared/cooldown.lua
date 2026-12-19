@@ -23,6 +23,7 @@ end
 ---@param now integer
 ---@return integer
 local function remaining(self, key, action, now)
+    ---@type integer?
     local last
     if action == nil then
         last = self.times[key]

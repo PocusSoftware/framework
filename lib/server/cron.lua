@@ -11,6 +11,7 @@ local SECONDS_PER_MINUTE <const> = 60
 ---@param max integer
 ---@return table<integer, boolean>
 local function parseField(field, min, max)
+    ---@type table<integer, boolean>
     local values = {}
 
     for part in field:gmatch('[^,]+') do
@@ -18,6 +19,7 @@ local function parseField(field, min, max)
         step = tonumber(step) or 1
         if not range then range = part end
 
+        ---@type number?, number?
         local rangeStart, rangeEnd
 
         if range == '*' then
@@ -42,6 +44,7 @@ end
 ---@param expression string
 ---@return table
 local function parseCron(expression)
+    ---@type string[]
     local fields = {}
 
     for f in expression:gmatch('%S+') do
@@ -138,6 +141,7 @@ local function getNextRun(parsed, from)
     end
 end
 
+---@type table<integer, {parsed: table, callback: fun(), nextRun: integer}>
 local jobs = {}
 local jobId = 0
 
@@ -170,6 +174,7 @@ lib.tick.add(function()
     runDue()
     return (SECONDS_PER_MINUTE - os_time() % SECONDS_PER_MINUTE) * 1000
 end)
+---@class PocusCron
 local cron = {}
 
 ---@param expression string

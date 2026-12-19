@@ -77,6 +77,7 @@ local function trace(...)
     local message <const> = ...
     if type(message) ~= 'string' then return end
 
+    ---@type string
     local text <const> = message:gsub('%^%d', '')
     if text:find(ERROR_MARK, 1, true) then
         flush()

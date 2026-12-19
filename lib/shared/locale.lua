@@ -8,6 +8,7 @@ local print = print
 local lib = _G.lib
 local resourceName = lib.resourceName
 
+---@type table<string, string>
 local dict = {}
 
 ---@param source table<string, any>
@@ -58,7 +59,7 @@ local function loadLocaleFile(root, key)
     return data and json.decode(data) or nil
 end
 
----@param locales table
+---@param locales table<string, string>
 ---@param isTranslation boolean strings of `currentLang` (not English)
 local function addToDict(locales, isTranslation)
     for k, v in pairs(flattenDict(locales, {})) do
@@ -68,8 +69,7 @@ local function addToDict(locales, isTranslation)
                     local ref = locales[var:sub(3, -2)]
 
                     if ref then
-                        ref = ref:gsub('%%', '%%%%')
-                        v = v:gsub(var, ref)
+                        v = v:gsub(var, (ref:gsub('%%', '%%%%')))
                     end
                 end
             end

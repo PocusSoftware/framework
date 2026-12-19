@@ -8,6 +8,21 @@ local PM_INACTIVE <const> = 0
 local INPUT_HASH_FLAG <const> = 0x80000000
 
 local lib = _G.lib
+---@class KeybindOptions
+---@field name string
+---@field description string
+---@field hash? integer
+---@field defaultMapper? string
+---@field defaultKey? string
+---@field secondaryKey? string
+---@field secondaryMapper? string
+---@field onPressed? fun(self: KeybindOptions)
+---@field onReleased? fun(self: KeybindOptions)
+---@field disabled? boolean
+---@field isPressed? boolean
+---@field disable? fun(self: KeybindOptions, toggle: boolean)
+
+---@type table<string, KeybindOptions>
 local registeredKeybinds = {}
 
 ---@return boolean
@@ -43,6 +58,7 @@ local keybindMeta = {
     end,
 }
 
+---@param options KeybindOptions
 local function addKeybind(options)
     if registeredKeybinds[options.name] then
         error(('keybind "%s" is already registered'):format(options.name), 2)
@@ -67,7 +83,7 @@ local function addKeybind(options)
     RegisterKeyMapping(('+' .. keybind.name), keybind.description, keybind.defaultMapper, keybind.defaultKey)
 
     if keybind.secondaryKey and keybind.secondaryKey ~= '' then
-        RegisterKeyMapping(('~!+' .. keybind.name), keybind.description, keybind.secondaryMapper or keybind.defaultMapper, keybind.secondaryKey)
+        RegisterKeyMapping(('~!+' .. keybind.name), keybind.description, keybind.secondaryMapper or keybind.defaultMapper or 'keyboard', keybind.secondaryKey)
     end
 
     return keybind

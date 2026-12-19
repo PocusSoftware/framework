@@ -11,7 +11,7 @@ local lib = _G.lib
 local MAX_SLACK <const> = lib.isServer and 0 or 50
 local GRID <const> = lib.isServer and 0 or 250
 
----@alias TickRun fun(now: integer): (integer|false)?
+---@alias TickRun fun(now: integer): integer|false|nil
 
 ---@class TickTask
 ---@field run TickRun

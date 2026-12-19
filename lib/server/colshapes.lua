@@ -71,6 +71,7 @@ local function register(shape, id)
     return shape
 end
 
+---@class PocusColshapes
 lib.colshapes = {}
 
 ---@param data ColshapeSphereProperties

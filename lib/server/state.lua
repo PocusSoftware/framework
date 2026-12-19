@@ -3,14 +3,15 @@ local SetTimeout = SetTimeout
 
 local lib = _G.lib
 
+---@class PocusState
 lib.state = {}
 
----@type table<integer, table<string, unknown>>
+---@type table<integer, table<string, any>>
 local store = {}
 
 ---@param src integer
 ---@param key string
----@return unknown
+---@return any
 function lib.state.get(src, key)
     local playerStore = store[src]
     return playerStore and playerStore[key]
@@ -18,7 +19,7 @@ end
 
 ---@param src integer
 ---@param key string
----@param val unknown
+---@param val any
 function lib.state.set(src, key, val)
     local playerStore = store[src]
 

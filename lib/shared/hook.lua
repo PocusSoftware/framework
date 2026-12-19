@@ -4,6 +4,7 @@ local tostring = tostring
 
 local lib = _G.lib
 
+---@class PocusHooks
 local hook = {}
 lib.hook = hook
 

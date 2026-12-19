@@ -11,14 +11,14 @@ local Await = Citizen.Await
 ---@class PendingCallback
 ---@field timeout integer
 ---@field target? string|integer
----@field cb fun(success: boolean, result: unknown, ...)
+---@field cb fun(success: boolean, result: any, ...)
 
 ---@type table<string, PendingCallback>
 local pending = {}
 
 ---@param nonce string
 ---@param success boolean
----@param result unknown
+---@param result any
 ---@param ... any
 local function runPending(nonce, success, result, ...)
     local current = pending[nonce]
@@ -45,6 +45,7 @@ if lib.isServer then
 
     AddEventHandler('playerDropped', function()
         local dropped = tostring(source)
+        ---@type string[], integer
         local nonces, count = {}, 0
 
         for nonce, current in pairs(pending) do
@@ -65,6 +66,7 @@ end
 ---@param callbackName string
 ---@return string
 local function getCallbackNonce(callbackName)
+    ---@type string
     local nonce
 
     while true do
@@ -103,7 +105,7 @@ if lib.isServer then
     end
 
     ---@param name string
-    ---@param cb fun(source: unknown, ...: any): ...
+    ---@param cb fun(source: integer, ...: any): ...
     function callback.register(name, cb)
         local errorHandler = createErrorHandler(name)
         local validateArgs = lib.callbackValidator(name)
@@ -128,9 +130,10 @@ if lib.isServer then
 
     ---@param name string
     ---@param playerId string
-    ---@param cb fun(success: true, result: unknown, ...: any)
+    ---@param cb fun(success: true, result: any, ...: any)
     ---@param ... any
     function callback.pcall(name, playerId, cb, ...)
+        ---@type string
         local nonce = getCallbackNonce(name)
         local timeout = SetTimeout(FIVE_MINUTES, function()
             runPending(nonce, false, 'timed out')
@@ -192,6 +195,7 @@ if lib.isServer then
     ---@return ...
     function callback.await(name, playerId, ...)
         local p = callback.promise(name, playerId, ...)
+        ---@type any[]
         local result = Await(p)
 
         return table.unpack(result)
@@ -222,9 +226,10 @@ else
     end
 
     ---@param name string
-    ---@param cb fun(success: true, result: unknown, ...: any)
+    ---@param cb fun(success: true, result: any, ...: any)
     ---@param ... any
     function callback.pcall(name, cb, ...)
+        ---@type string
         local nonce = getCallbackNonce(name)
         local timeout = SetTimeout(FIVE_MINUTES, function()
             runPending(nonce, false, 'timed out')
@@ -274,6 +279,7 @@ else
     ---@return ...
     function callback.await(name, ...)
         local p = callback.promise(name, ...)
+        ---@type any[]
         local result = Await(p)
 
         return table.unpack(result)

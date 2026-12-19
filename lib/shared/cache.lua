@@ -11,6 +11,17 @@ local debug_traceback = debug.traceback
 
 local lib = _G.lib
 local resourceName, isServer in lib
+---@class PocusCache
+---@field playerId integer
+---@field serverId integer
+---@field ped integer
+---@field vehicle integer?
+---@field loadout string[]?
+---@field weapon integer?
+---@field game ClientPayload.GameState?
+---@field [string] any
+
+---@type table<string, function[]>
 local cacheListeners = {}
 
 local function emitCacheChange(key, value, oldValue)
@@ -27,6 +38,9 @@ local function emitCacheChange(key, value, oldValue)
     end
 end
 
+---@param cacheTable table<string, any>
+---@param key string
+---@param value any
 local function setCacheValue(cacheTable, key, value)
     local oldValue = cacheTable[key]
     if oldValue == value then return end
