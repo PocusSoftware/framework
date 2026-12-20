@@ -1,4 +1,5 @@
 local Config = require('core.config.shared')
+local ensurePlatform = require('core.client.platform')
 local ui = lib.ui
 local ClientConfig = require('core.config.client')
 local Clothing = require('core.shared.clothing')
@@ -220,6 +221,9 @@ local function runSpawn(opts)
     toggleFreeze(lib.cache.ped, true)
     if pendingSpawn then return end
 
+    local floorReady = ensurePlatform(coords)
+    if pendingSpawn then return end
+
     ShutdownLoadingScreen()
     ShutdownLoadingScreenNui()
 
@@ -272,7 +276,7 @@ local function runSpawn(opts)
     lib.cache.set('spawnInvincible', opts.invincible == true)
     SetPlayerInvincible(lib.cache.playerId, lib.cache.spawnInvincible)
 
-    FreezeEntityPosition(playerPed, opts.frozen)
+    FreezeEntityPosition(playerPed, not floorReady or opts.frozen == true)
     SetPlayerControl(lib.cache.playerId, not opts.frozen, 0)
 end
 
