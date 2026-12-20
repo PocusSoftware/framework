@@ -1,5 +1,8 @@
 local world = require('core.config.client').World or {}
-local hiddenWater, removedIpls = {}, {}
+---@type integer[]
+local hiddenWater = {}
+---@type table<string, string>
+local removedIpls = {}
 
 local function apply(name, action, ...)
     local ok, err = pcall(action, ...)
@@ -24,6 +27,7 @@ if world.hideWater then
     end)
 end
 
+---@param names string[]
 local function removeIpls(names)
     for i = 1, #names do
         local name = names[i]
