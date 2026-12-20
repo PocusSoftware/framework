@@ -23,7 +23,7 @@ It covers what you submit to this project in a pull request, such as code, docum
 
 3. **You are allowed to submit it.** You confirm that the Contribution is your own work, or that you have the right to submit it, and that it does not contain code copied from other projects without permission.
 
-4. **AI tools are fine.** You may use AI coding tools for your Contribution. You are still responsible for it and for point 3.
+4. **AI tools are fine.** You may use AI coding tools for your Contribution under Section 6 of the project license. You are still responsible for it and for point 3.
 
 5. **No obligation.** Pocus Software does not have to merge your Contribution.
 

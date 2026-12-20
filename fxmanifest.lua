@@ -4,7 +4,7 @@ game 'gta5enhanced'
 name 'pocus_framework'
 author 'enty@pocus.software'
 version '1.0.0'
-license 'Pocus Community License 1.0 or later'
+license 'Pocus Community License 1.1 or later'
 repository 'https://github.com/PocusSoftware/framework'
 description 'A modular framework for FiveM Enhanced, focused on performance and Developer Experience.'
 
